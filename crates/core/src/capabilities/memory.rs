@@ -1,12 +1,12 @@
-//! Workspace Volumes capability (EVE-396)
+//! Memory capability
 //!
-//! Mounts org-scoped Volumes into session workspaces. See `specs/volumes.md`
+//! Mounts org-scoped Memories into session workspaces. See `specs/memory.md`
 //! for the durable design.
 //!
 //! This module registers the capability and validates the structural shape of
-//! its config (`mounts[]` entries: `vol_`-prefixed Volume IDs, paths under
+//! its config (`mounts[]` entries: `mem_`-prefixed Memory IDs, paths under
 //! `/workspace`, no `..`, no `//`, no overlaps). Domain-level cross-validation
-//! (cross-org references, archived/deleted Volumes, capability-mount overlaps,
+//! (cross-org references, archived/deleted Memories, capability-mount overlaps,
 //! reserved system paths) and runtime mount resolution / read-only write
 //! protection / read-write writeback ship in follow-up vertical slices on top
 //! of this foundation.
@@ -14,24 +14,24 @@
 use serde_json::{Value, json};
 
 use super::{Capability, CapabilityStatus, RiskLevel};
-use crate::volume::{WorkspaceVolumesConfig, validate_workspace_volumes_config};
+use crate::memory::{MemoryConfig, validate_memory_config};
 
-/// Stable string id for the workspace volumes capability.
-pub const WORKSPACE_VOLUMES_CAPABILITY_ID: &str = "workspace_volumes";
+/// Stable string id for the memory capability.
+pub const MEMORY_CAPABILITY_ID: &str = "memory";
 
-pub struct WorkspaceVolumesCapability;
+pub struct MemoryCapability;
 
-impl Capability for WorkspaceVolumesCapability {
+impl Capability for MemoryCapability {
     fn id(&self) -> &str {
-        WORKSPACE_VOLUMES_CAPABILITY_ID
+        MEMORY_CAPABILITY_ID
     }
 
     fn name(&self) -> &str {
-        "Workspace Volumes"
+        "Memory"
     }
 
     fn description(&self) -> &str {
-        "Mount org-scoped, named filesystem trees into the session workspace as \
+        "Mount org-scoped, named Memories into the session workspace as \
          read-only reference data or read-write shared working memory."
     }
 
@@ -40,11 +40,11 @@ impl Capability for WorkspaceVolumesCapability {
     }
 
     fn icon(&self) -> Option<&str> {
-        Some("hard-drive")
+        Some("brain")
     }
 
     fn category(&self) -> Option<&str> {
-        Some("File System")
+        Some("Memory")
     }
 
     fn dependencies(&self) -> Vec<&'static str> {
@@ -68,16 +68,16 @@ impl Capability for WorkspaceVolumesCapability {
                 "mounts": {
                     "type": "array",
                     "title": "Mounts",
-                    "description": "Volumes mounted into /workspace for sessions using this capability.",
+                    "description": "Memories mounted into /workspace for sessions using this capability.",
                     "items": {
                         "type": "object",
-                        "required": ["volume", "path"],
+                        "required": ["memory", "path"],
                         "properties": {
-                            "volume": {
+                            "memory": {
                                 "type": "string",
-                                "title": "Volume",
-                                "description": "Volume ID (vol_<32-hex>) to mount.",
-                                "pattern": "^vol_[0-9a-f]{32}$"
+                                "title": "Memory",
+                                "description": "Memory ID (mem_<32-hex>) to mount.",
+                                "pattern": "^mem_[0-9a-f]{32}$"
                             },
                             "path": {
                                 "type": "string",
@@ -114,9 +114,9 @@ impl Capability for WorkspaceVolumesCapability {
         if config.is_null() {
             return Ok(());
         }
-        let typed: WorkspaceVolumesConfig = serde_json::from_value(config.clone())
-            .map_err(|e| format!("invalid workspace_volumes config: {e}"))?;
-        validate_workspace_volumes_config(&typed)
+        let typed: MemoryConfig = serde_json::from_value(config.clone())
+            .map_err(|e| format!("invalid memory config: {e}"))?;
+        validate_memory_config(&typed)
     }
 }
 
@@ -126,20 +126,20 @@ mod tests {
 
     #[test]
     fn id_and_name() {
-        let cap = WorkspaceVolumesCapability;
-        assert_eq!(cap.id(), "workspace_volumes");
-        assert_eq!(cap.name(), "Workspace Volumes");
+        let cap = MemoryCapability;
+        assert_eq!(cap.id(), "memory");
+        assert_eq!(cap.name(), "Memory");
     }
 
     #[test]
     fn dependencies_include_file_system() {
-        let cap = WorkspaceVolumesCapability;
+        let cap = MemoryCapability;
         assert_eq!(cap.dependencies(), vec!["session_file_system"]);
     }
 
     #[test]
     fn validate_accepts_empty_config() {
-        let cap = WorkspaceVolumesCapability;
+        let cap = MemoryCapability;
         assert!(cap.validate_config(&json!({})).is_ok());
         assert!(cap.validate_config(&json!({ "mounts": [] })).is_ok());
         assert!(cap.validate_config(&Value::Null).is_ok());
@@ -147,11 +147,11 @@ mod tests {
 
     #[test]
     fn validate_accepts_well_formed_mount() {
-        let cap = WorkspaceVolumesCapability;
+        let cap = MemoryCapability;
         let cfg = json!({
             "mounts": [
                 {
-                    "volume": "vol_00000000000000000000000000000001",
+                    "memory": "mem_00000000000000000000000000000001",
                     "path": "/workspace/research",
                     "mode": "readonly"
                 }
@@ -162,15 +162,15 @@ mod tests {
 
     #[test]
     fn validate_rejects_overlapping_mounts() {
-        let cap = WorkspaceVolumesCapability;
+        let cap = MemoryCapability;
         let cfg = json!({
             "mounts": [
                 {
-                    "volume": "vol_00000000000000000000000000000001",
+                    "memory": "mem_00000000000000000000000000000001",
                     "path": "/workspace/data"
                 },
                 {
-                    "volume": "vol_00000000000000000000000000000002",
+                    "memory": "mem_00000000000000000000000000000002",
                     "path": "/workspace/data/inner",
                     "mode": "readwrite"
                 }
@@ -182,10 +182,10 @@ mod tests {
 
     #[test]
     fn validate_rejects_path_outside_workspace() {
-        let cap = WorkspaceVolumesCapability;
+        let cap = MemoryCapability;
         let cfg = json!({
             "mounts": [
-                { "volume": "vol_00000000000000000000000000000001", "path": "/etc/passwd" }
+                { "memory": "mem_00000000000000000000000000000001", "path": "/etc/passwd" }
             ]
         });
         assert!(cap.validate_config(&cfg).is_err());
@@ -193,7 +193,7 @@ mod tests {
 
     #[test]
     fn config_schema_is_present() {
-        let cap = WorkspaceVolumesCapability;
+        let cap = MemoryCapability;
         let schema = cap.config_schema().expect("config schema");
         assert_eq!(schema["type"], "object");
     }

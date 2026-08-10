@@ -18,7 +18,7 @@ use everruns_core::typed_id::{PrincipalId, ScheduleId, SessionId};
 use everruns_core::{
     AgentId, CapabilityRegistry, DriverId, HarnessId, PlatformDefinition, ResolvedModel,
 };
-use everruns_runtime::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
+use everruns_host::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
 use std::sync::{Arc, Mutex};
 
 /// Codex/ChatGPT usage-limit 429 body. Classifies to

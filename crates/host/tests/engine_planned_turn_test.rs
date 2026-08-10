@@ -20,7 +20,7 @@ use everruns_core::{
 use everruns_engine::{
     ActOutcome, TurnPlan, TurnState, plan_after_act, plan_after_process_input, plan_after_reason,
 };
-use everruns_runtime::{
+use everruns_host::{
     AgentBuilder, HarnessBuilder, InProcessRuntime, InProcessRuntimeBuilder, SessionBuilder,
     TurnStopReason,
 };

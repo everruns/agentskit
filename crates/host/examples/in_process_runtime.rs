@@ -1,11 +1,20 @@
-//! 0.17 compatibility example. New applications use the `everruns` Framework;
-//! migrate with <https://docs.everruns.com/framework/runtime-compatibility/>.
+//! Compose an in-process execution host directly from `everruns-host`.
+//!
+//! Ordinary applications use the [`everruns`](https://docs.rs/everruns)
+//! Framework instead; this example is for advanced hosts that assemble the
+//! platform, capability registry, and per-type builders themselves.
+//!
+//! Run it:
+//!
+//! ```text
+//! cargo run -p everruns-host --example in_process_runtime
+//! ```
 
 use everruns_core::capabilities::TestMathCapability;
 use everruns_core::driver_registry::DriverRegistry;
 use everruns_core::llmsim_driver::LlmSimConfig;
 use everruns_core::{CapabilityRegistry, DriverId, PlatformDefinition, ResolvedModel};
-use everruns_runtime::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
+use everruns_host::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

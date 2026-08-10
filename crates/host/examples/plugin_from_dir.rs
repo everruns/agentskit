@@ -1,6 +1,3 @@
-//! 0.17 compatibility example. New applications use `AgentBuilder::plugin`
-//! from `everruns`; see <https://docs.everruns.com/framework/runtime-compatibility/>.
-
 // Load a plugin from a local directory and inspect the assembled context.
 //
 // This example demonstrates `InProcessRuntimeBuilder::with_plugin_dir`:
@@ -9,9 +6,9 @@
 //   - calls `load_context` to inspect the result without executing a real turn
 //
 // Run with:
-//   cargo run -p everruns-runtime --example plugin_from_dir
+//   cargo run -p everruns-host --example plugin_from_dir
 
-use everruns_runtime::InProcessRuntimeBuilder;
+use everruns_host::InProcessRuntimeBuilder;
 use std::path::Path;
 
 #[tokio::main]

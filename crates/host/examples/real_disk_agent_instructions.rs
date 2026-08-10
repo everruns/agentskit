@@ -1,31 +1,61 @@
-//! 0.17 compatibility example. New applications use `Session::inspect` from
-//! `everruns`; migrate with <https://docs.everruns.com/framework/runtime-compatibility/>.
+// Demonstrates that `AgentInstructionsCapability` reads `AGENTS.md` from
+// whichever `SessionFileSystem` the embedder plugs in — here, a
+// `RealDiskFileStore` rooted at a temp directory.
+//
+// What this proves:
+//   1. Drop AGENTS.md on disk → it appears in the system prompt on the next
+//      turn (no rebuild required).
+//   2. Edit AGENTS.md on disk → the change appears on the next turn (the
+//      capability re-reads every `load_context`).
+//
+// Run with:
+//   cargo run -p everruns-host --example real_disk_agent_instructions
+
+use std::sync::Arc;
 
 use chrono::Utc;
-use everruns_core::capabilities::TestMathCapability;
+use everruns_core::capabilities::AgentInstructionsCapability;
 use everruns_core::driver_registry::DriverRegistry;
 use everruns_core::llmsim_driver::LlmSimConfig;
-use everruns_core::provider::DriverId;
 use everruns_core::{
-    Agent, AgentCapabilityConfig, AgentStatus, CapabilityRegistry, Harness, HarnessStatus,
-    PlatformDefinition, ResolvedModel, Session, SessionStatus,
+    Agent, AgentCapabilityConfig, AgentStatus, CapabilityRegistry, DriverId, Harness,
+    HarnessStatus, PlatformDefinition, ResolvedModel, Session, SessionStatus,
 };
-use everruns_runtime::InProcessRuntimeBuilder;
+use everruns_host::{InProcessRuntimeBuilder, RealDiskSessionFileSystemFactory};
+use tempfile::TempDir;
 use uuid::Uuid;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let harness_id = "harness_00000000000000000000000000000071".parse().unwrap();
-    let agent_id = "agent_00000000000000000000000000000071".parse().unwrap();
-    let session_id = "session_00000000000000000000000000000071".parse().unwrap();
+    // 1. Stand up a real workspace directory on disk.
+    let workspace = TempDir::new()?;
+    println!("workspace root: {}", workspace.path().display());
 
+    // 2. Drop an initial AGENTS.md straight onto disk. No FileStore call.
+    std::fs::write(
+        workspace.path().join("AGENTS.md"),
+        "## Project rules\nPrefer snake_case identifiers.",
+    )?;
+
+    // 3. Register AgentInstructionsCapability and configure the platform
+    //    filesystem factory so only the workspace surface is real.
     let mut capabilities = CapabilityRegistry::new();
-    capabilities.register(TestMathCapability);
-    let platform = PlatformDefinition::new(capabilities, DriverRegistry::new());
+    capabilities.register(AgentInstructionsCapability);
+    let platform = PlatformDefinition::builder()
+        .capability_registry(capabilities)
+        .driver_registry(DriverRegistry::new())
+        .session_file_system_factory(Arc::new(RealDiskSessionFileSystemFactory::new(
+            workspace.path(),
+        )))
+        .build();
+
+    let harness_id = "harness_00000000000000000000000000000091".parse().unwrap();
+    let agent_id = "agent_00000000000000000000000000000091".parse().unwrap();
+    let session_id = "session_00000000000000000000000000000091".parse().unwrap();
 
     let runtime = InProcessRuntimeBuilder::new()
         .platform_definition(platform)
-        .llm_sim(LlmSimConfig::fixed("Context example"))
+        .llm_sim(LlmSimConfig::fixed("ack"))
         .default_model(ResolvedModel {
             model: "llmsim-model".into(),
             provider_type: DriverId::LlmSim,
@@ -35,14 +65,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         })
         .harness(Harness {
             id: harness_id,
-            name: "math".into(),
-            display_name: Some("Math".into()),
-            description: Some("Minimal harness for context inspection".into()),
-            system_prompt: Some("You are a math harness.".into()),
+            name: "coding".into(),
+            display_name: Some("Coding".into()),
+            description: Some("Harness that respects AGENTS.md".into()),
+            system_prompt: Some("You are a coding assistant.".into()),
             parent_harness_id: None,
             default_model_id: None,
             tags: vec![],
-            capabilities: vec![AgentCapabilityConfig::new("test_math")],
+            capabilities: vec![AgentCapabilityConfig::new("agent_instructions")],
             initial_files: vec![],
             network_access: None,
             parallel_tool_calls: None,
@@ -58,8 +88,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .agent(Agent {
             public_id: agent_id,
             internal_id: Uuid::nil(),
-            name: "math-agent".into(),
-            display_name: Some("Math Agent".into()),
+            name: "coding-agent".into(),
+            display_name: Some("Coding Agent".into()),
             description: None,
             system_prompt: "Use tools when needed.".into(),
             default_model_id: None,
@@ -97,9 +127,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             resolved_owner_user_id: None,
             owner: None,
             effective_owner: None,
-            title: Some("Context Session".into()),
+            title: Some("Coding Session".into()),
             goal: None,
-            locale: Some("en-US".into()),
+            locale: None,
             preview: None,
             output_preview: None,
             tags: vec![],
@@ -131,25 +161,32 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build()
         .await?;
 
-    let initial = runtime.load_context(session_id).await?;
-    println!("before first turn:");
-    println!("  model: {}", initial.runtime_agent.model);
-    println!("  messages: {}", initial.messages.len());
-    println!("  tools:");
-    for tool in &initial.runtime_agent.tools {
-        println!("    - {}", tool.name());
-    }
+    // 5. Inspect the assembled context. The AgentInstructionsCapability
+    //    reads AGENTS.md from RealDiskFileStore and folds it into the
+    //    system prompt.
+    let ctx = runtime.load_context(session_id).await?;
+    println!("\n--- system prompt (initial) ---");
+    println!("{}", ctx.runtime_agent.system_prompt);
+    assert!(
+        ctx.runtime_agent.system_prompt.contains("snake_case"),
+        "AGENTS.md content should be in the system prompt"
+    );
 
-    runtime.run_text_turn(session_id, "What is 9 * 9?").await?;
+    // 6. Mutate the file on disk and reload — the change appears on the
+    //    next turn without rebuilding anything.
+    std::fs::write(
+        workspace.path().join("AGENTS.md"),
+        "## Project rules\nPrefer camelCase identifiers.",
+    )?;
 
-    let after_turn = runtime.load_context(session_id).await?;
-    println!("after first turn:");
-    println!("  model: {}", after_turn.runtime_agent.model);
-    println!("  messages: {}", after_turn.messages.len());
-    println!("  tools:");
-    for tool in &after_turn.runtime_agent.tools {
-        println!("  - {}", tool.name());
-    }
+    let ctx = runtime.load_context(session_id).await?;
+    println!("\n--- system prompt (after editing AGENTS.md on disk) ---");
+    println!("{}", ctx.runtime_agent.system_prompt);
+    assert!(
+        ctx.runtime_agent.system_prompt.contains("camelCase"),
+        "edited AGENTS.md should appear on the next turn"
+    );
 
+    println!("\nok: AGENTS.md flows from real disk through AgentInstructionsCapability");
     Ok(())
 }

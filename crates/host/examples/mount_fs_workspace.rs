@@ -1,6 +1,3 @@
-//! 0.17 advanced-host compatibility example. New hosts import filesystem
-//! implementations from `everruns-host`; see <https://docs.everruns.com/framework/runtime-compatibility/>.
-
 // Mount-based workspace filesystem (EVE-660).
 //
 // Demonstrates `MountFs`: the agent sees ONE namespace where `/workspace` is a
@@ -10,12 +7,12 @@
 // at once while preserving a stable agent-facing display identity.
 //
 // Run it:
-//   cargo run -p everruns-runtime --example mount_fs_workspace
+//   cargo run -p everruns-host --example mount_fs_workspace
 //
 // See `knowledge/runtime-resources/file-store.md` for the contract.
 
 use everruns_core::{MountFs, SessionFileSystem, SessionId, WorkspaceRootSet};
-use everruns_runtime::{InMemorySessionFileStore, RealDiskFileStore, multi_root_file_system};
+use everruns_host::{InMemorySessionFileStore, RealDiskFileStore, multi_root_file_system};
 use std::sync::Arc;
 
 #[tokio::main]

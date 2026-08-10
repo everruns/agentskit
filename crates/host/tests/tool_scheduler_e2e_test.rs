@@ -21,7 +21,7 @@ use everruns_core::{
     Agent, CapabilityRegistry, DriverId, Harness, PlatformDefinition, ResolvedModel, Session,
     ToolCall,
 };
-use everruns_runtime::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
+use everruns_host::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -191,7 +191,7 @@ fn call(id: &str, name: &str) -> ToolCall {
 async fn runtime_emitting_batch(
     seed: u128,
     batch: Vec<ToolCall>,
-) -> (everruns_runtime::InProcessRuntime, Arc<Mutex<SchedLog>>) {
+) -> (everruns_host::InProcessRuntime, Arc<Mutex<SchedLog>>) {
     let log = Arc::new(Mutex::new(SchedLog::default()));
     let harness_id = everruns_core::HarnessId::from_seed(seed);
     let agent_id = everruns_core::AgentId::from_seed(seed);

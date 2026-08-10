@@ -27,7 +27,7 @@ use everruns_core::{
     AgentId, CapabilityRegistry, DriverId, HarnessId, MessageRole, PlatformDefinition,
     ResolvedModel,
 };
-use everruns_runtime::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
+use everruns_host::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
 
 const CHILD_TASK_ID: &str = "task_wakedemo_child";
 
@@ -294,7 +294,7 @@ async fn build_runtime(
     policy: TaskWakePolicy,
     script: Vec<SimTurn>,
     registry: Arc<TestTaskRegistry>,
-) -> (everruns_runtime::InProcessRuntime, SessionId) {
+) -> (everruns_host::InProcessRuntime, SessionId) {
     let harness_id = HarnessId::new();
     let agent_id = AgentId::new();
     let session_id = SessionId::new();

@@ -4,7 +4,7 @@ use everruns_core::events::EventData;
 use everruns_core::llm_retry::LlmRetryConfig;
 use everruns_core::llmsim_driver::{LlmSimConfig, SimError, SimToolCall, SimTurn};
 use everruns_core::{CapabilityRegistry, PlatformDefinition};
-use everruns_runtime::{InProcessRuntimeBuilder, RuntimeBackends};
+use everruns_host::{HostBackends, InProcessRuntimeBuilder};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -23,7 +23,7 @@ async fn runtime(
     turns: Vec<SimTurn>,
     retry: LlmRetryConfig,
     capture: Arc<Mutex<Vec<Vec<LlmMessage>>>>,
-) -> everruns_runtime::InProcessRuntime {
+) -> everruns_host::InProcessRuntime {
     let mut capabilities = CapabilityRegistry::new();
     capabilities.register(TestMathCapability);
     let platform = PlatformDefinition::new(capabilities, DriverRegistry::new());
@@ -267,7 +267,7 @@ async fn retry_policy_beats_no_retry_baseline_and_obeys_backoff_and_time_budget(
 
 #[tokio::test(start_paused = true)]
 async fn interrupted_turn_history_survives_runtime_reconstruction() {
-    let backends = RuntimeBackends::in_memory();
+    let backends = HostBackends::in_memory();
     let stable_session_id = everruns_core::SessionId::from_seed(9191);
     let first_capture = Arc::new(Mutex::new(Vec::new()));
     let first = InProcessRuntimeBuilder::new()

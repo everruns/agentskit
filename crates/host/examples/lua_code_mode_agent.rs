@@ -1,6 +1,4 @@
 //! Lua code-mode agent: non-essential tool calls routed through the Lua sandbox.
-//! This is 0.17 advanced-host compatibility coverage. New hosts use
-//! `everruns-host`; see <https://docs.everruns.com/framework/runtime-compatibility/>.
 //!
 //! This example builds an agent whose action tools (`add`, `subtract`,
 //! `multiply`, `divide` from `test_math`) are **hidden** from the model's direct
@@ -16,7 +14,7 @@
 //! Run it:
 //!
 //! ```text
-//! cargo run -p everruns-runtime --example lua_code_mode_agent --features lua
+//! cargo run -p everruns-host --example lua_code_mode_agent --features lua
 //! ```
 //!
 //! Without the `lua` feature the engine is not compiled in and the script would
@@ -26,7 +24,7 @@
 fn main() {
     eprintln!(
         "This example requires the `lua` feature:\n  \
-         cargo run -p everruns-runtime --example lua_code_mode_agent --features lua"
+         cargo run -p everruns-host --example lua_code_mode_agent --features lua"
     );
 }
 
@@ -40,7 +38,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         AgentId, CapabilityRegistry, DriverId, HarnessId, PlatformDefinition, ResolvedModel,
         SessionId,
     };
-    use everruns_runtime::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
+    use everruns_host::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
 
     // The math tools the agent will orchestrate through Lua. `tools.multiply` /
     // `tools.add` etc. become available inside the script.

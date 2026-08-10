@@ -1,49 +1,46 @@
-//! 0.17 compatibility example. New applications use the `everruns` Framework
-//! workspace APIs; see <https://docs.everruns.com/framework/runtime-compatibility/>.
-
-// Demonstrates that `AgentInstructionsCapability` reads `AGENTS.md` from
-// whichever `SessionFileSystem` the embedder plugs in — here, a
-// `RealDiskFileStore` rooted at a temp directory.
+// Demonstrates that the built-in `file_system` capability's tools
+// (`write_file`, `read_file`, `list_directory`) operate against whichever
+// `SessionFileSystem` the embedder plugs in — here, a `RealDiskFileStore`
+// rooted at a temp directory. The agent's tool calls land on real disk.
 //
 // What this proves:
-//   1. Drop AGENTS.md on disk → it appears in the system prompt on the next
-//      turn (no rebuild required).
-//   2. Edit AGENTS.md on disk → the change appears on the next turn (the
-//      capability re-reads every `load_context`).
+//   1. A `write_file` tool call routed through `FileSystemCapability` ends
+//      up as actual bytes on the host filesystem (verified with std::fs).
+//   2. A `read_file` tool call routed through the same capability reads
+//      those bytes back.
+//   3. No bespoke per-embedder filesystem code: the in-tree capability is
+//      the only thing wired up.
 //
 // Run with:
-//   cargo run -p everruns-runtime --example real_disk_agent_instructions
+//   cargo run -p everruns-host --example real_disk_file_system_tools
 
 use std::sync::Arc;
 
 use chrono::Utc;
-use everruns_core::capabilities::AgentInstructionsCapability;
+use everruns_core::capabilities::FileSystemCapability;
 use everruns_core::driver_registry::DriverRegistry;
 use everruns_core::llmsim_driver::LlmSimConfig;
 use everruns_core::{
     Agent, AgentCapabilityConfig, AgentStatus, CapabilityRegistry, DriverId, Harness,
-    HarnessStatus, PlatformDefinition, ResolvedModel, Session, SessionStatus,
+    HarnessStatus, PlatformDefinition, ResolvedModel, Session, SessionStatus, ToolCall,
 };
-use everruns_runtime::{InProcessRuntimeBuilder, RealDiskSessionFileSystemFactory};
+use everruns_host::{InProcessRuntimeBuilder, RealDiskSessionFileSystemFactory};
 use tempfile::TempDir;
 use uuid::Uuid;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // 1. Stand up a real workspace directory on disk.
+    // 1. Real workspace directory on disk.
     let workspace = TempDir::new()?;
     println!("workspace root: {}", workspace.path().display());
 
-    // 2. Drop an initial AGENTS.md straight onto disk. No FileStore call.
-    std::fs::write(
-        workspace.path().join("AGENTS.md"),
-        "## Project rules\nPrefer snake_case identifiers.",
-    )?;
+    // 2. Pre-seed a source file directly on disk so the agent can read it.
+    std::fs::write(workspace.path().join("input.txt"), "hello from real disk")?;
 
-    // 3. Register AgentInstructionsCapability and configure the platform
-    //    filesystem factory so only the workspace surface is real.
+    // 3. Register only the built-in FileSystemCapability — no custom tools.
+    //    PlatformDefinition selects the real-disk session filesystem.
     let mut capabilities = CapabilityRegistry::new();
-    capabilities.register(AgentInstructionsCapability);
+    capabilities.register(FileSystemCapability);
     let platform = PlatformDefinition::builder()
         .capability_registry(capabilities)
         .driver_registry(DriverRegistry::new())
@@ -52,13 +49,33 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         )))
         .build();
 
-    let harness_id = "harness_00000000000000000000000000000091".parse().unwrap();
-    let agent_id = "agent_00000000000000000000000000000091".parse().unwrap();
-    let session_id = "session_00000000000000000000000000000091".parse().unwrap();
+    // 4. Drive the agent with a fixed tool-call script via llmsim: read the
+    //    seeded file, then write a new file. The runtime forwards every
+    //    tool call through `ToolContext.file_store` to the real-disk store.
+    let llmsim = LlmSimConfig::fixed("done").with_tool_call_sequence(vec![
+        vec![ToolCall {
+            id: "call_read_1".into(),
+            name: "read_file".into(),
+            arguments: serde_json::json!({ "path": "/workspace/input.txt" }),
+        }],
+        vec![ToolCall {
+            id: "call_write_1".into(),
+            name: "write_file".into(),
+            arguments: serde_json::json!({
+                "path": "/workspace/output.txt",
+                "content": "hello back",
+            }),
+        }],
+        vec![],
+    ]);
+
+    let harness_id = "harness_00000000000000000000000000000092".parse().unwrap();
+    let agent_id = "agent_00000000000000000000000000000092".parse().unwrap();
+    let session_id = "session_00000000000000000000000000000092".parse().unwrap();
 
     let runtime = InProcessRuntimeBuilder::new()
         .platform_definition(platform)
-        .llm_sim(LlmSimConfig::fixed("ack"))
+        .llm_sim(llmsim)
         .default_model(ResolvedModel {
             model: "llmsim-model".into(),
             provider_type: DriverId::LlmSim,
@@ -68,14 +85,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         })
         .harness(Harness {
             id: harness_id,
-            name: "coding".into(),
-            display_name: Some("Coding".into()),
-            description: Some("Harness that respects AGENTS.md".into()),
-            system_prompt: Some("You are a coding assistant.".into()),
+            name: "files".into(),
+            display_name: Some("Files".into()),
+            description: Some("Harness exposing file_system tools".into()),
+            system_prompt: Some("Use the file_system tools.".into()),
             parent_harness_id: None,
             default_model_id: None,
             tags: vec![],
-            capabilities: vec![AgentCapabilityConfig::new("agent_instructions")],
+            capabilities: vec![AgentCapabilityConfig::new("session_file_system")],
             initial_files: vec![],
             network_access: None,
             parallel_tool_calls: None,
@@ -91,8 +108,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .agent(Agent {
             public_id: agent_id,
             internal_id: Uuid::nil(),
-            name: "coding-agent".into(),
-            display_name: Some("Coding Agent".into()),
+            name: "files-agent".into(),
+            display_name: Some("Files Agent".into()),
             description: None,
             system_prompt: "Use tools when needed.".into(),
             default_model_id: None,
@@ -130,7 +147,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             resolved_owner_user_id: None,
             owner: None,
             effective_owner: None,
-            title: Some("Coding Session".into()),
+            title: Some("Files Session".into()),
             goal: None,
             locale: None,
             preview: None,
@@ -164,32 +181,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .build()
         .await?;
 
-    // 5. Inspect the assembled context. The AgentInstructionsCapability
-    //    reads AGENTS.md from RealDiskFileStore and folds it into the
-    //    system prompt.
-    let ctx = runtime.load_context(session_id).await?;
-    println!("\n--- system prompt (initial) ---");
-    println!("{}", ctx.runtime_agent.system_prompt);
-    assert!(
-        ctx.runtime_agent.system_prompt.contains("snake_case"),
-        "AGENTS.md content should be in the system prompt"
+    let result = runtime
+        .run_text_turn(session_id, "Read input.txt then write output.txt.")
+        .await?;
+    println!(
+        "turn done: success={} iterations={} response={:?}",
+        result.success, result.iterations, result.response
     );
 
-    // 6. Mutate the file on disk and reload — the change appears on the
-    //    next turn without rebuilding anything.
-    std::fs::write(
-        workspace.path().join("AGENTS.md"),
-        "## Project rules\nPrefer camelCase identifiers.",
-    )?;
+    // 6. Verify the write actually hit real disk. No FileStore call here —
+    //    we go straight to std::fs to prove the bytes are on the host.
+    let on_disk = std::fs::read_to_string(workspace.path().join("output.txt"))?;
+    println!("output.txt on real disk: {on_disk:?}");
+    assert_eq!(on_disk, "hello back");
 
-    let ctx = runtime.load_context(session_id).await?;
-    println!("\n--- system prompt (after editing AGENTS.md on disk) ---");
-    println!("{}", ctx.runtime_agent.system_prompt);
-    assert!(
-        ctx.runtime_agent.system_prompt.contains("camelCase"),
-        "edited AGENTS.md should appear on the next turn"
-    );
-
-    println!("\nok: AGENTS.md flows from real disk through AgentInstructionsCapability");
+    println!("\nok: file_system capability tool calls landed on real disk");
     Ok(())
 }

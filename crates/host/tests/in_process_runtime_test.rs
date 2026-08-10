@@ -12,8 +12,8 @@ use everruns_core::{
     PlatformDefinition, ResolvedModel, Session, SessionFileSystem, SessionFileSystemFactory,
     SessionFileSystemFactoryContext, ToolCall, WorkspacePolicy,
 };
-use everruns_runtime::{
-    AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, RealDiskFileStore, RuntimeBackends,
+use everruns_host::{
+    AgentBuilder, HarnessBuilder, HostBackends, InProcessRuntimeBuilder, RealDiskFileStore,
     SessionBuilder, TurnStopReason,
 };
 use std::path::PathBuf;
@@ -329,7 +329,7 @@ async fn query_history_reads_seeded_resumed_session_messages() {
     let mut capabilities = CapabilityRegistry::new();
     capabilities.register(InfinityContextCapability);
     let platform = PlatformDefinition::new(capabilities, DriverRegistry::new());
-    let backends = RuntimeBackends::in_memory();
+    let backends = HostBackends::in_memory();
     backends
         .event_log
         .append(EventRequest::new(
@@ -592,7 +592,7 @@ async fn runtime_accepts_explicit_backend_bundle() {
 
     let runtime = InProcessRuntimeBuilder::new()
         .platform_definition(minimal_platform())
-        .backends(RuntimeBackends::in_memory())
+        .backends(HostBackends::in_memory())
         .llm_sim(LlmSimConfig::fixed("Custom backend bundle works"))
         .default_model(ResolvedModel {
             model: "llmsim-model".into(),
@@ -970,7 +970,7 @@ async fn execute_btw_command_returns_ephemeral_answer() {
 // Connection resolver injection
 //
 // Proves embedders can supply their own `UserConnectionResolver` through
-// `RuntimeBackends` and have it reach connection-aware tools via
+// `HostBackends` and have it reach connection-aware tools via
 // `ToolContext.connection_resolver` (the seam used by integrations such as
 // Daytona). See knowledge/foundations/runtime.md and crates/server/specs/user-connections.md.
 // ---------------------------------------------------------------------------
@@ -1088,13 +1088,13 @@ fn connection_platform() -> PlatformDefinition {
 
 #[tokio::test]
 async fn runtime_exposes_injected_connection_resolver_to_host_adapter() {
-    use everruns_runtime::RuntimeHostAdapter;
+    use everruns_host::RuntimeHostAdapter;
 
     let resolver = Arc::new(StaticTokenResolver {
         provider: "daytona".to_string(),
         token: "tok-host-adapter".to_string(),
     });
-    let backends = RuntimeBackends::in_memory().with_connection_resolver(resolver);
+    let backends = HostBackends::in_memory().with_connection_resolver(resolver);
 
     let runtime = InProcessRuntimeBuilder::new()
         .platform_definition(connection_platform())
@@ -1125,7 +1125,7 @@ async fn runtime_exposes_injected_connection_resolver_to_host_adapter() {
 
 #[tokio::test]
 async fn runtime_without_resolver_leaves_connection_resolver_unset() {
-    use everruns_runtime::RuntimeHostAdapter;
+    use everruns_host::RuntimeHostAdapter;
 
     let runtime = InProcessRuntimeBuilder::new()
         .platform_definition(connection_platform())
@@ -1152,7 +1152,7 @@ async fn injected_resolver_reaches_tool_context_during_a_turn() {
         provider: "daytona".to_string(),
         token: "tok-tool-context".to_string(),
     });
-    let backends = RuntimeBackends::in_memory().with_connection_resolver(resolver);
+    let backends = HostBackends::in_memory().with_connection_resolver(resolver);
 
     let runtime = InProcessRuntimeBuilder::new()
         .platform_definition(connection_platform())
@@ -1222,7 +1222,7 @@ const MICROSOFT_DOCS_PLUGIN_DIR: &str = concat!(
 /// Build a minimal runtime with the microsoft-docs plugin loaded and a single
 /// session whose agent enables `plugin:microsoft-docs`.
 async fn runtime_with_microsoft_docs_plugin()
--> (everruns_runtime::InProcessRuntime, everruns_core::SessionId) {
+-> (everruns_host::InProcessRuntime, everruns_core::SessionId) {
     use std::path::Path;
 
     let plugin_dir = Path::new(MICROSOFT_DOCS_PLUGIN_DIR);

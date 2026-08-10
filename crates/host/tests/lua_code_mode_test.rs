@@ -7,7 +7,7 @@
 //! deterministic and runs without credentials.
 //!
 //! Requires the `lua` feature (compiles the mlua engine):
-//!   cargo test -p everruns-runtime --features lua --test lua_code_mode_test
+//!   cargo test -p everruns-host --features lua --test lua_code_mode_test
 
 #![cfg(feature = "lua")]
 
@@ -17,7 +17,7 @@ use everruns_core::llmsim_driver::{LlmSimConfig, SimToolCall, SimTurn};
 use everruns_core::{
     AgentId, CapabilityRegistry, DriverId, HarnessId, PlatformDefinition, ResolvedModel, SessionId,
 };
-use everruns_runtime::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
+use everruns_host::{AgentBuilder, HarnessBuilder, InProcessRuntimeBuilder, SessionBuilder};
 
 const ORCHESTRATION_SCRIPT: &str = r#"
     local product = tools.multiply({ a = 6, b = 7 })       -- 42

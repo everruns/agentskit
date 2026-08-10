@@ -26,7 +26,7 @@ use everruns_core::{
     Agent, AgentCapabilityConfig, EventData, Harness, HarnessStatus, MountFs, Session,
     SessionStatus, ToolCall, WorkspaceRootSet,
 };
-use everruns_runtime::{
+use everruns_host::{
     InMemorySessionFileStore, RealDiskFileStore, RuntimeHostAdapter, RuntimeHostTurnContext,
     execute_act_activity, multi_root_file_system,
 };

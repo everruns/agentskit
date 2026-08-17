@@ -12,6 +12,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
+use everruns::local::{LocalBackends, LocalProfile, SqliteDb};
 use everruns_core::events::Event;
 use everruns_core::session_files::SessionFileSystem;
 use everruns_core::session_task::{
@@ -25,7 +26,6 @@ use everruns_host::{
     SessionFileSystemFactoryContext,
 };
 use everruns_llmsim::{LlmSimConfig, LlmSimRuntimeExt};
-use everruns_local::{LocalBackends, LocalProfile, SqliteDb};
 use everruns_provider::driver_registry::DriverRegistry;
 use everruns_provider::model_spec::ModelSpec;
 use everruns_provider::provider::DriverId;

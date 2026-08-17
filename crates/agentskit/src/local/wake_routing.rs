@@ -29,7 +29,7 @@ use everruns_provider::error::Result;
 use everruns_provider::typed_id::{AgentId, HarnessId, SessionId};
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
-use crate::platform_store::LocalSessionRunner;
+use super::platform_store::LocalSessionRunner;
 
 /// Registry of sessions with a live host loop.
 ///

@@ -7,7 +7,7 @@ use tokio::sync::watch;
 use tokio::task::JoinHandle;
 use tokio::time::MissedTickBehavior;
 
-use crate::{LocalError, LocalResult, LocalScheduleStore, LocalSessionRunner};
+use super::{LocalError, LocalResult, LocalScheduleStore, LocalSessionRunner};
 
 /// Runtime settings for [`LocalScheduleRunner`].
 #[derive(Clone, Debug)]
@@ -41,6 +41,7 @@ pub struct LocalScheduleRunner {
 }
 
 impl LocalScheduleRunner {
+    /// Create a runner using the default polling, claim, and batch limits.
     pub fn new(store: LocalScheduleStore, session_runner: Arc<dyn LocalSessionRunner>) -> Self {
         Self {
             store,
@@ -49,6 +50,7 @@ impl LocalScheduleRunner {
         }
     }
 
+    /// Replace the polling, claim, and batch configuration.
     pub fn with_config(mut self, config: LocalScheduleRunnerConfig) -> Self {
         self.config = config;
         self
@@ -135,7 +137,7 @@ impl LocalScheduleRunner {
         Ok(())
     }
 
-    async fn process_claim(&self, claim: crate::schedule_store::ClaimedSchedule, runner_id: &str) {
+    async fn process_claim(&self, claim: super::schedule_store::ClaimedSchedule, runner_id: &str) {
         let schedule = &claim.schedule;
         tracing::debug!(
             runner_id,
@@ -187,7 +189,7 @@ impl LocalScheduleRunner {
 
     async fn deliver_with_heartbeat(
         &self,
-        claim: &crate::schedule_store::ClaimedSchedule,
+        claim: &super::schedule_store::ClaimedSchedule,
         runner_id: &str,
     ) -> everruns_provider::error::Result<()> {
         let schedule = &claim.schedule;

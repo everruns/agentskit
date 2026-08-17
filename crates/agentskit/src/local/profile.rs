@@ -54,21 +54,25 @@ impl LocalProfile {
         self.data_dir.join("local.db")
     }
 
+    /// Override the directory exposed as the local workspace root.
     pub fn with_workspace_root(mut self, root: impl Into<PathBuf>) -> Self {
         self.workspace_root = root.into();
         self
     }
 
+    /// Override the base URL used in locally projected platform records.
     pub fn with_base_url(mut self, base_url: impl Into<String>) -> Self {
         self.base_url = base_url.into();
         self
     }
 
+    /// Select the public organization identifier for local records.
     pub fn with_org_public_id(mut self, org_public_id: impl Into<String>) -> Self {
         self.org_public_id = org_public_id.into();
         self
     }
 
+    /// Select the principal that owns locally created sessions.
     pub fn with_owner_principal_id(mut self, owner_principal_id: PrincipalId) -> Self {
         self.owner_principal_id = owner_principal_id;
         self
@@ -83,6 +87,7 @@ impl LocalProfile {
         Ok(())
     }
 
+    /// Root directory containing local databases and workspace state.
     pub fn data_dir(&self) -> &Path {
         &self.data_dir
     }

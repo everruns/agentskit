@@ -1,6 +1,39 @@
 //! Local Framework configuration.
 
+//! Local, SQLite-backed runtime support for embedded Everruns applications.
+//!
+//! Enable the `local` feature to get crash-durable canonical events, session
+//! identity, task and schedule state, plus reopenable Git workspace heads.
+
+mod backends;
+mod db;
+mod error;
+mod git_workspace;
+mod platform_store;
+mod profile;
+mod runtime_builder;
+mod schedule_runner;
+mod schedule_store;
+mod session_store;
+mod task_registry;
+mod wake_routing;
+
 use std::path::{Path, PathBuf};
+
+pub use backends::LocalBackends;
+pub use db::SqliteDb;
+pub use error::{LocalError, LocalResult};
+pub use git_workspace::LocalGitWorkspaceProvider;
+pub use platform_store::{LocalPlatformStore, LocalSessionRunner};
+pub use profile::LocalProfile;
+pub use runtime_builder::{LocalRuntimeBuilder, local_capability_registry};
+pub use schedule_runner::{
+    LocalScheduleRunner, LocalScheduleRunnerConfig, LocalScheduleRunnerHandle,
+};
+pub use schedule_store::LocalScheduleStore;
+pub use session_store::LocalSessionStore;
+pub use task_registry::LocalSessionTaskRegistry;
+pub use wake_routing::{HostRoutedRunner, WakeRoutes};
 
 /// Local application data and workspace locations.
 ///
@@ -43,8 +76,7 @@ impl LocalConfig {
         &self.workspace_root
     }
 
-    pub(crate) fn profile(&self) -> everruns_local::LocalProfile {
-        everruns_local::LocalProfile::new(self.data_dir.clone())
-            .with_workspace_root(self.workspace_root.clone())
+    pub(crate) fn profile(&self) -> LocalProfile {
+        LocalProfile::new(self.data_dir.clone()).with_workspace_root(self.workspace_root.clone())
     }
 }

@@ -19,8 +19,8 @@ use everruns_host::{
 use everruns_provider::error::Result;
 use everruns_provider::model_spec::ModelSpec;
 
-use crate::backends::LocalBackends;
-use crate::profile::LocalProfile;
+use super::backends::LocalBackends;
+use super::profile::LocalProfile;
 
 /// Capability registry for a local profile: the hosted product catalog whose
 /// services `LocalBackends` supplies from SQLite (EVE-885), plus whatever

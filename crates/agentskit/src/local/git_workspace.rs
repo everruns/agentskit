@@ -33,6 +33,7 @@ pub struct LocalGitWorkspaceProvider {
 }
 
 impl LocalGitWorkspaceProvider {
+    /// Open or create provider state under `state_root`.
     pub fn new(state_root: impl Into<PathBuf>) -> Result<Self, WorkspaceError> {
         let state_root = state_root.into();
         if let Ok(metadata) = std::fs::symlink_metadata(&state_root)
@@ -61,6 +62,7 @@ impl LocalGitWorkspaceProvider {
         })
     }
 
+    /// Root containing workspace, head, and worktree lifecycle metadata.
     pub fn state_root(&self) -> &Path {
         &self.state_root
     }

@@ -15,7 +15,7 @@ use std::time::Duration;
 use parking_lot::Mutex;
 use rusqlite::Connection;
 
-use crate::error::{LocalError, LocalResult};
+use super::error::{LocalError, LocalResult};
 
 /// A shared, serialized SQLite connection. Cloning shares the underlying
 /// connection (the `Arc<Mutex<..>>` is shared), so all stores built from the

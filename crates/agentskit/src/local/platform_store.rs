@@ -54,6 +54,8 @@ pub trait LocalSessionRunner: Send + Sync {
         parent_session_id: Option<SessionId>,
     ) -> Result<ExecutionSession>;
 
+    /// Create a session from the portable request when it uses local-supported
+    /// fresh-session semantics.
     async fn create_session_with_options(
         &self,
         request: PlatformCreateSessionRequest,
@@ -117,6 +119,7 @@ pub struct LocalPlatformStore {
 }
 
 impl LocalPlatformStore {
+    /// Bind a platform-store adapter to an embedder's session runner.
     pub fn new(runner: Arc<dyn LocalSessionRunner>, base_url: impl Into<String>) -> Self {
         Self {
             runner,

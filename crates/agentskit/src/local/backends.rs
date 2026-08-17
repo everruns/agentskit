@@ -15,14 +15,14 @@ use everruns_platform::{PlatformHostBackendsExt, PlatformStore, PlatformStoreFac
 use everruns_provider::error::Result;
 use everruns_provider::typed_id::{PrincipalId, SessionId};
 
-use crate::db::SqliteDb;
-use crate::platform_store::{LocalPlatformStore, LocalSessionRunner};
-use crate::profile::LocalProfile;
-use crate::schedule_runner::{
+use super::db::SqliteDb;
+use super::platform_store::{LocalPlatformStore, LocalSessionRunner};
+use super::profile::LocalProfile;
+use super::schedule_runner::{
     LocalScheduleRunner, LocalScheduleRunnerConfig, LocalScheduleRunnerHandle,
 };
-use crate::schedule_store::LocalScheduleStore;
-use crate::task_registry::LocalSessionTaskRegistry;
+use super::schedule_store::LocalScheduleStore;
+use super::task_registry::LocalSessionTaskRegistry;
 
 /// The local stores plus ready-to-use `HostBackends`.
 ///
@@ -154,6 +154,7 @@ impl LocalBackends {
         self.org_id
     }
 
+    /// Principal that owns sessions and records created by these local backends.
     pub fn owner_principal_id(&self) -> PrincipalId {
         self.profile.owner_principal_id
     }

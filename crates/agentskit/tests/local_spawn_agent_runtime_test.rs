@@ -4,10 +4,10 @@
 //
 // This is the "Runtime proof" the EVE-677 spec asked for — spawning a subagent
 // AND a handoff via `InProcessRuntimeBuilder`, asserting the returned task and
-// the child result. It lives in `everruns-local`, not `everruns-host`,
+// the child result. It lives in the Framework's `local` module, not `everruns-host`,
 // because the embeddable `PlatformStore` the delegation tools require lives here
 // (`everruns-host` deliberately has none — see `LocalPlatformStore`). Adding
-// `everruns-local` as a dev-dependency of `everruns-host` would form a
+// `everruns` as a dev-dependency of `everruns-host` would form a
 // publish-hostile crate cycle, so the proof sits on this side of the seam, the
 // same reason the live sibling test lives in `everruns-llm-tests`.
 //
@@ -31,6 +31,7 @@ use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
 use async_trait::async_trait;
+use everruns::local::{LocalPlatformStore, LocalSessionRunner, LocalSessionTaskRegistry, SqliteDb};
 use everruns_core::session::ExecutionSession;
 use everruns_core::session_task::{
     SessionTaskRegistry, SessionTaskState, TASK_KIND_AGENT_HANDOFF, TASK_KIND_SUBAGENT,
@@ -42,7 +43,6 @@ use everruns_host::{
 };
 use everruns_llmsim::LlmSimRuntimeExt;
 use everruns_llmsim::{LlmSimConfig, ResponseConfig, ToolCallConfig, ToolCallPattern};
-use everruns_local::{LocalPlatformStore, LocalSessionRunner, LocalSessionTaskRegistry, SqliteDb};
 use everruns_platform::capabilities::{AgentHandoffCapability, SubagentCapability};
 use everruns_platform::{PlatformHostBackendsExt, PlatformMessage, PlatformStore};
 use everruns_provider::driver_registry::DriverRegistry;

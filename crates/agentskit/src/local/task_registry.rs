@@ -24,8 +24,8 @@ use everruns_provider::error::{AgentLoopError, Result};
 use everruns_provider::typed_id::SessionId;
 use rusqlite::OptionalExtension;
 
-use crate::db::SqliteDb;
-use crate::error::LocalError;
+use super::db::SqliteDb;
+use super::error::LocalError;
 
 /// SQLite-backed task registry for local embedded hosts.
 #[derive(Clone)]

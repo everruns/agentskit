@@ -16,7 +16,7 @@ use everruns_provider::error::{AgentLoopError, Result};
 use everruns_provider::typed_id::{HarnessId, SessionId};
 use rusqlite::{OptionalExtension, params};
 
-use crate::SqliteDb;
+use super::SqliteDb;
 
 /// Durable session identity catalog for local Framework hosts.
 ///

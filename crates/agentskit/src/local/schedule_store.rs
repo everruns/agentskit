@@ -40,8 +40,8 @@ fn schedule_limits() -> (i64, i64) {
     (min_interval, max_per_org)
 }
 
-use crate::db::SqliteDb;
-use crate::error::LocalError;
+use super::db::SqliteDb;
+use super::error::LocalError;
 
 /// SQLite-backed schedule store for local embedded hosts.
 #[derive(Clone)]

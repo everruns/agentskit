@@ -1,0 +1,11 @@
+[workspace]
+resolver = "2"
+members = [
+    "app",
+    "builtin-pack",
+    "capability-pack",
+    "event-log",
+    "execution-contracts",
+    "provider-pack",
+    "workspace-provider",
+]

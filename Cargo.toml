@@ -2,7 +2,7 @@
 name = "agentskit"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 description = "Small, provider-neutral building blocks for bounded agent execution."
 license = "MIT"
 repository = "https://github.com/everruns/agentskit"

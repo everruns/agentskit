@@ -1,0 +1,12 @@
+[package]
+name = "agentskit"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Small, provider-neutral building blocks for bounded agent execution."
+license = "MIT"
+repository = "https://github.com/everruns/agentskit"
+readme = "README.md"
+keywords = ["agent", "ai", "execution"]
+categories = ["development-tools"]
+include = ["Cargo.toml", "Cargo.lock", "src/**", "README.md", "LICENSE"]

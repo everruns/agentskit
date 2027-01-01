@@ -1,19 +1,6316 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "ActCompletedData": {
+      "description": "Data for act.completed event",
+      "properties": {
+        "completed": {
+          "description": "Whether all tool calls completed",
+          "type": "boolean"
+        },
+        "duration_ms": {
+          "description": "Duration of the act phase in milliseconds",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "error_count": {
+          "description": "Number of failed tool calls. Each failure went back to the model as a\ntool result, so these are issues (severity `issue`), not turn errors;\nthe field keeps its historical name.",
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "headline": {
+          "description": "Human-readable headline for the completed batch",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "success_count": {
+          "description": "Number of successful tool calls",
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "completed",
+        "success_count",
+        "error_count"
+      ],
+      "type": "object"
+    },
+    "ActStartedData": {
+      "description": "Data for act.started event",
+      "properties": {
+        "headline": {
+          "description": "Human-readable headline for the batch",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool_calls": {
+          "description": "Tool calls to be executed",
+          "items": {
+            "$ref": "#/$defs/ToolCallSummary"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tool_calls"
+      ],
+      "type": "object"
+    },
+    "AgentProblemReportedData": {
+      "description": "An agent reported a problem with its task or environment.",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ProblemKind",
+          "description": "What kind of problem it is."
+        },
+        "summary": {
+          "description": "The agent's description: what failed and what it needs. Written by\nthe agent, so it may quote untrusted input.",
+          "example": "GitHub token returns 401 on every repository read",
+          "type": "string"
+        },
+        "tool": {
+          "description": "The tool the problem concerns, when there is one.",
+          "example": "github_get_file",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "summary"
+      ],
+      "type": "object"
+    },
+    "AnnotationSource": {
+      "description": "The source a [`TextAnnotation`] points to.",
+      "properties": {
+        "location": {
+          "description": "Provenance within the document (line / char / page / block ranges),\nreusing the retrieval `location` JSONB shape."
+        },
+        "snippet": {
+          "description": "Trimmed passage that backs the claim. Display-only; never relied on for\nprompt reconstruction.",
+          "example": "The control plane owns durable state.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "Human-readable source title, when known.",
+          "example": "Architecture Overview",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uri": {
+          "description": "Stable, linkable locator (e.g. `github://owner/repo@main/docs/x.md` or an\n`https://` URL).",
+          "example": "github://owner/repo@main/docs/x.md",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uri"
+      ],
+      "type": "object"
+    },
+    "BackgroundProgress": {
+      "description": "Structured progress reported by background tools.",
+      "properties": {
+        "current": {
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "steps": {
+          "description": "Ordered checklist, for work that plans its steps up front (a thread's\nassignment). Empty for plain counters.",
+          "items": {
+            "$ref": "#/$defs/ProgressStep"
+          },
+          "type": "array"
+        },
+        "total": {
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "BudgetEventData": {
+      "description": "Data for budget lifecycle events (warning, paused, exhausted, resumed).",
+      "properties": {
+        "balance": {
+          "description": "Current remaining balance.",
+          "format": "double",
+          "type": "number"
+        },
+        "budget_id": {
+          "description": "Budget that triggered this event.",
+          "type": "string"
+        },
+        "currency": {
+          "description": "Budget currency (e.g. \"usd\", \"tokens\").",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Budget limit.",
+          "format": "double",
+          "type": "number"
+        },
+        "message": {
+          "description": "Human-readable message.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "soft_limit": {
+          "description": "Soft limit threshold (present for warning/paused events).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "budget_id",
+        "balance",
+        "limit",
+        "currency"
+      ],
+      "type": "object"
+    },
+    "CapabilityUsageData": {
+      "description": "Data for capability.usage events.",
+      "properties": {
+        "records": {
+          "items": {
+            "$ref": "#/$defs/CapabilityUsageRecord"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "records"
+      ],
+      "type": "object"
+    },
+    "CapabilityUsageKind": {
+      "description": "Reporting-only capability usage kinds.",
+      "enum": [
+        "configured",
+        "resolved",
+        "exposed",
+        "invoked",
+        "effect_ran"
+      ],
+      "type": "string"
+    },
+    "CapabilityUsageRecord": {
+      "description": "Single capability usage record. This intentionally carries only stable IDs\nand small snapshots; prompts, messages, tool arguments, and results are not\nallowed in reporting facts.",
+      "properties": {
+        "capability_id": {
+          "description": "Capability id (prefixed or namespaced) attributing this usage.",
+          "type": "string"
+        },
+        "capability_name": {
+          "description": "Capability display name for UI. `None` when the capability is unnamed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duration_ms": {
+          "description": "Total wall-clock duration of the usage in milliseconds (duration-style records). `None` for count-style records.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tool_name": {
+          "description": "Concrete tool name when `usage_kind` is `tool_call`. `None` for non-tool usage kinds.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "usage_count": {
+          "description": "Number of distinct usages recorded in this record (count-style records). `None` for duration-style records.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "usage_kind": {
+          "$ref": "#/$defs/CapabilityUsageKind",
+          "description": "Discriminator for the kind of usage being recorded (e.g. `tool_call`, `subagent_spawn`)."
+        }
+      },
+      "required": [
+        "capability_id",
+        "usage_kind"
+      ],
+      "type": "object"
+    },
+    "CommandOutcome": {
+      "description": "Exit of a shell command. A command with a nonzero exit code can still\nhave a successful tool invocation that faithfully reports its output.",
+      "properties": {
+        "exit_code": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "success": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "exit_code",
+        "success"
+      ],
+      "type": "object"
+    },
+    "CompactionFailStage": {
+      "description": "Which stage of a compaction attempt failed.",
+      "enum": [
+        "native_compaction",
+        "checkpoint_install",
+        "summarization"
+      ],
+      "type": "string"
+    },
+    "CompactionReason": {
+      "description": "Reason why compaction was triggered.",
+      "enum": [
+        "proactive_budget",
+        "request_too_large",
+        "manual"
+      ],
+      "type": "string"
+    },
+    "CompactionSkipReason": {
+      "description": "Why a pressured compaction evaluation did not install compacted context.",
+      "enum": [
+        "strategy_excludes_native",
+        "driver_unsupported",
+        "checkpoint_store_unavailable",
+        "cooldown_active",
+        "native_returned_none",
+        "no_material_reduction",
+        "guard_rejected"
+      ],
+      "type": "string"
+    },
+    "CompactionStepData": {
+      "description": "A single step in a compaction cascade.",
+      "properties": {
+        "duration_ms": {
+          "description": "Duration of this step in milliseconds.",
+          "format": "int64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "messages_after": {
+          "description": "Number of messages after this step.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "strategy": {
+          "description": "Strategy used in this step.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "strategy",
+        "messages_after",
+        "duration_ms"
+      ],
+      "type": "object"
+    },
+    "CompactionTrigger": {
+      "description": "What triggered a compaction lifecycle: the context-window budget or cost pressure.",
+      "enum": [
+        "context_budget",
+        "cost_pressure"
+      ],
+      "type": "string"
+    },
+    "CompletionCheckAction": {
+      "description": "What the runtime did after a completion check.",
+      "enum": [
+        "finished",
+        "continued",
+        "budget_exhausted",
+        "review_failed"
+      ],
+      "type": "string"
+    },
+    "CompletionVerdict": {
+      "description": "What a completion check found: the review's verdict on whether the turn\ndid what was asked.",
+      "enum": [
+        "achieved",
+        "in_progress",
+        "blocked"
+      ],
+      "type": "string"
+    },
+    "ContentPart": {
+      "description": "A part of message content - can be text, image, image_file, tool_call, or tool_result\n\nThis is the canonical content part type used across the system.\nAPI layer enables the \"openapi\" feature to add ToSchema derive.",
+      "oneOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/TextContentPart",
+              "description": "Text content"
+            },
+            {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "text"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "Text content"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ImageContentPart",
+              "description": "Image content (base64 or URL)"
+            },
+            {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "image"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "Image content (base64 or URL)"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ImageFileContentPart",
+              "description": "Image file content (reference to uploaded image by ID)"
+            },
+            {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "image_file"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "Image file content (reference to uploaded image by ID)"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/FileContentPart",
+              "description": "File content (reference to uploaded file, e.g. PDF, by ID)"
+            },
+            {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "file"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "File content (reference to uploaded file, e.g. PDF, by ID)"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ToolCallContentPart",
+              "description": "Tool call content (assistant requesting tool execution)"
+            },
+            {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "tool_call"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "Tool call content (assistant requesting tool execution)"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ToolResultContentPart",
+              "description": "Tool result content (result of tool execution)"
+            },
+            {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "tool_result"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "Tool result content (result of tool execution)"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ReasoningContentPart",
+              "description": "Provider reasoning artifact, ordered against the text and tool calls it\nwas interleaved with."
+            },
+            {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "reasoning"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "Provider reasoning artifact, ordered against the text and tool calls it\nwas interleaved with."
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ProviderOpaqueContent",
+              "description": "Provider-native assistant content retained only for internal replay."
+            },
+            {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "provider_opaque"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type"
+              ],
+              "type": "object"
+            }
+          ],
+          "description": "Provider-native assistant content retained only for internal replay."
+        }
+      ]
+    },
+    "ContextCompactedData": {
+      "description": "Data for context.compacted event (compaction completed).",
+      "properties": {
+        "budget_remaining_tokens": {
+          "description": "Tokens of headroom remaining when the install completed, when measurable.",
+          "example": 8192,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "bytes_after": {
+          "description": "Serialized compact output bytes, when measurable.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "bytes_before": {
+          "description": "Serialized request-context bytes before compaction, when measurable.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cache_creation_tokens": {
+          "description": "Cache-creation tokens written after compaction, when reported.",
+          "example": 1024,
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cache_read_tokens": {
+          "description": "Cached input tokens read after compaction, when reported.",
+          "example": 90210,
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "checkpoint_bytes": {
+          "description": "Serialized provider checkpoint size in bytes, when measured.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "checkpoint_id": {
+          "description": "Durable checkpoint installed by this compaction, when applicable.",
+          "example": "01934c2f-9f2e-7c1b-8d3e-4f5a6b7c8d9e",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "driver": {
+          "description": "Local driver identifier, when known.",
+          "example": "openai-chat",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duration_ms": {
+          "description": "Total duration of all compaction steps in milliseconds.",
+          "format": "int64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "history_evidence_allowed": {
+          "description": "Runtime permission to inspect raw journal evidence. This is independent\nof monitoring consent; absent on older events means disallowed.",
+          "type": "boolean"
+        },
+        "messages_after": {
+          "description": "Number of messages after compaction.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "messages_before": {
+          "description": "Number of messages before compaction.",
+          "example": 120,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "model": {
+          "description": "Model that performed the compaction.",
+          "example": "gpt-5-mini",
+          "type": "string"
+        },
+        "provider": {
+          "description": "Provider backend (e.g. \"openai\"), when known.",
+          "example": "openai",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "replay_source": {
+          "description": "Source used to reconstruct the provider prefix (`checkpoint` or `raw`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_sequence": {
+          "description": "Source message sequence the compaction ran at, when known.",
+          "example": 481,
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "steps": {
+          "description": "Individual steps in the cascade.",
+          "items": {
+            "$ref": "#/$defs/CompactionStepData"
+          },
+          "type": "array"
+        },
+        "strategy_used": {
+          "description": "Combined strategy description (e.g., \"observation_masking+native\").",
+          "type": "string"
+        },
+        "tokens_after": {
+          "description": "Provider-reported output tokens after compaction, when available.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tokens_before": {
+          "description": "Estimated or provider-reported input tokens before compaction.",
+          "example": 184320,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "trigger": {
+          "$ref": "#/$defs/CompactionTrigger",
+          "description": "What triggered this compaction: context-window budget or cost pressure."
+        }
+      },
+      "required": [
+        "strategy_used",
+        "messages_before",
+        "messages_after",
+        "duration_ms"
+      ],
+      "type": "object"
+    },
+    "ContextCompactingData": {
+      "description": "Data for context.compacting event (compaction starting).",
+      "properties": {
+        "budget_remaining_tokens": {
+          "description": "Tokens of headroom remaining when the attempt started, when measurable.",
+          "example": 8192,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "bytes_before": {
+          "description": "Serialized request-context bytes before compaction, when measurable.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cache_creation_tokens": {
+          "description": "Cache-creation tokens written before compaction, when reported.",
+          "example": 1024,
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cache_read_tokens": {
+          "description": "Cached input tokens read before compaction, when reported.",
+          "example": 90210,
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "driver": {
+          "description": "Local driver identifier, when known.",
+          "example": "openai-chat",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "messages_before": {
+          "description": "Number of messages before compaction.",
+          "example": 120,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "model": {
+          "description": "Model performing the compaction.",
+          "example": "gpt-5-mini",
+          "type": "string"
+        },
+        "provider": {
+          "description": "Provider backend (e.g. \"openai\"), when known.",
+          "example": "openai",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/CompactionReason",
+          "description": "Why compaction was triggered."
+        },
+        "source_sequence": {
+          "description": "Source message sequence the attempt ran at, when known.",
+          "example": 481,
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "strategy": {
+          "description": "Strategy requested (may differ from strategy_used in the completed event).",
+          "example": "summary_then_trim",
+          "type": "string"
+        },
+        "tokens_before": {
+          "description": "Estimated or provider-reported input tokens before compaction.",
+          "example": 184320,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "trigger": {
+          "$ref": "#/$defs/CompactionTrigger",
+          "description": "What triggered this attempt: context-window budget or cost pressure."
+        }
+      },
+      "required": [
+        "reason",
+        "strategy",
+        "messages_before"
+      ],
+      "type": "object"
+    },
+    "ContextCompactionFailedData": {
+      "description": "Data for context.compaction.failed: an attempt errored before installing.\n\nTerminal event for an emitted context.compacting attempt that did not\ninstall. The envelope timestamp records when the failure surfaced.",
+      "properties": {
+        "budget_remaining_tokens": {
+          "description": "Tokens of headroom remaining, when measurable.",
+          "example": 8192,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "checkpoint_id": {
+          "description": "Durable checkpoint being installed when the failure hit, if any.",
+          "example": "01934c2f-9f2e-7c1b-8d3e-4f5a6b7c8d9e",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "driver": {
+          "description": "Local driver identifier, when known.",
+          "example": "openai-chat",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error": {
+          "description": "Human-readable failure.",
+          "example": "summarizer request failed: upstream timed out",
+          "type": "string"
+        },
+        "messages_before": {
+          "description": "Number of messages before the attempt.",
+          "example": 120,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "model": {
+          "description": "Model the attempt ran under.",
+          "example": "gpt-5-mini",
+          "type": "string"
+        },
+        "provider": {
+          "description": "Provider backend (e.g. \"openai\"), when known.",
+          "example": "openai",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/CompactionReason",
+          "description": "Why compaction was attempted."
+        },
+        "source_sequence": {
+          "description": "Source message sequence the attempt ran at, when known.",
+          "example": 481,
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "stage": {
+          "$ref": "#/$defs/CompactionFailStage",
+          "description": "Which stage failed."
+        },
+        "strategy": {
+          "description": "Strategy requested.",
+          "example": "summary_then_trim",
+          "type": "string"
+        },
+        "tokens_before": {
+          "description": "Estimated or provider-reported input tokens before the attempt.",
+          "example": 184320,
+          "format": "int64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "trigger": {
+          "$ref": "#/$defs/CompactionTrigger",
+          "description": "Whether window/budget or cost pressure triggered the attempt."
+        }
+      },
+      "required": [
+        "reason",
+        "trigger",
+        "stage",
+        "error",
+        "strategy",
+        "model",
+        "tokens_before",
+        "messages_before"
+      ],
+      "type": "object"
+    },
+    "ContextCompactionSkippedData": {
+      "description": "Data for context.compaction.skipped: pressure observed, nothing installed.\n\nEmitted when context-budget or cost pressure is present but the evaluation\ndoes not install compacted context. The envelope timestamp records when the\ndecision was made; every pressured evaluation closes with exactly one of\nskipped, installed (context.compacted), or failed.",
+      "properties": {
+        "budget_remaining_tokens": {
+          "description": "Tokens of headroom remaining, when measurable.",
+          "example": 8192,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "driver": {
+          "description": "Local driver identifier, when known.",
+          "example": "openai-chat",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "messages_observed": {
+          "description": "Number of messages observed.",
+          "example": 120,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "model": {
+          "description": "Model the evaluation ran under.",
+          "example": "gpt-5-mini",
+          "type": "string"
+        },
+        "provider": {
+          "description": "Provider backend (e.g. \"openai\"), when known.",
+          "example": "openai",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/CompactionReason",
+          "description": "Why compaction was evaluated."
+        },
+        "skip_reason": {
+          "$ref": "#/$defs/CompactionSkipReason",
+          "description": "Why nothing was installed."
+        },
+        "source_sequence": {
+          "description": "Source message sequence the evaluation ran at, when known.",
+          "example": 481,
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "strategy": {
+          "description": "Strategy requested.",
+          "example": "summary_then_trim",
+          "type": "string"
+        },
+        "tokens_observed": {
+          "description": "Estimated input tokens observed at evaluation time.",
+          "example": 184320,
+          "format": "int64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "trigger": {
+          "$ref": "#/$defs/CompactionTrigger",
+          "description": "Whether window/budget or cost pressure triggered the evaluation."
+        }
+      },
+      "required": [
+        "reason",
+        "trigger",
+        "skip_reason",
+        "strategy",
+        "model",
+        "tokens_observed",
+        "messages_observed"
+      ],
+      "type": "object"
+    },
+    "Controls": {
+      "description": "Runtime controls for message processing",
+      "properties": {
+        "error_disclosure": {
+          "description": "Error disclosure override for this turn: \"generic\", \"standard\", or\n\"detailed\". Clamped to at most the mode allowed by the agent's\n`error_disclosure` capability (capability absent => \"standard\"), so a\nclient can narrow but never widen disclosure.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hints": {
+          "description": "Generic client hints — arbitrary key-value pairs declared by the client.\nSession-level defaults are set at session creation; per-message values\noverride session hints key-by-key (shallow merge).\n\nExamples: `{\"setup_connection\": true, \"rich_media\": true}`",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "locale": {
+          "description": "Locale override for this message turn (BCP 47, e.g. `uk-UA`).\nOverrides the session locale for backend-authored strings and prompts.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_id": {
+          "description": "Model ID to use for this message (format: model_{32-hex}).\nOverrides session and agent model settings.",
+          "example": "model_01933b5a00007000800000000000001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reasoning": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ReasoningConfig",
+              "description": "Reasoning configuration"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "speed": {
+          "description": "Speed (service tier) for this message turn: \"flex\", \"default\",\n\"priority\", \"fast\" (OpenAI's newer name for priority) or \"ultrafast\".\nOnly sent when the model's profile lists the tier (OpenAI\n`service_tier`); otherwise the runtime drops it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verbosity": {
+          "description": "Verbosity for this message turn: \"low\", \"medium\", or \"high\". Only sent\nto providers whose model profile advertises a verbosity config (OpenAI\n`verbosity`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ConversationDelivery": {
+      "description": "An external platform's acceptance of a sent message.",
+      "properties": {
+        "channel": {
+          "description": "Platform channel or conversation identifier.",
+          "type": "string"
+        },
+        "message_ref": {
+          "description": "Platform message identifier, usable by platform-specific editing tools.",
+          "type": "string"
+        },
+        "platform": {
+          "description": "Destination platform, such as `slack`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "platform",
+        "channel",
+        "message_ref"
+      ],
+      "type": "object"
+    },
+    "ConversationMessageData": {
+      "description": "Data for `conversation.message`: a message the agent sent to the\nconversation with `send_message`.\n\nFor an agent that talks explicitly this is the whole of what people see;\nits assistant text is working notes. Every surface reads it through\n[`crate::runtime::conversation`], never directly.",
+      "properties": {
+        "delivery": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ConversationDelivery",
+              "description": "Where an external platform accepted it, when the conversation lives on\none (a Slack thread). Absent when the conversation is the session\nitself (web chat, API, A2A, AG-UI, MCP)."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "files": {
+          "description": "Session paths of the files delivered with the message, in order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "message_id": {
+          "description": "Identifier of this sent message, for later references (edits, replies).",
+          "example": "message_550e8400e29b41d4a716446655440000",
+          "type": "string"
+        },
+        "text": {
+          "description": "The message as the agent wrote it. Markdown.",
+          "type": "string"
+        },
+        "tool_call_id": {
+          "description": "The `send_message` call that sent it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message_id",
+        "text",
+        "tool_call_id"
+      ],
+      "type": "object"
+    },
+    "CreditShortfallAction": {
+      "description": "What the runtime did about a provider's \"not enough credits\" refusal.",
+      "enum": [
+        "shrunk",
+        "wait_started",
+        "still_waiting",
+        "resumed",
+        "gave_up"
+      ],
+      "type": "string"
+    },
+    "DreamingActivityData": {
+      "properties": {
+        "cost_usd": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "operation_id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string"
+        },
+        "usage": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TokenUsage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "operation_id",
+        "status",
+        "note_count"
+      ],
+      "type": "object"
+    },
+    "ExecutionPhase": {
+      "description": "Execution phase for assistant messages in multi-step tool-calling flows.\n\nProviders that natively support phases (OpenAI GPT-5.x) send the phase value\ndirectly in the API request. For providers without native support (Anthropic,\nGemini), the phase is still tracked internally and derived from state in the\nReasonAtom, but is not sent to the provider API.\n\nSerialized as lowercase strings for backward compatibility with existing\npersisted messages: `\"commentary\"` and `\"final_answer\"`.\n\nLegacy values `\"in_progress\"` and `\"completed\"` are accepted during\ndeserialization for backward compatibility.",
+      "enum": [
+        "commentary",
+        "final_answer"
+      ],
+      "type": "string"
+    },
+    "ExternalActor": {
+      "description": "External actor identity for messages originating from external channels\n(Slack, Discord, Teams, etc.).\n\nChannel adapters populate this to identify the sender without coupling\ncore logic to any specific channel. The ReasonAtom uses this to prefix\nuser messages so the LLM knows who is speaking.",
+      "properties": {
+        "actor_id": {
+          "description": "Opaque actor identifier from the source channel (e.g. Slack user ID \"U0123456789\")",
+          "type": "string"
+        },
+        "actor_name": {
+          "description": "Resolved display name (e.g. \"Alice\"). Falls back to actor_id if absent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadata": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Channel-specific metadata (e.g. team_id, channel_id)",
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Source channel identifier (e.g. \"slack\", \"discord\")",
+          "type": "string"
+        }
+      },
+      "required": [
+        "actor_id",
+        "source"
+      ],
+      "type": "object"
+    },
+    "FailureSeverity": {
+      "description": "How bad a recorded failure is, decided by whether work stopped.\n\nThe runtime assigns this, not the client: a failed tool call is reported\nback to the model as a result and the turn keeps going, so it is an\n`issue`. A failure that ends the work (a failed turn, a failed task) is an\n`error`. Clients render issues as warnings and reserve\nerror styling for `error`.",
+      "enum": [
+        "issue",
+        "error"
+      ],
+      "type": "string"
+    },
+    "FileContentPart": {
+      "description": "File content part (reference to an uploaded file, e.g. a PDF)\n\nThis is used for files uploaded via the /files API.\nThe file data is stored separately and referenced by ID.",
+      "properties": {
+        "file_id": {
+          "description": "ID of the uploaded file (format: file_{32-hex})",
+          "example": "file_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "filename": {
+          "description": "Original filename (for display and provider file parts)",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "file_id"
+      ],
+      "type": "object"
+    },
+    "FileWrittenData": {
+      "description": "Data for file.written events emitted when files are written to the session filesystem.",
+      "properties": {
+        "created": {
+          "description": "Whether this is a new file (true) or an update to an existing file (false).",
+          "type": "boolean"
+        },
+        "operation": {
+          "description": "Operation type (see `FILE_OP_*` constants).",
+          "type": "string"
+        },
+        "path": {
+          "description": "File path within the session filesystem (normalized, e.g. \"/reports/summary.md\").",
+          "type": "string"
+        },
+        "size_bytes": {
+          "description": "File size in bytes after write.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "path",
+        "operation",
+        "size_bytes",
+        "created"
+      ],
+      "type": "object"
+    },
+    "HostedToolCallData": {
+      "description": "Data for the `tool.hosted_call` event (EVE-1115).\n\nA provider-executed tool (OpenAI hosted `web_search`) changed state inside\nthe model's response. Informational: nothing was dispatched, and there is\nno matching `tool.started` / `tool.completed` or tool-result message.",
+      "properties": {
+        "call_id": {
+          "description": "Provider item id; stable across the call's state changes.",
+          "type": "string"
+        },
+        "status": {
+          "description": "`in_progress`, `completed`, or `failed`.",
+          "type": "string"
+        },
+        "summary": {
+          "description": "Short detail once known, e.g. the search query.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool_name": {
+          "description": "Hosted tool name, e.g. `web_search`.",
+          "type": "string"
+        },
+        "turn_id": {
+          "description": "Turn this call belongs to.",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "call_id",
+        "tool_name",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ImageContentPart": {
+      "description": "Image content part (base64 or URL)",
+      "properties": {
+        "base64": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "media_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ImageFileContentPart": {
+      "description": "Image file content part (reference to uploaded image)\n\nThis is used for images uploaded via the /images API.\nThe image data is stored separately and referenced by ID.\nNote: Currently filtered out before sending to LLM.",
+      "properties": {
+        "filename": {
+          "description": "Original filename (for display)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "image_id": {
+          "description": "ID of the uploaded image (format: img_{32-hex})",
+          "example": "img_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image_id"
+      ],
+      "type": "object"
+    },
+    "InputMessageData": {
+      "description": "Data for input.message event",
+      "properties": {
+        "message": {
+          "$ref": "#/$defs/RuntimeMessage",
+          "description": "The user message"
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "type": "object"
+    },
+    "LlmCompactionInfo": {
+      "description": "Information about context compaction performed before LLM generation\n\nWhen the conversation context exceeds the model's limit, compaction is\nautomatically triggered to compress the context before retrying.",
+      "properties": {
+        "compacted": {
+          "description": "Whether compaction was performed",
+          "type": "boolean"
+        },
+        "cost_usd": {
+          "description": "Provider-reported cost of the compaction call itself, in USD.\n\nAttribution only: the native call has its own `llm.generation` usage\nrecord. Consumers must not add this amount to the main call again.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "duration_ms": {
+          "description": "Duration of the compaction operation in milliseconds",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "estimated_cost_usd": {
+          "description": "Price-table estimate for the native compaction call, kept distinct from\nauthoritative provider cost and used in effective spend when it is absent.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "input_tokens_after": {
+          "description": "Number of input tokens after compaction",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "input_tokens_before": {
+          "description": "Number of input tokens before compaction",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "compacted"
+      ],
+      "type": "object"
+    },
+    "LlmCostComponent": {
+      "description": "One billable component of a generation.",
+      "properties": {
+        "cost_usd": {
+          "description": "USD amount. `None` is an explicit unknown amount, not zero.",
+          "example": 0.02,
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "What is billed: `model_tokens`, `hosted_tool`, or `container`.",
+          "example": "hosted_tool",
+          "type": "string"
+        },
+        "name": {
+          "description": "Which one, e.g. the model or the provider item type\n(`web_search_call`).",
+          "example": "web_search_call",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "Billed units (tokens, calls), when known.",
+          "example": 2,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "name"
+      ],
+      "type": "object"
+    },
+    "LlmGenerationData": {
+      "description": "Data for llm.generation event\n\nEmitted after each LLM API call: what the call did (`output`, `metadata`)\nand what it was sent. As emitted, the prompt is inline (`messages`,\n`tools`, `request_body`); the store that persists the event moves it to\nthe session's request store and leaves a [`LlmRequestRef`] in `request`\n(see `llm_request.rs`). Events stored before that keep it inline.",
+      "properties": {
+        "messages": {
+          "description": "Messages sent to the LLM (including system prompt). Empty once the\nprompt is stored apart (`request` is set then).",
+          "items": {
+            "$ref": "#/$defs/RuntimeMessage"
+          },
+          "type": "array"
+        },
+        "metadata": {
+          "$ref": "#/$defs/LlmGenerationMetadata",
+          "description": "Metadata about the generation"
+        },
+        "output": {
+          "$ref": "#/$defs/LlmGenerationOutput",
+          "description": "Output from the LLM"
+        },
+        "request": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LlmRequestRef",
+              "description": "Where the prompt is kept once it is stored apart from the event: the\ndigest, role, size and source message of each message, and the\ndigests of the tool list and the provider body. Absent while the\nprompt is inline."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "request_body": {
+          "description": "The request body exactly as the driver serialized it for the\nprovider, when the driver captures it (see\n[`crate::driver_registry::LlmCallConfig::capture_request`]).\n\n`messages` above is the runtime's view of the prompt; this is the\nprovider's: its roles, its content blocks, its tool schemas and cache\nmarkers. Absent for drivers that do not capture.\n\nTHREAT[TM-LLM-039]: the body repeats the prompt `messages` already\ncarries, so it widens nothing beyond this event's existing audience.\nCredentials travel in headers and are never part of it.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "tools": {
+          "description": "Tools available to the LLM for this generation",
+          "items": {
+            "$ref": "#/$defs/ToolDefinitionSummary"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "output",
+        "metadata"
+      ],
+      "type": "object"
+    },
+    "LlmGenerationMetadata": {
+      "description": "Metadata about an LLM generation",
+      "properties": {
+        "compaction": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LlmCompactionInfo",
+              "description": "Compaction information if context was compressed before generation\nOccurs when the conversation context exceeded the model's limit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost_components": {
+          "description": "Billable components of this generation and what each cost, when the\ngeneration bills more than its tokens (provider-run tools, hosted\ncontainers, a managed harness). A component whose `cost_usd` is `None`\nis an explicit unknown amount, never a zero: budgets debit the priced\ncomponents and record the unknown ones (EVE-1125). Empty for an\nordinary token-billed generation.",
+          "items": {
+            "$ref": "#/$defs/LlmCostComponent"
+          },
+          "type": "array"
+        },
+        "duration_ms": {
+          "description": "Duration of the generation in milliseconds",
+          "example": 1842,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "error": {
+          "description": "Error message if generation failed",
+          "example": "provider returned 503",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "finish_reasons": {
+          "description": "Finish reasons from the LLM (e.g., [\"stop\"], [\"tool_calls\"])\nRequired for gen-ai semantic conventions",
+          "example": [
+            "tool_calls"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "model": {
+          "description": "Model identifier used for generation",
+          "example": "claude-sonnet-4-6",
+          "type": "string"
+        },
+        "provider": {
+          "description": "Provider type (openai, anthropic, etc.)",
+          "example": "anthropic",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provider_finish_reason": {
+          "description": "The provider's own finish/stop reason, verbatim (`max_tokens`,\n`MAX_TOKENS`, `max_output_tokens`, ...). `finish_reasons` carries the\nnormalized value; this keeps the provider vocabulary it came from.",
+          "example": "max_tokens",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provider_id": {
+          "description": "The provider account that served the call: the id of the org's\nprovider row (`provider_...`) when the host resolves models from\nstored providers. Usage tracking reads it to record which provider row\nwas billed and whether that row is host-managed, which is what tells\nmanaged spend apart from the org's own keys (BYOK).",
+          "example": "provider_01933b5a00007000800000000000001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "request_options": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LlmRequestOptions",
+              "description": "Request-side driver options that were enabled for this generation."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "response_id": {
+          "description": "Unique response identifier from the LLM provider\nRequired for gen-ai semantic conventions",
+          "example": "msg_01ABCDef0123456789",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "response_model": {
+          "description": "Model the provider reported actually serving the request.\n\n`model` is what was *asked for*, which is routinely an alias that\nresolves at request time — `claude-sonnet-4-6` served by\n`claude-sonnet-4-6-20260217`, or an OpenRouter route landing on one\nupstream of several. Collapsing the two loses the only record of which\nweights produced the answer, which is what a regression in output\nquality has to be correlated against.\n\n`None` when the provider reported no model, which is the honest answer:\nconsumers fall back to `model` rather than being told the alias was\nconfirmed.",
+          "example": "claude-sonnet-4-6-20260217",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retry": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LlmRetryInfo",
+              "description": "Retry information if rate limit retries occurred\nContains number of retries and total wait time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "success": {
+          "description": "Whether the generation was successful",
+          "example": true,
+          "type": "boolean"
+        },
+        "time_to_first_token_ms": {
+          "description": "Time to first token in milliseconds (streaming latency)",
+          "example": 312,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tool_calls_dropped": {
+          "description": "Tool calls the model started that the driver discarded because the\nresponse was cut off or rejected. Omitted when zero.",
+          "example": 1,
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tool_calls_truncated_executed": {
+          "description": "Tool calls handed on for execution from a response that was cut off.\nTheir own arguments are complete: a call whose arguments were cut off\nor do not parse is dropped (`tool_calls_dropped`), never run with `{}`.\nOmitted when zero.",
+          "example": 1,
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tool_changes": {
+          "description": "Tool change recorded for this generation: the baseline tool list when\nit started an epoch, or what was added, redefined or removed since\n(see [`crate::tool_changes`]). Omitted when the tools did not change.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "truncation_gate": {
+          "description": "What the output-truncation gate did because this generation lost tool\ncalls (`finish_reason` `length`, or arguments that did not parse):\n`retried` (the model was told and the turn ran another generation) or\n`failed` (the turn ended with an error). Omitted when the gate did not\nact.",
+          "example": "retried",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "usage": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TokenUsage",
+              "description": "Token usage statistics"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "model",
+        "success"
+      ],
+      "type": "object"
+    },
+    "LlmGenerationOutput": {
+      "description": "LLM generation output",
+      "properties": {
+        "text": {
+          "description": "Text response from the model",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool_calls": {
+          "description": "Tool calls requested by the model",
+          "items": {
+            "$ref": "#/$defs/ToolCall"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "LlmPromptCacheInfo": {
+      "description": "Request-side prompt cache settings for an LLM generation.",
+      "properties": {
+        "enabled": {
+          "description": "Whether prompt caching was enabled on the request.",
+          "type": "boolean"
+        },
+        "provider_mode": {
+          "description": "Provider-specific prompt-cache mode used by the driver.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retention": {
+          "description": "Cache retention the driver requested after snapping to what the\nprovider supports (`5m`, `30m`, `1h`). Absent when the provider's\nretention is not configurable.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "strategy": {
+          "$ref": "#/$defs/PromptCacheStrategy",
+          "description": "Strategy used to enable prompt caching."
+        }
+      },
+      "required": [
+        "enabled",
+        "strategy"
+      ],
+      "type": "object"
+    },
+    "LlmRequestBodyRef": {
+      "description": "A captured provider body, split into parts.",
+      "properties": {
+        "arrays": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/LlmRequestPart"
+            },
+            "type": "array"
+          },
+          "description": "Each split top-level array, by key: one part per element.",
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "envelope": {
+          "$ref": "#/$defs/LlmRequestPart",
+          "description": "The body with each split array left empty."
+        }
+      },
+      "required": [
+        "envelope"
+      ],
+      "type": "object"
+    },
+    "LlmRequestOptions": {
+      "description": "Request options applied to an LLM generation.\n\nThese fields capture request-side intent such as prompt caching or deferred\ntool loading. They complement `usage`, which captures what actually happened.",
+      "properties": {
+        "max_tokens": {
+          "description": "Maximum output tokens requested, when set.",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "metadata": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "General request metadata passed to the LLM provider for tracking and observability.\nIncludes embedder-supplied labels merged with system tracking keys (session_id, turn_id, etc.).",
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "prompt_cache": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LlmPromptCacheInfo",
+              "description": "Prompt caching configuration for this request."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider_options": {
+          "additionalProperties": {},
+          "description": "Provider-specific request options that do not warrant dedicated fields.",
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "reasoning_effort": {
+          "description": "Reasoning / thinking effort level requested, as the string sent to the\nprovider (`low`, `medium`, `high`, ...), when set.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stream": {
+          "description": "Whether the request used the provider's streaming mode.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "temperature": {
+          "description": "Sampling temperature sent with the request, when set.",
+          "format": "float",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tool_search": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LlmToolSearchInfo",
+              "description": "Deferred tool-loading configuration for this request."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "LlmRequestPart": {
+      "description": "One stored part of a prompt.",
+      "properties": {
+        "at": {
+          "description": "Where the data plane stored the part, `<pack>.<offset>`: the object\nthat holds a call's new parts and the byte the part starts at.\nAbsent for a part stored on its own or by the control plane.",
+          "example": "4be1c0a9d2f35e78.18204",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bytes": {
+          "description": "Size of the part's JSON in bytes.",
+          "format": "int64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "digest": {
+          "description": "SHA-256 (hex) of the part's JSON bytes, which names it in the store.",
+          "example": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "type": "string"
+        },
+        "message_id": {
+          "description": "The session message the part was built from; absent for parts that\nare not messages.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "The message's role as stored (`system`, `user`, `agent`,\n`tool_result`); absent for parts that are not messages.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "digest",
+        "bytes"
+      ],
+      "type": "object"
+    },
+    "LlmRequestRef": {
+      "description": "Where a model call's prompt is kept: one entry per part, in order.",
+      "properties": {
+        "body": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LlmRequestBodyRef",
+              "description": "The provider request body, when the driver captured it."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "messages": {
+          "description": "The messages sent, system prompt included, in order.",
+          "items": {
+            "$ref": "#/$defs/LlmRequestPart"
+          },
+          "type": "array"
+        },
+        "tool_count": {
+          "description": "How many tools the call offered.",
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tools": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/LlmRequestPart",
+              "description": "The tool list the call offered, as one part."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "LlmRetryInfo": {
+      "description": "Information about rate limit retries during LLM generation",
+      "properties": {
+        "attempts": {
+          "description": "Number of retry attempts made (0 = succeeded on first try)",
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "total_wait_ms": {
+          "description": "Total time spent waiting between retries in milliseconds",
+          "format": "int64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "attempts",
+        "total_wait_ms"
+      ],
+      "type": "object"
+    },
+    "LlmToolSearchInfo": {
+      "description": "Request-side tool_search settings for an LLM generation.",
+      "properties": {
+        "enabled": {
+          "description": "Whether tool_search was enabled on the request.",
+          "type": "boolean"
+        },
+        "threshold": {
+          "description": "Minimum number of tools before deferred loading activates.",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "enabled",
+        "threshold"
+      ],
+      "type": "object"
+    },
+    "McpServerActsAs": {
+      "description": "Identity whose OAuth grant a scoped MCP attachment requests.",
+      "enum": [
+        "none",
+        "service",
+        "user",
+        "user_or_service"
+      ],
+      "example": "service",
+      "type": "string"
+    },
+    "MessageReactionData": {
+      "description": "Data for `message.reaction.added` and `message.reaction.removed`.",
+      "properties": {
+        "actor": {
+          "$ref": "#/$defs/ReactionActor"
+        },
+        "emoji": {
+          "description": "One Unicode emoji, or a platform custom emoji as `:name:`.",
+          "example": "👍",
+          "type": "string"
+        },
+        "message_id": {
+          "description": "Message the reaction is on (`message_...`).",
+          "example": "message_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "source": {
+          "description": "Where the reaction was made: `console`, `api`, `work_chat`, `agent`,\n`slack`, `ag_ui`, `a2a`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "message_id",
+        "emoji",
+        "actor"
+      ],
+      "type": "object"
+    },
+    "ModelMetadata": {
+      "description": "Metadata about the model used for generation",
+      "properties": {
+        "model": {
+          "description": "Model name (e.g., \"gpt-5.6-sol\", \"claude-sonnet-5\")",
+          "type": "string"
+        },
+        "model_id": {
+          "description": "Model ID (internal identifier)",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provider_id": {
+          "description": "Provider ID (internal identifier)",
+          "format": "uuid",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "model"
+      ],
+      "type": "object"
+    },
+    "NativeToolCall": {
+      "description": "A complete provider-native call, retaining its original identity and payload.",
+      "example": {
+        "arguments": "{\"query\":\"weather in Paris\"}",
+        "async": true,
+        "call_id": "call_lookup_1",
+        "name": "lookup",
+        "type": "function_call"
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "arguments": {
+              "description": "Complete JSON arguments, preserved exactly as received.",
+              "example": "{\"query\":\"weather in Paris\"}",
+              "type": "string"
+            },
+            "async": {
+              "description": "Whether execution may start before response generation completes.",
+              "example": true,
+              "type": "boolean"
+            },
+            "call_id": {
+              "description": "Original provider call identity used when delivering the result.",
+              "example": "call_lookup_1",
+              "type": "string"
+            },
+            "name": {
+              "description": "Registered function or custom tool name.",
+              "example": "lookup",
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "function_call"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "call_id",
+            "name",
+            "arguments",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "async": {
+              "description": "Whether execution may start before response generation completes.",
+              "example": true,
+              "type": "boolean"
+            },
+            "call_id": {
+              "description": "Original provider call identity used when delivering the result.",
+              "example": "call_lookup_1",
+              "type": "string"
+            },
+            "input": {
+              "description": "Raw custom-tool input, without JSON normalization.",
+              "example": "weather in Paris",
+              "type": "string"
+            },
+            "name": {
+              "description": "Registered function or custom tool name.",
+              "example": "lookup",
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "custom_tool_call"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "call_id",
+            "name",
+            "input",
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "OutputMessageCompletedData": {
+      "description": "Data for output.message.completed event",
+      "properties": {
+        "error_code": {
+          "description": "Stable error code for user-facing failures surfaced as assistant text.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error_disclosure": {
+          "description": "Error-disclosure mode applied to `error_code`/`error_fields`\n(\"generic\" | \"standard\" | \"detailed\"). Tracking metadata; absent for\nnon-error messages and for paths that predate disclosure modes.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error_fields": {
+          "description": "Structured interpolation fields for localized error rendering.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "message": {
+          "$ref": "#/$defs/RuntimeMessage",
+          "description": "The agent message"
+        },
+        "metadata": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ModelMetadata",
+              "description": "Metadata about the model used"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "usage": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TokenUsage",
+              "description": "Token usage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "type": "object"
+    },
+    "OutputMessageDeltaData": {
+      "description": "Data for output.message.delta event\n\nIncremental text update during LLM generation. Events are batched (~100ms)\nto reduce volume while providing real-time feedback.",
+      "properties": {
+        "accumulated": {
+          "description": "Accumulated text so far",
+          "type": "string"
+        },
+        "delta": {
+          "description": "The new text chunk",
+          "type": "string"
+        },
+        "message_id": {
+          "description": "Stable public ID for this assistant message across its streaming lifecycle.\nThis is the same identifier as `OutputMessageCompletedData.message.id`.",
+          "example": "message_550e8400e29b41d4a716446655440000",
+          "type": "string"
+        },
+        "phase": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ExecutionPhase",
+              "description": "Best-effort streamed phase hint (EVE-774).\n\n`None` means \"not yet classified — treat as ordinary assistant text\",\nNEVER \"thinking\". Refinement is monotonic: once a stream reveals a native\nphase (`Commentary` or `FinalAnswer`) it stays fixed for the rest of the\nmessage — it never flip-flops and never reverts to `None`\n(see `ExecutionPhase::refine_streamed_hint`). Providers without native\nmid-stream phase (Anthropic, Gemini, …) leave this `None` until\ncompletion. The authoritative classification remains the completed\n`RuntimeMessage.phase`."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "turn_id": {
+          "description": "Turn ID this delta belongs to",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "message_id",
+        "delta",
+        "accumulated"
+      ],
+      "type": "object"
+    },
+    "OutputMessageReplacedData": {
+      "description": "Data for `output.message.replaced` event.\n\nEmitted between the last (suppressed) `output.message.delta` and the final\n`output.message.completed`. Tells the client to discard the text accumulated\nfor `message_id` and use `replacement` as that assistant message's text. The\noriginal model output is never persisted or replayed.",
+      "properties": {
+        "guardrail_capability_id": {
+          "description": "Stable ID of the capability that contributed the guardrail\n(e.g. `\"prompt_canary_guardrail\"`).",
+          "type": "string"
+        },
+        "guardrail_id": {
+          "description": "Stable ID of the guardrail itself (e.g. `\"prompt_canary\"`).",
+          "type": "string"
+        },
+        "message_id": {
+          "description": "Stable public ID for the assistant message whose streamed text is replaced.\nThis is the same identifier as the subsequent completed `RuntimeMessage.id`.",
+          "example": "message_550e8400e29b41d4a716446655440000",
+          "type": "string"
+        },
+        "reason_code": {
+          "description": "Stable machine-readable reason code (e.g. `\"system_prompt_leak\"`).\nClients localize their copy from this rather than the human text.",
+          "type": "string"
+        },
+        "replacement": {
+          "description": "Replacement text shown to the user and stored as the assistant message.",
+          "type": "string"
+        },
+        "turn_id": {
+          "description": "Turn ID this replacement belongs to.",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "message_id",
+        "guardrail_capability_id",
+        "guardrail_id",
+        "reason_code",
+        "replacement"
+      ],
+      "type": "object"
+    },
+    "OutputMessageStartedData": {
+      "description": "Data for output.message.started event\n\nEmitted when the LLM starts generating a response. UI can show a\n\"thinking\" indicator until output.message.delta or output.message.completed events arrive.",
+      "properties": {
+        "iteration": {
+          "description": "Current iteration number within this turn (1-based).\nUseful for UI to show progress during multi-step tool-calling flows.",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "message_id": {
+          "description": "Stable public ID for this assistant message across its streaming lifecycle.\nThis is the same identifier as `OutputMessageCompletedData.message.id`.",
+          "example": "message_550e8400e29b41d4a716446655440000",
+          "type": "string"
+        },
+        "model": {
+          "description": "Optional model name being used",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phase": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ExecutionPhase",
+              "description": "Best-effort streamed phase hint (EVE-774).\n\n`None` means \"not yet classified — treat as ordinary assistant text\",\nNEVER \"thinking\". A missing/unknown phase must fall back to the\nassistant-text channel, never the reasoning channel. Only populated when\nthe provider stream reveals a native phase before this event is emitted;\ntoday `output.message.started` is emitted before the LLM call, so this is\ngenerally `None` at start. The authoritative classification remains the\ncompleted `RuntimeMessage.phase`."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reasoning_state": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ReasoningState",
+              "description": "Prepared Astra effort state, persisted before the provider call so an\ninterrupted worker can resume without changing the request baseline."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "turn_id": {
+          "description": "Turn ID this output belongs to",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "message_id"
+      ],
+      "type": "object"
+    },
+    "PhaseSource": {
+      "description": "Where a message's [`ExecutionPhase`] came from.\n\nOnly some providers report a phase. For the rest the runtime infers one from\ntool-call presence, where \"commentary\" means nothing more than \"this message\ncalled tools\" — so a text-only preamble is indistinguishable from a final\nanswer. Those are different claims, and a consumer cannot tell them apart\nfrom the phase value alone, so the source travels with it.",
+      "enum": [
+        "provider",
+        "derived",
+        "communication"
+      ],
+      "type": "string"
+    },
+    "ProblemKind": {
+      "description": "What kind of problem the agent ran into.",
+      "enum": [
+        "credential",
+        "missing_resource",
+        "tool_failure",
+        "environment",
+        "instructions",
+        "other"
+      ],
+      "type": "string"
+    },
+    "ProgressStep": {
+      "description": "One checklist line in [`BackgroundProgress::steps`].",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ProgressStepStatus"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ProgressStepStatus": {
+      "description": "State of one checklist line.",
+      "enum": [
+        "pending",
+        "in_progress",
+        "done",
+        "skipped"
+      ],
+      "type": "string"
+    },
+    "PromptCacheStrategy": {
+      "description": "Strategy for prompt caching.",
+      "enum": [
+        "auto",
+        "explicit"
+      ],
+      "type": "string"
+    },
+    "ProviderOpaqueContent": {
+      "description": "Provider-native assistant content retained for lossless replay.\n\nDrivers use this only when a provider requires its response content to be\nsent back without reconstruction. The portable text, reasoning, and tool\ncall fields remain the fallback for other providers.",
+      "properties": {
+        "content": {
+          "description": "Original provider-native assistant content.",
+          "type": "object"
+        },
+        "provider": {
+          "description": "Provider that owns and can replay this content.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "content"
+      ],
+      "type": "object"
+    },
+    "ReactionActor": {
+      "description": "Who put a reaction on a message.",
+      "properties": {
+        "id": {
+          "description": "Stable id of the actor: a user, principal, agent or platform user id.",
+          "example": "user_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/ReactionActorKind"
+        },
+        "name": {
+          "description": "Display name at the time of the reaction.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "id"
+      ],
+      "type": "object"
+    },
+    "ReactionActorKind": {
+      "description": "Who reacted.",
+      "enum": [
+        "user",
+        "consumer",
+        "agent",
+        "external"
+      ],
+      "type": "string"
+    },
+    "ReasonCompletedData": {
+      "description": "Data for reason.completed event",
+      "properties": {
+        "duration_ms": {
+          "description": "Duration of the reason phase in milliseconds",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "error": {
+          "description": "Error message if failed",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "has_tool_calls": {
+          "description": "Whether tool calls were requested",
+          "type": "boolean"
+        },
+        "success": {
+          "description": "Whether the LLM call succeeded",
+          "type": "boolean"
+        },
+        "text_preview": {
+          "description": "Text response preview (first 200 chars)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool_call_count": {
+          "description": "Number of tool calls requested",
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "usage": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TokenUsage",
+              "description": "Token usage from the LLM call"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "success",
+        "has_tool_calls",
+        "tool_call_count"
+      ],
+      "type": "object"
+    },
+    "ReasonItemData": {
+      "description": "Data for `reason.item` event.\n\nDurable record of one provider reasoning artifact.\n\nCarries identity and curated summary text only. Opaque replay state\n(signatures, encrypted reasoning context) is deliberately absent: it is\nstate the driver hands back to the provider, not content, and it must not\nreach an event stream or any API surface. Plaintext chain-of-thought is\nlikewise never persisted here.",
+      "properties": {
+        "item_id": {
+          "description": "Provider-assigned identifier for the reasoning item.",
+          "type": "string"
+        },
+        "model": {
+          "description": "Model identifier reported by the provider, if known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provider": {
+          "description": "Provider that produced the reasoning item (e.g., \"openai\").",
+          "type": "string"
+        },
+        "summary": {
+          "description": "Safe summary text segments curated by the provider. Never includes\nplaintext reasoning content.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "token_count": {
+          "description": "Per-item reasoning token count, when the provider reports one.",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "turn_id": {
+          "description": "Turn ID this reasoning item belongs to.",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "provider",
+        "item_id"
+      ],
+      "type": "object"
+    },
+    "ReasonRecoveredData": {
+      "description": "Data for the `reason.recovered` event (EVE-532).\n\nEmitted by `ReasonAtom` when it detects an in-flight partial assistant\nmessage from a previous worker execution and applies the ContinuePartial\nrecovery policy.",
+      "properties": {
+        "accumulated_len": {
+          "description": "Character length of the persisted accumulated text.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "mode": {
+          "$ref": "#/$defs/RecoveryMode",
+          "description": "Recovery action taken."
+        },
+        "turn_id": {
+          "description": "Turn ID the partial belonged to.",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "mode",
+        "accumulated_len"
+      ],
+      "type": "object"
+    },
+    "ReasonStartedData": {
+      "description": "Data for reason.started event",
+      "properties": {
+        "agent_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/agentId",
+              "description": "Agent ID being used (optional)"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "harness_id": {
+          "$ref": "#/$defs/harnessId",
+          "description": "Harness ID being used"
+        },
+        "metadata": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ModelMetadata",
+              "description": "Metadata about the model being used"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "harness_id"
+      ],
+      "type": "object"
+    },
+    "ReasonThinkingCompletedData": {
+      "description": "Data for reason.thinking.completed event\n\nEmitted when extended thinking completes and the model transitions\nto producing the final response. Contains the complete thinking content.",
+      "properties": {
+        "thinking": {
+          "description": "Complete thinking content",
+          "type": "string"
+        },
+        "turn_id": {
+          "description": "Turn ID this thinking belongs to",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "thinking"
+      ],
+      "type": "object"
+    },
+    "ReasonThinkingDeltaData": {
+      "description": "Data for reason.thinking.delta event (extended thinking content from models like Claude)\n\nThis event streams incremental thinking/reasoning content from models that support\nextended thinking mode (e.g., Claude with thinking enabled). The thinking content\nrepresents the model's chain-of-thought reasoning before producing the final response.",
+      "properties": {
+        "accumulated": {
+          "description": "Accumulated thinking text so far (convenience for UI)",
+          "type": "string"
+        },
+        "delta": {
+          "description": "The thinking delta (new thinking text since last delta)",
+          "type": "string"
+        },
+        "turn_id": {
+          "description": "Turn ID this delta belongs to (for correlation)",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "delta",
+        "accumulated"
+      ],
+      "type": "object"
+    },
+    "ReasonThinkingStartedData": {
+      "description": "Data for reason.thinking.started event\n\nEmitted when extended thinking begins during reasoning phase.\nThis signals the model is using chain-of-thought reasoning.\nUI can show a \"thinking\" indicator.",
+      "properties": {
+        "model": {
+          "description": "Optional model name being used",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "turn_id": {
+          "description": "Turn ID this thinking belongs to",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id"
+      ],
+      "type": "object"
+    },
+    "ReasoningConfig": {
+      "description": "Reasoning configuration for the model",
+      "properties": {
+        "effort": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ReasoningEffort",
+              "description": "Effort level for reasoning.\nAn empty reasoning object explicitly uses the provider default; omitting\nthe reasoning object inherits the selected model's request defaults.\n\nTyped rather than free-form: the effort taxonomy is closed, and each\ndriver previously re-parsed the string with its own case handling, which\nlet `minimal` silently mean \"no reasoning\" on budget-based models."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ReasoningContentPart": {
+      "description": "One provider-issued reasoning artifact, ordered in `Message.content`\nalongside text and tool calls.\n\nOrdering is the point. Providers interleave reasoning with text and tool\ncalls, and every current provider requires its artifacts replayed in the\nposition it issued them: Anthropic verifies each thinking block against its\nown `signature`, OpenAI keys reasoning items by the `item_id` it issued and\nexpects them adjacent to the item they precede, and Gemini binds a\n`thoughtSignature` to a specific function call. A flattened per-message\nfield cannot express any of that, so this is a content part.\n\n`signature` and `encrypted` are opaque provider artifacts. They are carried\nverbatim and never interpreted, never rendered, and never published on an\nAPI surface — see [`ReasoningContentPart::to_public`].",
+      "properties": {
+        "bound_tool_call_id": {
+          "description": "Id of the tool call this artifact is bound to, when the provider scopes\nit that way (Gemini attaches a thought signature to one function call).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "encrypted": {
+          "description": "Provider-encrypted reasoning context (OpenAI `encrypted_content`).\nOpaque.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "item_id": {
+          "description": "Provider-assigned identifier, carried verbatim (e.g. OpenAI `rs_…`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provider": {
+          "description": "Provider that produced this artifact (e.g. `anthropic`, `openai`).\nReplay is only valid against the provider that issued it.",
+          "type": "string"
+        },
+        "signature": {
+          "description": "Provider signature over this specific block (Anthropic thinking\nsignature, Gemini `thoughtSignature`). Opaque.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ReasoningText",
+              "description": "Readable reasoning, when the provider exposes any."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tokens": {
+          "description": "Reasoning tokens attributed to this artifact, when reported.",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "provider"
+      ],
+      "type": "object"
+    },
+    "ReasoningEffort": {
+      "description": "Reasoning effort level for models that support it",
+      "enum": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "type": "string"
+    },
+    "ReasoningState": {
+      "description": "Persisted with assistant messages and native compaction checkpoints.",
+      "properties": {
+        "baseline": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ReasoningEffort",
+              "description": "Original request-level effort preserved throughout this epoch."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effective": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ReasoningEffort",
+              "description": "Effort currently active after ordered configuration updates."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "epoch": {
+          "description": "A new epoch starts when switching model/provider or entering this mode.",
+          "example": "01933b5a-0000-7000-8000-000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "epoch"
+      ],
+      "type": "object"
+    },
+    "ReasoningText": {
+      "description": "Readable reasoning text, in the form the provider actually exposes.\n\nProviders differ in *what* they are willing to show, and collapsing that\ndifference loses the one thing a consumer needs to know: whether it is\nlooking at the model's own words or a curated gloss of them.",
+      "oneOf": [
+        {
+          "description": "Verbatim chain-of-thought exposed by the provider (Anthropic extended\nthinking, Gemini thought parts, Chat Completions `reasoning_content`).",
+          "properties": {
+            "kind": {
+              "enum": [
+                "plain"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "text",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "Provider-curated summary segments, not raw chain-of-thought (OpenAI\nResponses `summary_text`). Safe to display; never the model's own words.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "summary"
+              ],
+              "type": "string"
+            },
+            "parts": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "parts",
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "description": "The provider withheld the content (Anthropic `redacted_thinking`). The\nartifact must still be replayed verbatim, so the part keeps its\nsignature/encrypted payload while carrying no readable text.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "redacted"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "RecoveryMode": {
+      "description": "Recovery mode chosen by the ContinuePartial classifier (EVE-532).",
+      "enum": [
+        "finalize",
+        "restart"
+      ],
+      "type": "string"
+    },
+    "RuntimeMessage": {
+      "description": "A message in the conversation",
+      "properties": {
+        "content": {
+          "description": "Message content as array of content parts (text, images, tool calls, tool results)",
+          "items": {
+            "$ref": "#/$defs/ContentPart"
+          },
+          "type": "array"
+        },
+        "controls": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Controls",
+              "description": "Runtime controls (model, reasoning, etc.)"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "description": "Timestamp when the message was created",
+          "format": "date-time",
+          "type": "string"
+        },
+        "external_actor": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ExternalActor",
+              "description": "External actor identity (for messages from external channels like Slack)"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "id": {
+          "description": "Unique message ID (format: message_{32-hex})",
+          "example": "message_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "Message-level metadata",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "phase": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ExecutionPhase",
+              "description": "Execution phase for this message.\n\nHelps LLMs distinguish between intermediate working commentary and completed\nanswers in multi-step tool-calling flows. Only set on agent (assistant) messages.\nProviders with native phase support (OpenAI GPT-5.x) send this value in the API\nrequest; others derive it from state but don't send it to the provider."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phase_source": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/PhaseSource",
+              "description": "Whether [`Self::phase`] was reported by the provider or inferred from\ntool-call presence. A derived phase carries no information beyond\n\"this message called tools\", so consumers that need a real\nclassification must be able to tell the two apart."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "$ref": "#/$defs/RuntimeMessageRole",
+          "description": "Message role"
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "content",
+        "created_at"
+      ],
+      "type": "object"
+    },
+    "RuntimeMessageRole": {
+      "description": "Message role in the conversation",
+      "enum": [
+        "system",
+        "user",
+        "agent",
+        "tool_result"
+      ],
+      "type": "string"
+    },
+    "SandboxLifecycleData": {
+      "description": "Non-secret lifecycle details for a managed Sandbox incarnation.",
+      "properties": {
+        "current_instance_id": {
+          "description": "Replacement physical resource. Present only on the recovery event.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "generation": {
+          "description": "Current incarnation fence, when hosted persistence is available.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "previous_instance_id": {
+          "description": "Physical provider resource that was lost or replaced.",
+          "type": "string"
+        },
+        "process_state_lost": {
+          "description": "Provider process state is ephemeral and is not restored across replacement.",
+          "type": "boolean"
+        },
+        "provider": {
+          "description": "Compute provider selected by the Sandbox Template specification.",
+          "type": "string"
+        },
+        "sandbox_id": {
+          "description": "Durable logical Sandbox identifier, when hosted persistence is available.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "provider",
+        "previous_instance_id",
+        "process_state_lost"
+      ],
+      "type": "object"
+    },
+    "SessionActivatedData": {
+      "description": "Data for session.activated event (turn started, session now active)",
+      "properties": {
+        "input_message_id": {
+          "description": "Input message ID that triggered the turn",
+          "example": "message_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "turn_id": {
+          "description": "Turn ID that activated the session",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "input_message_id"
+      ],
+      "type": "object"
+    },
+    "SessionIdledData": {
+      "description": "Data for session.idled event (turn completed, session now idle)",
+      "properties": {
+        "iterations": {
+          "description": "Number of iterations in the completed turn",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "turn_id": {
+          "description": "Turn ID that just completed",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "usage": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TokenUsage",
+              "description": "Cumulative token usage for the session at this point"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "turn_id"
+      ],
+      "type": "object"
+    },
+    "SessionModelChangedData": {
+      "description": "Data for `session.model.changed`.\n\nNames are the provider's own model identifiers, captured at emission time so\nthe transcript stays readable after a model is renamed or removed from the\norganization. Clients that still have the model may prefer its display name.",
+      "properties": {
+        "model_id": {
+          "description": "Model selected for the next turn.",
+          "example": "model_01933b5a00007000800000000000002",
+          "type": "string"
+        },
+        "model_name": {
+          "description": "Name of the selected model, captured at emission time.",
+          "type": "string"
+        },
+        "previous_model_id": {
+          "description": "Model used before the switch. `None` when the previous turn ran on an\ninherited default that the emitter could not name.",
+          "example": "model_01933b5a00007000800000000000001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "previous_model_name": {
+          "description": "Name of the previous model, captured at emission time.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "model_id",
+        "model_name"
+      ],
+      "type": "object"
+    },
+    "SessionStartedData": {
+      "description": "Data for session.started event",
+      "properties": {
+        "agent_id": {
+          "description": "Agent ID (optional)",
+          "example": "agent_01933b5a00007000800000000000001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "harness_id": {
+          "description": "Harness ID",
+          "example": "harness_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "model_id": {
+          "description": "Model ID if specified",
+          "example": "model_01933b5a00007000800000000000001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "harness_id"
+      ],
+      "type": "object"
+    },
+    "SessionTask": {
+      "description": "A unit of background work owned by a session.",
+      "properties": {
+        "artifacts": {
+          "items": {
+            "$ref": "#/$defs/TaskArtifact"
+          },
+          "type": "array"
+        },
+        "attempt": {
+          "description": "Execution attempt, starting at 1. Incremented on re-attach.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "cancel_requested_at": {
+          "description": "Cooperative cancel intent. A flag, not a state.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "display_name": {
+          "description": "Human-readable label.",
+          "type": "string"
+        },
+        "error": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TaskError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finished_at": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "heartbeat_at": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "`task_*` public ID.",
+          "type": "string"
+        },
+        "input_request": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TaskInputRequest",
+              "description": "Pending ask while `awaiting_input`; cleared when answered."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "description": "Task kind: \"subagent\", \"external_agent\", \"background_tool\", \"monitor\", …",
+          "type": "string"
+        },
+        "links": {
+          "$ref": "#/$defs/TaskLinks"
+        },
+        "progress": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/BackgroundProgress"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result_path": {
+          "description": "Machine result in the session VFS: `/.tasks/{task_id}/result.json`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root_session_id": {
+          "description": "Root of the owning session's delegation tree (EVE-680). Populated on\nAPI reads from the denormalized storage column so cross-session tooling\n(e.g. the Work view) can group a whole tree's tasks by one id. `None`\nfor a top-level session that is its own root, or when unavailable.\nStorage-derived, never client-settable on create.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session_id": {
+          "description": "Owning session.",
+          "type": "string"
+        },
+        "spec": {
+          "description": "Kind-specific input (instructions, tool args, external agent id).",
+          "type": "object"
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "$ref": "#/$defs/SessionTaskState"
+        },
+        "state_detail": {
+          "description": "Short live status line (\"polling remote task\", \"iteration 4/10\").",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "description": "Human-readable outcome.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "updated_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "wake_policy": {
+          "$ref": "#/$defs/TaskWakePolicy"
+        },
+        "worker_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "session_id",
+        "kind",
+        "display_name",
+        "state",
+        "created_at",
+        "updated_at"
+      ],
+      "type": "object"
+    },
+    "SessionTaskEventData": {
+      "description": "Data for task lifecycle events (`task.created`, `task.updated`).\n\nCarries the full task snapshot so consumers never need a follow-up read;\nUIs reconcile by `task.id` (snapshot-then-delta).",
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/SessionTask"
+        }
+      },
+      "required": [
+        "task"
+      ],
+      "type": "object"
+    },
+    "SessionTaskState": {
+      "description": "Lifecycle state of a session task.\n\nThree classes: active (`queued`, `running`), interrupted (`awaiting_input`,\nresumable), terminal (`succeeded`, `failed`, `canceled`). Timeout and\nrejection are `error.kind` values on `failed`, not states.",
+      "enum": [
+        "queued",
+        "running",
+        "awaiting_input",
+        "succeeded",
+        "failed",
+        "canceled"
+      ],
+      "type": "string"
+    },
+    "SessionTitleUpdatedData": {
+      "description": "Data for `session.title.updated`.",
+      "properties": {
+        "previous_title": {
+          "description": "Title before the mutation. `None` means the session was untitled.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "New session title.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
+    "SideEffectClass": {
+      "description": "How many times a tool call may safely be executed given the same inputs.\n\nUsed during turn recovery when the journal records a tool start without a\ncompleted result:\n\n* `Pure` / `Idempotent` — safe to re-execute with the same inputs.\n* `AtMostOnce` — do not repeat an execution with an unknown outcome; settle\n  it as `interrupted` and surface the uncertainty to the model instead.\n\nWhen unset (`None`), the conservative default is `AtMostOnce`.",
+      "enum": [
+        "Pure",
+        "Idempotent",
+        "AtMostOnce"
+      ],
+      "type": "string"
+    },
+    "TaskArtifact": {
+      "description": "Typed link to something the task produced.",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "description": "Session VFS path, when the artifact lives in the session filesystem.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "description": "Artifact type: \"file\", \"url\", \"session\", \"pr\", etc.",
+          "type": "string"
+        },
+        "url": {
+          "description": "External URL, when the artifact lives elsewhere.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "type": "object"
+    },
+    "TaskError": {
+      "description": "Terminal error detail. Timeout/rejection/orphaned are kinds, not states.",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "message"
+      ],
+      "type": "object"
+    },
+    "TaskInputRequest": {
+      "description": "Structured ask posted by a task that needs input to continue.",
+      "properties": {
+        "expected": {
+          "description": "Optional machine-readable description of the expected answer.",
+          "type": "object"
+        },
+        "id": {
+          "description": "Stable ID referenced by the answering message's `in_reply_to`.",
+          "type": "string"
+        },
+        "prompt": {
+          "description": "Human/agent-readable prompt.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "prompt"
+      ],
+      "type": "object"
+    },
+    "TaskLinks": {
+      "description": "Cross-references owned by a task.",
+      "properties": {
+        "child_session_id": {
+          "description": "Child session, for subagent-shaped tasks. Full transcript lives there.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "remote_task_id": {
+          "description": "Remote task ID, for tasks wrapping an external protocol task (A2A).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "resource_ids": {
+          "description": "Session resources (sandboxes, browser sessions) this task holds.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "TaskMessage": {
+      "description": "A message exchanged between a session and one of its tasks.",
+      "properties": {
+        "content": {
+          "items": {
+            "$ref": "#/$defs/TaskMessagePart"
+          },
+          "type": "array"
+        },
+        "created_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "direction": {
+          "$ref": "#/$defs/TaskMessageDirection"
+        },
+        "id": {
+          "description": "`tmsg_*` public ID.",
+          "type": "string"
+        },
+        "in_reply_to": {
+          "description": "Set when this message answers a `TaskInputRequest`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "task_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "task_id",
+        "direction",
+        "content",
+        "created_at"
+      ],
+      "type": "object"
+    },
+    "TaskMessageDirection": {
+      "description": "Direction of a task message. Inbound = session → task.",
+      "enum": [
+        "inbound",
+        "outbound"
+      ],
+      "type": "string"
+    },
+    "TaskMessageEventData": {
+      "description": "Data for task message events (`task.message.sent`, `task.message.received`).",
+      "properties": {
+        "message": {
+          "$ref": "#/$defs/TaskMessage"
+        },
+        "task_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "task_id",
+        "message"
+      ],
+      "type": "object"
+    },
+    "TaskMessagePart": {
+      "description": "One content part of a task message.",
+      "oneOf": [
+        {
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "type": {
+              "enum": [
+                "text"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "text",
+            "type"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "data": {
+              "type": "object"
+            },
+            "type": {
+              "enum": [
+                "data"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "data",
+            "type"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "TaskWakePolicy": {
+      "description": "When outbound task activity wakes the owning session's agent.",
+      "enum": [
+        "silent",
+        "on_terminal",
+        "on_activity"
+      ],
+      "type": "string"
+    },
+    "TextAnnotation": {
+      "description": "A claim-level citation attached to a span of generated text.\n\nThe single shared type across every citation capability: a text span linked\nto a source. Producers agree only on this render contract — each capability\nkeeps its own richer representation (e.g. `KnowledgeIndexCitation`) and maps\ninto this envelope at emit time.",
+      "properties": {
+        "end": {
+          "description": "Exclusive end char offset.",
+          "example": 19,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "external_id": {
+          "description": "Opaque producer id (e.g. `kchk_…`, `kbe_…`, a URL hash). Not interpreted\nby the render contract.",
+          "example": "kchk_01j9y3q8w2",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "origin": {
+          "description": "Capability id that produced this annotation (e.g. `citation_retrieval`).\nLets the UI and evals attribute and filter each citation by feed.",
+          "example": "citation_retrieval",
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/AnnotationSource",
+          "description": "The cited source."
+        },
+        "start": {
+          "description": "0-indexed start char offset into the enclosing `TextContentPart.text`.",
+          "example": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "verified": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/VerificationVerdict",
+              "description": "Verification verdict, filled by the `citation_verification` capability.\nAbsent means unverified (not \"unsupported\")."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "origin",
+        "source"
+      ],
+      "type": "object"
+    },
+    "TextContentPart": {
+      "description": "Text content part",
+      "properties": {
+        "annotations": {
+          "description": "Claim-level citations attached to spans of `text`.\n\nThe narrow render contract shared by all citation capabilities. Empty for non-cited text, so the wire shape of\nexisting messages is unchanged.",
+          "items": {
+            "$ref": "#/$defs/TextAnnotation"
+          },
+          "type": "array"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "type": "object"
+    },
+    "TimerCancelledData": {
+      "description": "Data for `timer.cancelled`.",
+      "properties": {
+        "timer_id": {
+          "description": "Timer that will not fire again.",
+          "example": "sched_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timer_id"
+      ],
+      "type": "object"
+    },
+    "TimerFiredData": {
+      "description": "Data for `timer.fired`.",
+      "properties": {
+        "fired_at": {
+          "description": "When the occurrence was delivered.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "next_fire_at": {
+          "description": "Next time the timer is due; absent when this was its last occurrence.",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timer_id": {
+          "description": "Timer that fired.",
+          "example": "sched_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "timer_id",
+        "fired_at"
+      ],
+      "type": "object"
+    },
+    "TimerPurpose": {
+      "description": "What a timer wakes the session for.",
+      "enum": [
+        "schedule"
+      ],
+      "type": "string"
+    },
+    "TimerSetData": {
+      "description": "Data for `timer.set`.",
+      "properties": {
+        "cron_expression": {
+          "description": "Cron expression for a recurring timer; absent for a one-shot timer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Text delivered to the session when the timer fires.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fire_at": {
+          "description": "First time the timer is due.",
+          "format": "date-time",
+          "type": "string"
+        },
+        "metadata": {
+          "description": "Host-defined fields kept with the timer (for example a schedule's name).",
+          "type": "object"
+        },
+        "purpose": {
+          "$ref": "#/$defs/TimerPurpose",
+          "description": "What the timer wakes the session for."
+        },
+        "timer_id": {
+          "description": "Timer identity. For a schedule, the schedule id.",
+          "example": "sched_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "IANA timezone the cron expression is read in.",
+          "example": "UTC",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "timer_id",
+        "purpose",
+        "fire_at"
+      ],
+      "type": "object"
+    },
+    "TokenUsage": {
+      "description": "Token usage statistics\n\nTracks token consumption per LLM call including cache tokens for cost\noptimization.\n\n## Disjoint bucket convention\n\nPrompt token buckets are **disjoint** (non-overlapping). Drivers normalize\nprovider wire formats at the boundary so this holds for every provider:\n\n```text\ntotal_prompt = input_tokens + cache_read_tokens + cache_creation_tokens\n```\n\n- `input_tokens` — non-cached prompt tokens only.\n- `cache_read_tokens` — tokens served from cache, never counted in\n  `input_tokens`.\n- `cache_creation_tokens` — tokens written to cache, never counted in\n  `input_tokens`.\n\nInclusive providers (OpenAI Responses / Chat Completions, Gemini) report a\nprompt count that *includes* cached reads; their drivers subtract the cached\nsubset so the value stored here is the non-cached remainder. Anthropic /\nBedrock already report disjoint buckets. Cost is therefore uniform across\nproviders (`input·in + cache_read·cr + cache_creation·cw + output·out`);\nconsumers must not re-derive a non-cached input by subtracting cache reads.",
+      "properties": {
+        "actual_cost_usd": {
+          "description": "Actual cost of this generation in USD, as reported by the provider inline\n(e.g. OpenRouter's `usage.cost`, which reflects real post-routing/BYOK/cache\npricing). `None` for providers that do not return a cost.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "cache_creation_tokens": {
+          "description": "Number of tokens written to cache, disjoint from `input_tokens`",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cache_read_tokens": {
+          "description": "Number of tokens read from cache (reduces cost), disjoint from `input_tokens`",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "effective_cost_usd": {
+          "description": "Best-effort USD cost when it cannot be derived from actual/estimated\nalone: already-aggregated usage, or a generation carrying a cost that\nbelongs to neither slot. Per-generation usage normally leaves this unset\nand derives the effective cost from actual-else-estimated; the exception\nis a turn whose compaction cost is folded in, where the combined total\nhas to live here precisely so the generation's own actual-vs-estimated\ndistinction survives (EVE-895).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "estimated_cost_usd": {
+          "description": "Estimated cost of this generation in USD, derived from the model's static\nprice-table profile. Computed whenever a profile with cost data exists,\nindependently of `actual_cost_usd`, so estimate-vs-actual drift can be\nreconciled. `None` when there is no profile cost data for the model.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "input_tokens": {
+          "description": "Number of non-cached prompt tokens (cached reads/writes are tracked\nseparately; see the disjoint bucket convention on the struct)",
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "output_tokens": {
+          "description": "Number of output/completion tokens",
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "input_tokens",
+        "output_tokens"
+      ],
+      "type": "object"
+    },
+    "ToolCall": {
+      "description": "Tool call from LLM response",
+      "properties": {
+        "arguments": {
+          "description": "Arguments as JSON",
+          "type": "object"
+        },
+        "id": {
+          "description": "Unique ID for this tool call",
+          "type": "string"
+        },
+        "name": {
+          "description": "Tool name to execute",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "arguments"
+      ],
+      "type": "object"
+    },
+    "ToolCallContentPart": {
+      "description": "Tool call content part (assistant requesting tool execution)",
+      "properties": {
+        "arguments": {},
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "native": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/NativeToolCall",
+              "description": "Original native call, including raw custom input and async metadata."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "arguments"
+      ],
+      "type": "object"
+    },
+    "ToolCallRepairedData": {
+      "description": "Data for the `tool.call_repaired` event (EVE-600).\n\nEmitted once per malformed tool call handled by the opt-in\n`tool_call_repair` capability. `outcome` is the stable label\n(`local-salvage` | `re-prompt` | `gave-up`).",
+      "properties": {
+        "outcome": {
+          "description": "Stable outcome label: `local-salvage`, `re-prompt`, or `gave-up`.",
+          "type": "string"
+        },
+        "tool_call_id": {
+          "description": "The tool call ID that was inspected/repaired.",
+          "type": "string"
+        },
+        "tool_name": {
+          "description": "The tool name the malformed call targeted.",
+          "type": "string"
+        },
+        "turn_id": {
+          "description": "Turn this repair belongs to.",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "tool_call_id",
+        "tool_name",
+        "outcome"
+      ],
+      "type": "object"
+    },
+    "ToolCallRequestedData": {
+      "description": "Data for tool.call_requested event\n\nEmitted when the agent needs client-side tool calls executed.\nThe turn parks until the client submits results via the API.",
+      "properties": {
+        "completed_headline": {
+          "description": "Human-readable headline after the requested batch completes",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "headline": {
+          "description": "Human-readable headline for the requested batch",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool_calls": {
+          "description": "Tool calls that need to be executed by the client",
+          "items": {
+            "$ref": "#/$defs/ToolCall"
+          },
+          "type": "array"
+        },
+        "tool_summaries": {
+          "description": "Optional summaries with display names and narration for UI rendering",
+          "items": {
+            "$ref": "#/$defs/ToolCallSummary"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tool_calls"
+      ],
+      "type": "object"
+    },
+    "ToolCallSummary": {
+      "description": "Summary of a tool call (compact form without arguments)",
+      "properties": {
+        "completed_narration": {
+          "description": "Human-readable narration after the call completes",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "display_name": {
+          "description": "Human-readable display name for UI rendering",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "narration": {
+          "description": "Human-readable narration for timeline rendering",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "type": "object"
+    },
+    "ToolCompletedData": {
+      "description": "Data for tool.completed event",
+      "properties": {
+        "acted_as": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/McpServerActsAs",
+              "description": "Account an MCP tool call ran as: `user` (the invoking person's own\ngrant) or `service` (the agent's). Set only for MCP calls that resolved\na credential, so a `user_or_service` attachment's fallback is visible."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "capability_id": {
+          "description": "Capability that contributed the tool definition, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "capability_name": {
+          "description": "Human-readable capability name snapshot, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "command_outcome": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CommandOutcome",
+              "description": "Outcome of the shell command, independent of the tool's invocation status."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "details": {
+          "description": "Details for people reading the run (chat details view, Session\nTrace) that the model never saw. Web search puts the provider that\nanswered, every attempt and the raw provider responses here."
+        },
+        "display_name": {
+          "description": "Human-readable display name for UI rendering",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "duration_ms": {
+          "description": "Wall-clock duration of the tool call in milliseconds",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "error": {
+          "description": "Error message if failed",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "executed_arguments": {
+          "description": "Arguments the tool actually ran with, present only when `pre_tool_use`\nhooks rewrote the model-authored arguments (which `tool.started`\ncarries). Values under credential-named keys (`password`, `*_token`,\n`authorization`, ...) read `[REDACTED]`. Bounded like the approval\npreview: past the budget this is a truncated JSON string and\n`executed_arguments_truncated` is set."
+        },
+        "executed_arguments_truncated": {
+          "description": "True when `executed_arguments` is a truncated preview.",
+          "type": "boolean"
+        },
+        "narration": {
+          "description": "Human-readable narration for timeline rendering",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {
+          "description": "Result content (for successful calls)",
+          "items": {
+            "$ref": "#/$defs/ContentPart"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "severity": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FailureSeverity",
+              "description": "Severity of a failed call; absent when `success` is true. A failed\ntool call is returned to the model, which carries on, so it is an\n`issue`. Whether the turn itself failed is reported by `turn.failed`.\nEvents recorded before this field existed omit it; read a failure\nwithout it as an `issue`."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "description": "Status: \"success\", \"error\", \"timeout\", \"cancelled\"",
+          "type": "string"
+        },
+        "success": {
+          "description": "Whether the tool call succeeded",
+          "type": "boolean"
+        },
+        "tool_call_fingerprint": {
+          "description": "Stable fingerprint of tool name + normalized arguments.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool_call_id": {
+          "description": "Tool call ID",
+          "type": "string"
+        },
+        "tool_name": {
+          "description": "Tool name",
+          "type": "string"
+        },
+        "tool_result_fingerprint": {
+          "description": "Stable fingerprint of tool name + normalized result/error.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "worker_thread_cpu_ns": {
+          "description": "Actual worker-thread CPU nanoseconds consumed while polling the invoked\ntool executor future, including clock-bracketing overhead. Excludes async\nwaiting, child processes, separately spawned/blocking tasks and remote\ncompute. Missing means unobserved/unsupported, not zero or total tool CPU.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tool_call_id",
+        "tool_name",
+        "success",
+        "status"
+      ],
+      "type": "object"
+    },
+    "ToolDefinitionSummary": {
+      "description": "Summary of a tool definition (compact form for events)",
+      "properties": {
+        "capability_id": {
+          "description": "Capability that contributed the tool definition, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "capability_name": {
+          "description": "Human-readable capability name snapshot, when known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category": {
+          "description": "Tool category for namespace grouping.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "Tool description",
+          "type": "string"
+        },
+        "display_name": {
+          "description": "Human-readable display name for UI rendering",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Tool name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ],
+      "type": "object"
+    },
+    "ToolNestedCallData": {
+      "description": "Data for the `tool.nested_call` event (Shell Code Mode).\n\nA shell script called one of the agent's tools through the `tools` command,\ninside the `bash` call named by `parent_tool_call_id`. Informational: the\nmodel did not make this call, so there is no matching `tool.started` /\n`tool.completed` or tool-result message; the `bash` result carries what the\nscript printed.",
+      "properties": {
+        "call_id": {
+          "description": "This call's id: unique within the parent call.",
+          "type": "string"
+        },
+        "command": {
+          "description": "How the script spelled it, e.g. `github list-pulls`.",
+          "type": "string"
+        },
+        "duration_ms": {
+          "description": "Wall-clock time the tool ran, in milliseconds; absent when it did not run.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "error": {
+          "description": "What went wrong, for `failed` and `refused`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_preview": {
+          "description": "The call's input, shortened for display.",
+          "type": "string"
+        },
+        "parent_tool_call_id": {
+          "description": "The execution tool call (`bash` or `python`) the script ran in.",
+          "type": "string"
+        },
+        "status": {
+          "description": "`completed`, `failed`, `needs_approval` (the script stopped here and a\nperson is asked), or `refused` (a pre-tool hook blocked the call).",
+          "type": "string"
+        },
+        "tool_name": {
+          "description": "Registry name of the tool that was called, e.g. `mcp_github__list_pulls`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "parent_tool_call_id",
+        "call_id",
+        "tool_name",
+        "command",
+        "status",
+        "input_preview"
+      ],
+      "type": "object"
+    },
+    "ToolOutputDeltaData": {
+      "description": "Data for tool.output.delta event.\n\nEmitted by tools during execution to stream incremental output chunks.\nThis enables live output rendering (e.g., bash stdout/stderr, command output)\nbetween tool.started and tool.completed. Generic — usable by any tool that\nproduces streamed output (bashkit, Daytona exec, subagent speech, etc.).\n\nThe consumer accumulates deltas by tool_call_id for display. The final\ntool.completed result is authoritative — deltas are informational only.",
+      "properties": {
+        "delta": {
+          "description": "Incremental output chunk",
+          "type": "string"
+        },
+        "stream": {
+          "description": "Output stream identifier (e.g., \"stdout\", \"stderr\")",
+          "type": "string"
+        },
+        "tool_call_id": {
+          "description": "Tool call ID this output belongs to",
+          "type": "string"
+        },
+        "tool_name": {
+          "description": "Tool name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool_call_id",
+        "tool_name",
+        "delta",
+        "stream"
+      ],
+      "type": "object"
+    },
+    "ToolProgressData": {
+      "description": "Data for tool.progress event.\n\nEmitted by tools during execution to report interim status updates.\nThis allows long-running tools (e.g., browser operations, sandbox setup)\nto stream progress feedback between tool.started and tool.completed.",
+      "properties": {
+        "current": {
+          "description": "Items done so far, when the tool knows a count (\"3\" of \"12 files\").\nSet together with `total`; the message stays readable on its own.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "display_name": {
+          "description": "Human-readable display name for UI rendering",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "description": "Human-readable status message (e.g., \"Connecting to browser…\")",
+          "type": "string"
+        },
+        "tool_call_id": {
+          "description": "Tool call ID this progress belongs to",
+          "type": "string"
+        },
+        "tool_name": {
+          "description": "Tool name",
+          "type": "string"
+        },
+        "total": {
+          "description": "Items in total, when the tool knows a count.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tool_call_id",
+        "tool_name",
+        "message"
+      ],
+      "type": "object"
+    },
+    "ToolResultContentPart": {
+      "description": "Tool result content part (result of tool execution)",
+      "properties": {
+        "error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "result": {},
+        "tool_call_id": {
+          "description": "ID of the tool call this result corresponds to",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool_call_id"
+      ],
+      "type": "object"
+    },
+    "ToolReviewedData": {
+      "description": "Data for the `tool.reviewed` event.\n\nEmitted once per call the `tool_approval` gate's auto reviewer decided on,\nin `auto` mode. Carries no tool output and no model prose: only what was\nasked, the verdict and the one-line reason, so the review log can be shown\nto anyone who can see the session.",
+      "properties": {
+        "fingerprint": {
+          "description": "Digest of the tool name and exact arguments, as the approval gate\ncomputes it, so a person's later approval binds to this exact call.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "One-line reason, written by the reviewer.",
+          "type": "string"
+        },
+        "rule": {
+          "description": "Short label of the rule a block matched, such as `Data Exfiltration`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stage": {
+          "description": "Which check decided: `fast` (first pass), `careful` (second pass),\n`paused` (too many blocks, handed to a person) or `unavailable`\n(no reviewer answer, handed to a person).",
+          "type": "string"
+        },
+        "tool_call_id": {
+          "description": "The reviewed call's id.",
+          "type": "string"
+        },
+        "tool_name": {
+          "description": "The tool the call targeted.",
+          "type": "string"
+        },
+        "turn_id": {
+          "description": "Turn the call belongs to, when the host knows it.",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verdict": {
+          "description": "`allowed`, `blocked` or `asked_person`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool_call_id",
+        "tool_name",
+        "verdict",
+        "stage",
+        "reason",
+        "fingerprint"
+      ],
+      "type": "object"
+    },
+    "ToolStartedData": {
+      "description": "Data for tool.started event",
+      "properties": {
+        "display_name": {
+          "description": "Human-readable display name for UI rendering",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "narration": {
+          "description": "Human-readable narration for timeline rendering",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "side_effect_class": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SideEffectClass",
+              "description": "How many times the call may safely run, from its tool's definition;\n`None` when the tool is unknown. A host stores the `tool.started` of\nan `AtMostOnce` call before the tool runs, so a log without it proves\nthe call never ran and resume may run it."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "tool_call": {
+          "$ref": "#/$defs/ToolCall",
+          "description": "The tool call being executed"
+        },
+        "tool_call_fingerprint": {
+          "description": "Stable fingerprint of tool name + normalized arguments.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tool_call"
+      ],
+      "type": "object"
+    },
+    "TranscriptRepairAction": {
+      "description": "Action taken during transcript repair for a dangling tool call.",
+      "enum": [
+        "replay",
+        "synthesize"
+      ],
+      "type": "string"
+    },
+    "TranscriptRepairedData": {
+      "description": "Data for transcript.repaired event (EVE-533).\n\nEmitted once per dangling tool call when transcript repair runs before a `reason` call.\nA dangling call is an assistant `tool_call` with no matching `ToolResult` in the\nmessage history. Repair makes the transcript well-formed so the next LLM call succeeds.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/TranscriptRepairAction",
+          "description": "Action taken: `replay` (settled result reused) or `synthesize` (interrupted placeholder added)."
+        },
+        "tool_call_id": {
+          "description": "The tool call ID that was repaired.",
+          "type": "string"
+        },
+        "tool_name": {
+          "description": "The tool name, if known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "tool_call_id",
+        "action"
+      ],
+      "type": "object"
+    },
+    "TurnCancelledData": {
+      "description": "Data for turn.cancelled event",
+      "properties": {
+        "reason": {
+          "description": "Reason for cancellation",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "turn_id": {
+          "description": "Turn identifier",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "usage": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TokenUsage",
+              "description": "Token usage before cancellation (if available)"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "turn_id"
+      ],
+      "type": "object"
+    },
+    "TurnCompletedData": {
+      "description": "Data for turn.completed event",
+      "properties": {
+        "duration_ms": {
+          "description": "Duration in milliseconds",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "final_answer_preview": {
+          "description": "Bounded preview of the final visible assistant answer.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "final_message_id": {
+          "description": "Canonical assistant message emitted by `output.message.completed`.",
+          "example": "message_01933b5a00007000800000000000001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_content": {
+          "description": "Input message content (for observability, passed through from turn.started)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issue_count": {
+          "description": "Number of issues the turn recovered from: tool calls the runtime ran\nthat failed and went back to the model as results. A completed turn\nwith issues still succeeded; a turn that stops on a failure emits\n`turn.failed` instead. Absent when the host does not track it.",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "iterations": {
+          "description": "Number of iterations in this turn",
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "llm_call_count": {
+          "description": "Number of LLM generation calls executed during the turn.",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "status": {
+          "description": "Optional explicit completion status for consumers that summarize turns.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stop_reason": {
+          "description": "Normalized finish reason of the turn's final LLM generation (`stop`,\n`length`, `content_filter`, `refusal`, ...). A turn that \"completed\" on\n`length` ended because the model ran out of output budget, not because\nit was done. `None` when the provider reported no reason.",
+          "example": "stop",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "termination_reason": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TurnStopReason",
+              "description": "Provider-neutral reason execution ended. Persisted with termination so\nhosts can recover the same outcome after losing their in-memory result."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "time_to_first_token_ms": {
+          "description": "First-token latency for the turn, usually from the first LLM generation.",
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tool_call_count": {
+          "description": "Number of tool calls completed during the turn.",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "turn_id": {
+          "description": "Turn identifier",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "usage": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TokenUsage",
+              "description": "Aggregated token usage for all LLM calls in this turn"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "turn_id",
+        "iterations"
+      ],
+      "type": "object"
+    },
+    "TurnCompletionCheckedData": {
+      "description": "Data for turn.completion_checked event.\n\nA turn about to finish was reviewed for whether it did what was asked\n(the agent's `completion_check` setting). One event per check, emitted\nbefore the continuation input it may add.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/CompletionCheckAction",
+          "description": "What the runtime did next."
+        },
+        "continuation_message_id": {
+          "description": "The automatic continuation input, when one was added.",
+          "example": "message_01933b5a00007000800000000000001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "continuations_used": {
+          "description": "Automatic continuations this turn has used, this one included.",
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "description": "Milliseconds since the turn's first automatic continuation.",
+          "format": "int64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "max_continuations": {
+          "description": "Most automatic continuations one turn may use.",
+          "format": "int32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reason": {
+          "description": "The review's short explanation, or why the review failed.",
+          "type": "string"
+        },
+        "tokens_used": {
+          "description": "Tokens the turn spent since its first automatic continuation.",
+          "format": "int64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "turn_id": {
+          "description": "Turn identifier",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "verdict": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CompletionVerdict",
+              "description": "The review's verdict. Absent when the review failed."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "turn_id",
+        "reason",
+        "action",
+        "continuations_used",
+        "max_continuations",
+        "tokens_used",
+        "elapsed_ms"
+      ],
+      "type": "object"
+    },
+    "TurnCreditShortfallData": {
+      "description": "Data for turn.credit_shortfall event.\n\nThe provider refused a request because the account could not pay for it.\nOne event per decision: a smaller retry, the start of a wait, each check\nduring it, the resume, and giving up.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/CreditShortfallAction",
+          "description": "What the runtime did."
+        },
+        "affordable_tokens": {
+          "description": "Output tokens the balance covered, when the provider said.",
+          "example": 283,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "balance_checked": {
+          "description": "Whether the provider's balance was read (without spending tokens).\n`false`: the provider has no balance API and the request itself is\nthe check.",
+          "example": true,
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "max_tokens": {
+          "description": "Max output tokens of the smaller retry (`shrunk` only).",
+          "example": 7680,
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "next_check_at": {
+          "description": "When the next check runs, when one was scheduled.",
+          "example": "2026-11-03T07:01:00Z",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "requested_max_tokens": {
+          "description": "Max output tokens the refused request asked for, when the provider said.",
+          "example": 65536,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "turn_id": {
+          "description": "Turn identifier",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "wait_until": {
+          "description": "When the wait for credits ends at the latest.",
+          "example": "2026-11-03T08:00:00Z",
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "turn_id",
+        "action"
+      ],
+      "type": "object"
+    },
+    "TurnFailedData": {
+      "description": "Data for turn.failed event. A failed turn is always an error (severity\n`error`): the work stopped. Recoverable tool failures never produce this\nevent; they surface as `tool.completed` issues.",
+      "properties": {
+        "error": {
+          "description": "Error message",
+          "type": "string"
+        },
+        "error_code": {
+          "description": "Error code",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error_disclosure": {
+          "description": "Error-disclosure mode applied to `error_code`/`error_fields`\n(\"generic\" | \"standard\" | \"detailed\"). Full diagnostic detail remains\navailable to operators via reason.completed failure events and tracing.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "error_fields": {
+          "description": "Structured interpolation fields for localized error rendering.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "turn_id": {
+          "description": "Turn identifier",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "error"
+      ],
+      "type": "object"
+    },
+    "TurnSealedData": {
+      "description": "Data for turn.sealed event (EVE-534).\n\nA sealed turn was deliberately stopped to prevent waste. It is observably\ndistinct from `turn.completed` (success) and `turn.failed` (error). The\n`reason` is the durable engine's stable seal-reason wire value.\n(`\"no_progress\"` or `\"budget\"`).",
+      "properties": {
+        "detail": {
+          "description": "Human-readable detail for operators (optional).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "iterations": {
+          "description": "Iterations completed before the turn was sealed (if known).",
+          "format": "int32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Why the turn was sealed: `\"no_progress\"` (crash-loop with no forward\nprogress) or `\"budget\"` (work budget exhausted).",
+          "type": "string"
+        },
+        "turn_id": {
+          "description": "Turn identifier",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "usage": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/TokenUsage",
+              "description": "Aggregated token usage before sealing, if available."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "turn_id",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "TurnStartedData": {
+      "description": "Data for turn.started event",
+      "properties": {
+        "agent_description": {
+          "description": "Agent description snapshot at turn start.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agent_id": {
+          "description": "Agent the turn runs as, when the session is bound to one. Carried on\nthe turn root so trace exporters can label the `invoke_agent` span\nwithout a store lookup (the Gen-AI conventions want the agent name in\nthe span name and `gen_ai.agent.*` attributes).",
+          "example": "agent_01933b5a00007000800000000000001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "agent_name": {
+          "description": "Human-readable agent name snapshot at turn start.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_content": {
+          "description": "Input message content (for observability)",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_message_id": {
+          "description": "Input message ID that triggered this turn",
+          "example": "message_01933b5a00007000800000000000001",
+          "type": "string"
+        },
+        "origin": {
+          "description": "Who wrote the input message when no person did (a schedule run, a\ntrigger, a thread wake-up, a platform notice). Absent when a person\nstarted the turn.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "turn_id": {
+          "description": "Turn identifier",
+          "example": "turn_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "turn_id",
+        "input_message_id"
+      ],
+      "type": "object"
+    },
+    "TurnStopReason": {
+      "description": "Stable reason a turn stopped, independent of provider-specific strings.",
+      "enum": [
+        "end_turn",
+        "max_tokens",
+        "max_turn_requests",
+        "refusal",
+        "error",
+        "cancelled"
+      ],
+      "type": "string"
+    },
+    "VerificationStatus": {
+      "description": "Whether a cited source entails the claim it is attached to.",
+      "enum": [
+        "entailed",
+        "unsupported",
+        "uncertain"
+      ],
+      "example": "entailed",
+      "type": "string"
+    },
+    "VerificationVerdict": {
+      "description": "Outcome of citation verification (see the `citation_verification` capability).",
+      "properties": {
+        "score": {
+          "description": "Entailment confidence in `[0, 1]`, when the verifier produced one.",
+          "example": 0.92,
+          "format": "float",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/VerificationStatus",
+          "description": "Whether the cited source supports the claim."
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "type": "object"
+    },
+    "VoiceOutputInterruptedData": {
+      "description": "Data for voice.output.interrupted: the caller talked over a spoken answer.",
+      "properties": {
+        "heard": {
+          "description": "What the caller heard of the answer before speech stopped, from the\nprovider's output transcript.",
+          "example": "Kyiv is the",
+          "type": "string"
+        },
+        "policy": {
+          "description": "What the interruption did to the running turn: `steer` (the caller's\nnext words steer it) or `cancel`.",
+          "example": "steer",
+          "type": "string"
+        },
+        "unspoken": {
+          "description": "Answer text that was dropped and never spoken.",
+          "example": "capital of Ukraine.",
+          "type": "string"
+        },
+        "voice_connection_id": {
+          "description": "Prefixed voice connection identifier.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "voice_connection_id",
+        "heard",
+        "unspoken",
+        "policy"
+      ],
+      "type": "object"
+    },
+    "VoiceSessionEndedData": {
+      "description": "Data for voice.session.ended.",
+      "properties": {
+        "duration_ms": {
+          "description": "Total wall-clock duration of the connection in milliseconds. `None` when the connection\nnever completed an audio handshake.",
+          "example": 184500,
+          "format": "int64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "reason": {
+          "description": "Free-text end reason captured from the client or server. `None` when no reason was supplied.",
+          "example": "User hung up after refund confirmed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "voice_connection_id": {
+          "description": "Prefixed voice connection identifier for the ended session.",
+          "example": "voice_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "voice_connection_id"
+      ],
+      "type": "object"
+    },
+    "VoiceSessionFailedData": {
+      "description": "Data for voice.session.failed.",
+      "properties": {
+        "error": {
+          "description": "Error message captured at failure. Provider-formatted; not stable for parsing.",
+          "example": "realtime provider closed stream: 1011 internal_error",
+          "type": "string"
+        },
+        "voice_connection_id": {
+          "description": "Prefixed voice connection identifier for the failed session.",
+          "example": "voice_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "voice_connection_id",
+        "error"
+      ],
+      "type": "object"
+    },
+    "VoiceSessionStartedData": {
+      "description": "Data for voice.session.started.",
+      "properties": {
+        "model": {
+          "description": "Provider-side realtime model identifier negotiated for this session.",
+          "example": "gpt-realtime",
+          "type": "string"
+        },
+        "reasoning_effort": {
+          "description": "Reasoning effort applied to the realtime model. One of `low`, `medium`, `high`.",
+          "example": "medium",
+          "type": "string"
+        },
+        "transport": {
+          "description": "Transport carrying the audio stream. One of `webrtc`, `sip`, `websocket`.",
+          "example": "webrtc",
+          "type": "string"
+        },
+        "voice": {
+          "description": "Realtime voice preset selected for this session.",
+          "example": "alloy",
+          "type": "string"
+        },
+        "voice_connection_id": {
+          "description": "Prefixed voice connection identifier for the started session.",
+          "example": "voice_01933b5a00007000800000000000001",
+          "type": "string"
+        }
+      },
+      "required": [
+        "voice_connection_id",
+        "model",
+        "voice",
+        "reasoning_effort",
+        "transport"
+      ],
+      "type": "object"
+    },
+    "VoiceTranscriptData": {
+      "description": "Data for voice transcript delta/completed events.",
+      "properties": {
+        "accumulated": {
+          "description": "Full transcript accumulated for this item up to and including `delta`.",
+          "type": "string"
+        },
+        "delta": {
+          "description": "Newly transcribed text chunk delivered in this event. Empty for \"final\" events that only mark completion.",
+          "type": "string"
+        },
+        "item_id": {
+          "description": "Provider-specific identifier of the conversation item being transcribed. `None` when not yet assigned.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phase": {
+          "description": "Transcript phase: `user_partial`, `user_final`, `assistant_partial`, `assistant_final`. `None` when not yet classified.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "response_id": {
+          "description": "Provider-specific identifier of the response stream emitting this transcript. `None` for user-side transcripts.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "voice_connection_id": {
+          "description": "Prefixed voice connection identifier this transcript belongs to.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "voice_connection_id",
+        "accumulated"
+      ],
+      "type": "object"
+    },
+    "agentId": {
+      "description": "Prefixed identifier with 'agent' prefix",
+      "example": "agent_01933b5a000070008000000000000001",
+      "pattern": "^agent_[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "harnessId": {
+      "description": "Prefixed identifier with 'harness' prefix",
+      "example": "harness_01933b5a000070008000000000000001",
+      "pattern": "^harness_[0-9a-f]{32}$",
+      "type": "string"
+    }
+  },
   "$id": "https://raw.githubusercontent.com/everruns/agentskit/main/docs/event.schema.json",
-  "title": "Agentskit canonical session event",
-  "description": "Known event names and common envelope fields. Decode payloads with agentskit_contracts::runtime::events::EventData.",
-  "type": "object",
-  "required": [
-    "id",
-    "type",
-    "ts",
-    "session_id",
-    "context",
-    "data"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "input.message"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/InputMessageData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "output.message.started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/OutputMessageStartedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "output.message.delta"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/OutputMessageDeltaData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "output.message.completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/OutputMessageCompletedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "output.message.replaced"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/OutputMessageReplacedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "conversation.message"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ConversationMessageData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "turn.started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TurnStartedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "turn.completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TurnCompletedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "dreaming.activity"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/DreamingActivityData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "turn.failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TurnFailedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "turn.sealed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TurnSealedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "turn.cancelled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TurnCancelledData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "turn.completion_checked"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TurnCompletionCheckedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "turn.credit_shortfall"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TurnCreditShortfallData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "agent.problem_reported"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/AgentProblemReportedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "reason.started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ReasonStartedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "reason.completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ReasonCompletedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "reason.recovered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ReasonRecoveredData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "act.started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ActStartedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "act.completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ActCompletedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "tool.started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ToolStartedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "tool.completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ToolCompletedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "tool.progress"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ToolProgressData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "tool.output.delta"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ToolOutputDeltaData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "tool.call_requested"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ToolCallRequestedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "transcript.repaired"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TranscriptRepairedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "tool.call_repaired"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ToolCallRepairedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "tool.reviewed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ToolReviewedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "tool.hosted_call"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/HostedToolCallData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "tool.nested_call"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ToolNestedCallData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "llm.generation"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/LlmGenerationData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "reason.thinking.started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ReasonThinkingStartedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "reason.thinking.delta"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ReasonThinkingDeltaData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "reason.thinking.completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ReasonThinkingCompletedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "reason.item"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ReasonItemData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "session.started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/SessionStartedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "session.activated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/SessionActivatedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "session.idled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/SessionIdledData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "session.title.updated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/SessionTitleUpdatedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "session.model.changed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/SessionModelChangedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "sandbox.instance_lost"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/SandboxLifecycleData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "sandbox.recovered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/SandboxLifecycleData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "environment.instance_lost"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/SandboxLifecycleData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "environment.recovered"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/SandboxLifecycleData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "timer.set"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TimerSetData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "timer.fired"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TimerFiredData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "timer.cancelled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TimerCancelledData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "context.compacting"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ContextCompactingData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "context.compacted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ContextCompactedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "context.compaction.skipped"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ContextCompactionSkippedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "context.compaction.failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ContextCompactionFailedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "budget.warning"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/BudgetEventData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "budget.paused"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/BudgetEventData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "budget.exhausted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/BudgetEventData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "budget.resumed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/BudgetEventData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "voice.session.started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/VoiceSessionStartedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "voice.input_transcript.delta"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/VoiceTranscriptData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "voice.input_transcript.completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/VoiceTranscriptData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "voice.output_transcript.delta"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/VoiceTranscriptData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "voice.output_transcript.completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/VoiceTranscriptData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "voice.session.ended"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/VoiceSessionEndedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "voice.session.failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/VoiceSessionFailedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "voice.output.interrupted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/VoiceOutputInterruptedData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "file.written"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/FileWrittenData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "capability.usage"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/CapabilityUsageData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "message.reaction.added"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/MessageReactionData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "message.reaction.removed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/MessageReactionData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "task.created"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/SessionTaskEventData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "task.updated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/SessionTaskEventData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "task.message.sent"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TaskMessageEventData"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "task.message.received"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/TaskMessageEventData"
+          }
+        }
+      }
+    }
   ],
+  "description": "Canonical session event. The type selects the required payload schema.",
   "properties": {
+    "context": {
+      "properties": {
+        "exec_id": {
+          "type": "string"
+        },
+        "input_message_id": {
+          "type": "string"
+        },
+        "parent_span_id": {
+          "type": "string"
+        },
+        "span_id": {
+          "type": "string"
+        },
+        "trace_id": {
+          "type": "string"
+        },
+        "turn_id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "data": {
+      "description": "Type-specific event payload."
+    },
     "id": {
+      "type": "string"
+    },
+    "metadata": {},
+    "sequence": {
+      "maximum": 2147483647,
+      "minimum": -2147483648,
+      "type": "integer"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "ts": {
+      "format": "date-time",
       "type": "string"
     },
     "type": {
@@ -84,53 +6381,23 @@
         "file.written",
         "capability.usage",
         "message.reaction.added",
-        "message.reaction.removed"
-      ]
-    },
-    "ts": {
-      "type": "string",
-      "format": "date-time"
-    },
-    "session_id": {
+        "message.reaction.removed",
+        "task.created",
+        "task.updated",
+        "task.message.sent",
+        "task.message.received"
+      ],
       "type": "string"
-    },
-    "context": {
-      "type": "object",
-      "properties": {
-        "turn_id": {
-          "type": "string"
-        },
-        "input_message_id": {
-          "type": "string"
-        },
-        "exec_id": {
-          "type": "string"
-        },
-        "trace_id": {
-          "type": "string"
-        },
-        "span_id": {
-          "type": "string"
-        },
-        "parent_span_id": {
-          "type": "string"
-        }
-      }
-    },
-    "data": {
-      "description": "Type-specific event payload."
-    },
-    "sequence": {
-      "type": "integer",
-      "minimum": -2147483648,
-      "maximum": 2147483647
-    },
-    "metadata": {},
-    "tags": {
-      "type": "array",
-      "items": {
-        "type": "string"
-      }
     }
-  }
+  },
+  "required": [
+    "id",
+    "type",
+    "ts",
+    "session_id",
+    "context",
+    "data"
+  ],
+  "title": "Agentskit canonical session event",
+  "type": "object"
 }

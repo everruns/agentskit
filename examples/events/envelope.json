@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/everruns/agentskit/main/docs/event.schema.json",
+  "title": "Agentskit canonical session event",
+  "description": "Canonical session event. The type selects the required payload schema.",
+  "type": "object",
+  "required": [
+    "id",
+    "type",
+    "ts",
+    "session_id",
+    "context",
+    "data"
+  ],
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "turn_id": {
+          "type": "string"
+        },
+        "input_message_id": {
+          "type": "string"
+        },
+        "exec_id": {
+          "type": "string"
+        },
+        "trace_id": {
+          "type": "string"
+        },
+        "span_id": {
+          "type": "string"
+        },
+        "parent_span_id": {
+          "type": "string"
+        }
+      }
+    },
+    "data": {
+      "description": "Type-specific event payload."
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "metadata": {},
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

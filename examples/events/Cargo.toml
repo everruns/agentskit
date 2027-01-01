@@ -13,3 +13,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+agentskit-contracts = { path = "../../crates/contracts", default-features = false, features = ["runtime", "openapi"] }
+utoipa.workspace = true

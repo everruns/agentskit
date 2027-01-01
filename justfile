@@ -53,3 +53,6 @@ adapters:
     cargo run --locked -p example-providers
     cargo run --locked -p example-extensions
     cargo run --locked -p agentskit --example mount_fs_workspace
+
+event-schema:
+    WRITE_EVENT_SCHEMA=1 cargo test --locked -p example-events --test schema

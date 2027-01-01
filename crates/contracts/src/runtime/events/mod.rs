@@ -281,6 +281,10 @@ pub const VALID_EVENT_TYPES: &[&str] = &[
     CAPABILITY_USAGE,
     MESSAGE_REACTION_ADDED,
     MESSAGE_REACTION_REMOVED,
+    TASK_CREATED,
+    TASK_UPDATED,
+    TASK_MESSAGE_SENT,
+    TASK_MESSAGE_RECEIVED,
 ];
 
 // ============================================================================
@@ -880,6 +884,16 @@ macro_rules! event_data_kinds {
                     $( EventData::$variant(_) => $type_const, )+
                     EventData::Unsupported { .. } => "unsupported",
                 }
+            }
+        }
+
+        /// Canonical event names and their OpenAPI payload component names.
+        /// Use with the components collected by `utoipa::ToSchema::schemas` for this enum.
+        #[cfg(feature = "openapi")]
+        impl EventData {
+            /// Return the same discriminator mapping used when decoding stored events.
+            pub fn payload_schemas() -> Vec<(&'static str, String)> {
+                vec![$(($type_const, <$data as utoipa::ToSchema>::name().into_owned())),+]
             }
         }
 

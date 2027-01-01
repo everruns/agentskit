@@ -1,8 +1,8 @@
 # Consume session events
 
 Use the [offline example](../examples/events/) to inspect a complete turn.
-The [JSON Schema](event.schema.json) describes the common canonical envelope
-and known event names. The [Rust contract](../crates/contracts/src/runtime/events/mod.rs)
+The [JSON Schema](event.schema.json) checks the common canonical envelope
+and selects the payload definition using the event type. The [Rust contract](../crates/contracts/src/runtime/events/mod.rs)
 defines each payload. Enable `runtime` on `agentskit-contracts` for direct
 access to `agentskit_contracts::runtime::events::{Event, EventData, VALID_EVENT_TYPES}`.
 
@@ -43,9 +43,22 @@ Restrict `canonical_json()` to authorized consumers. It can include prompts,
 arguments and full tool outputs. The redundant accumulated prefix on streaming
 deltas is omitted at ingest.
 
-The schema enumerates names for this revision and deliberately leaves `data`
-open. For payload validation deserialize the full envelope as `Event` and check
-`is_unsupported()`. A reader encountering a newer type can retain the original
-record for later processing. A strict schema check can reject newer names.
-See the [stream tests](../crates/agentskit/tests/facade/session_events.rs)
-and [trace implementation](../crates/agentskit/src/trace.rs).
+## Validate a payload
+
+For a `turn.started` record, the `data` object requires `turn_id` and
+`input_message_id`. A `tool.started` record requires `tool_call` instead.
+Changing just the type of a valid turn start will fail validation. Validate
+the complete envelope against the Draft 2020-12 schema so the discriminator
+is available. Extension fields are allowed. A string ID can still fail the
+stricter domain checks in Rust.
+
+The schema describes this revision. A strict consumer rejects unknown event
+names. Rust keeps unknown names and malformed known payloads as
+`EventData::Unsupported`. Check `is_unsupported()` before projecting them.
+
+Run `just event-schema` after editing payloads. The [generator](../examples/events/tests/schema.rs)
+combines the common [envelope](../examples/events/envelope.json) with the Rust
+decoder mapping and OpenAPI components. CI compares the checked-in file,
+tests mismatched payloads and validates a stored turn. See the
+[stream tests](../crates/agentskit/tests/facade/session_events.rs) and
+[trace implementation](../crates/agentskit/src/trace.rs).

@@ -2785,6 +2785,7 @@ dependencies = [
  "jsonschema 0.67.0",
  "serde_json",
  "tokio",
+ "utoipa",
 ]
 
 [[package]]

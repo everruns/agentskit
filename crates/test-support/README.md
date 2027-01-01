@@ -1,20 +1,8 @@
 # agentskit-test-support
 
-> In-memory loops, test doubles, writable fixtures, and demo capabilities for testing Everruns agents.
-
-`agentskit-test-support` is the focused test kit for the
-`agentskit` Framework and the wider
-Everruns ecosystem: a fully in-memory agentic loop, mock/echo/failing test
-doubles, writable deterministic fixtures, and fake demo capabilities. The
-production-safe simulator driver lives in
-`agentskit-llmsim`; this crate uses
-it to keep integration testing ergonomic without making production
-compositions depend on testing/demo helpers.
-
-Ordinary applications do not depend on this crate: they use
-`agentskit::Model::simulated` or `agentskit-llmsim` directly. During the 0.18
-migration, the 0.17 simulator imports remain re-exported here for source
-compatibility; new code should use the owning crate.
+Use this crate as a development dependency for mock tools, failure injection
+and in-memory loops. For a simulator inside a production build, depend on
+[agentskit-llmsim](../llmsim/) or use `Model::simulated` from the facade.
 
 ## Quick Example
 

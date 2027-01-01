@@ -10,6 +10,7 @@ tags: [testing, release]
 | Surface | Evidence |
 | --- | --- |
 | Runner | Runner tests, README doctest, Clippy and package verification |
+| Public API docs | Rustdoc link checks across the workspace and facade doctests |\n| Examples | [Cargo inventory](../docs/examples.md), application builds and offline runs. Live providers require separate credentials |\n| Events | [Stored turn](../examples/events/src/main.rs), known names checked against the [schema](../docs/event.schema.json) and trace projection |
 | Default framework | [Consumer](../tests/consumer/src/lib.rs) using a dependency alias, typed tool, simulated model, resume and keyed retry |
 | Core | Native library tests exercise the actor, command state machine and replay. Agent package tests cover templates, archive safety and disk round trips |
 | Application API | Library, native host and facade tests, including sessions, provider extension and tool authoring |

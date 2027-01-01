@@ -8,3 +8,4 @@
 - Connected the [Everruns file history](boundary.md#follow-the-source-history) to the extraction and retained upstream commit references.
 
 - Unified the [workspace](boundary.md) around the agentskit facade, a dependency-free runner and standalone example applications.
+- Added [example and API checks](verification.md) and documented the [event envelope](../docs/events.md).

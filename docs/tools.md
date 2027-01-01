@@ -20,6 +20,13 @@ The model sees a name, description and argument schema. It can still request
 an unknown size. Returning zero would tell the customer a known item sold
 out. An error lets the agent ask for a correction.
 
+## Discover tools before sending a prompt
+
+Run `cargo run -p example-extensions`. The [inspection example](../examples/extensions/src/main.rs)
+checks the tool names an agent actually sees, including one from a Python MCP
+server. A tool appearing in the inventory does not prove a remote service will
+authorize a call.
+
 ## Before connecting inventory
 
 - Use authenticated application state to choose a store. Treat model arguments

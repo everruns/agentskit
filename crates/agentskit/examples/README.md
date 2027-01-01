@@ -3,9 +3,10 @@
 Start with the [standalone applications](../../../examples/README.md).
 
 These examples use the [`agentskit`](../README.md) crate.
-Run commands from the repository root. Unless marked offline, examples use `gpt-6.2-sol` unless indicated
-otherwise and require `OPENAI_API_KEY`. `agent_decisions` also requires
-`TYPESAFE_API_KEY`.
+Run commands from the repository root. These are selected walkthroughs.
+See the [complete index](../../../docs/examples.md) for every target. Most of
+the following commands call OpenAI. Check credentials, cost and file access
+in the linked source before running one.
 
 | Example | What it demonstrates | Run |
 |---|---|---|

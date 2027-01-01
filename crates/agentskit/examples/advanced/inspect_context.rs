@@ -1,8 +1,8 @@
 //! Inspect the assembled turn context of an in-process host without running a
 //! turn.
 //!
-//! Ordinary applications use `Session::inspect` from `everruns`; this example
-//! shows the equivalent at the `everruns-core::host` boundary.
+//! Ordinary applications use `Session::inspect` from `agentskit`; this example
+//! shows the equivalent at the `agentskit-core::host` boundary.
 //!
 //! The turn between the two inspections runs against OpenAI `gpt-6.2-sol`;
 //! set `OPENAI_API_KEY`.

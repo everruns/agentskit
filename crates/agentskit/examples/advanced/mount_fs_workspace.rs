@@ -9,7 +9,7 @@
 // Run it:
 //   cargo run -p agentskit --example mount_fs_workspace
 //
-// See `knowledge/runtime-resources/file-store.md` for the contract.
+// See `crates/contracts/src/runtime/session_files.rs` for the contract.
 
 use agentskit_contracts::typed_id::SessionId;
 use agentskit_core::host::{InMemorySessionFileStore, RealDiskFileStore, multi_root_file_system};

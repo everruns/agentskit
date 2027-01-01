@@ -1,7 +1,7 @@
 // Load a plugin from a local directory and inspect the assembled context.
 //
 // This example demonstrates `InProcessRuntimeBuilder::with_plugin_dir`:
-//   - compiles the everruns-core testdata/plugins/microsoft-docs fixture
+//   - compiles the agentskit-core testdata/plugins/microsoft-docs fixture
 //   - builds a runtime with a single session whose agent enables the plugin
 //   - calls `load_context` to inspect the assembled context
 //   - runs one turn against OpenAI `gpt-6.2-sol` so the model reports what the

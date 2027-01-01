@@ -6,6 +6,13 @@
 | Restart on one machine | Local data directory, session ID and trusted agent configuration | Rebuild the agent with the same local profile, attach it and resume |
 | Multiple workers | An authoritative host with durable commands and receipts | Recover accepted work under a valid lease |
 
+## History and shared memory
+
+[Session events](events.md) describe what happened in one conversation. For files
+that should outlive a conversation, mount a `MemoryDirectory` and enable
+`session_file_system`. Choose the directory after checking the caller’s identity.
+[The example](../examples/extensions/src/main.rs) mounts a guide read-only.
+
 ## Retry a lost response
 
 Assign an ID to the logical request **before** sending it. Use the same key

@@ -17,7 +17,14 @@ This source release is experimental. Run Cargo commands for the examples from
 the repository root. Linked Everruns guides describe the original framework and may
 differ from this revision.
 
-## Quick start
+## Start offline
+
+From the repository root run `cargo run --locked -p example-hello`.
+Then try [model selection](../../examples/providers/), [typed tools](../../examples/bike-shop/)
+or [event replay](../../examples/events/). The [feature guide](../../docs/features.md)
+lists the host services behind each integration.
+
+## Quick start with OpenAI
 
 Create a project and add the local framework with the OpenAI provider:
 
@@ -285,7 +292,7 @@ includes the exact command for each one.
   code-defined, and dynamic capabilities through one API.
 - [`advanced_capability`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/advanced_capability.rs) — reusable tools,
   metadata, progress, typed results, and structured errors.
-- [`subagents`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/subagents.rs) — concurrent child agents coordinated by
+- [`spawn_agents`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/spawn_agents.rs) — concurrent child agents coordinated by
   a parent agent.
 - [`github_monitor`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/github_monitor.rs) — background work that wakes
   an agent when a pull request check completes.

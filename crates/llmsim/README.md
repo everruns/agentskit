@@ -1,13 +1,13 @@
 # agentskit-llmsim
 
-> Deterministic, offline LLM simulation for Everruns agents and runtimes.
+> Deterministic, offline LLM simulation for Agentskit agents and runtimes.
 
 `agentskit-llmsim` provides the production-safe simulator driver used by the
 Agentskit framework for fixed, echo, sequence, and scripted responses. It runs
 in process without credentials or network access and preserves deterministic
 tool calls, injected failures, latency controls, and request capture.
 
-It is part of the [Everruns](https://everruns.com) ecosystem, builds on the
+The [bike shop](../../examples/bike-shop/) scripts a tool call and verifies retry behavior. The simulator builds on the
 provider contracts in `agentskit-contracts`, and optionally pairs with
 `agentskit-core/host` for runtime-builder integration.
 

@@ -1,6 +1,6 @@
-//! Compose an in-process execution host directly from `everruns-core::host`.
+//! Compose an in-process execution host directly from `agentskit-core::host`.
 //!
-//! Ordinary applications use the [`everruns`](https://docs.rs/everruns)
+//! Ordinary applications use the [`agentskit`](https://github.com/everruns/agentskit)
 //! Framework instead; this example is for advanced hosts that assemble the
 //! platform, capability registry, and per-type builders themselves.
 //!

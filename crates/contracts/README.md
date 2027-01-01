@@ -1,14 +1,15 @@
 # agentskit-contracts
 
-> Shared contracts for the Everruns framework and hosts.
+> Shared contracts for the Agentskit framework and hosts.
 
-Part of the [Everruns](https://everruns.com) ecosystem.
+Implement provider and capability boundaries here. Applications usually
+start with [agentskit](../agentskit/). For event consumers, enable `runtime`
+and see the [wire contract](../../docs/events.md) and [decoder](../../examples/events/src/main.rs).
 
 ## What It Provides
 
 This crate owns provider and driver boundaries, capability identity and code-defined
-capability authoring, model profiles, typed IDs, and shared runtime contracts. It
-replaces `everruns-provider`, `everruns-capability`, and `everruns-model-profiles`.
+capability authoring, model profiles, typed IDs, and shared runtime contracts.
 
 The default build includes capability `definition` authoring and omits HTTP transport.
 Enable `http` for shared protocol drivers and clients, `responses-websocket` for

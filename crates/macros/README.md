@@ -5,8 +5,7 @@
 `agentskit-macros` implements the tool attribute that generates argument JSON
 Schema and an async function adapter.
 
-It is an implementation crate in the [Everruns](https://everruns.com)
-ecosystem. Applications depend on `agentskit` and
+Run `just macros` for accepted signatures and expected compiler diagnostics. See the [aliased consumer](../../tests/consumer/src/lib.rs) for dependency renaming. Applications depend on `agentskit` and
 use the default-enabled `agentskit::tool` re-export.
 
 ## Quick Example

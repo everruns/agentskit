@@ -1,6 +1,8 @@
 # agentskit-drivers
 
-> Everruns model drivers, one feature per vendor.
+Select the model transports your application needs. The default build
+enables no vendor. For a runnable comparison, start with [Muse Ember 1.1,
+OpenAI and Anthropic](https://github.com/everruns/agentskit/tree/main/examples/providers).
 
 
 `agentskit-drivers` registers vendor drivers into a `DriverRegistry` from
@@ -11,7 +13,7 @@ API is OpenAI-compatible wrap one of that crate's shared protocol drivers,
 and add only identity, credential schema, authentication, base URL, and model
 discovery. Anthropic, Gemini, and Bedrock carry their own wire types.
 
-Select providers through the feature flags on `agentskit`.
+The table lists `agentskit-drivers` features. Application code can select provider features on `agentskit` instead.
 
 | Feature | Module | Driver | Wire protocol |
 | --- | --- | --- | --- |

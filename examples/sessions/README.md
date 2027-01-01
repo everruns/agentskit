@@ -7,3 +7,5 @@ From the repository root run
 ```sh
 cargo run --locked -p example-sessions
 ```
+
+Each invocation creates a conversation and reopens it on a second engine. Append `-- target/my-history` to choose where SQLite stores conversation data. [Read the source](src/main.rs).

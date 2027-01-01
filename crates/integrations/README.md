@@ -1,6 +1,8 @@
 # agentskit-integrations
 
-> Vendor integrations for Everruns agents, selected independently by Cargo feature.
+Connect tools to files, search, sandboxes and vendor APIs. To see what
+registration exposes without opening a paid sandbox, run
+`cargo run -p example-extensions` from the repository root.
 
 Select integrations by feature. Hosts provide credentials and outbound policy.
 

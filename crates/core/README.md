@@ -1,9 +1,9 @@
 # agentskit-core
 
-> Core agent abstractions for the Everruns durable agentic harness engine.
+Turn planning, state transitions and host services for Agentskit.
 
 `agentskit-core` supplies portable execution contracts and optional runtime modules
-for the [Everruns](https://everruns.com) ecosystem. Its default feature set is empty
+for custom execution hosts. Its default feature set is empty
 and builds for `wasm32-unknown-unknown` without network, filesystem, process,
 telemetry-exporter, or database dependencies. Control-plane records belong to the
 server; concrete provider drivers belong to `agentskit-drivers`.
@@ -46,8 +46,6 @@ Applications use `agentskit`; its `batteries` module selects the default policy
 catalog and enabled environment integrations. The core host never selects
 concrete vendor drivers or depends on integration crates.
 
-The deprecated `everruns-engine`, `everruns-host`, `everruns-builtins`,
-`everruns-mcp`, and `everruns-ag-ui` crates forward to these modules for one
-release. Migrate imports and features to `agentskit-core` before their removal.
-
-The Framework exposes portable definitions through `agentskit::AgentPackage`. See the [file-based agent guide](https://everruns.com/docs/how-to/define-agents-as-files/).
+For a working host, see [session handoff](../../examples/custom-host/).
+To understand the writes a host must make atomically, read the
+[execution contract](../../knowledge/execution.md).

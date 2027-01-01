@@ -1,6 +1,6 @@
 # agentskit-cli-contract
 
-> One `everruns` command line, shared by the CLI and the agent's shell.
+Command definitions shared by CLI and shell adapters. This crate provides a grammar. It does not install a command-line executable.
 
 `agentskit-cli-contract` holds the `everruns` command grammar as data, and the
 single function that turns it into a `clap::Command`. A caller learns one CLI:

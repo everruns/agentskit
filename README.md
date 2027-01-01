@@ -4,6 +4,8 @@
 <p align="center">
   <a href="docs/README.md">Guide</a> ·
   <a href="examples/README.md">Examples</a> ·
+  <a href="docs/features.md">Features</a> ·
+  <a href="docs/events.md">Events</a> ·
   <a href="docs/sessions.md">Session recovery</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
@@ -37,6 +39,19 @@ Stock lookups: 1 (0 more on retry)
 Only the model is scripted. The [example](examples/bike-shop/src/main.rs)
 runs the tool, drops the session handle and resubmits the same request key.
 [Walk through the code or switch to a live model](docs/quickstart.md).
+
+## Choose a model
+
+Start with `cargo run -p example-providers` for a simulated answer. With
+`LLAMA_API_KEY` set, run `cargo run -p example-providers -- meta` for
+Muse Ember 1.1. [OpenAI, Anthropic and OpenRouter](examples/providers/)
+use the same application. Live requests can incur charges.
+
+| Explore offline | Command |
+| --- | --- |
+| Check a plugin, discover an MCP server and inspect sandbox tools | `cargo run -p example-extensions` |
+| Decode stored events and project a trace | `cargo run -p example-events` |
+| Browse the Rust API in your browser | `cargo doc --locked -p agentskit --no-deps --open` |
 
 ## Inside an application
 
@@ -109,7 +124,7 @@ Run `just check` from the repository root. See [Contributing](CONTRIBUTING.md)
 for the direct commit workflow and [Knowledge](knowledge/index.md) for
 the extraction boundary, execution contract and verification strategy.
 
-Agentskit incorporates MIT-licensed code from [Everruns](https://github.com/everruns/everruns)
-and the OKF validator from [agentd](https://github.com/everruns/agentd).
-See [LICENSE](LICENSE) and the [original framework license](crates/agentskit/LICENSE).
-[Trace a line back to Everruns](knowledge/boundary.md#follow-the-source-history).
+## License
+
+[MIT](LICENSE). Agentskit is derived from [Everruns](https://github.com/everruns/everruns).
+See [source history and attribution](knowledge/boundary.md#follow-the-source-history).

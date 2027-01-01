@@ -35,6 +35,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
+To switch providers, use the [provider feature and constructor](../examples/providers/src/main.rs) together.
+
 Set `OPENAI_API_KEY` and run `cargo run`. The provider may charge for this
 request. The first `?` on the send handles submission or waiting errors.
 Inspect `turn.success` separately because a completed turn can report a failure.

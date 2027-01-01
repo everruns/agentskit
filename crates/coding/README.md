@@ -1,8 +1,8 @@
 # agentskit-coding
 
-> Code navigation for Everruns agents: language servers, structural search and edit, and repository maps.
+> Code navigation for Agentskit agents: language servers, structural search and edit, and repository maps.
 
-[Everruns](https://everruns.com) is an agentic runtime and control plane.
+Run `cargo run -p example-coding-agent` to list LSP tools without starting a language server. [Source](../../examples/coding-agent/src/main.rs).
 
 | Capability | Tools | What it is for |
 |---|---|---|

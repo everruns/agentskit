@@ -24,7 +24,12 @@ Try changing the scripted size to `700x28`. The tool returns zero, yet the
 sentence stays the same. A script tests orchestration. To test whether a
 model reasons correctly about a tool result, run the live variant.
 
-## Switch to OpenAI
+## Try the same prompt on different providers
+
+For a one-turn model comparison, start with the [provider application](../examples/providers/).
+Its simulated mode requires no credentials. The `meta` route uses Muse Ember 1.1.
+
+## Switch the bike shop to OpenAI
 
 Set `OPENAI_API_KEY` in your environment. From the same directory run
 

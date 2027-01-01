@@ -87,7 +87,7 @@ impl AgentBuilder {
     /// example Postgres) while keeping the facade's loop and lifecycle hooks.
     /// The host log stays the sole write path and sequence owner.
     ///
-    /// Mutually exclusive with [`local`](Self::local): [`build`](Self::build)
+    /// Mutually exclusive with `local`: [`build`](Self::build)
     /// returns [`BuildError::ConflictingBackends`](crate::BuildError::ConflictingBackends)
     /// when both are set.
     ///

@@ -1,5 +1,10 @@
 # E2B Capability Specification
 
+[Adapter](mod.rs) · [Setup](README.md) · [Workspace features](../../../../docs/features.md)
+
+Platform registration, UI and seeded agents described here refer to Everruns.
+Agentskit supplies library code. Live tests are opt-in and can incur charges.
+
 ## Abstract
 
 The E2B capability integrates [E2B](https://e2b.dev/docs) cloud sandboxes as an agent execution environment. Agents can create, pause, resume, delete, and interact with isolated Linux environments per session. Users bring their own E2B API key via the connection provider; no platform-owned or environment-variable fallback is accepted.
@@ -151,7 +156,7 @@ This supports dashboard traceability, orphan cleanup, and audit review.
 ### Unit tests
 
 ```bash
-cargo test -p everruns-integrations --features e2b
+cargo test -p agentskit-integrations --features e2b
 ```
 
 Covers capability metadata, plugin registration, state serialization, and HTTP request shaping for management/file APIs.
@@ -159,9 +164,7 @@ Covers capability metadata, plugin registration, state serialization, and HTTP r
 ### Live API smoke tests
 
 ```bash
-E2B_API_KEY=<key> cargo test -p everruns-integrations --features e2b-live-tests --test live_api_test
+cargo test -p agentskit-integrations --features e2b-live-tests --test e2b_live_api_test
 ```
 
 Exercises sandbox create → file write/read → command exec → cleanup against the real E2B service. A second test brings up the desktop template's display, moves the pointer, types shell metacharacters into a terminal (checking nothing ran), and reads a frame back. The live test reads `E2B_API_KEY` directly from the environment (bypassing the connection provider), so you set the env var when running tests locally. Missing-credential behavior is **fail-closed**: with the feature flag on but `E2B_API_KEY` unset, the test panics (see `knowledge/integrations/integrations.md`).
-
-CI keeps E2B live coverage off `pull_request`: `.github/workflows/ci.yml` runs the live test only on pushes to `main` when `crates/integrations/src/e2b/**` changes. `.github/workflows/integration-live-sweep.yml` reruns the same live path weekly and on demand to catch shared regressions that path filters miss.

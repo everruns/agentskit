@@ -1,11 +1,8 @@
-# everruns-integrations
+# Image generation
 
-This integration is shipped as the `image_generation` module of `everruns-integrations`. Enable it
-with `features = ["image-generation"]` in Cargo.
+Module [`agentskit_integrations::image_generation`](mod.rs) · Cargo feature `image-generation`
 
-> Image generation and editing for Everruns agents: stills, animated GIFs and SVGs.
-
-Part of the [Everruns](https://everruns.com) ecosystem.
+> Image generation and editing for Agentskit agents: stills, animated GIFs and SVGs.
 
 ## What It Provides
 
@@ -16,7 +13,7 @@ Exposes the `image_generation` capability with two tools:
 
 The model is the agent's `model` setting, else the organization's default image model, else
 GPT Image 2.6 Flare. Requests go through the host's egress service with the typed
-`OpenAIImagesDriver` from `everruns-drivers`.
+`OpenAIImagesDriver` from `agentskit-drivers`.
 
 ```rust
 use agentskit_integrations::image_generation::ImageGenerationCapability;
@@ -24,16 +21,17 @@ use agentskit_integrations::image_generation::ImageGenerationCapability;
 let _capability = ImageGenerationCapability::new();
 ```
 
-The capability publishes an `IntegrationPlugin` const named by the integration catalog, so
-linking this crate into a binary (e.g. `everruns-server`) is
-enough to make it available. An embedding application without a provider credential store
+An embedding application without a provider credential store
 passes its own with `ImageGenerationCapability::with_credentials`.
 
-## Documentation
+## Related guides
 
 - [Image generation](https://everruns.com/docs/capabilities/image-generation/)
-- [API reference](https://docs.rs/everruns-integrations)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features image-generation
+```

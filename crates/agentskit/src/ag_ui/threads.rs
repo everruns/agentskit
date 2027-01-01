@@ -208,7 +208,7 @@ impl ThreadStore for InMemoryThreadStore {
 
 /// A [`ThreadStore`] in a SQLite file, so threads survive a restart.
 ///
-/// Pair it with an agent on the [`LocalConfig`](crate::LocalConfig) backend,
+/// Pair it with an agent on the `LocalConfig` backend,
 /// which keeps the sessions themselves. Requires the `local` feature.
 ///
 /// ```
@@ -242,7 +242,7 @@ impl std::fmt::Debug for SqliteThreadStore {
 
 #[cfg(feature = "local")]
 impl SqliteThreadStore {
-    /// File name [`local`](Self::local) uses under the config's data
+    /// File name `local` uses under the config's data
     /// directory.
     pub const FILE_NAME: &'static str = "ag-ui-threads.db";
 

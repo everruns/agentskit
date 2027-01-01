@@ -208,7 +208,7 @@ pub struct LlmCallConfig {
     /// provider's configured/auth headers, so a caller value replaces an
     /// existing header instead of appending a second copy. Connection-level
     /// headers are dropped (see
-    /// [`merge_request_headers`](crate::driver_helpers::merge_request_headers)).
+    /// `merge_request_headers`).
     pub extra_headers: Vec<(String, String)>,
     /// Prompt-cache diagnostics requested for this call.
     pub cache_diagnostics: Option<CacheDiagnosticsConfig>,

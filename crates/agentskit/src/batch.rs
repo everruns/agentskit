@@ -1,9 +1,9 @@
 //! Stability: alpha — explicit provider-native offline completions.
 //!
-//! Build a [`Batch`] with one provider and a stable application tenant/account
-//! scope. Submit message lists with [`Batch::submit_requests`] or independent
+//! Build a [`Batch`](crate::batch::Batch) with one provider and a stable application tenant/account
+//! scope. Submit message lists with [`Batch::submit_requests`](crate::batch::Batch::submit_requests) or independent
 //! [`Completion`] values made with bare model IDs,
-//! persist the returned [`BatchTicket`], then reconstruct a client to poll,
+//! persist the returned [`BatchTicket`](crate::batch::BatchTicket), then reconstruct a client to poll,
 //! collect or cancel it. No Engine, worker, streaming, or tool execution is involved.
 //!
 //! Tickets are untrusted routing data, never authorization. Authenticate and

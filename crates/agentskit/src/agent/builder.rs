@@ -118,7 +118,7 @@ impl AgentBuilder {
     /// Configure the service provider used by the selected live model.
     ///
     /// Accepts a raw [`Provider`] or a provider convenience such as
-    /// [`OpenAI`](crate::providers::openai::OpenAI) with the `openai` feature.
+    /// `OpenAI` with the `openai` feature.
     /// An agent currently accepts exactly one provider.
     pub fn provider(mut self, provider: impl Into<Provider>) -> Self {
         self.providers.push(provider.into());

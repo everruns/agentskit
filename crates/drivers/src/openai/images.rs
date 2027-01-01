@@ -1,4 +1,4 @@
-//! OpenAI-compatible Images API as an [`ImagesDriver`].
+//! OpenAI-compatible Images API as an [`ImagesDriver`](agentskit_contracts::images::ImagesDriver).
 //!
 //! One driver serves every account that speaks `/v1/images/generations` and
 //! `/v1/images/edits`: OpenAI, Azure OpenAI's `/openai/v1` surface (api-key
@@ -10,7 +10,7 @@
 //!
 //! THREAT[TM-LLM-047]: the driver never dials. It builds the request, adds
 //! the key for the configured origin, and hands it to the host's
-//! [`ImagesTransport`], which owns ACLs, DNS pinning and the no-redirect rule.
+//! [`ImagesTransport`](agentskit_contracts::images::ImagesTransport), which owns ACLs, DNS pinning and the no-redirect rule.
 
 use std::sync::Arc;
 

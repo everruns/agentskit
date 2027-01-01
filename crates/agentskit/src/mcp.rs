@@ -10,7 +10,7 @@ use agentskit_core::{McpServerTransportType, ScopedMcpServer, sanitize_mcp_serve
 
 /// A scoped MCP server available to an agent.
 ///
-/// Use [`McpServer::stdio`] for a local child process (requires the
+/// Use `McpServer::stdio` for a local child process (requires the
 /// `mcp-stdio` feature), or [`McpServer::http`] for a remote Streamable HTTP
 /// endpoint. Header and environment values are redacted from `Debug`.
 #[derive(Clone, PartialEq, Eq)]

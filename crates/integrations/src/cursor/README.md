@@ -1,19 +1,13 @@
-# everruns-integrations
+# Cursor
 
-This integration is shipped as the `cursor` module of `everruns-integrations` Enable it with `features = ["cursor"]` in Cargo.
+Module [`agentskit_integrations::cursor`](mod.rs) · Cargo feature `cursor`
 
 > Cursor Cloud Agents integration for Everruns.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/everruns/everruns/blob/main/LICENSE)
-
-`everruns-integrations` lets Everruns agents launch and manage
+`agentskit-integrations` lets Agentskit agents launch and manage
 [Cursor](https://cursor.com) Background / Cloud Agents through Cursor's public
 REST API. Agents can delegate coding work to Cursor's cloud agents and track
 their progress, authenticated with a user-supplied Cursor API key.
-
-Part of the [Everruns](https://everruns.com) ecosystem, the durable agentic
-harness engine for building unstoppable agents. It registers with `everruns-contracts`
-through the Everruns integration plugin system.
 
 ## Quick Example
 
@@ -32,12 +26,15 @@ assert_eq!(capability.id(), "cursor");
 - Bring-your-own Cursor API key via the user connection provider
 - Inventory-based Everruns integration registration
 
-## Documentation
+## Related guides
 
-- [API reference (docs.rs)](https://docs.rs/everruns-integrations)
 - [Cursor integration](https://everruns.com/docs/integrations/cursor/)
 - [Everruns documentation](https://everruns.com/docs)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features cursor
+```

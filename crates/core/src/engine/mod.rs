@@ -5,7 +5,7 @@
 //!
 //! [`TurnExecution`](crate::engine::TurnExecution) owns the serializable state machine shared by every
 //! execution driver. It returns a turn plan and ordered
-//! [`TurnLifecycleEffect`](crate::engine::TurnLifecycleEffect)s. Framework applications use `everruns`; this
+//! [`TurnLifecycleEffect`](crate::engine::TurnLifecycleEffect)s. Framework applications use `agentskit`; this
 //! optional `engine` module lets in-process, durable, and custom hosts share
 //! one turn model.
 //!
@@ -14,7 +14,7 @@
 //! injected core/provider contracts such as [`crate::MessageRetriever`],
 //! [`crate::EventEmitter`], and [`crate::ToolExecutor`]. The
 //! module does not select stores, transports, processes, or deployment services.
-//! Both the embedded runtime and the session actor drive [`TurnExecution`].
+//! Both the embedded runtime and the session actor drive [`TurnExecution`](crate::engine::TurnExecution).
 //! The actor resumes by folding the session log.
 //!
 //! # Example

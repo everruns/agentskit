@@ -1,5 +1,10 @@
 # Cursor Cloud Agents Integration
 
+[Adapter](mod.rs) · [Setup](README.md) · [Workspace features](../../../../docs/features.md)
+
+Platform registration, UI and seeded agents described here refer to Everruns.
+Agentskit supplies library code. Live tests are opt-in and can incur charges.
+
 ## Purpose
 
 Everruns integrates with Cursor Cloud Agents so an Everruns agent can triage work, start one or more asynchronous Cursor agents, monitor their status, send follow-ups, and summarize their results.
@@ -44,7 +49,7 @@ The tool surface intentionally omits webhook secret and image prompt fields for 
 
 The form instructions point users to Cursor Dashboard > Cloud Agents > My Settings > API Keys. Cursor Cloud Agents require a Cloud Agents API key; general Cursor dashboard keys may not authorize agent creation.
 
-## Seed Agent
+## Everruns platform seed agent
 
 `Cursor Agent Manager` is registered in `crates/server/src/setup/seed/mod.rs`. It includes:
 
@@ -81,7 +86,7 @@ Residual risks:
 
 ## Tests
 
-- Unit/client tests: `cargo test -p everruns-integrations --features cursor`
+- Unit/client tests: `cargo test -p agentskit-integrations --features cursor`
 - Tool integration tests: `tests/tool_integration.rs` uses wiremock plus mock connection resolution.
 - Registration tests: published capability and connector plugin consts.
 - Live API tests: `tests/live_api_test.rs`, gated by `cursor-live-tests`, fail closed if `CURSOR_API_KEY` is missing.
@@ -89,12 +94,7 @@ Residual risks:
 Live test command:
 
 ```bash
-doppler run -- cargo test -p everruns-integrations --features cursor-live-tests --test live_api_test -- --test-threads=1
+cargo test -p agentskit-integrations --features cursor-live-tests --test cursor_live_api_test -- --test-threads=1
 ```
 
 Live tests validate `GET /v0/me`, `GET /v0/models`, and a non-creating `GET /v0/agents?limit=1` smoke path. They intentionally do not launch a Cloud Agent to avoid remote write/cost side effects in routine checks.
-
-## CI
-
-- Unit coverage is included in `ci.yml` and `.github/workflows/cursor-integration.yml`.
-- Live coverage runs on push to `main`, workflow dispatch, and the weekly integration live sweep via Doppler-provided `CURSOR_API_KEY`.

@@ -136,7 +136,7 @@ fi
 /// Path of the zoomed region inside the sandbox.
 const ZOOM_PATH: &str = "/tmp/everruns-computer/zoom.png";
 
-/// `bash -c` arguments of [`ZOOM_SCRIPT`]: the crop geometry and the output
+/// `bash -c` arguments of `ZOOM_SCRIPT`: the crop geometry and the output
 /// size that fits the region to the display with its aspect ratio kept.
 pub fn zoom_args(region: [u32; 4], display: DisplaySize) -> Vec<String> {
     let [x0, y0, x1, y1] = region;

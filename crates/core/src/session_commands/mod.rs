@@ -1,6 +1,6 @@
 //! One implementation of session commands, executed at the authority transaction.
 //!
-//! A host captures a bounded view, calls [`prepare`], and commits its effects,
+//! A host captures a bounded view, calls [`prepare`](crate::session_commands::prepare), and commits its effects,
 //! receipt and activation obligation together. The view must remain locked (or
 //! revision-checked) through commit. A remote client must never authorize a plan
 //! by preparing it outside the authority and posting unchecked effects.

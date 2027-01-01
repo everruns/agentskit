@@ -1,23 +1,16 @@
-# everruns-integrations
+# DuckDuckGo
 
-This integration is shipped as the `duckduckgo` module of `everruns-integrations` Enable it with `features = ["duckduckgo"]` in Cargo.
+Module [`agentskit_integrations::duckduckgo`](mod.rs) · Cargo feature `duckduckgo`
 
-> DuckDuckGo Instant Answer search for Everruns agents.
+> DuckDuckGo Instant Answer search for Agentskit agents.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/everruns/everruns/blob/main/LICENSE)
-
-`everruns-integrations` adds a small, no-key capability that lets
+`agentskit-integrations` adds a small, no-key capability that lets
 agents pull quick facts, abstracts, definitions, and related topics from the
 DuckDuckGo Instant Answer API. It registers a single stateless
 `duckduckgo_instant_answer` tool, a low-friction way to give an agent quick
 fact lookups without configuring any credentials. This is an instant-answer
 lookup, not a full web/SERP search: an empty result does not mean no matching
 web pages exist.
-
-Part of the [Everruns](https://everruns.com) ecosystem, the durable agentic
-harness engine for building unstoppable agents. It registers with
-[`everruns-contracts`](https://crates.io/crates/everruns-contracts) through the Everruns
-integration plugin system.
 
 ## Quick Example
 
@@ -38,13 +31,16 @@ assert_eq!(capability.tools().len(), 1);
 - Stateless instant-answer lookup for agents (not full web/SERP search)
 - Inventory-based Everruns integration registration
 
-## Documentation
+## Related guides
 
-- [API reference (docs.rs)](https://docs.rs/everruns-integrations)
 - [DuckDuckGo integration](https://everruns.com/docs/integrations/duckduckgo/)
 - [Give an agent web access](https://everruns.com/docs/how-to/give-an-agent-web-access/)
 - [Everruns documentation](https://everruns.com/docs)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features duckduckgo
+```

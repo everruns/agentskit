@@ -175,11 +175,10 @@ impl Containment {
     /// A kernel policy bounds the command: Seatbelt on macOS, Landlock plus
     /// seccomp on Linux.
     ///
-    /// [`HostCompute::contained`] enforces this behind the `native-containment`
+    /// `HostCompute::contained` enforces this behind the `native-containment`
     /// feature. Building an Environment with a target that does not enforce it
     /// still fails; see [`EnvironmentError::ContainmentUnavailable`].
     ///
-    /// [`HostCompute::contained`]: crate::host::HostCompute::contained
     /// [`EnvironmentError::ContainmentUnavailable`]: crate::host::EnvironmentError::ContainmentUnavailable
     pub fn native() -> Self {
         Self {

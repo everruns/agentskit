@@ -1,5 +1,10 @@
 # Brave Search Capability Specification
 
+[Adapter](mod.rs) · [Setup](README.md) · [Workspace features](../../../../docs/features.md)
+
+Platform registration, UI and seeded agents described here refer to Everruns.
+Agentskit supplies library code. Live tests are opt-in and can incur charges.
+
 ## Intent
 
 Brave Search supplies current web-search evidence to agents in both Framework
@@ -37,11 +42,11 @@ request credentials; HTTP status remains available for actionable errors.
 
 Search results are untrusted tool output. Search queries are disclosed to Brave;
 applications are responsible for deciding which information may be sent. See the
-[Brave threat assessment](../../../../knowledge/security/threat-model.md#20-brave-search-tm-llm).
+[Brave threat assessment](https://github.com/everruns/everruns/blob/2020d7c72f74f2f840bbd439698efb80e70b3484/knowledge/security/threat-model.md#20-brave-search-tm-llm).
 
 ## Acceptance evidence
 
-- [Framework acceptance tests](../../../everruns/tests/brave_search_framework.rs) cover public Engine execution
+- [Framework acceptance tests](../../../agentskit/tests/brave_search_framework.rs) cover public Engine execution
   against mock HTTP, protocol parity, result persistence, and credential separation.
 - [Hosted tool tests](tools.rs) cover connection precedence, secret fallback,
   missing credentials, and argument handling.
@@ -49,8 +54,6 @@ applications are responsible for deciding which information may be sent. See the
   and malformed responses.
 - [Registration tests](../../tests/brave_search_plugin_registration.rs) cover hosted discovery and
   development/production gating.
-- [Live API tests](../../tests/brave_search_smoke_real_api.rs) exercise Brave with explicit credentials;
-  the [integration workflow](../../../../.github/workflows/brave-search-integration.yml)
-  owns secret-safe PR and main-branch execution.
+- [Live API tests](../../tests/brave_search_smoke_real_api.rs) exercise Brave with explicit credentials. Run them separately from offline CI.
 
 Application setup and commands live in the [README](README.md).

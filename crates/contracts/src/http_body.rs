@@ -3,13 +3,13 @@
 //! Decision (2026-12-04 hardening): an error body is read only for a message
 //! or a log line, yet `Response::text` reads it whole. A broken or hostile
 //! upstream answering a large error page then lands entirely in memory, once
-//! per failing call. Error bodies are read up to [`ERROR_BODY_MAX`].
+//! per failing call. Error bodies are read up to `ERROR_BODY_MAX`.
 
 /// Bytes of an error body kept at most: enough for any provider's error
 /// JSON, which callers still parse to classify the failure.
 pub const ERROR_BODY_MAX: usize = 16 * 1024;
 
-/// `response`'s body as text, at most [`ERROR_BODY_MAX`] bytes of it (cut
+/// `response`'s body as text, at most `ERROR_BODY_MAX` bytes of it (cut
 /// ones end in `…`); empty when it cannot be read. Not on wasm32, which has
 /// no `reqwest` (its transport reads through `HttpResponse::error_text`).
 #[cfg(not(target_arch = "wasm32"))]

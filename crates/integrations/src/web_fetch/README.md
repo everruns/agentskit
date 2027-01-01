@@ -1,16 +1,12 @@
-# everruns-integrations
+# Web fetch
 
-This integration is shipped as the `web-fetch` module of `everruns-integrations` Enable it with `features = ["web-fetch"]` in Cargo.
+Module [`agentskit_integrations::web_fetch`](mod.rs) · Cargo feature `web-fetch`
 
-> Policy-routed web fetching for Everruns agents.
+> Policy-routed web fetching for Agentskit agents.
 
-`everruns-integrations` adapts FetchKit's schema, extraction,
-download, signing, and SSRF controls to Everruns capability and egress
+`agentskit-integrations` adapts FetchKit's schema, extraction,
+download, signing, and SSRF controls to Agentskit capability and egress
 contracts.
-
-Part of the [Everruns](https://everruns.com) ecosystem. Framework applications
-enable it with the `web-fetch` feature; hosted product composition registers it
-explicitly.
 
 ## Quick Example
 
@@ -28,11 +24,14 @@ assert_eq!(WebFetchCapability::new(None).id(), "web_fetch");
 - Optional session-file downloads
 - Cancellation-safe, bounded response handling and request signing
 
-## Documentation
+## Related guides
 
 - [Give an agent web access](https://everruns.com/docs/how-to/give-an-agent-web-access/)
-- [API reference](https://docs.rs/everruns-integrations)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features web-fetch
+```

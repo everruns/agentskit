@@ -8,15 +8,15 @@
 //!   executes tools on its own.
 //! - Events and commands are vendor-neutral so the voice loop in core never
 //!   sees a wire format. A vendor driver maps its protocol onto
-//!   [`RealtimeEvent`] and [`RealtimeCommand`].
+//!   [`RealtimeEvent`](crate::voice::RealtimeEvent) and [`RealtimeCommand`](crate::voice::RealtimeCommand).
 //! - Provider-owned media (browser WebRTC straight to the vendor) is the
 //!   delegated transport: Everruns only proxies the SDP offer and then drives
 //!   the call over a server-side control connection, so no audio passes
 //!   through it.
 //! - Cascaded mode uses a separate speech-to-text and text-to-speech service
-//!   ([`SpeechDriver`]). Audio then passes through the host as 16-bit PCM,
+//!   ([`SpeechDriver`](crate::voice::SpeechDriver)). Audio then passes through the host as 16-bit PCM,
 //!   mono, 24 kHz, and core turns the two services into a
-//!   [`RealtimeConnection`], so the voice loop runs unchanged.
+//!   [`RealtimeConnection`](crate::voice::RealtimeConnection), so the voice loop runs unchanged.
 
 use std::fmt;
 use std::sync::Arc;

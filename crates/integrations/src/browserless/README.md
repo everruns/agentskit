@@ -1,19 +1,13 @@
-# everruns-integrations
+# Browserless
 
-This integration is shipped as the `browserless` module of `everruns-integrations` Enable it with `features = ["browserless"]` in Cargo.
+Module [`agentskit_integrations::browserless`](mod.rs) · Cargo feature `browserless`
 
-> Cloud browser automation for Everruns agents.
+> Cloud browser automation for Agentskit agents.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/everruns/everruns/blob/main/LICENSE)
-
-`everruns-integrations` gives agents a headless cloud browser through
+`agentskit-integrations` gives agents a headless cloud browser through
 the [Browserless](https://www.browserless.io) REST API and CDP (Chrome DevTools
 Protocol) WebSocket sessions. Agents can capture screenshots, read the DOM, scrape
 structured data, and drive multi-step browser flows.
-
-Part of the [Everruns](https://everruns.com) ecosystem, the durable agentic
-harness engine for building unstoppable agents. It registers with `everruns-contracts`
-through the Everruns integration plugin system.
 
 ## Quick Example
 
@@ -34,13 +28,16 @@ assert_eq!(capability.id(), "browserless");
 - Bring-your-own Browserless API key via the user connection provider
 - Inventory-based Everruns integration registration
 
-## Documentation
+## Related guides
 
-- [API reference (docs.rs)](https://docs.rs/everruns-integrations)
 - [Browserless integration](https://everruns.com/docs/capabilities/browserless/)
 - [Give an agent web access](https://everruns.com/docs/how-to/give-an-agent-web-access/)
 - [Everruns documentation](https://everruns.com/docs)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features browserless
+```

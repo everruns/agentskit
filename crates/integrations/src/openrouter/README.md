@@ -1,17 +1,13 @@
-# everruns-integrations
+# OpenRouter
 
-This integration is shipped as the `openrouter` module of `everruns-integrations` Enable it with `features = ["openrouter"]` in Cargo.
+Module [`agentskit_integrations::openrouter`](mod.rs) · Cargo feature `openrouter`
 
 > OpenRouter workspace policy, model scouting, and server tools for Everruns.
 
-`everruns-integrations` owns the OpenRouter-specific
+`agentskit-integrations` owns the OpenRouter-specific
 workspace metadata, compatibility checks, and bounded model-scout probes that
 were formerly compiled into the execution kernel. It also owns the opt-in
 provider-executed server-tool capability and its routing-config adapter.
-
-Part of the [Everruns](https://everruns.com) ecosystem. Hosted product
-composition registers these capabilities explicitly; advanced hosts can opt in
-without coupling provider protocol crates to `everruns-contracts`.
 
 ## Quick Example
 
@@ -30,11 +26,14 @@ assert_eq!(OpenRouterWorkspaceCapability.id(), "openrouter_workspace");
 - High-risk, explicit OpenRouter server-tool routing (`web_search`, `web_fetch`)
 - Credential redaction and explicit operator-apply semantics
 
-## Documentation
+## Related guides
 
 - [Framework models and providers](https://everruns.com/docs/framework/models-and-providers/)
-- [API reference](https://docs.rs/everruns-integrations)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features openrouter
+```

@@ -1,5 +1,10 @@
 # Parallel Integration
 
+[Adapter](mod.rs) · [Setup](README.md) · [Workspace features](../../../../docs/features.md)
+
+Platform registration, UI and seeded agents described here refer to Everruns.
+Agentskit supplies library code. Live tests are opt-in and can incur charges.
+
 This crate hosts the `parallel_search` capability: Parallel's hosted MCP server for
 web search and fetch, free by default with an optional API-key connection.
 

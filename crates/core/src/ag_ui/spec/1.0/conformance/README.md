@@ -1,4 +1,7 @@
-# Conformance fixtures
+# AG-UI conformance fixtures
+
+Agentskit uses this upstream corpus to define [stream validation](../../../consumer/verify.rs).
+The TypeScript and .NET paths below refer to the upstream AG-UI project.
 
 A fixture is one event stream, replayed into a client exactly as a producer
 would have sent it, together with the outcome the specification requires of any

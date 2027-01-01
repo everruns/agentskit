@@ -1,17 +1,13 @@
-# everruns-integrations
+# Session filesystem
 
-This integration is shipped as the `filesystem` module of `everruns-integrations` Enable it with `features = ["filesystem"]` in Cargo.
+Module [`agentskit_integrations::filesystem`](mod.rs) · Cargo feature `filesystem`
 
-> Session filesystem tools for Everruns agents.
+> Session filesystem tools for Agentskit agents.
 
-`everruns-integrations` implements the `session_file_system`
-capability over Everruns' neutral session-filesystem contract. It provides
+`agentskit-integrations` implements the `session_file_system`
+capability over the neutral session-filesystem contract. It provides
 read, write, edit, list, grep, delete, and stat tools while retaining path and
 mount policy enforcement supplied by the host.
-
-Part of the [Everruns](https://everruns.com) ecosystem. Applications normally
-enable this integration through the `everruns` Framework crate; advanced hosts
-may register it directly.
 
 ## Quick Example
 
@@ -29,11 +25,14 @@ assert_eq!(FileSystemCapability.id(), "session_file_system");
 - Hash-gated text edits and bounded single-file or ordered multi-file reads/searches
 - Model-visible path narration and binary image handling
 
-## Documentation
+## Related guides
 
 - [Framework workspace security](https://everruns.com/docs/framework/workspaces-and-environments/)
-- [API reference](https://docs.rs/everruns-integrations)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features filesystem
+```

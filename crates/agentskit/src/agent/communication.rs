@@ -5,9 +5,9 @@ use crate::conversation::Communication;
 
 impl AgentBuilder {
     /// How the agent talks to people. The default,
-    /// [`Communication::Direct`](Communication::Direct),
+    /// [`Communication::Direct`],
     /// makes its text the reply. With
-    /// [`Communication::Explicit`](Communication::Explicit)
+    /// [`Communication::Explicit`]
     /// its text becomes private working notes and it talks only through the
     /// `send_message` tool (or decides not to answer with `no_reply`), so a
     /// host shows people only what the agent chose to send.

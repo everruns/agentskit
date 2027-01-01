@@ -1,4 +1,4 @@
-//! Video generation APIs as a [`VideosDriver`]: Meta's Model API
+//! Video generation APIs as a [`VideosDriver`](agentskit_contracts::videos::VideosDriver): Meta's Model API
 //! (`/v1/videos`, Muse Video 2) and OpenRouter (`/api/v1/videos`).
 //!
 //! Both are jobs: a JSON submit returns a job id at once, `GET` on the job
@@ -10,7 +10,7 @@
 //!
 //! THREAT[TM-LLM-047]: the driver never dials. Every URL it builds is the
 //! configured base plus a fixed path and a job id it checked, and requests go
-//! through the host's [`ImagesTransport`] (ACLs, DNS pinning, no redirects).
+//! through the host's [`ImagesTransport`](agentskit_contracts::images::ImagesTransport) (ACLs, DNS pinning, no redirects).
 //! The key is never sent to a URL a response named.
 
 use std::sync::Arc;

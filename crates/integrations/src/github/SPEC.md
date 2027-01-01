@@ -1,5 +1,10 @@
 # GitHub Integration
 
+[Adapter](mod.rs) · [Setup](README.md) · [Workspace features](../../../../docs/features.md)
+
+Platform registration, UI and seeded agents described here refer to Everruns.
+Agentskit supplies library code. Live tests are opt-in and can incur charges.
+
 The GitHub integration contributes three capabilities: `github`, with host-facing pull request tools; `github_scout`, which exposes no host tools and contributes a GitHub-backed agent blueprint (it depends on the built-in `subagents` capability); and `repositories`, the set of repositories a session works on in its sandbox.
 
 ## `github` capability
@@ -44,8 +49,8 @@ Read-only scout agent for repository exploration.
 
 ## Tests
 
-- Unit and mocked HTTP coverage: `cargo test -p everruns-integrations --features github`
-- Live GitHub smoke test: `doppler run -- cargo test -p everruns-integrations --features github-live-tests --test live_api_test -- --test-threads=1`
+- Unit and mocked HTTP coverage: `cargo test -p agentskit-integrations --features github`
+- Live GitHub smoke test: `cargo test -p agentskit-integrations --features github-live-tests --test github_live_api_test -- --test-threads=1`
 
 ## Framework adapter
 
@@ -56,4 +61,4 @@ Shared vendor operations accept a narrow credential/client provider; the hosted
 adapter resolves connection identity, while the Framework adapter calls its
 application token provider. Neither adapter duplicates validation or vendor behavior.
 Managed checkout stays hosted because it requires sandbox credential attestation.
-See [Framework GitHub tools](../../../../docs/framework/github.md).
+See [Framework GitHub tools](../../../agentskit/examples/github_review.rs).

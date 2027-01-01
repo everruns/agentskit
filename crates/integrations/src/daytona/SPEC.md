@@ -1,5 +1,10 @@
 # Daytona Capability Specification
 
+[Adapter](mod.rs) · [Setup](README.md) · [Workspace features](../../../../docs/features.md)
+
+Platform registration, UI and seeded agents described here refer to Everruns.
+Agentskit supplies library code. Live tests are opt-in and can incur charges.
+
 ## Abstract
 
 The Daytona capability integrates [Daytona](https://www.daytona.io/) cloud-based sandboxes as an agent execution environment. Agents can create, manage, and interact with multiple isolated environments per session via the Daytona REST API. Supports multiple sandboxes per session, each identified by a `sandbox_id`.
@@ -93,10 +98,7 @@ fail a call. Error responses are left out of the generated types; a non-2xx
 reaches the tools as `"Daytona API error ({status}): {body}"` or
 `"Sandbox API error ({status}): {body}"`.
 
-Keeping current: `test_live_openapi_matches_vendored` (live suite, also in the
-weekly sweep) compares every listed operation with the specs Daytona serves
-now. When it fails, run `doppler run -- scripts/update-daytona-openapi.sh` and
-review the diff.
+Use the opt-in [contract test](../../tests/daytona_live_openapi_test.rs) to compare the vendored operations with the service. Review request changes before updating the snapshots.
 
 Paginated listings (`GET /sandbox`, `GET /snapshots`) are followed to the last
 page.
@@ -257,7 +259,7 @@ The trust-boundary decision and rationale are documented at the top of `crates/i
 - **Clone-auth host allowlist**: GitHub token injected only into URLs whose host is on the operator-configured allowlist; default `["github.com"]`, extended via `EVERRUNS_DAYTONA_GITHUB_TRUSTED_HOSTS` (TM-DAYTONA-008)
 - **Outbound network**: Daytona enforces the sandbox template's `containment.network` (server-written as `provider_config.network`) narrowed by the session network access list, through `networkBlockAll` / `domainAllowList` / `networkAllowList` on create and `updateNetworkSettings` on resume; tool-created and desktop sandboxes get the session list. Open rules send nothing, restricted rules fail closed. See `network.rs` (TM-DAYTONA-015)
 
-See [threat-model.md](../../../../knowledge/security/threat-model.md#16-daytona-cloud-sandbox-tm-daytona) for full threat analysis.
+See [threat-model.md](https://github.com/everruns/everruns/blob/2020d7c72f74f2f840bbd439698efb80e70b3484/knowledge/security/threat-model.md#16-daytona-cloud-sandbox-tm-daytona) for full threat analysis.
 
 ## Error Handling
 
@@ -344,31 +346,11 @@ The `daytona_api_call` tool is opt-in via capability config (`enable_api_calling
 
 **Label injection at create time:** `POST /sandbox` requests get `everruns.*` labels injected into the body before sending. Daytona's `PUT /sandbox/{id}/labels` API does not reliably update labels post-creation (verified against live API 2026-04), so create-time injection is the only reliable approach. This matches the labels set by `daytona_create_sandbox`.
 
-## Crate Structure
+## Adapter
 
-`crates/integrations/src/daytona/` → `everruns-integrations`
-
-External integration crate. It publishes plugin consts and is named in
-`everruns-capabilities::integrations_catalog`.
-
-**Catalog entry required**: `everruns-capabilities::integrations_catalog` must carry a `CatalogEntry` for
-this crate, otherwise its capabilities and connectors never register.
-`scripts/lib/check-integration-catalog.sh` enforces this. See
-[architecture.md](../../../../knowledge/foundations/architecture.md#hosted-integration-composition).
-
-| File | Purpose |
-|------|---------|
-| `src/lib.rs` | Plugin registration, constants, `DaytonaCapability` impl |
-| `src/client.rs` | `DaytonaClient` HTTP client (management + toolbox APIs), URL encoding |
-| `src/connection.rs` | `DaytonaConnectionProvider`, API-key connection plugin |
-| `src/openapi_spec.rs` | Embedded Daytona OpenAPI spec (YAML) for session filesystem mount |
-| `src/state.rs` | API types (`SandboxInfo`, `ExecResult`, `SandboxState`), session state helpers |
-| `src/tools.rs` | 11 tool implementations (`DaytonaCreateSandboxTool`, `DaytonaApiCallTool`, etc.) |
-| `tests/plugin_registration.rs` | Integration tests for the published plugin consts |
-| `tests/tool_integration.rs` | Integration tests: tool execution + wiremock Daytona API |
-| `tests/live_api_test.rs` | Live API integration tests (feature-gated: `daytona-live-tests`; fail-closed on missing `DAYTONA_API_KEY`, see `knowledge/integrations/integrations.md`) |
-
-Change-scoped CI keeps Daytona live coverage off `pull_request`: `.github/workflows/ci.yml` runs this job only on pushes to `main` when `crates/integrations/src/daytona/**` changes. The weekly/on-demand backstop in `.github/workflows/integration-live-sweep.yml` reruns the same live test without path filters so shared regressions in crates, harness code, or dependencies still surface.
+See [registration](mod.rs), [client](client.rs), [credentials](connection.rs),
+[API descriptions](openapi_spec.rs) and the [live smoke test](../../tests/daytona_live_api_test.rs).
+Live calls require an account and can create billable resources.
 
 ## Capability Registration
 
@@ -395,7 +377,7 @@ image (size and snapshot are rejected), and
   `/computeruse/keyboard/*`; no `exec`, no shell.
 - **Frames**: `/computeruse/screenshot`, PNG checked against the display size.
 
-## Seeded Agent: Daytona Coder
+## Everruns platform example: Daytona Coder
 
 A pre-configured seed agent (`Daytona Coder`) demonstrates the capability:
 - **Capabilities**: `daytona`, `session_storage`, `session_file_system`

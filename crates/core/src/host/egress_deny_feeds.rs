@@ -31,7 +31,7 @@ use std::time::Duration;
 
 use futures::StreamExt;
 
-/// Comma-separated feeds: preset names (see [`preset_url`]) or `https://` URLs.
+/// Comma-separated feeds: preset names (see `preset_url`) or `https://` URLs.
 pub const EGRESS_DENY_FEEDS_ENV: &str = "EVERRUNS_EGRESS_DENY_FEEDS";
 
 /// HaGeZi Threat Intelligence Feeds, mini edition: about 200k malware,

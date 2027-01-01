@@ -1,12 +1,10 @@
-# everruns-integrations
+# GitHub tools
 
-This integration is shipped as the `github` module of `everruns-integrations` Enable it with `features = ["github"]` in Cargo.
+Module [`agentskit_integrations::github`](mod.rs) · Cargo feature `github`
 
 > GitHub pull request tools and agent blueprints for Everruns.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/everruns/everruns/blob/main/LICENSE)
-
-`everruns-integrations` registers three capabilities through the Everruns
+`agentskit-integrations` registers three capabilities through the Agentskit
 integration plugin system:
 
 - `github`: host-facing tools for one pull request at a time (read it, read its
@@ -19,11 +17,6 @@ integration plugin system:
 - `repositories`: the set of repositories a session works on, checked out side
   by side in the session's sandbox, with one work branch per session and no
   GitHub credential kept in the sandbox.
-
-Part of the [Everruns](https://everruns.com) ecosystem, the durable agentic
-harness engine for building unstoppable agents. It registers with
-[`everruns-contracts`](https://crates.io/crates/everruns-contracts) through the Everruns
-integration plugin system.
 
 ## Quick Example
 
@@ -102,13 +95,16 @@ The host agent sees only the blueprint, through Everruns' subagent spawning flow
 The GitHub REST tools are instantiated inside the child session and are never
 added to the host tool list.
 
-## Documentation
+## Related guides
 
-- [API reference (docs.rs)](https://docs.rs/everruns-integrations)
 - [GitHub Scout capability](https://everruns.com/docs/capabilities/github-scout/)
 - [Repositories capability](https://everruns.com/docs/capabilities/repositories/)
 - [Everruns documentation](https://everruns.com/docs)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features github
+```

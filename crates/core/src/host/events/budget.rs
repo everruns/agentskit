@@ -4,7 +4,7 @@ use std::collections::VecDeque;
 
 use super::ProjectedMessage;
 
-/// Bytes of message JSON one [`EventHistory`] projection keeps in memory.
+/// Bytes of message JSON one `EventHistory` projection keeps in memory.
 ///
 /// Decision (2026-12-04 hardening): the event cap above bounds how many
 /// envelopes a projection reads, not how big they are, so an uncompacted

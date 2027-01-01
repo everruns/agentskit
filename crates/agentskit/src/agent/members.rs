@@ -1,5 +1,5 @@
 //! Agents that start other agents ([`AgentBuilder::spawns`],
-//! [`AgentBuilder::threads_with`]).
+//! `AgentBuilder::threads_with`).
 
 // Decision (2026-11-25, knowledge/runtime-resources/threads.md): two ways to
 // start another agent, never both on one agent. `spawns` puts the agent on the
@@ -43,7 +43,7 @@ pub(crate) fn member_agent_id(name: &str) -> AgentId {
 /// Add other agents with [`AgentBuilder::spawns`]; their names are what the
 /// model passes as `agent` to the `spawn_agent` tool.
 ///
-/// An agent has Spawn agents or [`Threads`](crate::threads::Threads), never
+/// An agent has Spawn agents or `Threads`, never
 /// both: threads already cover one-off work.
 #[derive(Clone, Debug)]
 pub struct SpawnAgents {
@@ -154,7 +154,7 @@ impl AgentBuilder {
     /// its result comes back, in the foreground (`wait`) or as a background
     /// task. The added agent keeps its own instructions, model and
     /// capabilities. It needs a host that keeps child sessions: a
-    /// [`SqliteHosting`](crate::sqlite::SqliteHosting) Engine or a local
+    /// `SqliteHosting` Engine or a local
     /// profile.
     ///
     /// Add [`SpawnAgents`] yourself to change its settings, for example to
@@ -184,7 +184,7 @@ impl AgentBuilder {
     /// [`build`](Self::build) fails with [`BuildError::InvalidCapability`] for
     /// an added agent with agents of its own, two agents with one name, an
     /// agent named like this one, more than 32 agents, or agents added with
-    /// both `spawns` and [`threads_with`](Self::threads_with).
+    /// both `spawns` and `threads_with`.
     pub fn spawns(mut self, agent: Agent) -> Self {
         self.members.push(agent);
         self.member_kind.get_or_insert(MemberKind::Spawn);
@@ -202,9 +202,9 @@ impl AgentBuilder {
     /// parent sends follow-ups with `message_thread` and closes the thread
     /// when the work is accepted; the thread reports progress, asks, and
     /// finishes through its own tools. Threads need a local profile
-    /// ([`AgentBuilder::local`](Self::local)).
+    /// (`AgentBuilder::local`).
     ///
-    /// Add [`Threads`](crate::threads::Threads) yourself to change its
+    /// Add `Threads` yourself to change its
     /// limits, and [`Coordinator`](crate::threads::Coordinator) to make this
     /// agent route work instead of doing it.
     ///
@@ -366,7 +366,7 @@ impl Agent {
     }
 
     /// Agents this one can start, as added by [`AgentBuilder::spawns`] or
-    /// [`AgentBuilder::threads_with`], or bundled in its package.
+    /// `AgentBuilder::threads_with`, or bundled in its package.
     pub fn members(&self) -> &[Agent] {
         &self.members
     }

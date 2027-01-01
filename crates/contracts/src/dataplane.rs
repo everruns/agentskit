@@ -959,11 +959,10 @@ pub struct PushTarget {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub secret: Option<String>,
     /// The signing key of a config made through the API, sealed with the
-    /// org's data key under [`dataplane_seal::push_secret_id`] by the edge
+    /// org's data key under `dataplane_seal::push_secret_id` by the edge
     /// that took it, so the shard and the feed hold ciphertext only; the
     /// control plane opens it to sign.
     ///
-    /// [`dataplane_seal::push_secret_id`]: crate::dataplane_seal::push_secret_id
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sealed: Option<SealedSecret>,
 }

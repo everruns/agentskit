@@ -1,18 +1,12 @@
-# everruns-integrations
+# Brave Search
 
-This integration is shipped as the `brave-search` module of `everruns-integrations` Enable it with `features = ["brave-search"]` in Cargo.
+Module [`agentskit_integrations::brave_search`](mod.rs) · Cargo feature `brave-search`
 
-> Brave Search web search for Everruns agents.
+> Brave Search web search for Agentskit agents.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/everruns/everruns/blob/main/LICENSE)
-
-`everruns-integrations` lets agents search the web through the
+`agentskit-integrations` lets agents search the web through the
 [Brave Search](https://brave.com/search/api/) REST API. It registers a single
 `brave_web_search` tool, authenticated with a user-supplied Brave Search API key.
-
-Part of the [Everruns](https://everruns.com) ecosystem, the durable agentic
-harness engine for building unstoppable agents. It registers with `everruns-contracts`
-through the Everruns integration plugin system.
 
 ## Quick Example
 
@@ -49,13 +43,16 @@ application-owned HTTP client, not hosted egress or connection policies.
 - Bring-your-own Brave Search API key via the user connection provider
 - Inventory-based Everruns integration registration
 
-## Documentation
+## Related guides
 
-- [API reference (docs.rs)](https://docs.rs/everruns-integrations)
 - [Brave Search integration](https://everruns.com/docs/integrations/brave-search/)
 - [Give an agent web access](https://everruns.com/docs/how-to/give-an-agent-web-access/)
 - [Everruns documentation](https://everruns.com/docs)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features brave-search
+```

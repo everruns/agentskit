@@ -232,7 +232,7 @@ pub enum BuildError {
     BlankInstructions,
     /// This target cannot supply a requested native host service.
     UnsupportedHostFeature(&'static str),
-    /// Both [`AgentBuilder::backends`] and [`AgentBuilder::local`] were set.
+    /// Both [`AgentBuilder::backends`] and `AgentBuilder::local` were set.
     ConflictingBackends,
     /// No model was selected.
     MissingModel,

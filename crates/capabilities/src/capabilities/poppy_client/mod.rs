@@ -1,13 +1,13 @@
 //! Poppy personal agent capability: the agent talks to companies' agents over
 //! the Personal Agent Protocol ("Poppy", draft 0.1,
-//! https://personalagentprotocol.org) on behalf of the person it works for.
+//! <https://personalagentprotocol.org>) on behalf of the person it works for.
 //!
 //! Decision: a tool only names what it wants done (a [`PoppyCall`]) and hands
 //! it to the [`PoppyInvoker`] the host installed, bound to the session. The
-//! protocol client itself ([`PoppyClient`], feature `poppy-client`) runs
+//! protocol client itself (`PoppyClient`, feature `poppy-client`) runs
 //! wherever the keys live: in the control plane for the hosted runtime, so a
 //! worker never holds a credential a model-chosen argument could leak; in
-//! the app for the Framework ([`PoppyPersonalAgent`]). A host with neither
+//! the app for the Framework (`PoppyPersonalAgent`). A host with neither
 //! gets tools that say Poppy is not available here.
 //!
 //! Decision: one conversation per company per session. `poppy_send` starts it

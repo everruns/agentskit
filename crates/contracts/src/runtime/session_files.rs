@@ -276,7 +276,7 @@ pub async fn write_each<S: SessionFileSystem + ?Sized>(
 /// Tool-context extension: the session filesystem the runtime itself uses to
 /// persist artifacts it owns (delegated-run records under `/.agent-runs`,
 /// structured task results under `/.tasks`), as opposed to the model-facing
-/// [`ToolContext::file_store`](crate::runtime::ToolContext::file_store).
+/// `ToolContext::file_store`.
 ///
 /// A host that restricts the model-facing store with a workspace policy
 /// installs this so runtime-written records do not depend on the model's

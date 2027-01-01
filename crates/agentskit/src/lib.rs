@@ -1,25 +1,33 @@
 #![deny(missing_docs)]
 
-//! Build and run agents in an application with Agentskit.
+//! # Agentskit
 //!
-//! Build agents, attach provider configuration, select model ids, add typed
-//! tools, run isolated multi-turn sessions, bind backend-owned workspace heads
-//! through Environments, read bounded history, resume typed
-//! session identities, observe events, cancel work, and inspect the next model context
-//! without constructing an execution host. Default features stay offline; the
-//! deterministic simulator needs no credentials or network.
-//! The default registry advertises only portable capabilities; hosted
-//! knowledge, delegation, task, hook, and platform-management implementations
-//! require an explicit Everruns Platform host.
+//! Build an [`Agent`] once, create a session with [`Engine::create`], then
+//! send messages with [`Session::send_and_wait`]. Keep the engine alive while
+//! in-memory sessions are in use. Check both the returned result and the
+//! turn's success flag.
 //!
-//! Applications start with `agentskit`. Engine hosting adapters use [`hosting::SessionHosting`] and
-//! [`hosting::spi`] without a direct Core dependency. Embedding hosts that keep
-//! their own capabilities, provider resolution, recovery budgets, MCP
-//! credentials and observers compose them with [`hosting::services`]. Separately composed
-//! low-level execution hosts select the `host`, `engine`, `builtins`, MCP
-//! or AG-UI features of `agentskit-core`, with
-//! `agentskit-contracts` for neutral extension
-//! types and `agentskit::batteries` for concrete integration presets.
+//! ## Choose an entry point
+//!
+//! | Task | API |
+//! | --- | --- |
+//! | Test a turn without credentials | [`Model::simulated`], [`Model::simulated_with_config`] |
+//! | Connect a model | [`providers`] with the matching provider feature |
+//! | Expose application code | `#[agentskit::tool]` with `macros`, or [`FunctionTool`] |
+//! | Reuse a request after losing a reply | [`Session::send_idempotent`] and [`IdempotencyKey`] |
+//! | Render a turn | [`Session::events`] and [`SessionEventKind`] |
+//! | Inspect saved work | [`Session::events_after`] and [`trace::Trace::project`] |
+//! | Classify input without a session | [`Decisions::probability`] |
+//! | Share files across sessions | [`MemoryDirectory`] |
+//! | Implement a host | [`hosting::SessionHosting`] and [`hosting::services`] |
+//!
+//! The default feature set runs offline. Enabling a vendor feature compiles
+//! its adapter. Calling the adapter can send prompts and tool data off-host.
+//! Keep authorization in your application and scope each session to its owner.
+//!
+//! [Runnable applications](https://github.com/everruns/agentskit/tree/main/examples)
+//! · [Event contract](https://github.com/everruns/agentskit/blob/main/docs/events.md)
+//! · [Feature guide](https://github.com/everruns/agentskit/blob/main/docs/features.md)
 //!
 //! # Example
 //!

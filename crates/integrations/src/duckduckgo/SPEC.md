@@ -1,5 +1,10 @@
 # DuckDuckGo Capability Specification
 
+[Adapter](mod.rs) · [Setup](README.md) · [Workspace features](../../../../docs/features.md)
+
+Platform registration, UI and seeded agents described here refer to Everruns.
+Agentskit supplies library code. Live tests are opt-in and can incur charges.
+
 ## Abstract
 
 The DuckDuckGo capability integrates [DuckDuckGo Instant Answer API](https://api.duckduckgo.com/api) as an agent tool. Agents can get instant answers, abstracts (from Wikipedia and other sources), definitions, and related topics. Stateless, no per-resource state management needed.
@@ -97,49 +102,22 @@ The API can return many related topics, especially for disambiguation queries. W
 Run without flags, no API key needed:
 
 ```bash
-cargo test -p everruns-integrations --features duckduckgo
+cargo test -p agentskit-integrations --features duckduckgo
 ```
 
 Uses `wiremock` for HTTP-level assertions.
 
 ### Integration tests (real API)
 
-Gated behind the `integration` Cargo feature so they never compile in normal `cargo test` runs:
+Gated behind the `duckduckgo-integration` Cargo feature so they never compile in normal `cargo test` runs:
 
 ```bash
-cargo test -p everruns-integrations --features duckduckgo-integration
+cargo test -p agentskit-integrations --features duckduckgo-integration
 ```
 
 Tests: `smoke_basic_search`, `smoke_calculation_answer`, `smoke_no_html_mode`, `smoke_disambiguation` in `tests/smoke_real_api.rs`.
 
 No API key is needed even for integration tests (the DuckDuckGo API is free), but we gate them to avoid hitting the API in every CI run.
-
-### CI
-
-Dedicated workflow `.github/workflows/duckduckgo-integration.yml`:
-
-- **Path-filtered**: only triggers when `crates/integrations/src/duckduckgo/**` changes.
-- Runs on both `pull_request` and `push` because the API is free and the smoke coverage is lightweight.
-- No secrets needed (free API).
-- Passes `--features integration` to compile and run the real-API tests.
-- `.github/workflows/integration-live-sweep.yml` reruns the same job weekly and on demand without path filters to catch shared regressions outside `crates/integrations/src/duckduckgo/**`.
-
-## Crate Structure
-
-`crates/integrations/src/duckduckgo/` → `everruns-integrations`
-
-External integration crate. It publishes plugin consts and is named in
-`everruns-capabilities::integrations_catalog`.
-
-**Force-link required**: `crates/server/src/lib.rs` must contain `extern crate everruns_integrations_duckduckgo;`.
-
-| File | Purpose |
-|------|---------|
-| `src/lib.rs` | Plugin registration, constants, `DuckDuckGoCapability` impl |
-| `src/client.rs` | `DuckDuckGoClient` HTTP client, API response types |
-| `src/tools.rs` | `DuckDuckGoSearchTool` implementation, response formatting |
-| `tests/plugin_registration.rs` | Integration tests for the published plugin consts and dev/prod gating |
-| `tests/smoke_real_api.rs` | Real-API smoke tests (behind `integration` feature) |
 
 ## Capability Registration
 

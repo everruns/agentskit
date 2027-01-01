@@ -1,17 +1,13 @@
-# everruns-integrations
+# Bashkit shell
 
-This integration is shipped as the `bashkit` module of `everruns-integrations` Enable it with `features = ["bashkit"]` in Cargo.
+Module [`agentskit_integrations::bashkit`](mod.rs) · Cargo feature `bashkit`
 
-> Sandboxed Bash execution for Everruns agents.
+> Sandboxed Bash execution for Agentskit agents.
 
-`everruns-integrations` adapts the standalone Bashkit interpreter to
-Everruns session filesystems, cancellation, progress, narration, and egress
+`agentskit-integrations` adapts the standalone Bashkit interpreter to
+Agentskit session filesystems, cancellation, progress, narration, and egress
 policy. Network-capable shell builtins remain an explicit capability
 configuration opt-in.
-
-Part of the [Everruns](https://everruns.com) ecosystem. Framework applications
-enable it with the `bashkit` feature; advanced hosts can register the
-capability and hook dispatcher directly.
 
 ## Quick Example
 
@@ -29,11 +25,14 @@ assert_eq!(BashkitShellCapability.id(), "bashkit_shell");
 - Cooperative cancellation, progress, and output sanitization
 - Egress-routed HTTP and user-hook dispatch
 
-## Documentation
+## Related guides
 
 - [Framework capability integrations](https://everruns.com/docs/framework/capability-integrations/)
-- [API reference](https://docs.rs/everruns-integrations)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features bashkit
+```

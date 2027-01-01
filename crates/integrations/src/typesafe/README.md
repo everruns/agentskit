@@ -1,21 +1,14 @@
-# everruns-integrations
+# TypeSafe decisions
 
-This integration is shipped as the `typesafe` module of `everruns-integrations` Enable it with `features = ["typesafe"]` in Cargo.
+Module [`agentskit_integrations::typesafe`](mod.rs) · Cargo feature `typesafe`
 
-> Typed judgments from [TypeSafe](https://typesafe.ai) for Everruns agents.
+> Typed judgments from [TypeSafe](https://typesafe.ai) for Agentskit agents.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/everruns/everruns/blob/main/LICENSE)
-
-`everruns-integrations` contributes the `jev` capability: one
+`agentskit-integrations` contributes the `jev` capability: one
 tool, `jev_decision`, that lets an agent ask typed questions about content
 and get calibrated numbers back — a probability, a selected option, a graded
 level — instead of forming a second impression in prose. Use it to verify,
 rate, route, or classify.
-
-Part of the [Everruns](https://everruns.com) ecosystem, the durable agentic
-harness engine for building unstoppable agents. It registers with
-[`everruns-contracts`](https://crates.io/crates/everruns-contracts) through the Everruns
-integration plugin system.
 
 Looking for the client on its own, with no Everruns dependency? That is
 the [`client`](client/) module of this crate.
@@ -52,13 +45,16 @@ An agent's call looks like this:
   application-owned credential inside the client
 - Inventory-based Everruns integration and connector registration
 
-## Documentation
+## Related guides
 
-- [API reference (docs.rs)](https://docs.rs/everruns-integrations)
 - [Design notes](SPEC.md)
 - [TypeSafe integration](https://everruns.com/docs/integrations/typesafe/)
 - [Everruns documentation](https://everruns.com/docs)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features typesafe
+```

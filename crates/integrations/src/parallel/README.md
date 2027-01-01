@@ -1,20 +1,13 @@
-# everruns-integrations
+# Parallel search
 
-This integration is shipped as the `parallel` module of `everruns-integrations` Enable it with `features = ["parallel"]` in Cargo.
+Module [`agentskit_integrations::parallel`](mod.rs) · Cargo feature `parallel`
 
-> Parallel web search and fetch for Everruns agents.
+> Parallel web search and fetch for Agentskit agents.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/everruns/everruns/blob/main/LICENSE)
-
-`everruns-integrations` contributes [Parallel](https://parallel.ai)'s
+`agentskit-integrations` contributes [Parallel](https://parallel.ai)'s
 hosted MCP server so agents get provider-owned `web_search` and `web_fetch`
 tools, free by default, with an optional Parallel API-key connection for
 authenticated usage.
-
-Part of the [Everruns](https://everruns.com) ecosystem, the durable agentic
-harness engine for building unstoppable agents. It registers with
-[`everruns-contracts`](https://crates.io/crates/everruns-contracts) through the Everruns
-integration plugin system.
 
 ## Quick Example
 
@@ -35,13 +28,16 @@ assert_eq!(capability.id(), "parallel_search");
   OAuth-compatible endpoint mode
 - Inventory-based Everruns integration registration
 
-## Documentation
+## Related guides
 
-- [API reference (docs.rs)](https://docs.rs/everruns-integrations)
 - [Parallel integration](https://everruns.com/docs/integrations/parallel/)
 - [Give an agent web access](https://everruns.com/docs/how-to/give-an-agent-web-access/)
 - [Everruns documentation](https://everruns.com/docs)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features parallel
+```

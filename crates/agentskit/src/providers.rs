@@ -2,8 +2,8 @@
 //!
 //! Each provider lives behind its own cargo feature so the default facade build
 //! stays fully offline — no provider crate, no Reqwest edge. Enable the `openai`
-//! feature to configure OpenAI-backed models through [`openai::OpenAI`],
-//! `openrouter` for [`openrouter::OpenRouter`], `anthropic` for
+//! feature to configure OpenAI-backed models through `openai::OpenAI`,
+//! `openrouter` for `openrouter::OpenRouter`, `anthropic` for
 //! `anthropic::Anthropic`, `gemini` for `gemini::Gemini`, or `bedrock` for
 //! `bedrock::Bedrock` (static AWS keys or the AWS default credential chain).
 //! `mistral`, `groq` and `fireworks` enable their corresponding provider values.
@@ -100,7 +100,7 @@ impl fmt::Display for FromEnvError {
                 vars.join(", ")
             ),
             FromEnvError::NoProvidersCompiled => f.write_str(
-                "no provider feature is enabled; build `everruns` with `openai`, `openrouter`, `anthropic`, `gemini`, `mistral`, `groq`, `fireworks`, `meta`, `vercel`, `cloudflare` or `mai`",
+                "no provider feature is enabled; build `agentskit` with `openai`, `openrouter`, `anthropic`, `gemini`, `mistral`, `groq`, `fireworks`, `meta`, `vercel`, `cloudflare` or `mai`",
             ),
         }
     }

@@ -7,7 +7,7 @@
 //! - **Spawn agents** ([`SpawnAgents`](crate::SpawnAgents),
 //!   [`AgentBuilder::spawns`](crate::AgentBuilder::spawns)): a one-off call.
 //!   A brief goes in, a result comes back, and the child is done.
-//! - **Threads** ([`Threads`], [`AgentBuilder::threads_with`](crate::AgentBuilder::threads_with)):
+//! - **Threads** ([`Threads`], `AgentBuilder::threads_with`):
 //!   followed work. The agent starts a **thread** (a child session working
 //!   one piece of work), sends it follow-ups, and closes it when the work is
 //!   accepted. A thread reports through tools of its own: progress, a finish
@@ -19,7 +19,7 @@
 //! coordinator: it routes work to threads instead of doing it itself.
 //!
 //! Threads need the `local` feature and an agent built with
-//! [`AgentBuilder::local`](crate::AgentBuilder::local): threads and their
+//! `AgentBuilder::local`: threads and their
 //! assignments live in the local profile's SQLite store. Threads run in the
 //! parent's [`Engine`].
 //!
@@ -138,7 +138,7 @@ pub const COORDINATOR_CAPABILITY_ID: &str =
 ///
 /// Defaults: threads run this agent, at most 8 are open at once, 100 in
 /// total. Add other agents threads may run with
-/// [`AgentBuilder::threads_with`](crate::AgentBuilder::threads_with).
+/// `AgentBuilder::threads_with`.
 #[derive(Clone, Debug)]
 pub struct Threads {
     run_self: bool,
@@ -164,7 +164,7 @@ impl Threads {
 
     /// Whether a thread may run this agent itself (default `true`). Turn it
     /// off when threads should only run the agents added with
-    /// [`AgentBuilder::threads_with`](crate::AgentBuilder::threads_with).
+    /// `AgentBuilder::threads_with`.
     pub fn run_self(mut self, enabled: bool) -> Self {
         self.run_self = enabled;
         self

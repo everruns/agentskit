@@ -35,7 +35,7 @@ impl ToolContextService {
 }
 
 impl ToolContextServices {
-    /// What tools built from these services receive, by name ([`wiring`]).
+    /// What tools built from these services receive, by name (`wiring`).
     pub fn installed(&self) -> Vec<String> {
         wiring(|service| self.provides(service), &self.extensions)
     }

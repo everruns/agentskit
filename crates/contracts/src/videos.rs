@@ -1,6 +1,6 @@
 //! Video generation service contract.
 //!
-//! A [`VideosDriver`] renders clips for one bound account. Video APIs are
+//! A [`VideosDriver`](crate::videos::VideosDriver) renders clips for one bound account. Video APIs are
 //! jobs: a submit returns at once, the caller polls until the job ends, then
 //! downloads the MP4. The shipped implementation in `everruns-drivers`
 //! speaks Meta's Model API (`/v1/videos`) and OpenRouter's video API.

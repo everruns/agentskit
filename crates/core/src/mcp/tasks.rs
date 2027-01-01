@@ -7,7 +7,7 @@
 //! the task reaches a terminal state, answers `input_required` tasks with
 //! `tasks/update`, and sends `tasks/cancel` when it stops waiting.
 //!
-//! Spec: https://modelcontextprotocol.github.io/ext-tasks/specification/2026-07-28/tasks.html
+//! Spec: <https://modelcontextprotocol.github.io/ext-tasks/specification/2026-07-28/tasks.html>
 //!
 //! Decision: the turn waits for the task inline, as it waits for any other tool
 //! call. A task only replaces one long HTTP request with short polls, so the

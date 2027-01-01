@@ -583,7 +583,7 @@ impl Session {
     /// from the start. Ephemeral streaming deltas are never persisted and do
     /// not appear here. Works on a session reopened with
     /// [`Engine::resume`](crate::Engine::resume) as long as its backend keeps
-    /// events (for example [`LocalConfig`](crate::LocalConfig)).
+    /// events (for example `LocalConfig`).
     ///
     /// Reads one stable snapshot of at most 100,000 events; a larger backlog
     /// returns [`HistoryError::HistoryTooLarge`](crate::HistoryError::HistoryTooLarge).

@@ -1,3 +1,13 @@
+//! Session event envelopes, correlation context and typed payloads.
+//!
+//! Deserialize the complete [`Event`] so its `type` selects the correct
+//! [`EventData`] variant. [`VALID_EVENT_TYPES`] lists the current vocabulary.
+//! Check [`Event::is_unsupported`] when reading records from other versions.
+//! Durable positions are scoped to a session. Live deltas may have no sequence.
+//!
+//! [Envelope schema](https://github.com/everruns/agentskit/blob/main/docs/event.schema.json)
+//! · [Consumption and privacy](https://github.com/everruns/agentskit/blob/main/docs/events.md)
+
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Deserializer, Serialize};
 use uuid::Uuid;

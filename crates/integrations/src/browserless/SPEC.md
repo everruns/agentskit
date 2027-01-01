@@ -1,5 +1,10 @@
 # Browserless Capability Specification
 
+[Adapter](mod.rs) · [Setup](README.md) · [Workspace features](../../../../docs/features.md)
+
+Platform registration, UI and seeded agents described here refer to Everruns.
+Agentskit supplies library code. Live tests are opt-in and can incur charges.
+
 ## Abstract
 
 The Browserless capability integrates [Browserless](https://www.browserless.io/) cloud browser automation as an agent tool set. Agents can take screenshots, read rendered DOM, scrape structured data, and perform multi-step browser interactions (click, type, keyboard, mouse, touch).
@@ -256,30 +261,11 @@ No long-lived WebSocket connections from our side, we connect/disconnect for eac
 - `browser_network_guard.rs`: every one-shot tool fails a paused redirect hop to the metadata service without returning content; a self-hosted CDP refusal never falls back to REST
 
 ### Live API Tests
-Tests against the real Browserless API require `BROWSERLESS_TOKEN` in Doppler. Gated behind `browserless-live-tests` feature flag:
+Tests against the real Browserless API require `BROWSERLESS_TOKEN` in the environment. Gated behind `browserless-live-tests` feature flag:
 
 ```bash
-doppler run -- cargo test -p everruns-integrations --features browserless-live-tests
+cargo test -p agentskit-integrations --features browserless-live-tests
 ```
-
-CI keeps Browserless live coverage off `pull_request`. The account runs on a small credit allowance, so `.github/workflows/browserless-integration.yml` runs the live suite only on pushes to `main` that change `crates/integrations/src/browserless/**` or `crates/integrations/tests/browserless_*.rs` (docs excluded), and on manual `workflow_dispatch`. It is not part of `ci.yml` or the weekly `integration-live-sweep.yml`; `scripts/test-ci-sandbox-live-filter.sh` enforces this.
-
-## Crate Structure
-
-`crates/integrations/src/browserless/` → `everruns-integrations`
-
-| File | Purpose |
-|------|---------|
-| `src/lib.rs` | Plugin registration, constants, `BrowserlessCapability` impl |
-| `src/cdp.rs` | `CdpSession`, minimal CDP client over WebSocket with a background reader |
-| `src/browser_egress.rs` | `BrowserEgress`, the Everruns-side network guard answering paused requests |
-| `src/client.rs` | `BrowserlessClient`, REST HTTP client |
-| `src/connection.rs` | `BrowserlessConnectionProvider`, API-token connection plugin |
-| `src/state.rs` | API token resolution, browser session state, parameter helpers |
-| `src/session_tools.rs` | `browserless_open_browser` / `browserless_close_browser` tools |
-| `src/tools.rs` | 5 session-aware tool implementations + interaction code generator |
-| `tests/plugin_registration.rs` | Integration tests for the published plugin consts |
-| `tests/tool_integration.rs` | Integration tests: tool execution + wiremock |
 
 ## Capability Registration
 
@@ -291,7 +277,7 @@ CI keeps Browserless live coverage off `pull_request`. The account runs on a sma
 - **Risk Level**: Medium
 - **Dependencies**: `session_storage` (for CDP session state and secret references)
 
-## Seeded Agent: Browser Tester
+## Everruns platform example: Browser Tester
 
 A pre-configured seed agent (`Browser Tester`) demonstrates the capability:
 - **ID**: `0x10c`

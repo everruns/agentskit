@@ -242,8 +242,8 @@ impl SystemPromptContext {
 ///
 /// `system_prompt_contribution(ctx, config)` receives the session context and
 /// the capability's configuration. Keep workspace instructions in
-/// [`Self::conversation_context_contribution`] and mutable inventories in
-/// [`Self::conversation_context_update_contribution`]. Both use the user role.
+/// `Self::conversation_context_contribution` and mutable inventories in
+/// `Self::conversation_context_update_contribution`. Both use the user role.
 ///
 /// The default implementation wraps the static `system_prompt_addition()` text
 /// in `<capability id="...">` XML tags. Capabilities that need dynamic content

@@ -1,8 +1,8 @@
 //! Exact System One wire aliases shared by catalog sync and transport.
 
 /// Translate supported decision model aliases without interpreting arbitrary model names.
-/// Sources: https://openrouter.ai/docs/guides/community/jev and
-/// https://docs.typesafe.ai/models, and https://openrouter.ai/api/v1/models?output_modalities=decisions.
+/// Sources: <https://openrouter.ai/docs/guides/community/jev> and
+/// <https://docs.typesafe.ai/models>, and <https://openrouter.ai/api/v1/models?output_modalities=decisions>.
 /// Provider selection remains explicit.
 pub fn openrouter_decision_model_id(model: &str) -> &str {
     match model {

@@ -1,13 +1,15 @@
-# everruns-integrations
+# OpenAI Decisions
 
-This integration is shipped as the `openai-decisions` module of `everruns-integrations` Enable it with `features = ["openai-decisions"]` in Cargo.
+Module [`agentskit_integrations::openai_decisions`](mod.rs) · Cargo feature `openai-decisions`
 
-OpenAI's [Decisions API](https://developers.openai.com/api/docs/guides/decisions)
-as an Everruns decision driver (`openai`). The wire types follow the published
-reference. See `knowledge/operations/decisions-service.md`.
+Ask typed questions through OpenAI's [Decisions API](https://developers.openai.com/api/docs/guides/decisions).
+For application code, see [direct_decisions](../../../agentskit/examples/direct_decisions.rs).
+To exercise the decision shape without sending content, run `cargo run -p example-extensions`.
 
-```bash
-cargo test -p everruns-integrations --features openai-decisions
-# Live smoke against the real API:
-doppler run -- cargo test -p everruns-integrations --features openai-decisions-live-tests
+## Check the adapter
+
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features openai-decisions
 ```

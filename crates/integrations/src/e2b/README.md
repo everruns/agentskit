@@ -1,21 +1,14 @@
-# everruns-integrations
+# E2B sandboxes
 
-This integration is shipped as the `e2b` module of `everruns-integrations` Enable it with `features = ["e2b"]` in Cargo.
+Module [`agentskit_integrations::e2b`](mod.rs) · Cargo feature `e2b`
 
-> E2B cloud sandboxes for Everruns agents.
+> E2B cloud sandboxes for Agentskit agents.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/everruns/everruns/blob/main/LICENSE)
-
-`everruns-integrations` gives agents cloud sandboxes backed by
+`agentskit-integrations` gives agents cloud sandboxes backed by
 [E2B](https://e2b.dev), so they can create isolated environments, run processes,
 and read or write files without touching the host. Sandboxes are managed per
 session with leased-resource cleanup, and authenticate with a user-supplied E2B
 API key.
-
-Part of the [Everruns](https://everruns.com) ecosystem, the durable agentic
-harness engine for building unstoppable agents. It registers with
-[`everruns-contracts`](https://crates.io/crates/everruns-contracts) through the Everruns
-integration plugin system.
 
 ## Quick Example
 
@@ -42,11 +35,14 @@ The E2B API key is resolved from the user's `e2b` connection only; there is no
 platform-owned or environment-variable fallback. Tools fail with
 `ConnectionRequired` until the connection is configured.
 
-## Documentation
+## Related guides
 
-- [API reference (docs.rs)](https://docs.rs/everruns-integrations)
 - [Everruns documentation](https://everruns.com/docs)
 
-## License
+## Check the adapter
 
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Run this from the Agentskit repository root. It builds the adapter without making a service request.
+
+```sh
+cargo check --locked -p agentskit-integrations --no-default-features --features e2b
+```

@@ -1,0 +1,136 @@
+[package]
+name = "everruns-contracts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+homepage.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/everruns-contracts"
+description = "Shared runtime, provider, capability, and model profile contracts for Everruns"
+readme = "README.md"
+keywords = ["everruns", "llm", "provider", "ai", "agents"]
+categories = ["api-bindings", "asynchronous"]
+
+[dependencies]
+inventory = { workspace = true, optional = true }
+schemars = { workspace = true, optional = true }
+
+# Serialization
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+
+# IDs / time / text
+uuid.workspace = true
+regex.workspace = true
+aho-corasick.workspace = true
+url.workspace = true
+chrono.workspace = true
+
+# Async contracts. HTTP transport is isolated behind the optional `http`
+# feature so contract-only consumers such as everruns-core stay transport-free.
+async-trait.workspace = true
+futures.workspace = true
+tokio = { version = "1.50", default-features = false, features = ["sync", "rt", "time"] }
+eventsource-stream = { version = "0.2", optional = true }
+http = { version = "1", optional = true }
+bytes = { version = "1", optional = true }
+
+# Encoding / hashing / rng
+base64.workspace = true
+aes-gcm = { workspace = true, optional = true }
+sha2.workspace = true
+hex.workspace = true
+rand.workspace = true
+# Wall-clock and monotonic time that also work on wasm32-unknown-unknown
+# (re-exports std elsewhere). See `rt`.
+web-time = "1"
+
+# Runtime SPI (capabilities, tools, sessions) moved from everruns-core; `runtime` only.
+tokio-util = { workspace = true, optional = true }
+jsonschema = { version = "0.67.0", default-features = false, optional = true }
+serde-saphyr = { workspace = true, optional = true }
+toml = { workspace = true, optional = true }
+cron = { version = "0.17", optional = true }
+globset = { workspace = true, optional = true }
+icu_segmenter = { version = "2.4", default-features = false, features = ["compiled_data"], optional = true }
+unicode-normalization = { version = "0.1", optional = true }
+# Tree-sitter for structural outlines (EVE-248), only with `tree-sitter-outlines`.
+tree-sitter = { version = "0.27", optional = true }
+tree-sitter-rust = { version = "0.24", optional = true }
+tree-sitter-typescript = { version = "0.23", optional = true }
+tree-sitter-python = { version = "0.25", optional = true }
+
+# Errors / tracing
+anyhow.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+
+# Optional integrations, mirroring everruns-core's feature gating.
+utoipa = { workspace = true, optional = true }
+sqlx = { workspace = true, optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+reqwest = { workspace = true, optional = true }
+hyper-util = { version = "0.1", default-features = false, features = ["client-proxy"], optional = true }
+tokio-tungstenite = { workspace = true, optional = true }
+rustls = { workspace = true, optional = true }
+
+# wasm32-unknown-unknown (a Cloudflare Durable Object, a browser):
+# randomness comes from the JS host's `crypto.getRandomValues`.
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+getrandom = { version = "0.4", features = ["wasm_js"] }
+getrandom03 = { package = "getrandom", version = "0.3", features = ["wasm_js"] }
+uuid = { workspace = true, features = ["js"] }
+chrono = { workspace = true, features = ["wasmbind"] }
+gloo-timers = { version = "0.4", features = ["futures"] }
+wasm-bindgen-futures = "0.4"
+
+[features]
+session-sandbox = ["dep:inventory"]
+# Wire types of the sandbox guest agent (`sandbox_guest`); serde only.
+sandbox-guest = []
+# Runtime SPI that integrations implement (`everruns_contracts::runtime`). Off for
+# provider-only builds, which keep the lean wire-protocol tree.
+runtime = ["session-sandbox", "dep:inventory", "dep:tokio-util", "dep:jsonschema", "dep:serde-saphyr", "dep:toml", "dep:cron", "dep:globset", "dep:icu_segmenter", "dep:unicode-normalization"]
+default = ["definition"]
+definition = ["dep:schemars"]
+# Shared protocol drivers, request helpers, and streaming reconnect support.
+http = ["http-body", "dep:reqwest", "dep:hyper-util", "dep:eventsource-stream", "dep:http", "dep:bytes", "tls-aws-lc-rs"]
+# Bounded reads of response bodies (`http_body`), without the protocol stack.
+http-body = ["dep:reqwest"]
+# OpenAI Responses API WebSocket transport, an opt-in alternative to SSE for
+# the Responses driver (`openai/websocket` driver option). Kept out of `http`
+# so contract and custom-provider consumers do not compile a WebSocket stack.
+responses-websocket = ["http", "dep:tokio-tungstenite", "tokio/macros"]
+# Process-wide crypto-provider install for products that build TLS clients.
+# The workspace links `aws-lc-rs` only (EVE-924).
+tls-aws-lc-rs = ["dep:rustls"]
+
+# Structural outlines for truncated file reads (EVE-248).
+tree-sitter-outlines = ["runtime", "dep:tree-sitter", "dep:tree-sitter-rust", "dep:tree-sitter-typescript", "dep:tree-sitter-python"]
+
+# OpenAPI schema derives (utoipa::ToSchema).
+openapi = ["dep:utoipa"]
+# sqlx Postgres encode/decode for TypedId.
+sqlx = ["dep:sqlx"]
+# Sealing of tenant secrets between control plane and data plane (`dataplane_seal`).
+dataplane-seal = ["dep:aes-gcm"]
+
+[[test]]
+name = "tls_startup"
+required-features = ["http", "tls-aws-lc-rs"]
+
+[[test]]
+name = "provider_proxy"
+required-features = ["http"]
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["full", "test-util"] }
+wiremock.workspace = true
+tempfile.workspace = true
+insta = { version = "1.40", features = ["json", "redactions"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,152 @@
+[package]
+name = "everruns-capabilities"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+homepage.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/everruns-capabilities"
+description = "Hosted capabilities and sandbox orchestration for Everruns"
+readme = "README.md"
+keywords = ["agent", "agentic", "multitenancy", "identity", "everruns"]
+categories = ["development-tools", "asynchronous"]
+
+[lints]
+workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+# Default build stays free of OpenAPI/SQLx subtrees, matching how provider-only
+# consumers depend on core.
+default = []
+# OpenAPI schema generation (utoipa ToSchema derives). Mirrors the server build,
+# which activates `everruns-core/openapi`.
+openapi = ["dep:utoipa", "everruns-core/openapi"]
+# Embed the workspace `docs/` tree into the platform-management docs tools,
+# mirroring core's former build. Off by default; the build script gates the
+# actual embedding on the docs directory existing (EVE-839).
+embedded-platform-docs = []
+# EVE-888: the `sqlx` passthrough is gone. The kernel never used sqlx, and the
+# Postgres encode/decode impls for typed IDs live on `everruns-contracts`, which
+# the server now depends on directly. No crate enabled this passthrough.
+portable-builtins = ["everruns-core/builtins", "everruns-core/ui-capabilities"]
+environment-capabilities = [
+    "everruns-integrations/filesystem",
+    "everruns-integrations/bashkit",
+    "everruns-integrations/web-fetch",
+    "everruns-integrations/web-search",
+    "everruns-integrations/openrouter",
+    "everruns-core/builtins",
+]
+monty = ["everruns-integrations/monty"]
+# Hosted product composition is opt-in so library hosts do not compile every
+# integration. Server and worker share this registry and its feature gates.
+hosted-integration-catalog = [
+    "dep:everruns-integrations",
+    "everruns-integrations/bashkit",
+    "everruns-integrations/boxd",
+    "everruns-integrations/brave-search",
+    "everruns-integrations/brave-search-hosted",
+    "everruns-integrations/browserless",
+    "everruns-integrations/cursor",
+    "everruns-integrations/daytona",
+    "everruns-integrations/duckduckgo",
+    "everruns-integrations/e2b",
+    "everruns-integrations/github",
+    "everruns-integrations/modal",
+    "everruns-integrations/image-generation",
+    "everruns-integrations/video-generation",
+    "everruns-integrations/kubernetes-sandbox",
+    "everruns-integrations/parallel",
+    "everruns-integrations/typesafe",
+    "everruns-integrations/typesafe-hosted",
+    "everruns-integrations/web-search",
+    "dep:everruns-coding",
+    "dep:everruns-integrations-experimental",
+    "everruns-integrations-experimental/agentid",
+    "dep:everruns-ard",
+]
+# Outbound A2A delegation is product-owned and optional for lightweight hosts.
+a2a = ["everruns-core/a2a", "dep:url"]
+# Outbound AG-UI delegation (`ag_ui_delegation`): product-owned and optional,
+# like `a2a`. Pulls in the AG-UI SSE client and an HTTP stack.
+ag-ui = ["everruns-core/ag-ui", "everruns-core/ag-ui-client", "dep:reqwest", "dep:url", "dep:futures-util"]
+# The Poppy personal agent's protocol client (`poppy_client::PoppyClient`) and
+# its Framework capability (`PoppyPersonalAgent`). The capability's tools
+# compile without it and ask the host for a client.
+poppy-client = [
+    "everruns-core/direct-egress",
+    "everruns-contracts/definition",
+    "dep:aws-lc-rs",
+    "dep:base64",
+    "dep:jsonwebtoken",
+    "dep:parking_lot",
+    "dep:serde_urlencoded",
+    "dep:url",
+    "dep:urlencoding",
+]
+
+[dependencies]
+everruns-coding = { workspace = true, optional = true }
+everruns-integrations = { workspace = true, optional = true }
+everruns-integrations-experimental = { workspace = true, optional = true }
+everruns-ard = { workspace = true, optional = true }
+
+
+# Orchestration consumes neutral contracts and portable core execution views.
+# Persistence/API records remain exclusively in the server.
+everruns-core = { workspace = true, default-features = false, features = ["host", "mcp"] }
+everruns-contracts = { workspace = true, default-features = false, features = ["session-sandbox"] }
+
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+
+# Async runtime service interfaces and capability orchestration support.
+async-trait.workspace = true
+anyhow.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+jsonschema = { version = "0.67.0", default-features = false }
+
+# Outbound A2A delegation (optional).
+url = { workspace = true, optional = true }
+
+# Outbound AG-UI delegation (optional).
+futures-util = { workspace = true, optional = true }
+
+# Connector plugin registration (EVE-879): integration crates submit
+# `ConnectorPlugin` entries the server discovers at startup.
+inventory.workspace = true
+
+# Optional HTTP transport for delegation capabilities.
+# Each capability retains its runtime egress and deployment-grade checks.
+reqwest = { workspace = true, features = ["json", "rustls"], optional = true }
+thiserror.workspace = true
+sha2.workspace = true
+urlencoding = { workspace = true, optional = true }
+base64 = { workspace = true, optional = true }
+
+# Poppy personal agent protocol client (optional).
+aws-lc-rs = { version = "1", optional = true }
+jsonwebtoken = { workspace = true, optional = true }
+parking_lot = { workspace = true, optional = true }
+serde_urlencoded = { workspace = true, optional = true }
+
+# OpenAPI schema generation (optional, enabled by everruns-server).
+utoipa = { workspace = true, optional = true }
+
+[dev-dependencies]
+everruns-core = { workspace = true, default-features = false, features = ["builtins"] }
+everruns-contracts = { workspace = true, default-features = false, features = ["tls-aws-lc-rs"] }
+a2a-server.workspace = true
+axum.workspace = true
+futures.workspace = true
+tokio = { workspace = true, features = ["full", "test-util"] }
+wiremock.workspace = true
+serde_json.workspace = true

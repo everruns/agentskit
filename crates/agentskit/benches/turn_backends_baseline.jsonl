@@ -1,0 +1,12 @@
+{"bench":"turn_backends","e2e_p50_ms":1.96,"e2e_p99_ms":3.32,"moniker":"local","s2s_p50_ms":1.96,"s2s_p99_ms":3.32,"scenario":"text_in_process_c1","smoke":false,"tasks":200,"tasks_per_sec":498.4}
+{"bench":"turn_backends","e2e_p50_ms":12.09,"e2e_p99_ms":21.87,"moniker":"local","s2s_p50_ms":12.09,"s2s_p99_ms":21.87,"scenario":"text_in_process_c16","smoke":false,"tasks":320,"tasks_per_sec":1238.3}
+{"bench":"turn_backends","e2e_p50_ms":48.14,"e2e_p99_ms":66.2,"moniker":"local","s2s_p50_ms":48.14,"s2s_p99_ms":66.2,"scenario":"text_in_process_c64","smoke":false,"tasks":640,"tasks_per_sec":1267.5}
+{"bench":"turn_backends","e2e_p50_ms":4.95,"e2e_p99_ms":6.9,"moniker":"local","s2s_p50_ms":4.95,"s2s_p99_ms":6.9,"scenario":"tool_in_process_c1","smoke":false,"tasks":200,"tasks_per_sec":198.1}
+{"bench":"turn_backends","e2e_p50_ms":45.77,"e2e_p99_ms":80.29,"moniker":"local","s2s_p50_ms":45.77,"s2s_p99_ms":80.29,"scenario":"tool_in_process_c16","smoke":false,"tasks":320,"tasks_per_sec":338.3}
+{"bench":"turn_backends","e2e_p50_ms":175.84,"e2e_p99_ms":258.27,"moniker":"local","s2s_p50_ms":175.84,"s2s_p99_ms":258.27,"scenario":"tool_in_process_c64","smoke":false,"tasks":640,"tasks_per_sec":350.7}
+{"bench":"turn_backends","e2e_p50_ms":1.68,"e2e_p99_ms":1.87,"moniker":"github-ubuntu-latest","s2s_p50_ms":1.68,"s2s_p99_ms":1.87,"scenario":"text_in_process_c1","smoke":false,"tasks":200,"tasks_per_sec":594.7}
+{"bench":"turn_backends","e2e_p50_ms":8.41,"e2e_p99_ms":11.15,"moniker":"github-ubuntu-latest","s2s_p50_ms":8.41,"s2s_p99_ms":11.15,"scenario":"text_in_process_c16","smoke":false,"tasks":320,"tasks_per_sec":1884.1}
+{"bench":"turn_backends","e2e_p50_ms":32.88,"e2e_p99_ms":37.76,"moniker":"github-ubuntu-latest","s2s_p50_ms":32.88,"s2s_p99_ms":37.76,"scenario":"text_in_process_c64","smoke":false,"tasks":640,"tasks_per_sec":1948.5}
+{"bench":"turn_backends","e2e_p50_ms":3.88,"e2e_p99_ms":4.68,"moniker":"github-ubuntu-latest","s2s_p50_ms":3.88,"s2s_p99_ms":4.68,"scenario":"tool_in_process_c1","smoke":false,"tasks":200,"tasks_per_sec":254.2}
+{"bench":"turn_backends","e2e_p50_ms":25.35,"e2e_p99_ms":33.38,"moniker":"github-ubuntu-latest","s2s_p50_ms":25.35,"s2s_p99_ms":33.38,"scenario":"tool_in_process_c16","smoke":false,"tasks":320,"tasks_per_sec":626.3}
+{"bench":"turn_backends","e2e_p50_ms":91.17,"e2e_p99_ms":132.76,"moniker":"github-ubuntu-latest","s2s_p50_ms":91.17,"s2s_p99_ms":132.76,"scenario":"tool_in_process_c64","smoke":false,"tasks":640,"tasks_per_sec":681.5}

@@ -1,0 +1,14 @@
+[package]
+name = "external-event-log"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+async-trait = "0.1"
+everruns-contracts = { path = "../../../../../../crates/contracts", default-features = false, features = ["definition"] }
+
+everruns-core = { path = "../../../../../../crates/core", default-features = false, features = ["host"] }
+[dev-dependencies]
+everruns-llmsim = { path = "../../../../../../crates/drivers/llmsim", features = ["host"] }
+tokio = { version = "1.50", features = ["macros", "rt-multi-thread"] }

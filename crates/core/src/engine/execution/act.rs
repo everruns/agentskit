@@ -1,0 +1,1282 @@
+//! Scheduled tool execution through [`tool_scheduler`].
+//! Calls run concurrently within the configured bound; matching concurrency
+//! classes serialize mutation and CPU-bound tools use separate tasks.
+//! Timeouts, errors, and cancellation return normal per-tool outcomes.
+//! Lifecycle events provide canonical history and observability.
+
+use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
+use std::sync::Arc;
+use web_time::Instant;
+
+use super::ExecutionContext;
+use super::act_hooks;
+use super::{tool_cancel, tool_detach, tool_scheduler};
+use crate::engine::error::Result;
+use crate::engine::events::{
+    ActCompletedData, ActStartedData, EventContext, EventRequest, ToolCompletedData,
+    ToolStartedData,
+};
+use crate::engine::phase_effects::{PhaseEffectEmitter, PhaseEffectSink};
+use crate::engine::tool_fingerprint::{
+    tool_call_fingerprint, tool_error_fingerprint, tool_result_fingerprint,
+};
+use crate::engine::tool_narration::ToolNarrationPhase;
+use crate::engine::tool_types::ConnectionRequired;
+use crate::engine::tool_types::{SideEffectClass, ToolCall, ToolDefinition, ToolResult};
+use crate::engine::typed_id::{AgentId, HarnessId};
+use crate::engine::{
+    durability::DurableToolResultStore, durability::ToolCallClaimResult,
+    event_emitter::EventEmitter, tool_execution::ToolExecutor,
+};
+use uuid::Uuid;
+
+// ============================================================================
+// Input and Output Types
+// ============================================================================
+
+/// Input for ActAtom
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ActInput {
+    /// Organization ID for scoped data access.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub org_id: Option<i64>,
+    /// Atom execution context
+    pub context: ExecutionContext,
+    /// Harness ID (needed for scheduling follow-up reason activity)
+    pub harness_id: HarnessId,
+    /// Agent ID (needed for scheduling follow-up reason activity, optional)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub agent_id: Option<AgentId>,
+    /// Tool calls to execute
+    pub tool_calls: Vec<ToolCall>,
+    /// Available tool definitions for resolution
+    pub tool_definitions: Vec<ToolDefinition>,
+    /// Resolved locale for backend-authored tool narration and labels.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub locale: Option<String>,
+    /// Blueprint ID for blueprint-backed sessions. When set, act_activity
+    /// loads tools from the blueprint instead of from agent/harness capabilities.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blueprint_id: Option<String>,
+    /// Merged network access list (harness ∩ agent ∩ session) for URL filtering.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub network_access: Option<crate::engine::network_access::NetworkAccessList>,
+    /// Mirrors the request's `parallel_tool_calls`. `Some(false)` forces the
+    /// act scheduler to execute this batch strictly sequentially; `None` or
+    /// `Some(true)` uses the default class-aware concurrent schedule.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parallel_tool_calls: Option<bool>,
+}
+
+/// Result of a single tool call execution
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ToolCallResult {
+    /// The original tool call
+    pub tool_call: ToolCall,
+    /// The result of the tool call
+    pub result: ToolResult,
+    /// Whether the execution was successful
+    pub success: bool,
+    /// Status: "success", "error", "timeout", or "cancelled"
+    pub status: String,
+    /// If set, the tool requires a connection before it can execute.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub connection_required: Option<ConnectionRequired>,
+    /// Determinism violation message. When Some, ActAtom::execute returns Err to fail the
+    /// durable workflow fast rather than continuing with a corrupted replay.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub determinism_fatal: Option<String>,
+}
+
+/// Result of the ActAtom
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ActResult {
+    /// Results for all tool calls
+    pub results: Vec<ToolCallResult>,
+    /// Whether all tool calls completed (regardless of success/failure)
+    pub completed: bool,
+    /// Number of successful tool calls
+    pub success_count: u32,
+    /// Number of failed tool calls
+    pub error_count: u32,
+    /// When true, the act emitted client-side tool calls (connection setup,
+    /// client-side tools, etc.) and the worker should pause until tool results
+    /// arrive. Workers check this single flag — they never need to know *why*
+    /// the act paused.
+    #[serde(default)]
+    pub waiting_for_tool_results: bool,
+    /// True when the pause is specifically a URL mode elicitation waiting on a
+    /// human to open a link. Kept apart from the generic flag because only a
+    /// client that renders the consent card can answer it — see
+    /// `plan_after_act`, which will not hold a turn for a card nobody can draw.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub waiting_for_url_elicitation: bool,
+    /// True when execution stopped before tool execution because a dependency was archived or deleted.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub blocked: bool,
+    /// Client-side tool calls that were NOT executed by ActAtom but need to be
+    /// sent to the client. Populated by ActAtom's partitioning logic, consumed
+    /// by the batch classifier.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub client_tool_calls: Vec<ToolCall>,
+    /// Tool definitions for the client-side tool calls (for narration/display).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub client_tool_definitions: Vec<ToolDefinition>,
+}
+
+// ============================================================================
+// ActAtom
+// ============================================================================
+
+/// Schedule a batch, emit its lifecycle events and return results in call
+/// order. Event storage owns the corresponding transcript messages.
+pub struct ActAtom<T, E>
+where
+    T: ToolExecutor,
+    E: PhaseEffectSink,
+{
+    // Held as `Arc` so individual `cpu_bound` tool calls can be offloaded to
+    // their own task (`tokio::spawn`) without borrowing `self` for `'static`.
+    tool_executor: Arc<T>,
+    thread_cpu_clock: Option<Arc<dyn super::cpu_time::ThreadCpuClock>>,
+    event_emitter: PhaseEffectEmitter<E>,
+    /// Runtime-owned service snapshot shared across per-call ToolContexts.
+    context_services: Arc<crate::engine::tool_context::ToolContextServices>,
+    /// Surface routes assembled for this execution turn.
+    tool_surface_plan: everruns_contracts::runtime::tool_surface::ToolSurfacePlan,
+    /// Optional per-org outbound tool-call rate limiter (TM-TOOL-009).
+    /// When present, each tool call increments the org counter; calls that
+    /// exceed the per-org window return a tool error rather than a hard failure.
+    outbound_tool_rate_limiter:
+        Option<Arc<dyn crate::engine::tool_execution::OutboundToolRateLimiter>>,
+    /// Per-tool-call idempotency store (EVE-530). When present, each tool call
+    /// is claimed before dispatch and settled after completion so that reclaiming
+    /// workers can skip already-settled calls and avoid double side-effects for
+    /// `AtMostOnce` tools.
+    durable_tool_result_store: Option<Arc<dyn DurableToolResultStore>>,
+    tool_batch_steering: Option<Arc<dyn super::tool_steering::ToolBatchSteering>>,
+    pub(crate) scheduler: Option<Arc<tool_scheduler::ToolScheduler>>,
+    detacher: Option<Arc<dyn tool_detach::ToolDetacher>>,
+    pipeline: Arc<act_hooks::ToolPipeline>,
+}
+
+impl<T, E> ActAtom<T, E>
+where
+    T: ToolExecutor,
+    E: PhaseEffectSink,
+{
+    /// Create a new ActAtom with default batch interaction classification.
+    pub fn new(tool_executor: T, event_emitter: E) -> Self {
+        Self {
+            tool_executor: Arc::new(tool_executor),
+            thread_cpu_clock: None,
+            event_emitter: PhaseEffectEmitter::new(Arc::new(event_emitter)),
+            context_services: Arc::default(),
+            tool_surface_plan: Default::default(),
+            outbound_tool_rate_limiter: None,
+            durable_tool_result_store: None,
+            tool_batch_steering: None,
+            scheduler: None,
+            detacher: None,
+            pipeline: Arc::default(),
+        }
+    }
+
+    /// Permit this act alone to hand slow calls to its leased host.
+    pub fn with_tool_detacher(
+        mut self,
+        detacher: Option<Arc<dyn tool_detach::ToolDetacher>>,
+    ) -> Self {
+        self.detacher = detacher;
+        self
+    }
+
+    /// Add a runtime-owned final post-tool hook. Hosts use this for portable
+    /// policies that must run after capability hooks but before the hard output
+    /// limit.
+    pub fn with_final_after_tool_hook(mut self, hook: Arc<dyn act_hooks::AfterToolHook>) -> Self {
+        Arc::make_mut(&mut self.pipeline).infrastructure.push(hook);
+        self
+    }
+
+    /// Add capability-contributed post-tool-exec hooks.
+    /// Callers should pass hooks from the *active* capabilities for this session,
+    /// not from the full platform registry.
+    pub fn with_after_tool_hooks(mut self, hooks: Vec<Arc<dyn act_hooks::AfterToolHook>>) -> Self {
+        Arc::make_mut(&mut self.pipeline).after.extend(hooks);
+        self
+    }
+
+    /// Add capability-contributed pre-tool-use hooks. Pre-hooks fire before
+    /// each tool call and can mutate or block it; see
+    /// `act_hooks::BeforeToolHook`.
+    pub fn with_before_tool_hooks(
+        mut self,
+        hooks: Vec<Arc<dyn act_hooks::BeforeToolHook>>,
+    ) -> Self {
+        Arc::make_mut(&mut self.pipeline).before.extend(hooks);
+        self
+    }
+
+    pub fn with_tool_narration_hooks(
+        mut self,
+        hooks: Vec<Arc<dyn crate::engine::capabilities::ToolNarrationHook>>,
+    ) -> Self {
+        Arc::make_mut(&mut self.pipeline).narration.extend(hooks);
+        self
+    }
+
+    /// Set the per-org outbound tool-call rate limiter (TM-TOOL-009).
+    pub fn with_outbound_tool_rate_limiter(
+        mut self,
+        limiter: Arc<dyn crate::engine::tool_execution::OutboundToolRateLimiter>,
+    ) -> Self {
+        self.outbound_tool_rate_limiter = Some(limiter);
+        self
+    }
+
+    /// Set the durable per-tool-call idempotency store (EVE-530).
+    pub fn with_durable_tool_result_store(
+        mut self,
+        store: Arc<dyn DurableToolResultStore>,
+    ) -> Self {
+        self.durable_tool_result_store = Some(store);
+        self
+    }
+}
+
+impl<T, E> ActAtom<T, E>
+where
+    T: ToolExecutor + Send + Sync + 'static,
+    E: EventEmitter + Send + Sync + 'static,
+{
+    /// Stable phase name used by logs and durable activity adapters.
+    pub fn name(&self) -> &'static str {
+        "act"
+    }
+
+    /// Execute one scheduled tool-call batch through injected contracts.
+    pub async fn execute(&self, input: ActInput) -> Result<ActResult> {
+        let ActInput {
+            context,
+            tool_calls,
+            tool_definitions,
+            locale,
+            network_access,
+            parallel_tool_calls,
+            .. // agent_id/org_id not needed here, just passed through workflow
+        } = input;
+
+        // Partition tool calls: server-side tools get executed, client-side tools
+        // are stored on ActResult for the batch classifier to emit.
+        let (server_tool_calls, client_tool_calls): (Vec<_>, Vec<_>) = tool_calls
+            .into_iter()
+            .partition(|tc| act_hooks::runs_on_server(tc, &tool_definitions));
+
+        // THREAT[TM-CLIENT-005]: gate client calls before any execution request.
+        let (client_tool_calls, client_tool_definitions, client_policy_results) =
+            client_policy::apply_pre_tool_policy(
+                self,
+                &context,
+                client_tool_calls,
+                &tool_definitions,
+                network_access.as_ref(),
+                locale.as_deref(),
+            )
+            .await;
+
+        if server_tool_calls.is_empty()
+            && client_tool_calls.is_empty()
+            && client_policy_results.is_empty()
+        {
+            return Ok(ActResult {
+                results: vec![],
+                completed: true,
+                success_count: 0,
+                error_count: 0,
+                waiting_for_tool_results: false,
+                waiting_for_url_elicitation: false,
+                blocked: false,
+                client_tool_calls: vec![],
+                client_tool_definitions: vec![],
+            });
+        }
+
+        // No server tools. Emit tool.call_requested only for client calls the
+        // pre-tool chain allowed.
+        if server_tool_calls.is_empty() {
+            let success_count = client_policy_results
+                .iter()
+                .filter(|result| result.success)
+                .count() as u32;
+            let error_count = client_policy_results.len() as u32 - success_count;
+            let mut result = ActResult {
+                results: client_policy_results,
+                completed: true,
+                success_count,
+                error_count,
+                waiting_for_tool_results: false,
+                waiting_for_url_elicitation: false,
+                blocked: false,
+                client_tool_calls,
+                client_tool_definitions,
+            };
+            act_hooks::emit_interactions(
+                &context,
+                &mut result,
+                &self.event_emitter,
+                |calls, defs| {
+                    client_policy::request_data(self, &context, calls, defs, locale.as_deref())
+                },
+            )
+            .await;
+            return Ok(result);
+        }
+
+        // THREAT[TM-AGENT-007]: calls past the per-act cap fail without running.
+        let (tool_calls, over_cap) = tool_scheduler::split_at_call_cap(server_tool_calls);
+
+        tracing::debug!(
+            session_id = %context.session_id,
+            turn_id = %context.turn_id,
+            exec_id = %context.exec_id,
+            tool_count = %tool_calls.len(),
+            "ActAtom: executing tools in parallel"
+        );
+
+        // Span IDs link this act to the prefixed turn ID used by lifecycle events.
+        let trace_id = context.turn_id.to_string();
+        let act_span_id = Uuid::now_v7().to_string();
+        let parent_span_id = trace_id.clone(); // Parent is the turn
+
+        // Create event context from atom context with span info
+        let event_context = EventContext::from_execution_context(&context).with_span(
+            trace_id.clone(),
+            act_span_id.clone(),
+            Some(parent_span_id.clone()),
+        );
+
+        // Track act phase timing for Braintrust observability
+        let act_start = Instant::now();
+
+        let visible_tool_names = Arc::new(
+            tool_definitions
+                .iter()
+                .map(|def| def.name().to_string())
+                .collect::<HashSet<_>>(),
+        );
+
+        // Build tool name to definition map
+        let tool_map: std::collections::HashMap<&str, &ToolDefinition> = tool_definitions
+            .iter()
+            .map(|def| {
+                let name = def.name();
+                (name, def)
+            })
+            .collect();
+
+        let mut started_data = ActStartedData::with_definitions_and_locale(
+            &tool_calls,
+            &tool_definitions,
+            locale.as_deref(),
+        );
+        for summary in &mut started_data.tool_calls {
+            if let Some(tool_call) = tool_calls.iter().find(|tc| tc.id == summary.id) {
+                let tool_def = tool_map.get(tool_call.name.as_str()).copied();
+                summary.narration = Some(self.render_tool_narration(
+                    &context,
+                    tool_def,
+                    tool_call,
+                    ToolNarrationPhase::Started,
+                    locale.as_deref(),
+                ));
+                summary.completed_narration = Some(self.render_tool_narration(
+                    &context,
+                    tool_def,
+                    tool_call,
+                    ToolNarrationPhase::Completed,
+                    locale.as_deref(),
+                ));
+            }
+        }
+        started_data.headline = self.render_group_headline(
+            &context,
+            &tool_calls,
+            &tool_map,
+            ToolNarrationPhase::Started,
+            locale.as_deref(),
+        );
+
+        // Emit act.started event (with display names from tool definitions)
+        if let Err(e) = self
+            .event_emitter
+            .emit(EventRequest::new(
+                context.session_id,
+                event_context.clone(),
+                started_data,
+            ))
+            .await
+        {
+            tracing::warn!(
+                session_id = %context.session_id,
+                error = %e,
+                "ActAtom: failed to emit act.started event"
+            );
+        }
+
+        // Class reservations follow the original call order.
+        let classes: Vec<Option<String>> = tool_calls
+            .iter()
+            .map(|tool_call| {
+                tool_map
+                    .get(tool_call.name.as_str())
+                    .and_then(|def| def.concurrency_class())
+                    .map(|class| class.to_string())
+            })
+            .collect();
+        let run = |index: usize| {
+            let tool_call = &tool_calls[index];
+            let tool_def = tool_map.get(tool_call.name.as_str()).cloned();
+            // Boxed: a tool that runs a child turn (handoff, subagent)
+            // re-enters this act inline, and an inline per-call future made
+            // each nesting level's debug-build stack frame overflow 2 MiB.
+            Box::pin(self.execute_single_tool(
+                &context,
+                tool_call.clone(),
+                tool_def,
+                &trace_id,
+                &act_span_id,
+                locale.as_deref(),
+                network_access.as_ref(),
+                visible_tool_names.clone(),
+                client_tool_calls.is_empty() && client_policy_results.is_empty(),
+            ))
+        };
+        // Native jobs enter as single calls already holding admission. Never
+        // acquire a second permit (a scheduler with capacity one would stall).
+        let results = match (&self.scheduler, tool_calls.len()) {
+            (None, 1) => vec![run(0).await],
+            (scheduler, n) => {
+                let scheduler = scheduler.clone().unwrap_or_default();
+                Box::pin(scheduler.schedule(n, &classes, parallel_tool_calls == Some(false), run))
+                    .await
+            }
+        };
+        // All scheduled futures settle before propagating an admission/store
+        // failure. Do not cancel an already-running sibling.
+        let mut results = results.into_iter().collect::<Result<Vec<_>>>()?;
+        results.extend(over_cap);
+        if results
+            .iter()
+            .any(|result| result.status == tool_detach::DETACHED_STATUS)
+        {
+            return Box::pin(self.park_on_detached(
+                &context,
+                results,
+                &tool_definitions,
+                locale.as_deref(),
+            ))
+            .await;
+        }
+
+        // Count successes and errors, including client calls already settled
+        // by the pre-tool chain. Those never reach the server scheduler.
+        let policy_success = client_policy_results
+            .iter()
+            .filter(|result| result.success)
+            .count() as u32;
+        let policy_errors = client_policy_results.len() as u32 - policy_success;
+        let success_count = results.iter().filter(|r| r.success).count() as u32 + policy_success;
+        let error_count = results.iter().filter(|r| !r.success).count() as u32 + policy_errors;
+
+        // Calculate act phase duration
+        let act_duration_ms = act_start.elapsed().as_millis() as u64;
+
+        // Emit act.completed event (same span as act.started, parent is turn)
+        let completed_context = EventContext::from_execution_context(&context).with_span(
+            trace_id.clone(),
+            act_span_id.clone(), // Same span_id as started
+            Some(parent_span_id.clone()),
+        );
+        let mut completed_headline = self.render_group_headline(
+            &context,
+            &tool_calls,
+            &tool_map,
+            ToolNarrationPhase::Completed,
+            locale.as_deref(),
+        );
+        if error_count > 0 {
+            let suffix =
+                crate::engine::localization::format_issue_suffix(locale.as_deref(), error_count);
+            completed_headline = Some(match completed_headline {
+                Some(text) => format!("{text}{suffix}"),
+                None => crate::engine::localization::format_completed_tool_batch(
+                    locale.as_deref(),
+                    error_count,
+                ),
+            });
+        }
+
+        if let Err(e) = self
+            .event_emitter
+            .emit(EventRequest::new(
+                context.session_id,
+                completed_context,
+                ActCompletedData {
+                    completed: true,
+                    success_count,
+                    error_count,
+                    duration_ms: Some(act_duration_ms),
+                    headline: completed_headline,
+                },
+            ))
+            .await
+        {
+            tracing::warn!(
+                session_id = %context.session_id,
+                error = %e,
+                "ActAtom: failed to emit act.completed event"
+            );
+        }
+
+        tracing::debug!(
+            session_id = %context.session_id,
+            turn_id = %context.turn_id,
+            success_count = %success_count,
+            error_count = %error_count,
+            "ActAtom: all tools completed"
+        );
+
+        // Fail the durable workflow fast on any determinism violation (EVE-530).
+        // All tool.completed events have already been emitted above for affected calls.
+        if let Some(fatal_msg) = results.iter().find_map(|r| r.determinism_fatal.as_deref()) {
+            return Err(crate::engine::error::AgentLoopError::tool(format!(
+                "act activity aborted due to determinism violation: {fatal_msg}"
+            )));
+        }
+
+        results.extend(client_policy_results);
+        let mut act_result = ActResult {
+            results,
+            completed: true,
+            success_count,
+            error_count,
+            waiting_for_tool_results: false,
+            waiting_for_url_elicitation: false,
+            blocked: false,
+            client_tool_calls,
+            client_tool_definitions,
+        };
+
+        // Classify pauses (connection setup, elicitation, approvals, client tools)
+        // and emit tool.call_requested events.
+        act_hooks::emit_interactions(
+            &context,
+            &mut act_result,
+            &self.event_emitter,
+            |calls, defs| {
+                client_policy::request_data(self, &context, calls, defs, locale.as_deref())
+            },
+        )
+        .await;
+
+        Ok(act_result)
+    }
+}
+
+impl<T, E> ActAtom<T, E>
+where
+    T: ToolExecutor + Send + Sync + 'static,
+    E: EventEmitter + Send + Sync + 'static,
+{
+    /// Execute a single tool call
+    ///
+    /// Note: OTel instrumentation is handled via event listeners.
+    /// tool.started/completed events are emitted, and OtelEventListener
+    /// creates gen-ai spans from those events.
+    #[allow(clippy::too_many_arguments)]
+    async fn execute_single_tool(
+        &self,
+        context: &ExecutionContext,
+        tool_call: ToolCall,
+        tool_def: Option<&ToolDefinition>,
+        trace_id: &str,
+        act_span_id: &str,
+        locale: Option<&str>,
+        network_access: Option<&crate::engine::network_access::NetworkAccessList>,
+        visible_tool_names: Arc<HashSet<String>>,
+        server_only_batch: bool,
+    ) -> Result<ToolCallResult> {
+        tracing::debug!(
+            session_id = %context.session_id,
+            turn_id = %context.turn_id,
+            tool_name = %tool_call.name,
+            tool_call_id = %tool_call.id,
+            "ActAtom: executing tool"
+        );
+
+        // Generate a unique span_id for this tool call (child of act span)
+        let tool_span_id = Uuid::now_v7().to_string();
+
+        // Create event context from atom context (with act span as parent)
+        let event_context = EventContext::from_execution_context(context).with_span(
+            trace_id.to_string(),
+            tool_span_id.clone(),
+            Some(act_span_id.to_string()),
+        );
+
+        // Track tool call timing for Braintrust observability
+        let tool_start = Instant::now();
+        let tool_call_fingerprint = tool_call_fingerprint(&tool_call);
+
+        // Resolve display name from tool definition
+        let display_name = crate::engine::localization::localized_tool_display_name(
+            &tool_call.name,
+            tool_def.and_then(|d| d.display_name()),
+            locale,
+        );
+        let (capability_id, capability_name) = tool_def
+            .and_then(|def| def.capability_attribution())
+            .map(|(id, name)| (Some(id.to_string()), name.map(str::to_string)))
+            .unwrap_or_default();
+
+        // THREAT[TM-TOOL-009]: enforce the injected per-org outbound tool-call limit.
+        // Checked before tool.started so a denied call emits no events and leaves
+        // no unmatched started/completed pair in UI or telemetry.
+        if let (Some(limiter), Some(ref org_id)) = (
+            &self.outbound_tool_rate_limiter,
+            self.context_services.org_id,
+        ) && !limiter.check_org(org_id).await
+        {
+            tracing::warn!(
+                session_id = %context.session_id,
+                tool_name = %tool_call.name,
+                "ActAtom: outbound tool rate limit exceeded for org"
+            );
+            return Ok(ToolCallResult {
+                tool_call: tool_call.clone(),
+                result: ToolResult {
+                    details: None,
+                    tool_call_id: tool_call.id.clone(),
+                    result: None,
+                    images: None,
+                    error: Some(
+                        "Outbound tool rate limit exceeded for this organization; back off and retry later.".to_string(),
+                    ),
+                    connection_required: None,
+                    raw_output: None,
+                },
+                success: false,
+                status: "error".to_string(),
+                connection_required: None,
+                determinism_fatal: None,
+            });
+        }
+
+        // Per-tool-call idempotency (EVE-530): claim before dispatch, replay if
+        // already settled, refuse AtMostOnce re-execution on stale running claims.
+        let redirected = if server_only_batch {
+            match &self.tool_batch_steering {
+                Some(steering) => steering.redirected(context.turn_id).await?,
+                None => false,
+            }
+        } else {
+            false
+        };
+        let mut already_running = false;
+        let claim_token = if let Some(ref store) = self.durable_tool_result_store {
+            let turn_id = context.turn_id.to_string();
+            match store
+                .try_claim_tool_call(
+                    &turn_id,
+                    &tool_call.id,
+                    &tool_call.name,
+                    &tool_call_fingerprint,
+                )
+                .await
+            {
+                Ok(ToolCallClaimResult::Claimed { claim_token }) => Some(claim_token),
+
+                Ok(ToolCallClaimResult::AlreadySettled {
+                    result_json,
+                    args_fingerprint: stored_fp,
+                }) => {
+                    // Determinism guard: stored args fingerprint must match current call.
+                    if stored_fp != tool_call_fingerprint {
+                        let err_msg = format!(
+                            "determinism violation: tool '{}' replay args fingerprint \
+                             does not match prior execution (stored={stored_fp}, \
+                             current={})",
+                            tool_call.name, tool_call_fingerprint
+                        );
+                        tracing::error!(
+                            session_id = %context.session_id,
+                            turn_id = %context.turn_id,
+                            tool_call_id = %tool_call.id,
+                            stored_fp = %stored_fp,
+                            current_fp = %tool_call_fingerprint,
+                            "ActAtom: determinism violation — replay args fingerprint mismatch"
+                        );
+                        let result_fp =
+                            tool_result_fingerprint(&tool_call.name, &ToolResult::error(&err_msg));
+                        let _ = self
+                            .event_emitter
+                            .emit(EventRequest::new(
+                                context.session_id,
+                                event_context,
+                                ToolCompletedData::failure(
+                                    tool_call.id.clone(),
+                                    tool_call.name.clone(),
+                                    "error".to_string(),
+                                    err_msg.clone(),
+                                    None,
+                                )
+                                .with_fingerprints(tool_call_fingerprint.clone(), result_fp)
+                                .with_display_name(display_name.clone()),
+                            ))
+                            .await;
+                        return Ok(ToolCallResult {
+                            tool_call: tool_call.clone(),
+                            result: ToolResult {
+                                details: None,
+                                tool_call_id: tool_call.id.clone(),
+                                result: None,
+                                images: None,
+                                error: Some(err_msg.clone()),
+                                connection_required: None,
+                                raw_output: None,
+                            },
+                            success: false,
+                            status: "error".to_string(),
+                            connection_required: None,
+                            determinism_fatal: Some(err_msg),
+                        });
+                    }
+                    tracing::debug!(
+                        session_id = %context.session_id,
+                        turn_id = %context.turn_id,
+                        tool_call_id = %tool_call.id,
+                        "ActAtom: replaying already-settled tool call"
+                    );
+                    // Emit a replayed tool.completed without re-emitting tool.started.
+                    let replayed_result: ToolResult = serde_json::from_value(result_json.clone())
+                        .unwrap_or(ToolResult {
+                            details: None,
+                            tool_call_id: tool_call.id.clone(),
+                            result: Some(result_json),
+                            images: None,
+                            error: None,
+                            connection_required: None,
+                            raw_output: None,
+                        });
+                    let success = replayed_result.error.is_none();
+                    let status = if replayed_result
+                        .details
+                        .as_ref()
+                        .and_then(|d| d.get("execution_status"))
+                        .and_then(serde_json::Value::as_str)
+                        == Some("skipped")
+                    {
+                        "skipped"
+                    } else if success {
+                        "success"
+                    } else {
+                        "error"
+                    };
+                    let result_fp = tool_result_fingerprint(&tool_call.name, &replayed_result);
+                    let completed_data = ToolCompletedData::from_tool_result(
+                        &tool_call,
+                        &replayed_result,
+                        status,
+                        None,
+                    )
+                    .with_fingerprints(tool_call_fingerprint.clone(), result_fp)
+                    .with_display_name(display_name.clone());
+                    let _ = self
+                        .event_emitter
+                        .emit(EventRequest::new(
+                            context.session_id,
+                            event_context,
+                            completed_data,
+                        ))
+                        .await;
+                    let conn_req = replayed_result.connection_required.clone();
+                    return Ok(ToolCallResult {
+                        tool_call,
+                        result: replayed_result,
+                        success,
+                        status: status.to_string(),
+                        connection_required: conn_req,
+                        determinism_fatal: None,
+                    });
+                }
+
+                Ok(ToolCallClaimResult::AlreadyRunning {
+                    args_fingerprint: stored_fp,
+                }) => {
+                    // Determinism guard: even in the running state, a fingerprint mismatch
+                    // means the workflow is replaying with different args — fail loudly.
+                    if stored_fp != tool_call_fingerprint {
+                        let err_msg = format!(
+                            "determinism violation: tool '{}' args fingerprint changed \
+                             while prior claim is still running (stored={stored_fp}, \
+                             current={tool_call_fingerprint})",
+                            tool_call.name
+                        );
+                        tracing::error!(
+                            session_id = %context.session_id,
+                            turn_id = %context.turn_id,
+                            tool_call_id = %tool_call.id,
+                            stored = %stored_fp,
+                            current = %tool_call_fingerprint,
+                            "ActAtom: determinism violation — running claim fingerprint mismatch"
+                        );
+                        let result_fp =
+                            tool_result_fingerprint(&tool_call.name, &ToolResult::error(&err_msg));
+                        let _ = self
+                            .event_emitter
+                            .emit(EventRequest::new(
+                                context.session_id,
+                                event_context,
+                                ToolCompletedData::failure(
+                                    tool_call.id.clone(),
+                                    tool_call.name.clone(),
+                                    "error".to_string(),
+                                    err_msg.clone(),
+                                    None,
+                                )
+                                .with_fingerprints(tool_call_fingerprint.clone(), result_fp)
+                                .with_display_name(display_name.clone()),
+                            ))
+                            .await;
+                        return Ok(ToolCallResult {
+                            tool_call: tool_call.clone(),
+                            result: ToolResult {
+                                details: None,
+                                tool_call_id: tool_call.id.clone(),
+                                result: None,
+                                images: None,
+                                error: Some(err_msg.clone()),
+                                connection_required: None,
+                                raw_output: None,
+                            },
+                            success: false,
+                            status: "error".to_string(),
+                            connection_required: None,
+                            determinism_fatal: Some(err_msg),
+                        });
+                    }
+
+                    already_running = true;
+                    // A crash can fall between the claim and the skip receipt.
+                    // Never redispatch that uncertain call after an explicit
+                    // redirect, even if ordinarily safe to retry. Use the
+                    // existing honest interrupted outcome, not "never ran".
+                    let sec = if redirected {
+                        SideEffectClass::AtMostOnce
+                    } else {
+                        tool_def
+                            .map(|d| d.side_effect_class())
+                            .unwrap_or(SideEffectClass::AtMostOnce)
+                    };
+                    match sec {
+                        SideEffectClass::Pure | SideEffectClass::Idempotent => {
+                            // Safe to re-execute; proceed as normal (no claim token).
+                            tracing::debug!(
+                                session_id = %context.session_id,
+                                tool_call_id = %tool_call.id,
+                                "ActAtom: stale running claim for idempotent tool, re-executing"
+                            );
+                            None
+                        }
+                        SideEffectClass::AtMostOnce => {
+                            tracing::warn!(
+                                session_id = %context.session_id,
+                                turn_id = %context.turn_id,
+                                tool_call_id = %tool_call.id,
+                                "ActAtom: AtMostOnce tool has stale running claim; returning interrupted result"
+                            );
+                            // Settle the stale claim as interrupted, then return an error.
+                            let _ = store
+                                .settle_tool_call(
+                                    &turn_id,
+                                    &tool_call.id,
+                                    serde_json::Value::Null,
+                                    "interrupted",
+                                    Uuid::nil(), // sentinel — bypass token check for interrupt
+                                )
+                                .await;
+                            let err_msg = format!(
+                                "tool '{}' was interrupted mid-execution during a prior \
+                                 worker failure; result is uncertain and was not re-run \
+                                 (AtMostOnce safety or explicit redirection)",
+                                tool_call.name
+                            );
+                            let result_fp = tool_result_fingerprint(
+                                &tool_call.name,
+                                &ToolResult::error(&err_msg),
+                            );
+                            let _ = self
+                                .event_emitter
+                                .emit(EventRequest::new(
+                                    context.session_id,
+                                    event_context,
+                                    ToolCompletedData::failure(
+                                        tool_call.id.clone(),
+                                        tool_call.name.clone(),
+                                        "interrupted".to_string(),
+                                        err_msg.clone(),
+                                        None,
+                                    )
+                                    .with_fingerprints(tool_call_fingerprint.clone(), result_fp)
+                                    .with_display_name(display_name.clone()),
+                                ))
+                                .await;
+                            return Ok(ToolCallResult {
+                                tool_call: tool_call.clone(),
+                                result: ToolResult {
+                                    details: None,
+                                    tool_call_id: tool_call.id.clone(),
+                                    result: None,
+                                    images: None,
+                                    error: Some(err_msg),
+                                    connection_required: None,
+                                    raw_output: None,
+                                },
+                                success: false,
+                                status: if redirected { "interrupted" } else { "error" }
+                                    .to_string(),
+                                connection_required: None,
+                                determinism_fatal: None,
+                            });
+                        }
+                    }
+                }
+
+                Ok(ToolCallClaimResult::DeterminismViolation {
+                    stored_fingerprint,
+                    current_fingerprint,
+                }) => {
+                    let err_msg = format!(
+                        "determinism violation: tool '{}' args fingerprint changed \
+                         on replay (stored={stored_fingerprint}, \
+                         current={current_fingerprint})",
+                        tool_call.name
+                    );
+                    tracing::error!(
+                        session_id = %context.session_id,
+                        turn_id = %context.turn_id,
+                        tool_call_id = %tool_call.id,
+                        stored = %stored_fingerprint,
+                        current = %current_fingerprint,
+                        "ActAtom: determinism violation on claim"
+                    );
+                    let result_fp =
+                        tool_result_fingerprint(&tool_call.name, &ToolResult::error(&err_msg));
+                    let _ = self
+                        .event_emitter
+                        .emit(EventRequest::new(
+                            context.session_id,
+                            event_context,
+                            ToolCompletedData::failure(
+                                tool_call.id.clone(),
+                                tool_call.name.clone(),
+                                "error".to_string(),
+                                err_msg.clone(),
+                                None,
+                            )
+                            .with_fingerprints(tool_call_fingerprint.clone(), result_fp)
+                            .with_display_name(display_name.clone()),
+                        ))
+                        .await;
+                    return Ok(ToolCallResult {
+                        tool_call: tool_call.clone(),
+                        result: ToolResult {
+                            details: None,
+                            tool_call_id: tool_call.id.clone(),
+                            result: None,
+                            images: None,
+                            error: Some(err_msg.clone()),
+                            connection_required: None,
+                            raw_output: None,
+                        },
+                        success: false,
+                        status: "error".to_string(),
+                        connection_required: None,
+                        determinism_fatal: Some(err_msg),
+                    });
+                }
+
+                Err(e) => {
+                    if redirected {
+                        return Err(e);
+                    }
+                    tracing::warn!(
+                        session_id = %context.session_id,
+                        tool_call_id = %tool_call.id,
+                        error = %e,
+                        "ActAtom: durable claim failed; proceeding without idempotency"
+                    );
+                    None
+                }
+            }
+        } else {
+            None
+        };
+
+        if redirected && !already_running {
+            return self
+                .record_redirect_skip(
+                    context,
+                    event_context,
+                    tool_call,
+                    tool_call_fingerprint,
+                    display_name,
+                    claim_token,
+                )
+                .await;
+        }
+
+        // tool.started (child of act.started); see `start_record`.
+        let started = ToolStartedData {
+            tool_call: tool_call.clone(),
+            tool_call_fingerprint: Some(tool_call_fingerprint.clone()),
+            display_name: display_name.clone(),
+            narration: Some(self.render_tool_narration(
+                context,
+                tool_def,
+                &tool_call,
+                ToolNarrationPhase::Started,
+                locale,
+            )),
+            side_effect_class: tool_def.map(ToolDefinition::side_effect_class),
+        };
+        if let Some(not_run) = start_record::record(
+            &self.event_emitter,
+            context,
+            &event_context,
+            started,
+            tool_start,
+        )
+        .await
+        {
+            return Ok(not_run);
+        }
+
+        // If tool definition not found, return error result
+        let Some(tool_def) = tool_def else {
+            let error_msg = format!("Tool definition not found: {}", tool_call.name);
+            let tool_duration_ms = tool_start.elapsed().as_millis() as u64;
+
+            // Emit tool.completed event for error (child of act.started)
+            if let Err(e) = self
+                .event_emitter
+                .emit(EventRequest::new(
+                    context.session_id,
+                    event_context,
+                    ToolCompletedData::failure(
+                        tool_call.id.clone(),
+                        tool_call.name.clone(),
+                        "error".to_string(),
+                        error_msg.clone(),
+                        Some(tool_duration_ms),
+                    )
+                    .with_fingerprints(
+                        tool_call_fingerprint.clone(),
+                        tool_error_fingerprint(&tool_call.name, "error", &error_msg),
+                    )
+                    .with_narration(Some(self.render_tool_narration(
+                        context,
+                        None,
+                        &tool_call,
+                        ToolNarrationPhase::Failed,
+                        locale,
+                    ))),
+                ))
+                .await
+            {
+                tracing::warn!(
+                    session_id = %context.session_id,
+                    tool_call_id = %tool_call.id,
+                    error = %e,
+                    "ActAtom: failed to emit tool.completed event"
+                );
+            }
+
+            return Ok(ToolCallResult {
+                tool_call: tool_call.clone(),
+                result: ToolResult {
+                    details: None,
+                    tool_call_id: tool_call.id.clone(),
+                    result: None,
+                    images: None,
+                    error: Some(error_msg),
+                    connection_required: None,
+                    raw_output: None,
+                },
+                success: false,
+                status: "error".to_string(),
+                connection_required: None,
+                determinism_fatal: None,
+            });
+        };
+
+        // Same context as the client-side pre-tool gate (one session either way). The
+        // guard fires on drop (cancelled turn) and normal return; tool work holding a
+        // clone dies with the call.
+        let (mut tool_context, call_cancellation) = client_policy::tool_context_for_call(
+            self,
+            context,
+            &event_context,
+            &tool_call.id,
+            network_access,
+            &visible_tool_names,
+        );
+
+        // Run pre-tool-use hooks (capability-contributed). They can mutate the
+        // call, block it, or defer it; a blocked or deferred call is not
+        // invoked and its result flows through the ordinary completion path.
+        let (execution_tool_call, pre_hook_result) = self
+            .pipeline
+            .before_tool(tool_call.clone(), tool_def, &tool_context)
+            .await;
+        // EVE-1209: tool.completed records hook-rewritten arguments of a call
+        // that ran. A blocked or deferred call ran nothing, so it records none.
+        let authored_arguments =
+            if pre_hook_result.is_none() && tool_call.arguments != execution_tool_call.arguments {
+                // Removing display metadata alone is not an execution rewrite.
+                tool_call.execution_arguments()
+            } else {
+                execution_tool_call.arguments.clone()
+            };
+
+        // A call that may outlive its act writes through a switch, so its
+        // events can follow it to its host once it detaches (`tool_detach`).
+        let detacher = self
+            .detacher
+            .as_ref()
+            .filter(|_| {
+                server_only_batch && pre_hook_result.is_none() && tool_detach::may_detach(tool_def)
+            })
+            .cloned();
+        let act_emitter: Arc<dyn EventEmitter> = Arc::new(self.event_emitter.clone());
+        let switches = detacher.as_ref().map(|_| {
+            let tool_emitter = tool_context
+                .event_emitter
+                .clone()
+                .unwrap_or_else(|| act_emitter.clone());
+            let tool = Arc::new(tool_detach::SwitchEmitter::new(tool_emitter));
+            tool_context.event_emitter = Some(tool.clone());
+            [
+                Arc::new(tool_detach::SwitchEmitter::new(act_emitter.clone())),
+                tool,
+            ]
+        });
+        let tail = call_tail::CallTail {
+            emitter: match &switches {
+                Some([tail, _]) => tail.clone(),
+                None => act_emitter,
+            },
+            pipeline: self.pipeline.clone(),
+            narrator: self.narrator(context),
+            claim: self.durable_tool_result_store.clone().zip(claim_token),
+            context: context.clone(),
+            event_context,
+            tool_call,
+            execution_tool_call,
+            authored_arguments,
+            tool_def: tool_def.clone(),
+            tool_context,
+            locale: locale.map(str::to_string),
+            tool_start,
+            tool_call_fingerprint,
+            display_name,
+            capability_id,
+            capability_name,
+            _cancel_on_call_end: call_cancellation.drop_guard(),
+        };
+        if let Some(pre_hook_result) = pre_hook_result {
+            return Ok(Box::pin(tail.finish(Ok(pre_hook_result), None)).await);
+        }
+        // Each branch boxed: a tool that runs a child turn re-enters the act
+        // inline, and these futures inline made the nested debug-build stack
+        // overflow 2 MiB.
+        Ok(match detacher.zip(switches) {
+            Some((detacher, switches)) => {
+                Box::pin(act_detach::run(
+                    detacher,
+                    switches,
+                    tail,
+                    self.tool_executor.clone(),
+                    self.thread_cpu_clock.clone(),
+                ))
+                .await
+            }
+            None => {
+                let invoke = self.invoke_observed(
+                    &tail.execution_tool_call,
+                    &tail.tool_def,
+                    &tail.tool_context,
+                );
+                let (result, cpu_ns, cancelled) =
+                    tool_cancel::race(&tail.tool_context, context.session_id, invoke).await;
+                Box::pin(tail.finish_as(result, cpu_ns, cancelled)).await
+            }
+        })
+    }
+}
+
+// ============================================================================
+// Tests
+// ============================================================================
+
+#[path = "act_client_policy.rs"]
+mod client_policy;
+
+#[path = "act_steering.rs"]
+mod steering;
+
+#[path = "act_narration.rs"]
+mod narration;
+
+#[path = "act_call_tail.rs"]
+mod call_tail;
+
+#[path = "act_detach.rs"]
+mod act_detach;
+
+#[path = "act_start_record.rs"]
+mod start_record;
+
+#[path = "act_abort_on_drop.rs"]
+mod abort_on_drop;
+#[path = "act_cpu_execution.rs"]
+mod cpu_execution;
+
+#[cfg(test)]
+#[path = "act_tests.rs"]
+mod tests;
+
+#[cfg(test)]
+#[path = "act_dependency_outage_tests.rs"]
+mod dependency_outage_tests;
+
+#[cfg(test)]
+#[path = "act_approval_tests.rs"]
+mod approval_tests;
+
+#[cfg(test)]
+#[path = "act_client_policy_tests.rs"]
+mod client_policy_tests;
+
+#[cfg(test)]
+#[path = "act_executed_arguments_tests.rs"]
+mod executed_arguments_tests;
+
+#[cfg(test)]
+#[path = "act_cpu_tests.rs"]
+mod cpu_tests;
+
+#[path = "act_surface.rs"]
+mod surface;

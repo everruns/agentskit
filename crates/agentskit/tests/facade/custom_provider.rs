@@ -1,9 +1,9 @@
-use async_trait::async_trait;
-use everruns::llm::Message;
-use everruns::{
+use agentskit::llm::Message;
+use agentskit::{
     Agent, AgentLoopError, ChatDriver, InMemoryEngine, LlmCallConfig, LlmResponseStream,
     LlmStreamEvent, Provider, ProviderEndpoint,
 };
+use async_trait::async_trait;
 
 #[derive(Clone)]
 struct DownstreamProtocol;
@@ -20,7 +20,7 @@ impl ChatDriver for PlannedProtocol {
         endpoint: &ProviderEndpoint,
         _messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns::ToolRequestProjection {
+    ) -> agentskit::ToolRequestProjection {
         assert_eq!(endpoint.base_url(), Some("https://application.example/v1"));
         assert!(
             !config
@@ -29,7 +29,7 @@ impl ChatDriver for PlannedProtocol {
                 .any(|key| key.starts_with("everruns/"))
         );
         self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-        everruns::ToolRequestProjection::Current
+        agentskit::ToolRequestProjection::Current
     }
 
     async fn chat_completion_stream(
@@ -59,7 +59,7 @@ async fn framework_uses_custom_request_planning_with_the_bound_endpoint() {
             .base_url("https://application.example/v1"),
         )
         .model("application-model")
-        .capability(everruns::CapabilityRef::new("infinity_context"))
+        .capability(agentskit::CapabilityRef::new("infinity_context"))
         .build()
         .unwrap();
     let session = InMemoryEngine::new().create(agent);
@@ -70,8 +70,8 @@ async fn framework_uses_custom_request_planning_with_the_bound_endpoint() {
         );
     }
     assert!(planned.load(std::sync::atomic::Ordering::SeqCst) >= 2);
-    let metadata = everruns::LlmCompletionMetadata::default();
-    assert_eq!(metadata.outcome(), everruns::CompletionOutcome::Unknown);
+    let metadata = agentskit::LlmCompletionMetadata::default();
+    assert_eq!(metadata.outcome(), agentskit::CompletionOutcome::Unknown);
 }
 
 #[async_trait]
@@ -114,7 +114,7 @@ async fn downstream_provider_needs_only_the_everruns_api() {
 #[derive(Clone, Default)]
 struct CapturingProtocol {
     system: std::sync::Arc<std::sync::Mutex<Vec<String>>>,
-    efforts: std::sync::Arc<std::sync::Mutex<Vec<Option<everruns::ReasoningEffort>>>>,
+    efforts: std::sync::Arc<std::sync::Mutex<Vec<Option<agentskit::ReasoningEffort>>>>,
 }
 
 #[async_trait]
@@ -127,7 +127,7 @@ impl ChatDriver for CapturingProtocol {
     ) -> Result<LlmResponseStream, AgentLoopError> {
         let system = messages
             .iter()
-            .filter(|message| message.role == everruns::llm::MessageRole::System)
+            .filter(|message| message.role == agentskit::llm::MessageRole::System)
             .map(|message| message.content.to_text())
             .collect::<Vec<_>>()
             .join("\n\n");
@@ -142,7 +142,7 @@ impl ChatDriver for CapturingProtocol {
 
 #[tokio::test]
 async fn custom_provider_reasoning_defaults_survive_packages_and_yield_to_session_controls() {
-    use everruns::{AgentPackage, Model, ReasoningEffort};
+    use agentskit::{AgentPackage, Model, ReasoningEffort};
     let protocol = CapturingProtocol::default();
     let agent = Agent::builder()
         .instructions("Reply through the application provider.")
@@ -192,7 +192,7 @@ async fn custom_provider_reasoning_defaults_survive_packages_and_yield_to_sessio
 
 #[tokio::test]
 async fn custom_provider_distinguishes_provider_default_from_reasoning_off() {
-    use everruns::ReasoningEffort;
+    use agentskit::ReasoningEffort;
     let protocol = CapturingProtocol::default();
     for effort in [None, Some(ReasoningEffort::None)] {
         let agent = Agent::builder()
@@ -244,7 +244,7 @@ async fn model_call_receives_agent_instructions_once() {
 #[test]
 fn fixture_has_no_private_runtime_imports() {
     let source = include_str!("custom_provider.rs");
-    assert!(!source.contains(concat!("everruns_", "core")));
+    assert!(!source.contains(concat!("agentskit_", "core")));
     assert!(!source.contains(concat!("everruns_", "runtime")));
     assert!(!source.contains(concat!("is_", "openai")));
 }
@@ -259,11 +259,11 @@ fn facade_has_no_builtin_provider_dispatch() {
 
 #[test]
 fn a_framework_host_can_name_bound_defaults_without_private_dependencies() {
-    use everruns::hosting::{
+    use agentskit::hosting::{
         SessionConfiguration,
         services::{HostModelBinding, HostModelSpec},
     };
-    use everruns::{ModelRequestDefaults, ReasoningEffort};
+    use agentskit::{ModelRequestDefaults, ReasoningEffort};
     let binding = HostModelBinding::from(HostModelSpec::on("gateway", "assistant"))
         .with_request_defaults(
             ModelRequestDefaults::default().with_reasoning_effort(ReasoningEffort::Low),

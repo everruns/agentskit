@@ -12,22 +12,22 @@ struct FailingProviderInstallStore {
 }
 
 #[async_trait]
-impl everruns_core::CompactionCheckpointStore for FailingProviderInstallStore {
+impl agentskit_core::CompactionCheckpointStore for FailingProviderInstallStore {
     async fn get_latest(
         &self,
         _session_id: SessionId,
         _provider_type: &str,
         _model: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::CompactionCheckpoint>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::CompactionCheckpoint>> {
         Ok(None)
     }
 
     async fn install(
         &self,
-        _checkpoint: everruns_core::CompactionCheckpoint,
-    ) -> everruns_contracts::error::Result<bool> {
+        _checkpoint: agentskit_core::CompactionCheckpoint,
+    ) -> agentskit_contracts::error::Result<bool> {
         self.install_attempts.fetch_add(1, Ordering::SeqCst);
-        Err(everruns_contracts::error::AgentLoopError::store(
+        Err(agentskit_contracts::error::AgentLoopError::store(
             "checkpoint payload rejected",
         ))
     }
@@ -37,7 +37,8 @@ impl everruns_core::CompactionCheckpointStore for FailingProviderInstallStore {
         _session_id: SessionId,
         _provider_type: &str,
         _model: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::ProactiveCompactionAttempt>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::ProactiveCompactionAttempt>>
+    {
         Ok(None)
     }
 
@@ -46,15 +47,15 @@ impl everruns_core::CompactionCheckpointStore for FailingProviderInstallStore {
         _session_id: SessionId,
         _provider_type: &str,
         _model: &str,
-        _attempt: everruns_core::ProactiveCompactionAttempt,
-    ) -> everruns_contracts::error::Result<()> {
+        _attempt: agentskit_core::ProactiveCompactionAttempt,
+    ) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
 }
 
 struct ReplayProjectionCapability;
 
-impl everruns_core::Capability for ReplayProjectionCapability {
+impl agentskit_core::Capability for ReplayProjectionCapability {
     fn id(&self) -> &str {
         "replay_projection_test"
     }
@@ -74,7 +75,7 @@ impl everruns_core::Capability for ReplayProjectionCapability {
     fn finalized_tool_calls_hook(
         &self,
         _config: &serde_json::Value,
-    ) -> Option<Arc<dyn everruns_core::finalized_tool_calls::FinalizedToolCallsHook>> {
+    ) -> Option<Arc<dyn agentskit_core::finalized_tool_calls::FinalizedToolCallsHook>> {
         Some(Arc::new(NormalizeReplayToolCall))
     }
 }
@@ -82,10 +83,10 @@ impl everruns_core::Capability for ReplayProjectionCapability {
 struct NormalizeReplayToolCall;
 
 #[async_trait]
-impl everruns_core::finalized_tool_calls::FinalizedToolCallsHook for NormalizeReplayToolCall {
+impl agentskit_core::finalized_tool_calls::FinalizedToolCallsHook for NormalizeReplayToolCall {
     async fn apply(
         &self,
-        _context: &everruns_core::finalized_tool_calls::FinalizedToolCallsContext<'_>,
+        _context: &agentskit_core::finalized_tool_calls::FinalizedToolCallsContext<'_>,
         calls: &mut [ToolCall],
     ) {
         for call in calls {
@@ -98,16 +99,16 @@ impl everruns_core::finalized_tool_calls::FinalizedToolCallsHook for NormalizeRe
 struct ReplayProjectionDriver;
 
 #[async_trait]
-impl everruns_contracts::ChatDriver for ReplayProjectionDriver {
+impl agentskit_contracts::ChatDriver for ReplayProjectionDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
-        _messages: Vec<everruns_contracts::Message>,
-        config: &everruns_contracts::LlmCallConfig,
-    ) -> everruns_contracts::Result<everruns_contracts::LlmResponseStream> {
-        let candidate = everruns_contracts::driver_registry::ProviderCheckpointCandidate {
-            format_version: everruns_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
-            context: everruns_contracts::ProviderOpaqueContext::AnthropicMessagesPrefix {
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
+        _messages: Vec<agentskit_contracts::Message>,
+        config: &agentskit_contracts::LlmCallConfig,
+    ) -> agentskit_contracts::Result<agentskit_contracts::LlmResponseStream> {
+        let candidate = agentskit_contracts::driver_registry::ProviderCheckpointCandidate {
+            format_version: agentskit_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
+            context: agentskit_contracts::ProviderOpaqueContext::AnthropicMessagesPrefix {
                 messages_json: serde_json::to_string(&json!([
                     {"role":"user","content":[{"type":"text","text":"request"}]},
                     {"role":"assistant","content":[
@@ -120,7 +121,7 @@ impl everruns_contracts::ChatDriver for ReplayProjectionDriver {
             },
         };
         let mut metadata = LlmCompletionMetadata::default();
-        metadata.provider_opaque_content = Some(everruns_contracts::ProviderOpaqueContent::new(
+        metadata.provider_opaque_content = Some(agentskit_contracts::ProviderOpaqueContent::new(
             "anthropic",
             json!([
                 {"type":"text","text":"provider text"},
@@ -130,24 +131,26 @@ impl everruns_contracts::ChatDriver for ReplayProjectionDriver {
         metadata.provider_checkpoint_candidate = Some(candidate);
         metadata.model = Some(config.model.clone());
         Ok(Box::pin(stream::iter(vec![
-            Ok(everruns_contracts::LlmStreamEvent::ProviderCompactionStarted),
-            Ok(everruns_contracts::LlmStreamEvent::TextDelta(
+            Ok(agentskit_contracts::LlmStreamEvent::ProviderCompactionStarted),
+            Ok(agentskit_contracts::LlmStreamEvent::TextDelta(
                 "provider text".to_string(),
             )),
-            Ok(everruns_contracts::LlmStreamEvent::ToolCalls(vec![
+            Ok(agentskit_contracts::LlmStreamEvent::ToolCalls(vec![
                 ToolCall {
                     id: "call_1".to_string(),
                     name: "lookup".to_string(),
                     arguments: json!({"raw":true}),
                 },
             ])),
-            Ok(everruns_contracts::LlmStreamEvent::Done(Box::new(metadata))),
+            Ok(agentskit_contracts::LlmStreamEvent::Done(Box::new(
+                metadata,
+            ))),
         ])))
     }
 
     fn provider_managed_reduction_option(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
         _model: &str,
         budget_tokens: usize,
     ) -> Option<(String, serde_json::Value)> {
@@ -160,9 +163,9 @@ impl everruns_contracts::ChatDriver for ReplayProjectionDriver {
 
 #[tokio::test]
 async fn response_and_tool_projections_preserve_native_replay_state() {
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
-    use everruns_core::execution_loading::SessionStore;
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
+    use agentskit_core::execution_loading::SessionStore;
 
     let (
         harness_store,
@@ -201,7 +204,7 @@ async fn response_and_tool_projections_preserve_native_replay_state() {
     capabilities.register(ReplayProjectionCapability);
     let events = InMemoryEventEmitter::new();
     let checkpoint_store =
-        Arc::new(everruns_core::host::InMemoryCompactionCheckpointStore::default());
+        Arc::new(agentskit_core::host::InMemoryCompactionCheckpointStore::default());
     let result = reason_atom_with_stores(
         harness_store,
         agent_store,
@@ -232,14 +235,14 @@ async fn response_and_tool_projections_preserve_native_replay_state() {
         .await
         .into_iter()
         .find_map(|event| match event.data {
-            everruns_core::EventData::OutputMessageCompleted(data) => Some(data),
+            agentskit_core::EventData::OutputMessageCompleted(data) => Some(data),
             _ => None,
         })
         .expect("completed output should be durable");
     assert!(completed.message.content.iter().any(|part| {
         matches!(
             part,
-            everruns_core::ContentPart::ProviderOpaque(content)
+            agentskit_core::ContentPart::ProviderOpaque(content)
                 if content.content[0]["text"] == "provider text"
                     && content.content[1]["input"] == json!({"raw":true})
         )
@@ -249,14 +252,14 @@ async fn response_and_tool_projections_preserve_native_replay_state() {
             session_id.into(),
             provider_type.as_str(),
             model,
-            everruns_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
+            agentskit_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
         )
         .await
         .unwrap()
         .expect("projection changes must not discard the native checkpoint");
-    let everruns_core::CompactionCheckpointPayload::ProviderOpaque {
+    let agentskit_core::CompactionCheckpointPayload::ProviderOpaque {
         context:
-            everruns_contracts::ProviderOpaqueContext::AnthropicMessagesPrefix { messages_json },
+            agentskit_contracts::ProviderOpaqueContext::AnthropicMessagesPrefix { messages_json },
     } = checkpoint.payload
     else {
         panic!("expected Anthropic checkpoint");
@@ -266,25 +269,25 @@ async fn response_and_tool_projections_preserve_native_replay_state() {
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for ProviderManagedCheckpointDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for ProviderManagedCheckpointDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        messages: Vec<everruns_contracts::driver_registry::Message>,
-        config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::driver_registry::Message>,
+        config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         self.calls.lock().await.push((messages, config.clone()));
         if self.fail_stream.load(Ordering::SeqCst) {
             return Ok(Box::pin(stream::iter(vec![
-                Ok(everruns_contracts::driver_registry::LlmStreamEvent::ProviderCompactionStarted),
+                Ok(agentskit_contracts::driver_registry::LlmStreamEvent::ProviderCompactionStarted),
                 Ok(
-                    everruns_contracts::driver_registry::LlmStreamEvent::TextDelta(
+                    agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta(
                         "partial output after secret compaction content".to_string(),
                     ),
                 ),
-                Ok(everruns_contracts::driver_registry::LlmStreamEvent::Error(
-                    everruns_contracts::driver_registry::LlmStreamError::new(
+                Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Error(
+                    agentskit_contracts::driver_registry::LlmStreamError::new(
                         "invalid compaction block with secret content",
                     ),
                 )),
@@ -292,9 +295,9 @@ impl everruns_contracts::driver_registry::ChatDriver for ProviderManagedCheckpoi
         }
         if self.exhaust_stream.load(Ordering::SeqCst) {
             return Ok(Box::pin(stream::iter(vec![
-                Ok(everruns_contracts::driver_registry::LlmStreamEvent::ProviderCompactionStarted),
+                Ok(agentskit_contracts::driver_registry::LlmStreamEvent::ProviderCompactionStarted),
                 Ok(
-                    everruns_contracts::driver_registry::LlmStreamEvent::TextDelta(
+                    agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta(
                         "incomplete provider-managed output".to_string(),
                     ),
                 ),
@@ -305,7 +308,7 @@ impl everruns_contracts::driver_registry::ChatDriver for ProviderManagedCheckpoi
             .as_ref()
             .and_then(|context| {
                 match context {
-                everruns_contracts::driver_registry::ProviderOpaqueContext::AnthropicMessagesPrefix {
+                agentskit_contracts::driver_registry::ProviderOpaqueContext::AnthropicMessagesPrefix {
                     messages_json,
                 } => Some(messages_json.clone()),
                 _ => None,
@@ -329,13 +332,13 @@ impl everruns_contracts::driver_registry::ChatDriver for ProviderManagedCheckpoi
                 .unwrap()
             });
         Ok(Box::pin(stream::iter(vec![
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::ProviderCompactionStarted),
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::ProviderCompactionStarted),
             Ok(
-                everruns_contracts::driver_registry::LlmStreamEvent::TextDelta(
+                agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta(
                     "provider-managed response".to_string(),
                 ),
             ),
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::Done(
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Done(
                 Box::new({
                     let mut metadata = LlmCompletionMetadata::default();
                     metadata.model = Some(config.model.clone());
@@ -345,10 +348,10 @@ impl everruns_contracts::driver_registry::ChatDriver for ProviderManagedCheckpoi
                     metadata.cache_read_tokens = Some(40_000);
                     metadata.cache_creation_tokens = Some(2_000);
                     metadata.provider_checkpoint_candidate =
-                        Some(everruns_contracts::driver_registry::ProviderCheckpointCandidate {
+                        Some(agentskit_contracts::driver_registry::ProviderCheckpointCandidate {
                             format_version:
-                                everruns_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
-                            context: everruns_contracts::driver_registry::ProviderOpaqueContext::AnthropicMessagesPrefix {
+                                agentskit_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
+                            context: agentskit_contracts::driver_registry::ProviderOpaqueContext::AnthropicMessagesPrefix {
                                 messages_json: prefix,
                             },
                         });
@@ -360,7 +363,7 @@ impl everruns_contracts::driver_registry::ChatDriver for ProviderManagedCheckpoi
 
     fn provider_managed_reduction_option(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
         _model: &str,
         budget_tokens: usize,
     ) -> Option<(String, serde_json::Value)> {
@@ -372,10 +375,10 @@ impl everruns_contracts::driver_registry::ChatDriver for ProviderManagedCheckpoi
 
     fn validate_provider_opaque_context(
         &self,
-        context: &everruns_contracts::driver_registry::ProviderOpaqueContext,
+        context: &agentskit_contracts::driver_registry::ProviderOpaqueContext,
     ) -> bool {
         match context {
-            everruns_contracts::driver_registry::ProviderOpaqueContext::AnthropicMessagesPrefix {
+            agentskit_contracts::driver_registry::ProviderOpaqueContext::AnthropicMessagesPrefix {
                 messages_json,
             } => serde_json::from_str::<Vec<serde_json::Value>>(messages_json).is_ok(),
             _ => true,
@@ -385,9 +388,9 @@ impl everruns_contracts::driver_registry::ChatDriver for ProviderManagedCheckpoi
 
 #[tokio::test]
 async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_restart() {
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
-    use everruns_core::execution_loading::SessionStore;
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
+    use agentskit_core::execution_loading::SessionStore;
     let (
         harness_store,
         agent_store,
@@ -437,7 +440,7 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
     let mut capabilities = CapabilityRegistry::new();
     capabilities.register(InfinityContextCapability);
     let checkpoint_store =
-        Arc::new(everruns_core::host::InMemoryCompactionCheckpointStore::default());
+        Arc::new(agentskit_core::host::InMemoryCompactionCheckpointStore::default());
     let execute = |event_emitter| {
         reason_atom_with_stores(
             harness_store.clone(),
@@ -469,29 +472,29 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
     let events = first_events.events().await;
     let compacting_index = events
         .iter()
-        .position(|event| matches!(event.data, everruns_core::EventData::ContextCompacting(_)))
+        .position(|event| matches!(event.data, agentskit_core::EventData::ContextCompacting(_)))
         .expect("provider compaction block should start the lifecycle");
     let output_index = events
         .iter()
         .position(|event| {
             matches!(
                 event.data,
-                everruns_core::EventData::OutputMessageCompleted(_)
+                agentskit_core::EventData::OutputMessageCompleted(_)
             )
         })
         .expect("completed output should be durable");
     let compacted_index = events
         .iter()
-        .position(|event| matches!(event.data, everruns_core::EventData::ContextCompacted(_)))
+        .position(|event| matches!(event.data, agentskit_core::EventData::ContextCompacted(_)))
         .expect("durable output should close the compaction lifecycle");
     assert!(compacting_index < output_index);
     assert!(output_index < compacted_index);
-    let everruns_core::EventData::ContextCompacting(compacting) = &events[compacting_index].data
+    let agentskit_core::EventData::ContextCompacting(compacting) = &events[compacting_index].data
     else {
         unreachable!()
     };
     assert_eq!(compacting.tokens_before, Some(120_000));
-    let everruns_core::EventData::ContextCompacted(compacted) = &events[compacted_index].data
+    let agentskit_core::EventData::ContextCompacted(compacted) = &events[compacted_index].data
     else {
         unreachable!()
     };
@@ -505,7 +508,9 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
     let options = events
         .iter()
         .find_map(|event| match &event.data {
-            everruns_core::EventData::LlmGeneration(data) => data.metadata.request_options.as_ref(),
+            agentskit_core::EventData::LlmGeneration(data) => {
+                data.metadata.request_options.as_ref()
+            }
             _ => None,
         })
         .expect("generation should record sanitized compaction options");
@@ -531,7 +536,7 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
             session_id.into(),
             provider_type.as_str(),
             model,
-            everruns_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
+            agentskit_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
         )
         .await
         .unwrap()
@@ -540,9 +545,9 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
     let checkpoint_source_sequence = checkpoint.source_sequence;
     assert!(matches!(
         checkpoint.payload,
-        everruns_core::CompactionCheckpointPayload::ProviderOpaque {
+        agentskit_core::CompactionCheckpointPayload::ProviderOpaque {
             context:
-                everruns_contracts::driver_registry::ProviderOpaqueContext::AnthropicMessagesPrefix { .. }
+                agentskit_contracts::driver_registry::ProviderOpaqueContext::AnthropicMessagesPrefix { .. }
         }
     ));
     let mut canonical_history = vec![RuntimeMessage::user("first request")];
@@ -576,7 +581,7 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
         .provider_opaque_context
         .as_ref()
         .expect("restart should restore provider-owned context");
-    let everruns_contracts::driver_registry::ProviderOpaqueContext::AnthropicMessagesPrefix {
+    let agentskit_contracts::driver_registry::ProviderOpaqueContext::AnthropicMessagesPrefix {
         messages_json,
     } = restored
     else {
@@ -586,14 +591,14 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
     assert!(captured_calls[1].0.iter().any(|message| {
         matches!(
             &message.content,
-            everruns_contracts::driver_registry::MessageContent::Text(text)
+            agentskit_contracts::driver_registry::MessageContent::Text(text)
                 if text == "second request"
         )
     }));
     assert!(!captured_calls[1].0.iter().any(|message| {
         matches!(
             &message.content,
-            everruns_contracts::driver_registry::MessageContent::Text(text)
+            agentskit_contracts::driver_registry::MessageContent::Text(text)
                 if text == "first request"
         )
     }));
@@ -617,14 +622,14 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
     let events = failed_events.events().await;
     let compacting_index = events
         .iter()
-        .position(|event| matches!(event.data, everruns_core::EventData::ContextCompacting(_)))
+        .position(|event| matches!(event.data, agentskit_core::EventData::ContextCompacting(_)))
         .expect("compaction block should start the lifecycle");
     let failed_index = events
         .iter()
         .position(|event| {
             matches!(
                 event.data,
-                everruns_core::EventData::ContextCompactionFailed(_)
+                agentskit_core::EventData::ContextCompactionFailed(_)
             )
         })
         .expect("terminal native stream error should fail the lifecycle");
@@ -632,7 +637,7 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
     assert!(
         !events
             .iter()
-            .any(|event| { matches!(event.data, everruns_core::EventData::ContextCompacted(_)) })
+            .any(|event| { matches!(event.data, agentskit_core::EventData::ContextCompacted(_)) })
     );
     let failed_json = serde_json::to_string(&events[failed_index]).unwrap();
     assert!(!failed_json.contains("secret"));
@@ -641,7 +646,7 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
             session_id.into(),
             provider_type.as_str(),
             model,
-            everruns_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
+            agentskit_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
         )
         .await
         .unwrap()
@@ -667,19 +672,19 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
     let events = exhausted_events.events().await;
     assert!(events.iter().any(|event| matches!(
         event.data,
-        everruns_core::EventData::ContextCompactionFailed(_)
+        agentskit_core::EventData::ContextCompactionFailed(_)
     )));
     assert!(
         !events
             .iter()
-            .any(|event| matches!(event.data, everruns_core::EventData::ContextCompacted(_)))
+            .any(|event| matches!(event.data, agentskit_core::EventData::ContextCompacted(_)))
     );
     let completed_events = events
         .iter()
         .filter(|event| {
             matches!(
                 event.data,
-                everruns_core::EventData::OutputMessageCompleted(_)
+                agentskit_core::EventData::OutputMessageCompleted(_)
             )
         })
         .collect::<Vec<_>>();
@@ -694,7 +699,7 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
             session_id.into(),
             provider_type.as_str(),
             model,
-            everruns_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
+            agentskit_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
         )
         .await
         .unwrap()
@@ -734,9 +739,9 @@ async fn provider_managed_checkpoint_installs_after_completion_and_restores_on_r
 
 #[tokio::test]
 async fn corrupt_provider_checkpoint_rebuilds_from_full_raw_history() {
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
-    use everruns_core::execution_loading::SessionStore;
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
+    use agentskit_core::execution_loading::SessionStore;
 
     let (
         harness_store,
@@ -790,17 +795,17 @@ async fn corrupt_provider_checkpoint_rebuilds_from_full_raw_history() {
     let mut capabilities = CapabilityRegistry::new();
     capabilities.register(InfinityContextCapability);
     let checkpoint_store =
-        Arc::new(everruns_core::host::InMemoryCompactionCheckpointStore::default());
+        Arc::new(agentskit_core::host::InMemoryCompactionCheckpointStore::default());
     checkpoint_store
-        .install(everruns_core::CompactionCheckpoint {
+        .install(agentskit_core::CompactionCheckpoint {
             id: Uuid::now_v7(),
             session_id: session_id.into(),
             source_sequence: 2,
             provider_type: provider_type.to_string(),
             model: model.to_string(),
-            format_version: everruns_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
-            payload: everruns_core::CompactionCheckpointPayload::ProviderOpaque {
-                context: everruns_contracts::ProviderOpaqueContext::AnthropicMessagesPrefix {
+            format_version: agentskit_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
+            payload: agentskit_core::CompactionCheckpointPayload::ProviderOpaque {
+                context: agentskit_contracts::ProviderOpaqueContext::AnthropicMessagesPrefix {
                     messages_json: "{not-json".to_string(),
                 },
             },
@@ -838,7 +843,7 @@ async fn corrupt_provider_checkpoint_rebuilds_from_full_raw_history() {
     assert!(calls[0].0.iter().any(|message| {
         matches!(
             &message.content,
-            everruns_contracts::MessageContent::Text(text) if text == "first raw message"
+            agentskit_contracts::MessageContent::Text(text) if text == "first raw message"
         )
     }));
 }
@@ -849,25 +854,25 @@ struct DynamicContextFallbackDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::ChatDriver for DynamicContextFallbackDriver {
+impl agentskit_contracts::ChatDriver for DynamicContextFallbackDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
-        messages: Vec<everruns_contracts::Message>,
-        config: &everruns_contracts::LlmCallConfig,
-    ) -> everruns_contracts::Result<everruns_contracts::LlmResponseStream> {
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::Message>,
+        config: &agentskit_contracts::LlmCallConfig,
+    ) -> agentskit_contracts::Result<agentskit_contracts::LlmResponseStream> {
         self.calls.lock().await.push((messages, config.clone()));
         Ok(Box::pin(stream::iter(vec![
-            Ok(everruns_contracts::LlmStreamEvent::TextDelta(
+            Ok(agentskit_contracts::LlmStreamEvent::TextDelta(
                 "legacy context response".to_string(),
             )),
-            Ok(everruns_contracts::LlmStreamEvent::Done(Box::default())),
+            Ok(agentskit_contracts::LlmStreamEvent::Done(Box::default())),
         ])))
     }
 
     fn provider_managed_reduction_option(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
         _model: &str,
         budget_tokens: usize,
     ) -> Option<(String, serde_json::Value)> {
@@ -880,20 +885,20 @@ impl everruns_contracts::ChatDriver for DynamicContextFallbackDriver {
 
 #[tokio::test]
 async fn changing_agents_and_channel_context_bypass_a_native_checkpoint() {
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_core::builtins::{
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_core::builtins::{
         AGENT_INSTRUCTIONS_CAPABILITY_ID, AgentInstructionsCapability,
         CHANNEL_CONTEXT_CAPABILITY_ID, ChannelContextCapability, INFINITY_CONTEXT_CAPABILITY_ID,
         InfinityContextCapability,
     };
-    use everruns_core::channel::{ChannelViewContext, ThreadContext, save_thread_context};
-    use everruns_core::engine::ReasonAtom;
-    use everruns_core::execution_loading::SessionStore;
-    use everruns_core::host::{
+    use agentskit_core::channel::{ChannelViewContext, ThreadContext, save_thread_context};
+    use agentskit_core::engine::ReasonAtom;
+    use agentskit_core::execution_loading::SessionStore;
+    use agentskit_core::host::{
         InMemorySessionFileStore, InMemorySessionStorageStore, StoreTurnContextResolver,
     };
-    use everruns_core::message::ExternalActor;
-    use everruns_core::session_file::InitialFile;
+    use agentskit_core::message::ExternalActor;
+    use agentskit_core::session_file::InitialFile;
 
     let (
         harness_store,
@@ -971,17 +976,17 @@ async fn changing_agents_and_channel_context_bypass_a_native_checkpoint() {
     capabilities.register(AgentInstructionsCapability);
     capabilities.register(ChannelContextCapability);
     let checkpoint_store =
-        Arc::new(everruns_core::host::InMemoryCompactionCheckpointStore::default());
+        Arc::new(agentskit_core::host::InMemoryCompactionCheckpointStore::default());
     checkpoint_store
-        .install(everruns_core::CompactionCheckpoint {
+        .install(agentskit_core::CompactionCheckpoint {
             id: Uuid::now_v7(),
             session_id: session_id.into(),
             source_sequence: 2,
             provider_type: provider_type.to_string(),
             model: model.to_string(),
-            format_version: everruns_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
-            payload: everruns_core::CompactionCheckpointPayload::ProviderOpaque {
-                context: everruns_contracts::ProviderOpaqueContext::AnthropicMessagesPrefix {
+            format_version: agentskit_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
+            payload: agentskit_core::CompactionCheckpointPayload::ProviderOpaque {
+                context: agentskit_contracts::ProviderOpaqueContext::AnthropicMessagesPrefix {
                     messages_json: serde_json::to_string(&json!([
                         {"role":"user","content":[{"type":"text","text":"checkpoint prefix"}]}
                     ]))
@@ -1055,7 +1060,7 @@ async fn changing_agents_and_channel_context_bypass_a_native_checkpoint() {
     let fallback_reasons: Vec<_> = recorded
         .iter()
         .filter_map(|event| match &event.data {
-            everruns_core::EventData::LlmGeneration(data) => data
+            agentskit_core::EventData::LlmGeneration(data) => data
                 .metadata
                 .request_options
                 .as_ref()
@@ -1103,23 +1108,23 @@ struct UnreachableCheckpointStore {
 }
 
 #[async_trait]
-impl everruns_core::CompactionCheckpointStore for UnreachableCheckpointStore {
+impl agentskit_core::CompactionCheckpointStore for UnreachableCheckpointStore {
     async fn get_latest(
         &self,
         _session_id: SessionId,
         _provider_type: &str,
         _model: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::CompactionCheckpoint>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::CompactionCheckpoint>> {
         self.reads.fetch_add(1, Ordering::SeqCst);
-        Err(everruns_contracts::error::AgentLoopError::store(
+        Err(agentskit_contracts::error::AgentLoopError::store(
             "gRPC error (Internal): Failed to load compaction checkpoint: pool timed out while waiting for an open connection",
         ))
     }
 
     async fn install(
         &self,
-        _checkpoint: everruns_core::CompactionCheckpoint,
-    ) -> everruns_contracts::error::Result<bool> {
+        _checkpoint: agentskit_core::CompactionCheckpoint,
+    ) -> agentskit_contracts::error::Result<bool> {
         Ok(true)
     }
 
@@ -1128,7 +1133,8 @@ impl everruns_core::CompactionCheckpointStore for UnreachableCheckpointStore {
         _session_id: SessionId,
         _provider_type: &str,
         _model: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::ProactiveCompactionAttempt>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::ProactiveCompactionAttempt>>
+    {
         Ok(None)
     }
 
@@ -1137,8 +1143,8 @@ impl everruns_core::CompactionCheckpointStore for UnreachableCheckpointStore {
         _session_id: SessionId,
         _provider_type: &str,
         _model: &str,
-        _attempt: everruns_core::ProactiveCompactionAttempt,
-    ) -> everruns_contracts::error::Result<()> {
+        _attempt: agentskit_core::ProactiveCompactionAttempt,
+    ) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
 }
@@ -1149,9 +1155,9 @@ impl everruns_core::CompactionCheckpointStore for UnreachableCheckpointStore {
 // the atom returns it, so the turn is retried instead of failed.
 #[tokio::test]
 async fn a_control_plane_read_failure_is_returned_not_reported_as_a_model_failure() {
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
-    use everruns_core::execution_loading::SessionStore;
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
+    use agentskit_core::execution_loading::SessionStore;
     let (
         harness_store,
         agent_store,
@@ -1226,7 +1232,7 @@ async fn a_control_plane_read_failure_is_returned_not_reported_as_a_model_failur
     assert!(
         matches!(
             error,
-            everruns_contracts::error::AgentLoopError::MessageStore(_)
+            agentskit_contracts::error::AgentLoopError::MessageStore(_)
         ),
         "{error:?}"
     );

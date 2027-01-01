@@ -1,7 +1,7 @@
 //! Gemini Interactions per-call storage policy. This is conversation storage,
 //! not a provider logging or training policy.
-use everruns_contracts::driver_registry::LlmCallConfig;
-use everruns_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::driver_registry::LlmCallConfig;
+use agentskit_contracts::error::{AgentLoopError, Result};
 
 pub const GEMINI_INTERACTIONS_OPTION_KEY: &str = "gemini/interactions";
 

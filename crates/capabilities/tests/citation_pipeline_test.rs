@@ -12,14 +12,14 @@
 //! No live LLM: the model's answer and the retrieval tool results are supplied
 //! directly, so the test is deterministic and fast.
 
-use everruns_capabilities::capabilities::{
+use agentskit_capabilities::capabilities::{
     CitationRetrievalCapability, CitationVerificationCapability,
 };
-use everruns_core::annotation_hook::{
+use agentskit_core::annotation_hook::{
     AnnotationProvider, VerifierProvider, collect_annotations, verify_annotations,
 };
-use everruns_core::capabilities::Capability;
-use everruns_core::message::{
+use agentskit_core::capabilities::Capability;
+use agentskit_core::message::{
     ContentPart, RuntimeMessage, RuntimeMessageRole, ToolCallContentPart, ToolResultContentPart,
     VerificationStatus,
 };

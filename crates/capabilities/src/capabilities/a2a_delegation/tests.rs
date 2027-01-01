@@ -7,11 +7,11 @@ use a2a_server::agent_card::agent_card_router;
 use a2a_server::{
     DefaultRequestHandler, InMemoryTaskStore, StaticAgentCard, jsonrpc::jsonrpc_router,
 };
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::session_file::{FileInfo, FileStat, GrepMatch, SessionFile};
+use agentskit_core::session_files::SessionFileSystem;
+use agentskit_core::session_task::SessionTaskRegistry;
 use axum::Router;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::session_file::{FileInfo, FileStat, GrepMatch, SessionFile};
-use everruns_core::session_files::SessionFileSystem;
-use everruns_core::session_task::SessionTaskRegistry;
 use futures::stream;
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Mutex;
@@ -34,7 +34,7 @@ struct TestStorageStore {
 }
 
 #[async_trait]
-impl everruns_core::session_services::SessionStorageStore for TestStorageStore {
+impl agentskit_core::session_services::SessionStorageStore for TestStorageStore {
     async fn set_value(&self, _session_id: SessionId, key: &str, value: &str) -> Result<()> {
         self.values
             .lock()
@@ -54,14 +54,14 @@ impl everruns_core::session_services::SessionStorageStore for TestStorageStore {
     async fn list_keys(
         &self,
         _session_id: SessionId,
-    ) -> Result<Vec<everruns_core::session_services::KeyInfo>> {
+    ) -> Result<Vec<agentskit_core::session_services::KeyInfo>> {
         let now = chrono::Utc::now();
         Ok(self
             .values
             .lock()
             .unwrap()
             .keys()
-            .map(|key| everruns_core::session_services::KeyInfo {
+            .map(|key| agentskit_core::session_services::KeyInfo {
                 key: key.clone(),
                 created_at: now,
                 updated_at: now,
@@ -84,7 +84,7 @@ impl everruns_core::session_services::SessionStorageStore for TestStorageStore {
     async fn list_secrets(
         &self,
         _session_id: SessionId,
-    ) -> Result<Vec<everruns_core::session_services::SecretInfo>> {
+    ) -> Result<Vec<agentskit_core::session_services::SecretInfo>> {
         Ok(Vec::new())
     }
 }
@@ -261,7 +261,7 @@ impl a2a_server::AgentExecutor for EchoA2aExecutor {
 }
 
 async fn spawn_real_a2a_agent() -> String {
-    everruns_contracts::install_default_crypto_provider();
+    agentskit_contracts::install_default_crypto_provider();
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     let base_url = format!("http://{addr}");
@@ -408,7 +408,7 @@ async fn spawn_agent_foreground_validates_a2a_data_artifact_and_writes_task_resu
     };
     assert_eq!(value["status"], "completed");
     let task_id = value["task_id"].as_str().expect("task_id");
-    let expected_path = everruns_core::session_task::task_result_path(task_id);
+    let expected_path = agentskit_core::session_task::task_result_path(task_id);
     assert_eq!(value["result_path"], expected_path);
     let content = file_store
         .files
@@ -507,7 +507,7 @@ fn validates_local_urls_only_with_escape_hatch() {
 
 #[test]
 fn reattach_network_access_prefers_persisted_run_policy() {
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
 
     let config = ExternalA2aAgentConfig {
         id: "echo".to_string(),
@@ -549,8 +549,8 @@ fn reattach_network_access_prefers_persisted_run_policy() {
 
 #[test]
 fn enforce_network_access_blocks_disallowed_base_url() {
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::network_access::NetworkAccessList;
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::network_access::NetworkAccessList;
 
     let agent = ExternalA2aAgentConfig {
         id: "a".to_string(),
@@ -603,8 +603,8 @@ fn enforce_network_access_blocks_disallowed_base_url() {
 
 #[test]
 fn enforce_network_access_blocks_disallowed_interface_url() {
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::network_access::NetworkAccessList;
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::network_access::NetworkAccessList;
 
     let card = AgentCard {
         name: "a".to_string(),
@@ -639,8 +639,8 @@ fn enforce_network_access_blocks_disallowed_interface_url() {
 
 #[test]
 fn enforce_network_access_pre_resolve_skips_when_inline_card_present() {
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::network_access::NetworkAccessList;
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::network_access::NetworkAccessList;
 
     // base_url not on the allowlist, but agent_card is supplied inline so
     // resolve_card never performs discovery against base_url. The pre-resolve
@@ -709,16 +709,16 @@ fn local_url_escape_hatch_still_rejects_bad_url_shape() {
 /// Minimal in-memory task registry for executor tests.
 #[derive(Default, Clone)]
 struct InMemRegistry {
-    tasks: Arc<Mutex<HashMap<String, everruns_core::session_task::SessionTask>>>,
+    tasks: Arc<Mutex<HashMap<String, agentskit_core::session_task::SessionTask>>>,
 }
 
 #[async_trait]
-impl everruns_core::session_task::SessionTaskRegistry for InMemRegistry {
+impl agentskit_core::session_task::SessionTaskRegistry for InMemRegistry {
     async fn create(
         &self,
-        input: everruns_core::session_task::CreateSessionTask,
-    ) -> everruns_contracts::error::Result<everruns_core::session_task::SessionTask> {
-        let task = everruns_core::session_task::new_session_task(input, chrono::Utc::now());
+        input: agentskit_core::session_task::CreateSessionTask,
+    ) -> agentskit_contracts::error::Result<agentskit_core::session_task::SessionTask> {
+        let task = agentskit_core::session_task::new_session_task(input, chrono::Utc::now());
         self.tasks
             .lock()
             .unwrap()
@@ -728,60 +728,60 @@ impl everruns_core::session_task::SessionTaskRegistry for InMemRegistry {
 
     async fn get(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
+        _session_id: agentskit_contracts::typed_id::SessionId,
         task_id: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::session_task::SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::session_task::SessionTask>> {
         Ok(self.tasks.lock().unwrap().get(task_id).cloned())
     }
 
     async fn list(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
-        _filter: Option<&everruns_core::session_task::SessionTaskFilter>,
-    ) -> everruns_contracts::error::Result<Vec<everruns_core::session_task::SessionTask>> {
+        _session_id: agentskit_contracts::typed_id::SessionId,
+        _filter: Option<&agentskit_core::session_task::SessionTaskFilter>,
+    ) -> agentskit_contracts::error::Result<Vec<agentskit_core::session_task::SessionTask>> {
         Ok(self.tasks.lock().unwrap().values().cloned().collect())
     }
 
     async fn update(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
+        _session_id: agentskit_contracts::typed_id::SessionId,
         task_id: &str,
-        update: everruns_core::session_task::SessionTaskUpdate,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::session_task::SessionTask>> {
+        update: agentskit_core::session_task::SessionTaskUpdate,
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::session_task::SessionTask>> {
         let mut tasks = self.tasks.lock().unwrap();
         let Some(task) = tasks.get_mut(task_id) else {
             return Ok(None);
         };
-        everruns_core::session_task::apply_task_update(task, update, chrono::Utc::now());
+        agentskit_core::session_task::apply_task_update(task, update, chrono::Utc::now());
         Ok(Some(task.clone()))
     }
 
     async fn request_cancel(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
+        _session_id: agentskit_contracts::typed_id::SessionId,
         _task_id: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::session_task::SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::session_task::SessionTask>> {
         Ok(None)
     }
 
     async fn record_message(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
+        _session_id: agentskit_contracts::typed_id::SessionId,
         _task_id: &str,
-        _message: everruns_core::session_task::NewTaskMessage,
-    ) -> everruns_contracts::error::Result<everruns_core::session_task::TaskMessage> {
-        Err(everruns_contracts::error::AgentLoopError::tool(
+        _message: agentskit_core::session_task::NewTaskMessage,
+    ) -> agentskit_contracts::error::Result<agentskit_core::session_task::TaskMessage> {
+        Err(agentskit_contracts::error::AgentLoopError::tool(
             "not implemented",
         ))
     }
 
     async fn list_messages(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
+        _session_id: agentskit_contracts::typed_id::SessionId,
         _task_id: &str,
         _limit: Option<u32>,
         _after_id: Option<&str>,
-    ) -> everruns_contracts::error::Result<Vec<everruns_core::session_task::TaskMessage>> {
+    ) -> agentskit_contracts::error::Result<Vec<agentskit_core::session_task::TaskMessage>> {
         Ok(vec![])
     }
 }
@@ -872,12 +872,12 @@ async fn background_spawn_is_waitable_via_generic_wait_task() {
 
 /// Build a SessionTask snapshot for testing (not persisted in any store).
 fn fake_task_with_spec(
-    session_id: everruns_contracts::typed_id::SessionId,
+    session_id: agentskit_contracts::typed_id::SessionId,
     run_id: &str,
     attempt: i32,
-) -> everruns_core::session_task::SessionTask {
+) -> agentskit_core::session_task::SessionTask {
     let now = chrono::Utc::now();
-    everruns_core::session_task::SessionTask {
+    agentskit_core::session_task::SessionTask {
         id: format!("task_{run_id}"),
         session_id,
         root_session_id: None,
@@ -910,7 +910,7 @@ fn fake_task_with_spec(
 async fn external_agent_executor_start_mirrors_terminal_run() {
     let storage = Arc::new(TestStorageStore::default());
     let registry = Arc::new(InMemRegistry::default());
-    let session_id = everruns_contracts::typed_id::SessionId::new();
+    let session_id = agentskit_contracts::typed_id::SessionId::new();
 
     let run_id = "run-terminal".to_string();
     let config = ExternalA2aAgentConfig {
@@ -949,7 +949,7 @@ async fn external_agent_executor_start_mirrors_terminal_run() {
 
     // Create the session task in the registry so mirror_run_to_task can update it.
     registry
-        .create(everruns_core::session_task::CreateSessionTask {
+        .create(agentskit_core::session_task::CreateSessionTask {
             session_id,
             id: Some(task_id.clone()),
             kind: TASK_KIND_EXTERNAL_AGENT.to_string(),
@@ -964,7 +964,7 @@ async fn external_agent_executor_start_mirrors_terminal_run() {
 
     let ctx = ToolContext::new(session_id)
         .with_storage_store_arc(
-            storage.clone() as Arc<dyn everruns_core::session_services::SessionStorageStore>
+            storage.clone() as Arc<dyn agentskit_core::session_services::SessionStorageStore>
         )
         .with_session_task_registry(registry.clone());
 
@@ -990,7 +990,7 @@ async fn external_agent_executor_start_mirrors_terminal_run() {
 async fn wait_for_run_exits_superseded_on_fence_miss() {
     let storage = Arc::new(TestStorageStore::default());
     let registry = Arc::new(InMemRegistry::default());
-    let session_id = everruns_contracts::typed_id::SessionId::new();
+    let session_id = agentskit_contracts::typed_id::SessionId::new();
 
     let run_id = "run-superseded".to_string();
     // Inline card with a non-routable host: the heartbeat fence check
@@ -1045,7 +1045,7 @@ async fn wait_for_run_exits_superseded_on_fence_miss() {
 
     // Task in the registry already at attempt 2 (reaper superseded us).
     registry
-        .create(everruns_core::session_task::CreateSessionTask {
+        .create(agentskit_core::session_task::CreateSessionTask {
             session_id,
             id: Some(task_id.clone()),
             kind: TASK_KIND_EXTERNAL_AGENT.to_string(),
@@ -1061,7 +1061,7 @@ async fn wait_for_run_exits_superseded_on_fence_miss() {
         .update(
             session_id,
             &task_id,
-            everruns_core::session_task::SessionTaskUpdate {
+            agentskit_core::session_task::SessionTaskUpdate {
                 increment_attempt: true,
                 ..Default::default()
             },
@@ -1071,7 +1071,7 @@ async fn wait_for_run_exits_superseded_on_fence_miss() {
 
     let ctx = ToolContext::new(session_id)
         .with_storage_store_arc(
-            storage.clone() as Arc<dyn everruns_core::session_services::SessionStorageStore>
+            storage.clone() as Arc<dyn agentskit_core::session_services::SessionStorageStore>
         )
         .with_session_task_registry(registry.clone());
 
@@ -1104,7 +1104,7 @@ async fn wait_for_run_exits_superseded_on_fence_miss() {
 #[tokio::test]
 async fn external_agent_executor_start_errors_on_missing_remote_task_id() {
     let storage = Arc::new(TestStorageStore::default());
-    let session_id = everruns_contracts::typed_id::SessionId::new();
+    let session_id = agentskit_contracts::typed_id::SessionId::new();
 
     let run_id = "run-no-remote".to_string();
     let config = ExternalA2aAgentConfig {
@@ -1137,7 +1137,7 @@ async fn external_agent_executor_start_errors_on_missing_remote_task_id() {
         .unwrap();
 
     let ctx = ToolContext::new(session_id).with_storage_store_arc(
-        storage.clone() as Arc<dyn everruns_core::session_services::SessionStorageStore>
+        storage.clone() as Arc<dyn agentskit_core::session_services::SessionStorageStore>
     );
 
     let task = fake_task_with_spec(session_id, &run_id, 2);

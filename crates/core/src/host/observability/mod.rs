@@ -4,7 +4,7 @@
 //! `everruns-core` with Braintrust and OpenTelemetry backends.
 //!
 //! ```rust
-//! use everruns_core::host::observability::CompositeEventListener;
+//! use agentskit_core::host::observability::CompositeEventListener;
 //! let _type_name = std::any::type_name::<CompositeEventListener>();
 //! ```
 

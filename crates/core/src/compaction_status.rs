@@ -138,10 +138,10 @@ pub struct ContextCheckpoint {
 /// The working history budget for a model when the agent sets none: the
 /// lower of the context the model uses reliably and 85% of its window.
 /// Decision (2026-12-03) and sources in
-/// `everruns_contracts::model_profile_data::reliable_context_tokens`.
+/// `agentskit_contracts::model_profile_data::reliable_context_tokens`.
 pub fn model_working_budget(context_window: usize, model_id: &str) -> usize {
     let window_share = context_window.saturating_mul(85) / 100;
-    everruns_contracts::model_profile_data::reliable_context_tokens(model_id)
+    agentskit_contracts::model_profile_data::reliable_context_tokens(model_id)
         .map_or(window_share, |reliable| reliable.min(window_share))
         .max(MIN_WORKING_BUDGET)
 }

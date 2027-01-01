@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used)]
 
-use everruns_contracts::model_profile_data::{
+use agentskit_contracts::model_profile_data::{
     ReasoningEffort, estimate_cost_usd, get_model_profile, get_model_profile_key, get_model_vendor,
     provider_model_id,
 };

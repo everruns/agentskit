@@ -15,7 +15,7 @@
 //!   (0.9 s first token, 15 ms a token, plus prefill): 5 to 25 s, as real
 //!   compaction calls take.
 
-use everruns_contracts::driver_registry::{Message, MessageRole};
+use agentskit_contracts::driver_registry::{Message, MessageRole};
 use llmsim::generator::{LoremGenerator, ResponseGenerator};
 use llmsim::latency::{DEFAULT_PREFILL_US_PER_TOKEN, LatencyProfile};
 

@@ -13,9 +13,9 @@ impl AgentBuilder {
     /// host shows people only what the agent chose to send.
     ///
     /// ```
-    /// use everruns::conversation::Communication;
+    /// use agentskit::conversation::Communication;
     ///
-    /// let builder = everruns::Agent::builder()
+    /// let builder = agentskit::Agent::builder()
     ///     .name("support")
     ///     .instructions("Help customers with their orders.")
     ///     .communication(Communication::Explicit);

@@ -9,8 +9,8 @@
 //! `doppler run -- cargo test -p everruns-integrations --features foundry-decisions-live-tests --test foundry_decisions_live`.
 #![cfg(feature = "foundry-decisions-live-tests")]
 
-use everruns_contracts::runtime::{DecisionAnswer, DecisionQuestion, DecisionRequest};
-use everruns_drivers::mai::{MaiAuth, provider};
+use agentskit_contracts::runtime::{DecisionAnswer, DecisionQuestion, DecisionRequest};
+use agentskit_drivers::mai::{MaiAuth, provider};
 
 fn env(name: &str) -> String {
     std::env::var(name)

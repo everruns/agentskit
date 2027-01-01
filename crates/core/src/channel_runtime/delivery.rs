@@ -60,7 +60,7 @@ const REACT_TOOL_NAME: &str = "react";
 const ACK_STARTED_DONE: &str = "ack:started";
 const ACK_ANSWERED_DONE: &str = "ack:answered";
 const ACK_AGENT_REACTED: &str = "ack:agent";
-use everruns_contracts::runtime::events::{
+use agentskit_contracts::runtime::events::{
     CONVERSATION_MESSAGE, MESSAGE_REACTION_ADDED, MESSAGE_REACTION_REMOVED,
     OUTPUT_MESSAGE_COMPLETED, OUTPUT_MESSAGE_DELTA, OUTPUT_MESSAGE_REPLACED,
     OUTPUT_MESSAGE_STARTED, SESSION_TITLE_UPDATED, TASK_CREATED, TASK_UPDATED, TOOL_COMPLETED,
@@ -90,15 +90,15 @@ pub const DELIVERY_EVENT_TYPES: &[&str] = &[
     TURN_SEALED,
     TURN_STARTED,
 ];
-use everruns_contracts::runtime::session_task::SessionTaskState;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::runtime::session_task::SessionTaskState;
+use agentskit_contracts::typed_id::SessionId;
 
 /// The MCP App view a `tool.completed` carries, with its text result.
-fn app_view(data: &Value) -> Option<everruns_contracts::runtime::channel::ChannelAppView> {
+fn app_view(data: &Value) -> Option<agentskit_contracts::runtime::channel::ChannelAppView> {
     if data.get("error").is_some_and(|error| !error.is_null()) {
         return None;
     }
-    let app = everruns_contracts::runtime::mcp_apps::McpAppCallDetails::from_details(
+    let app = agentskit_contracts::runtime::mcp_apps::McpAppCallDetails::from_details(
         data.get("details"),
     )?;
     let text = data
@@ -113,7 +113,7 @@ fn app_view(data: &Value) -> Option<everruns_contracts::runtime::channel::Channe
                 .join("\n")
         })
         .unwrap_or_default();
-    Some(everruns_contracts::runtime::channel::ChannelAppView {
+    Some(agentskit_contracts::runtime::channel::ChannelAppView {
         app,
         tool_call_id: data
             .get("tool_call_id")

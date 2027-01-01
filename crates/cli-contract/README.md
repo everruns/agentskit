@@ -1,8 +1,8 @@
-# everruns-cli-contract
+# agentskit-cli-contract
 
 > One `everruns` command line, shared by the CLI and the agent's shell.
 
-`everruns-cli-contract` holds the `everruns` command grammar as data, and the
+`agentskit-cli-contract` holds the `everruns` command grammar as data, and the
 single function that turns it into a `clap::Command`. A caller learns one CLI:
 what a person types in a terminal and what an agent types in its shell are the
 same words, with the same flags, the same short options, the same positionals
@@ -15,7 +15,7 @@ command tree from the same values.
 ## Quick Example
 
 ```rust
-use everruns_cli_contract::{ArgKind, ContractArg, ContractCommand, ContractExample};
+use agentskit_cli_contract::{ArgKind, ContractArg, ContractCommand, ContractExample};
 
 let command = ContractCommand {
     wire_name: "list_agents".into(),
@@ -85,12 +85,3 @@ schema the command already publishes, and both consumers build their
 - **Colour is off.** The workspace links clap with its default features, and
   cargo unifies that across a build, so a command that does not say
   `ColorChoice::Never` emits escape bytes into terminals and tool results alike.
-
-## Documentation
-
-- [Command tree](https://everruns.com/docs/)
-- [API reference](https://docs.rs/everruns-cli-contract)
-
-## License
-
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).

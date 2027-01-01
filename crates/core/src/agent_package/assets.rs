@@ -416,7 +416,9 @@ impl AgentPackage {
         m.skills.clear();
         if has_skills && !m.capabilities.iter().any(|c| c.capability_id() == "skills") {
             m.capabilities
-                .push(everruns_contracts::capability::CapabilityRef::new("skills"));
+                .push(agentskit_contracts::capability::CapabilityRef::new(
+                    "skills",
+                ));
         }
         m.initial_files = resolved;
         super::defaults(m);

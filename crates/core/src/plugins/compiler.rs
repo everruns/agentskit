@@ -979,7 +979,8 @@ mod tests {
     fn compile_vendored_resend_plugin() {
         // The everruns plugin moved to github.com/everruns/plugins; resend is
         // the only portable plugin still vendored in this repo.
-        let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugins/resend");
+        let fixture = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/plugins/resend");
         let file_set = PluginFileSet::from_dir(&fixture).expect("load first-party plugin");
         let compiled = compile_plugin(&file_set).expect("compile first-party plugin");
 

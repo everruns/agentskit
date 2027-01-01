@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use everruns_contracts::session_sandbox::{OwnedSandbox, ProviderSandboxView, SandboxAdminError};
+use agentskit_contracts::session_sandbox::{OwnedSandbox, ProviderSandboxView, SandboxAdminError};
 use serde::Deserialize;
 use serde_json::Value;
 

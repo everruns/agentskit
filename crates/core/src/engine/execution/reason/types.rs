@@ -99,7 +99,7 @@ impl From<StepContinuation> for ContinuationRecord {
 pub struct ReasonResult {
     /// Execution scope pinned by the same snapshot that exposed the tools.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub workspace_id: Option<everruns_contracts::typed_id::WorkspaceId>,
+    pub workspace_id: Option<agentskit_contracts::typed_id::WorkspaceId>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub blueprint_id: Option<String>,
     /// Original-call work remains live after this provider response.

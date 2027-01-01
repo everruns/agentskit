@@ -15,12 +15,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
-use everruns_contracts::OpenAIProtocolChatDriver;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::OpenAIProtocolChatDriver;
+use agentskit_contracts::driver_registry::{
     LlmCallConfig, LlmResponseStream, LlmStreamEvent, Message, MessageRole,
 };
-use everruns_contracts::llm_retry::LlmRetryConfig;
-use everruns_contracts::{BearerAuth, Provider};
+use agentskit_contracts::llm_retry::LlmRetryConfig;
+use agentskit_contracts::{BearerAuth, Provider};
 use futures::StreamExt;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;

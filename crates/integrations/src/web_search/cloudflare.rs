@@ -16,11 +16,11 @@
 //! request is reported in the notes rather than silently dropped. Ceramic
 //! returns descriptions of up to 8,000 characters; they are cut to an excerpt.
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::runtime::web_search::{
     SearchContext, SearchDriver, SearchDriverCapabilities, SearchFailure, SearchFailureKind,
     SearchHit, SearchRequest, SearchResponse,
 };
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -357,7 +357,7 @@ mod tests {
 
     use super::*;
     use crate::web_search::http::DirectEgress;
-    use everruns_contracts::runtime::web_search::SearchFreshness;
+    use agentskit_contracts::runtime::web_search::SearchFreshness;
     use wiremock::matchers::{body_json, header, method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
 

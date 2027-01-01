@@ -1,20 +1,20 @@
 //! The `image_generation` capability: settings, schema and localization.
 //!
 //! The capability is provider-neutral. Requests go through the typed
-//! [`ImagesDriver`](everruns_contracts::images::ImagesDriver) contract
-//! (`everruns_drivers::openai::images`), which serves OpenAI, Azure OpenAI,
+//! [`ImagesDriver`](agentskit_contracts::images::ImagesDriver) contract
+//! (`agentskit_drivers::openai::images`), which serves OpenAI, Azure OpenAI,
 //! OpenRouter and Meta. What a model can do (formats, qualities, GIF limits)
 //! comes from its model profile, so new image models need a profile entry,
 //! not capability code.
 
 use super::resolve::{PLATFORM_DEFAULT_IMAGE_MODEL, is_known_image_model};
 use super::tools::{EditImageTool, GenerateImageTool};
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, IntegrationPlugin,
 };
-use everruns_contracts::runtime::connection_services::ProviderCredentialStore;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::{DeferrablePolicy, ToolDefinition};
+use agentskit_contracts::runtime::connection_services::ProviderCredentialStore;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::{DeferrablePolicy, ToolDefinition};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::sync::Arc;

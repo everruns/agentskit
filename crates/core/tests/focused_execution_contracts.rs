@@ -17,7 +17,7 @@ const CONTRACT_MODULES: &[&str] = &[
     "tool_execution.rs",
 ];
 
-/// Most contract modules moved to `everruns_contracts::runtime`; the rest stay in core.
+/// Most contract modules moved to `agentskit_contracts::runtime`; the rest stay in core.
 fn contract_module_path(module: &str) -> PathBuf {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let core = manifest.join("src").join(module);

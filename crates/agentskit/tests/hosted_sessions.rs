@@ -1,6 +1,6 @@
 //! Session authority conformance through the public Framework API.
-use everruns::hosting::{AdmissionState, AgentBuild, MemoryHosting, SessionHosting};
-use everruns::{Agent, Engine, MessageId, Model, RunError, SessionId};
+use agentskit::hosting::{AdmissionState, AgentBuild, MemoryHosting, SessionHosting};
+use agentskit::{Agent, Engine, MessageId, Model, RunError, SessionId};
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
@@ -31,7 +31,7 @@ async fn unsupported_runtime_format_suspends_before_executing_known_agent() {
     profile
         .create(
             id,
-            &everruns::hosting::SessionBinding {
+            &agentskit::hosting::SessionBinding {
                 framework: u32::MAX,
                 behavior: build(),
                 harness: None,
@@ -207,7 +207,7 @@ async fn settled_pre_effect_failure_rejects_the_command_and_never_runs_the_model
 async fn configuration_seed_and_queries_reopen_without_execution(
     profile: impl SessionHosting + Clone,
 ) {
-    use everruns::hosting::SessionConfiguration;
+    use agentskit::hosting::SessionConfiguration;
     let id = SessionId::new();
     let owner = engine(External(profile.clone()), agent());
     let session = owner.create_registered(id, &build()).await.unwrap();
@@ -227,8 +227,8 @@ async fn configuration_seed_and_queries_reopen_without_execution(
     );
     let seed = uuid::Uuid::new_v4();
     let messages = vec![
-        everruns_core::RuntimeMessage::user("Earlier question"),
-        everruns_core::RuntimeMessage::assistant("Earlier answer"),
+        agentskit_core::RuntimeMessage::user("Earlier question"),
+        agentskit_core::RuntimeMessage::assistant("Earlier answer"),
     ];
     assert!(
         profile
@@ -296,7 +296,7 @@ async fn memory_queries_seed_and_configuration_are_coherent() {
 async fn sqlite_queries_seed_and_configuration_are_coherent() {
     let dir = tempfile::tempdir().unwrap();
     configuration_seed_and_queries_reopen_without_execution(
-        everruns::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
+        agentskit::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
     )
     .await;
 }
@@ -378,7 +378,7 @@ async fn memory_completed_turns_wake_waiters_without_polling() {
 async fn sqlite_completed_turns_wake_waiters_without_polling() {
     let dir = tempfile::tempdir().unwrap();
     completed_turns_wake_waiters_without_polling(
-        everruns::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
+        agentskit::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
     )
     .await;
 }
@@ -547,7 +547,7 @@ async fn cancelling_a_pending_admission_never_cancels_a_later_turn() {
     engine.activate(id).await.unwrap();
     assert_eq!(
         admission.wait().await.unwrap().stop_reason,
-        everruns::TurnStopReason::Cancelled
+        agentskit::TurnStopReason::Cancelled
     );
     assert_eq!(
         starts.load(Ordering::SeqCst),
@@ -591,7 +591,7 @@ async fn cancel_keeps_later_admissions(profile: impl SessionHosting + 'static) {
     engine.activate(id).await.unwrap();
     assert_eq!(
         first.wait().await.unwrap().stop_reason,
-        everruns::TurnStopReason::Cancelled
+        agentskit::TurnStopReason::Cancelled
     );
     engine.activate(id).await.unwrap();
     let next = tokio::time::timeout(std::time::Duration::from_secs(10), queued.wait())
@@ -608,7 +608,7 @@ async fn cancel_keeps_later_admissions(profile: impl SessionHosting + 'static) {
 /// that message as steering.
 async fn cancel_of_a_running_turn_keeps_later_admissions(profile: impl SessionHosting) {
     let calls = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let config = everruns::LlmSimConfig::fixed("done")
+    let config = agentskit::LlmSimConfig::fixed("done")
         .with_response_delay(std::time::Duration::from_millis(500))
         .with_message_capture(calls.clone());
     let agent = Agent::builder()
@@ -637,7 +637,7 @@ async fn cancel_of_a_running_turn_keeps_later_admissions(profile: impl SessionHo
         .await
         .expect("cancelled turn resolves")
         .unwrap();
-    assert_eq!(cancelled.stop_reason, everruns::TurnStopReason::Cancelled);
+    assert_eq!(cancelled.stop_reason, agentskit::TurnStopReason::Cancelled);
     let next = tokio::time::timeout(deadline, queued.wait())
         .await
         .expect("the queued admission's waiter resolves")
@@ -657,11 +657,11 @@ async fn memory_cancel_keeps_later_admissions() {
 async fn sqlite_cancel_keeps_later_admissions() {
     let dir = tempfile::tempdir().unwrap();
     cancel_keeps_later_admissions(
-        everruns::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
+        agentskit::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
     )
     .await;
     cancel_of_a_running_turn_keeps_later_admissions(
-        everruns::hosting::SqliteHosting::open(dir.path().join("running.db")).unwrap(),
+        agentskit::hosting::SqliteHosting::open(dir.path().join("running.db")).unwrap(),
     )
     .await;
 }
@@ -669,7 +669,7 @@ async fn sqlite_cancel_keeps_later_admissions() {
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn native_startup_supervision_recovers_an_accepted_command_without_client_traffic() {
-    use everruns::hosting::SqliteHosting;
+    use agentskit::hosting::SqliteHosting;
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("authority.db");
     let id = SessionId::new();
@@ -683,7 +683,7 @@ async fn native_startup_supervision_recovers_an_accepted_command_without_client_
     }
     let profile = SqliteHosting::open(&path).unwrap();
     let replacement = engine(profile.clone(), agent());
-    let stopped = everruns::CancellationToken::new();
+    let stopped = agentskit::CancellationToken::new();
     let signal = stopped.clone();
     let supervisor_engine = replacement.clone();
     let supervisor =
@@ -728,7 +728,7 @@ async fn native_startup_supervision_recovers_an_accepted_command_without_client_
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn native_independent_connections_fence_all_canonical_state_after_expiry() {
-    use everruns::hosting::SqliteHosting;
+    use agentskit::hosting::SqliteHosting;
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("authority.db");
     let first = SqliteHosting::open(&path).unwrap();
@@ -809,7 +809,7 @@ async fn native_independent_connections_fence_all_canonical_state_after_expiry()
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn native_rejected_admission_rolls_back_event_cursor_receipt_and_wakeup() {
-    use everruns::hosting::SqliteHosting;
+    use agentskit::hosting::SqliteHosting;
     let directory = tempfile::tempdir().unwrap();
     let profile = SqliteHosting::open(directory.path().join("authority.db")).unwrap();
     let engine = engine(External(profile.clone()), agent());
@@ -885,7 +885,7 @@ async fn idle_hosted_sessions_past_the_cache_capacity_reopen_from_the_authority(
         cached == "Engine { sessions: 2 }" || cached == "Engine { sessions: 3 }",
         "the cache stays near its capacity: {cached}"
     );
-    let completed = |events: Vec<everruns::SessionEvent>| {
+    let completed = |events: Vec<agentskit::SessionEvent>| {
         events
             .iter()
             .filter(|event| event.event_type() == "output.message.completed")
@@ -904,9 +904,9 @@ async fn idle_hosted_sessions_past_the_cache_capacity_reopen_from_the_authority(
 #[tokio::test]
 async fn live_deltas_reach_the_host_fenced_to_epoch_and_stream() {
     #[derive(Clone, Default)]
-    struct Collect(Arc<std::sync::Mutex<Vec<everruns::hosting::LiveDelta>>>);
-    impl everruns::hosting::LiveDeltaSink for Collect {
-        fn publish(&self, delta: everruns::hosting::LiveDelta) {
+    struct Collect(Arc<std::sync::Mutex<Vec<agentskit::hosting::LiveDelta>>>);
+    impl agentskit::hosting::LiveDeltaSink for Collect {
+        fn publish(&self, delta: agentskit::hosting::LiveDelta) {
             self.0.lock().unwrap().push(delta);
         }
     }
@@ -952,50 +952,50 @@ async fn live_deltas_reach_the_host_fenced_to_epoch_and_stream() {
 struct Rebind<H>(
     H,
     Arc<std::sync::Mutex<Option<AgentBuild>>>,
-    everruns_core::host::HostExtensions,
+    agentskit_core::host::HostExtensions,
 );
 #[async_trait::async_trait]
 impl<H: SessionHosting> SessionHosting for Rebind<H> {
     async fn command(
         &self,
         session: SessionId,
-        command: everruns::hosting::spi::session_commands::SessionCommand,
-    ) -> everruns::hosting::spi::error::Result<serde_json::Value> {
+        command: agentskit::hosting::spi::session_commands::SessionCommand,
+    ) -> agentskit::hosting::spi::error::Result<serde_json::Value> {
         self.0.command(session, command).await
     }
     async fn query_snapshot(
         &self,
         id: SessionId,
-    ) -> everruns_contracts::error::Result<everruns::hosting::SessionQuerySnapshot> {
+    ) -> agentskit_contracts::error::Result<agentskit::hosting::SessionQuerySnapshot> {
         self.0.query_snapshot(id).await
     }
     async fn status(
         &self,
         id: SessionId,
-    ) -> everruns_contracts::error::Result<everruns::hosting::HostingStatus> {
+    ) -> agentskit_contracts::error::Result<agentskit::hosting::HostingStatus> {
         self.0.status(id).await
     }
     async fn receipt(
         &self,
         id: SessionId,
         message: MessageId,
-    ) -> everruns_contracts::error::Result<Option<everruns::hosting::AdmissionReceipt>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit::hosting::AdmissionReceipt>> {
         self.0.receipt(id, message).await
     }
-    fn reader(&self, id: SessionId) -> everruns_core::host::HostBackends {
+    fn reader(&self, id: SessionId) -> agentskit_core::host::HostBackends {
         self.0.reader(id)
     }
     async fn record(
         &self,
         id: SessionId,
         key: &str,
-    ) -> everruns_contracts::error::Result<Option<serde_json::Value>> {
+    ) -> agentskit_contracts::error::Result<Option<serde_json::Value>> {
         self.0.record(id, key).await
     }
     fn changes(&self, session: SessionId) -> Option<Arc<tokio::sync::Notify>> {
         self.0.changes(session)
     }
-    fn definitions(&self) -> Option<&dyn everruns::hosting::AgentDefinitions> {
+    fn definitions(&self) -> Option<&dyn agentskit::hosting::AgentDefinitions> {
         self.0.definitions()
     }
     fn process_scheduler(&self) -> bool {
@@ -1006,7 +1006,7 @@ impl<H: SessionHosting> SessionHosting for Rebind<H> {
         id: SessionId,
         holder: &str,
         ttl: std::time::Duration,
-    ) -> everruns_contracts::error::Result<Option<everruns::hosting::SessionActivation>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit::hosting::SessionActivation>> {
         let mut activation = self.0.claim(id, holder, ttl).await?;
         if let (Some(activation), Some(build)) = (&mut activation, self.1.lock().unwrap().clone()) {
             activation.binding.behavior = build;
@@ -1017,9 +1017,9 @@ impl<H: SessionHosting> SessionHosting for Rebind<H> {
         &self,
         engine: &Engine,
         session: SessionId,
-        environment: &everruns::Environment,
-        backends: everruns_core::host::HostBackends,
-    ) -> everruns_contracts::error::Result<everruns_core::host::HostBackends> {
+        environment: &agentskit::Environment,
+        backends: agentskit_core::host::HostBackends,
+    ) -> agentskit_contracts::error::Result<agentskit_core::host::HostBackends> {
         let backends = self
             .0
             .prepare_activation(engine, session, environment, backends)
@@ -1047,16 +1047,16 @@ async fn an_unfinished_turn_never_resumes_under_another_agent_build() {
     let id = SessionId::new();
     engine.create_registered(id, &build()).await.unwrap();
     // Admitted straight at the authority, so no executor starts at once.
-    let input = everruns_contracts::runtime::message::RuntimeMessage::user("hello");
+    let input = agentskit_contracts::runtime::message::RuntimeMessage::user("hello");
     let message = input.id;
     profile.admit(id, input, false).await.unwrap();
     // An executor that started the turn under v1, then crashed.
     let lease = std::time::Duration::from_millis(200);
     let crashed = profile.claim(id, "crashed", lease).await.unwrap().unwrap();
-    let started = everruns::hosting::TurnAssignment {
-        turn_id: everruns::TurnId::new(),
+    let started = agentskit::hosting::TurnAssignment {
+        turn_id: agentskit::TurnId::new(),
         steered: false,
-        revision: Some(everruns::hosting::TurnRevision {
+        revision: Some(agentskit::hosting::TurnRevision {
             behavior: build(),
             framework: crashed.binding.framework,
         }),
@@ -1125,7 +1125,7 @@ async fn an_input_keeps_who_it_acts_for() {
     let engine = engine(MemoryHosting::default(), agent());
     let id = SessionId::new();
     let session = engine.create_registered(id, &build()).await.unwrap();
-    let context = everruns::hosting::InputContext {
+    let context = agentskit::hosting::InputContext {
         author: Some("principal_alice".into()),
         participants: vec!["principal_alice".into(), "principal_bob".into()],
         grants: vec!["mcp:alice-github".into()],
@@ -1156,7 +1156,7 @@ async fn an_input_keeps_who_it_acts_for() {
     assert_eq!(engine.input_context(id, plain).await.unwrap(), None);
     assert!(
         session
-            .send_as(message, "hi", everruns::hosting::InputContext::default())
+            .send_as(message, "hi", agentskit::hosting::InputContext::default())
             .await
             .is_err()
     );
@@ -1174,7 +1174,7 @@ async fn an_engine_lacking_a_required_protocol_capability_hands_the_session_back
     profile
         .admit(
             id,
-            everruns_contracts::runtime::message::RuntimeMessage::user("hello"),
+            agentskit_contracts::runtime::message::RuntimeMessage::user("hello"),
             false,
         )
         .await
@@ -1199,7 +1199,7 @@ async fn with_steering_every_model_call_is_settled_exactly_once() {
         Agent::builder()
             .instructions("Answer briefly.")
             .model(Model::simulated_with_config(
-                everruns::LlmSimConfig::lorem(60).with_latency(),
+                agentskit::LlmSimConfig::lorem(60).with_latency(),
             ))
             .build()
             .unwrap(),
@@ -1225,7 +1225,7 @@ async fn with_steering_every_model_call_is_settled_exactly_once() {
         }
     }
     let events = session.events_after(0).await.unwrap();
-    let exec = |event: &everruns::SessionEvent| {
+    let exec = |event: &agentskit::SessionEvent| {
         event.canonical_json()["context"]["exec_id"]
             .as_str()
             .map(str::to_owned)
@@ -1267,7 +1267,7 @@ async fn a_model_call_is_in_the_log_before_it_is_dispatched() {
         Agent::builder()
             .instructions("Answer briefly.")
             .model(Model::simulated_with_config(
-                everruns::LlmSimConfig::fixed("done")
+                agentskit::LlmSimConfig::fixed("done")
                     .with_message_capture(calls.clone())
                     .with_response_delay(std::time::Duration::from_secs(3600)),
             ))
@@ -1297,13 +1297,13 @@ async fn a_model_call_is_in_the_log_before_it_is_dispatched() {
 
 struct Exhausted;
 #[async_trait::async_trait]
-impl everruns_core::tool_execution::BudgetChecker for Exhausted {
+impl agentskit_core::tool_execution::BudgetChecker for Exhausted {
     async fn check_budgets(
         &self,
         _session_id: &str,
-    ) -> everruns_contracts::error::Result<everruns_contracts::runtime::budget::BudgetToolResponse>
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::runtime::budget::BudgetToolResponse>
     {
-        Ok(everruns_contracts::runtime::budget::BudgetToolResponse {
+        Ok(agentskit_contracts::runtime::budget::BudgetToolResponse {
             steer: None,
             status: "exhausted".into(),
             budgets: Vec::new(),
@@ -1318,16 +1318,16 @@ impl everruns_core::tool_execution::BudgetChecker for Exhausted {
 #[tokio::test]
 async fn a_trusted_hosts_budget_authority_stops_a_turn_before_the_model_call() {
     let calls = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let mut extensions = everruns_core::host::HostExtensions::default();
+    let mut extensions = agentskit_core::host::HostExtensions::default();
     extensions.authorities.budget = Some(Arc::new(|_| {
-        Some(Arc::new(Exhausted) as Arc<dyn everruns_core::tool_execution::BudgetChecker>)
+        Some(Arc::new(Exhausted) as Arc<dyn agentskit_core::tool_execution::BudgetChecker>)
     }));
     let engine = engine(
         Rebind(MemoryHosting::default(), Arc::default(), extensions),
         Agent::builder()
             .instructions("Answer.")
             .model(Model::simulated_with_config(
-                everruns::LlmSimConfig::fixed("spent").with_message_capture(calls.clone()),
+                agentskit::LlmSimConfig::fixed("spent").with_message_capture(calls.clone()),
             ))
             .build()
             .unwrap(),

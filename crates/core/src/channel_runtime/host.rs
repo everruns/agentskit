@@ -55,11 +55,11 @@ use super::{
     MemoryChannelStore, PendingDelivery, PendingDeliveryHandoff, SessionBinding, TurnDelivery,
     build_session_routing_tag,
 };
-use everruns_contracts::runtime::egress::EgressService;
-use everruns_contracts::runtime::events::TOOL_CALL_REQUESTED;
-use everruns_contracts::runtime::message::ContentPart;
-use everruns_contracts::runtime::message_retriever::InputMessage;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::runtime::egress::EgressService;
+use agentskit_contracts::runtime::events::TOOL_CALL_REQUESTED;
+use agentskit_contracts::runtime::message::ContentPart;
+use agentskit_contracts::runtime::message_retriever::InputMessage;
+use agentskit_contracts::typed_id::SessionId;
 
 /// How often open streams are flushed. Measured against Slack (EVE-974):
 /// appends take about 300ms, so a shorter interval only queues calls.
@@ -409,7 +409,7 @@ pub trait ChannelSessionPort: Send + Sync {
         use base64::Engine as _;
         if attachment.media_type.starts_with("image/") {
             return Ok(ContentPart::Image(
-                everruns_contracts::runtime::message::ImageContentPart::from_base64(
+                agentskit_contracts::runtime::message::ImageContentPart::from_base64(
                     base64::engine::general_purpose::STANDARD.encode(&attachment.data),
                     attachment.media_type,
                 ),

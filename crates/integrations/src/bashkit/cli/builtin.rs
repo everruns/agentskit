@@ -1,7 +1,7 @@
 //! The bash-tool adapter: a builtin that receives raw argv and walks the tree.
 
 use super::*;
-use everruns_cli_contract::tree::Parsed;
+use agentskit_cli_contract::tree::Parsed;
 
 // ============================================================================
 // Bash-tool adapter

@@ -1,14 +1,16 @@
 //! Regression coverage for the host's injected shell-hook enforcement boundary.
 
-use async_trait::async_trait;
-use everruns_core::hook_executor::{BashExecOutput, BashHookDispatcher, ExecutorOpts, HookPayload};
-use everruns_core::host::{HostBackends, InProcessRuntime, InProcessRuntimeBuilder};
-use everruns_core::session_files::SessionFileSystem;
-use everruns_core::user_hook_types::{
+use agentskit_core::hook_executor::{
+    BashExecOutput, BashHookDispatcher, ExecutorOpts, HookPayload,
+};
+use agentskit_core::host::{HostBackends, InProcessRuntime, InProcessRuntimeBuilder};
+use agentskit_core::session_files::SessionFileSystem;
+use agentskit_core::user_hook_types::{
     ExecutorSpec, HookEvent, HookMatcher, HookSource, OnError, UserHookSpec,
 };
-use everruns_core::{Capability, CapabilityStatus};
-use everruns_llmsim::{LlmSimConfig, LlmSimRuntimeExt};
+use agentskit_core::{Capability, CapabilityStatus};
+use agentskit_llmsim::{LlmSimConfig, LlmSimRuntimeExt};
+use async_trait::async_trait;
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
@@ -104,7 +106,7 @@ async fn assert_custom_factory(facade_batteries: bool) {
     let backends = HostBackends::in_memory()
         .with_bash_hook_dispatcher_factory(Arc::new(|files| Arc::new(RecordingDispatcher(files))));
     let backends = if facade_batteries {
-        everruns::batteries::runtime_backends(backends)
+        agentskit::batteries::runtime_backends(backends)
     } else {
         backends
     };
@@ -139,7 +141,7 @@ async fn facade_batteries_preserve_a_caller_selected_dispatcher() {
 #[tokio::test]
 async fn facade_injects_a_real_bashkit_dispatcher_by_default() {
     let runtime = guarded_runtime(
-        everruns::batteries::runtime_backends(HostBackends::in_memory()),
+        agentskit::batteries::runtime_backends(HostBackends::in_memory()),
         r#"echo bashkit > /workspace/default-hook.txt; echo '{"decision":"block","reason":"policy","user_message":"blocked"}'"#,
     )
     .await;
@@ -179,7 +181,7 @@ async fn portable_plugin_hook_denies_a_prompt_end_to_end() {
     )
     .unwrap();
 
-    let builder = everruns::batteries::runtime_builder()
+    let builder = agentskit::batteries::runtime_builder()
         .llm_sim_as_default(LlmSimConfig::fixed("reason was reached"))
         .with_plugin_dir(&root)
         .expect("a 1.1.0 plugin with hooks compiles");

@@ -3,14 +3,14 @@
 //! Run with:
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example observe_and_cancel
+//! cargo run -p agentskit --features openai --example observe_and_cancel
 //! ```
 //!
-//! This example imports nothing but `everruns::prelude::*`: it renders streaming
+//! This example imports nothing but `agentskit::prelude::*`: it renders streaming
 //! output from a turn's [`SessionEvent`] feed, then shows a turn resolving to a
 //! cancelled outcome through a [`CancellationToken`].
 
-use everruns::prelude::*;
+use agentskit::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

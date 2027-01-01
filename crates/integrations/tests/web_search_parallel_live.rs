@@ -5,8 +5,8 @@
 //!   doppler run -- cargo test -p everruns-integrations \
 //!     --features web-search,parallel-integration --test web_search_parallel_live
 
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::web_search::{PARALLEL_API_KEY, WebSearchCapability};
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::web_search::{PARALLEL_API_KEY, WebSearchCapability};
 use serde_json::json;
 
 #[tokio::test]

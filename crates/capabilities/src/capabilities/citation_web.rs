@@ -17,7 +17,7 @@
 //!   (Anthropic `web_search_result_location`, OpenAI Responses and OpenRouter
 //!   `url_citation`, Gemini grounding supports) on the completion, as char
 //!   spans of the streamed text with the text they cover; see
-//!   [`everruns_contracts::web_citation`]. The hook keeps a span only while
+//!   [`agentskit_contracts::web_citation`]. The hook keeps a span only while
 //!   that text still sits there in the final answer (or occurs exactly once
 //!   elsewhere in it), and otherwise drops the citation rather than mark the
 //!   wrong words. A citation without a span is placed by its URL, as above.
@@ -35,14 +35,14 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use serde_json::Value;
 
-use everruns_contracts::runtime::web_search::{WEB_SEARCH_TOOL_NAME, web_result_id};
-use everruns_contracts::web_citation::WebCitation;
-use everruns_core::annotation_hook::{
+use agentskit_contracts::runtime::web_search::{WEB_SEARCH_TOOL_NAME, web_result_id};
+use agentskit_contracts::web_citation::WebCitation;
+use agentskit_core::annotation_hook::{
     AnnotationContext, AnnotationResult, PostGenerationAnnotationHook, span_text,
 };
-use everruns_core::capabilities::Capability;
-use everruns_core::capability_types::CapabilityStatus;
-use everruns_core::message::{AnnotationSource, ContentPart, RuntimeMessage, TextAnnotation};
+use agentskit_core::capabilities::Capability;
+use agentskit_core::capability_types::CapabilityStatus;
+use agentskit_core::message::{AnnotationSource, ContentPart, RuntimeMessage, TextAnnotation};
 
 /// Canonical capability id, and the `origin` of every annotation it makes.
 pub const CITATION_WEB_CAPABILITY_ID: &str = "citation_web";
@@ -57,8 +57,8 @@ const MAX_SNIPPET_CHARS: usize = 500;
 pub struct CitationWebCapability;
 
 impl Capability for CitationWebCapability {
-    fn localizations(&self) -> Vec<everruns_core::capabilities::CapabilityLocalization> {
-        vec![everruns_core::capabilities::CapabilityLocalization::text(
+    fn localizations(&self) -> Vec<agentskit_core::capabilities::CapabilityLocalization> {
+        vec![agentskit_core::capabilities::CapabilityLocalization::text(
             "uk",
             "Вебджерела",
             "Додає до тверджень відповіді посилання на джерела з вебпошуку інструмента web_search або самої моделі.",

@@ -1,6 +1,6 @@
 //! Session-scoped ownership of host shell process groups. A child commits its
 //! identity before exec, closing the host-crash gap between spawn and tracking.
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use std::io;
 use std::ops::{Deref, DerefMut};
 #[cfg(target_os = "linux")]

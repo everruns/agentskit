@@ -21,14 +21,14 @@ const MAX_SEED_BYTES: usize = 512 * 1024;
 // never system, developer or tool messages, so a client cannot raise its own
 // authority by sending them as history.
 // THREAT[TM-DOS-045]: bounded in count and size, keeping the newest.
-pub(super) fn seed_messages(earlier: &[Message]) -> Vec<everruns_core::RuntimeMessage> {
-    let mut seeded: Vec<everruns_core::RuntimeMessage> = Vec::new();
+pub(super) fn seed_messages(earlier: &[Message]) -> Vec<agentskit_core::RuntimeMessage> {
+    let mut seeded: Vec<agentskit_core::RuntimeMessage> = Vec::new();
     let mut bytes = 0usize;
     for message in earlier.iter().rev() {
         let message = match message {
             Message::User(message) => {
                 let text = message.content.to_text();
-                (!text.trim().is_empty()).then(|| everruns_core::RuntimeMessage::user(text))
+                (!text.trim().is_empty()).then(|| agentskit_core::RuntimeMessage::user(text))
             }
             Message::Assistant(message) => message
                 .content
@@ -49,7 +49,7 @@ pub(super) fn seed_messages(earlier: &[Message]) -> Vec<everruns_core::RuntimeMe
                     })
                 })
                 .filter(|text| !text.is_empty())
-                .map(everruns_core::RuntimeMessage::assistant),
+                .map(agentskit_core::RuntimeMessage::assistant),
             _ => None,
         };
         let Some(mut message) = message else { continue };

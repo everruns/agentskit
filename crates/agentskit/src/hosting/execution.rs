@@ -4,8 +4,8 @@ use crate::{
     Agent, Engine, Harness, Turn, TurnStopReason,
     hooks::{AgentStartContext, CompletionContext, HookRunState, TurnStartContext},
 };
-use everruns_contracts::{error::AgentLoopError, typed_id::TurnId};
-use everruns_core::{
+use agentskit_contracts::{error::AgentLoopError, typed_id::TurnId};
+use agentskit_core::{
     event_emitter::EventEmitter as _,
     events::{Event, EventData},
     host::{
@@ -87,16 +87,16 @@ pub(crate) async fn run(
             .get_session(session)
             .await?
             .map(|session| session.organization_id)
-            .unwrap_or_else(|| everruns_contracts::runtime::DEFAULT_ORG_PUBLIC_ID.to_owned());
+            .unwrap_or_else(|| agentskit_contracts::runtime::DEFAULT_ORG_PUBLIC_ID.to_owned());
         backends.native_async_store =
             Some(Arc::new(super::native_async::EpochNativeAsyncStore::new(
                 epoch.clone(),
                 session,
-                everruns_core::host::in_process_internal_org_id(&organization),
+                agentskit_core::host::in_process_internal_org_id(&organization),
             )));
     }
     let live = engine.hosted_live_controls(session).await?;
-    let event_sink: Arc<dyn everruns_core::host::events::EventSink> = match epoch.live_deltas() {
+    let event_sink: Arc<dyn agentskit_core::host::events::EventSink> = match epoch.live_deltas() {
         Some(deltas) => Arc::new(super::live_deltas::LiveDeltaTee::new(
             handle.inner.event_bus.clone(),
             deltas,
@@ -105,7 +105,7 @@ pub(crate) async fn run(
         )),
         None => handle.inner.event_bus.clone(),
     };
-    let runtime = match everruns_contracts::rt::timeout(
+    let runtime = match agentskit_contracts::rt::timeout(
         config.lease_ttl,
         agent.build_runtime_with_event_sink(
             backends,
@@ -173,7 +173,7 @@ pub(crate) async fn run(
     if pushes_admissions {
         driver = driver.with_pushed_inbox();
     }
-    let run = everruns_contracts::durable_retry::scope(
+    let run = agentskit_contracts::durable_retry::scope(
         retries,
         Box::pin(driver.run_actor(activation.actor)),
     );
@@ -256,7 +256,7 @@ impl ActorHosts for FrameworkHosts {
         host.host_event_emitter().abandon();
     }
 
-    fn waits_on_person(&self) -> Option<everruns_core::host::WaitsOnPerson> {
+    fn waits_on_person(&self) -> Option<agentskit_core::host::WaitsOnPerson> {
         self.runtime.waits_on_person_predicate()
     }
 
@@ -461,7 +461,7 @@ pub(crate) fn project_terminal(events: &[Event]) -> Option<Turn> {
         match &event.data {
             EventData::OutputMessageCompleted(data) => {
                 if let Some(message) =
-                    everruns_core::conversation::SaidMessage::from_message(&data.message)
+                    agentskit_core::conversation::SaidMessage::from_message(&data.message)
                 {
                     said.push(message);
                 }
@@ -469,7 +469,7 @@ pub(crate) fn project_terminal(events: &[Event]) -> Option<Turn> {
             EventData::ConversationMessage(data) if !data.text.trim().is_empty() => {
                 // Explicit replies are conversation events; completed private notes
                 // cannot stand in for the messages the agent actually delivered.
-                said.push(everruns_core::conversation::SaidMessage {
+                said.push(agentskit_core::conversation::SaidMessage {
                     text: data.text.clone(),
                     with_tool_calls: false,
                 });
@@ -499,20 +499,21 @@ pub(crate) fn project_terminal(events: &[Event]) -> Option<Turn> {
         }
     }
     if turn.success {
-        turn.response = everruns_core::conversation::final_reply(said).unwrap_or_default();
+        turn.response = agentskit_core::conversation::final_reply(said).unwrap_or_default();
     }
     Some(turn)
 }
 
 pub(crate) fn approval_deadline(call: &crate::ToolCall) -> Option<i64> {
-    let request = everruns_contracts::tool_approval_types::ToolApprovalRequired::from_request_call(
-        &call.id,
-        &call.name,
-        &call.arguments,
-    )?;
+    let request =
+        agentskit_contracts::tool_approval_types::ToolApprovalRequired::from_request_call(
+            &call.id,
+            &call.name,
+            &call.arguments,
+        )?;
     request
         .expires_at
-        .parse::<everruns_contracts::rt::UtcTimestamp>()
+        .parse::<agentskit_contracts::rt::UtcTimestamp>()
         .ok()
         .map(|at| at.timestamp_millis())
 }
@@ -553,7 +554,7 @@ async fn expire_waits(engine: &Engine, session: SessionId, epoch: &dyn SessionEp
         let context = contexts
             .get(&call.id)
             .ok_or_else(|| AgentLoopError::store("pending request has no canonical context"))?;
-        epoch.backends().event_log.append(everruns_core::events::EventRequest::new(session,context.clone(),ToolCompletedData::failure(call.id.clone(),call.name.clone(),"timeout".into(),"Approval request expired without permission. Ask for a new decision before performing this action.".into(),None))).await.map_err(|error|AgentLoopError::store(error.to_string()))?;
+        epoch.backends().event_log.append(agentskit_core::events::EventRequest::new(session,context.clone(),ToolCompletedData::failure(call.id.clone(),call.name.clone(),"timeout".into(),"Approval request expired without permission. Ask for a new decision before performing this action.".into(),None))).await.map_err(|error|AgentLoopError::store(error.to_string()))?;
     }
     Ok(())
 }

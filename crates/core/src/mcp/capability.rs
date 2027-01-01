@@ -17,9 +17,9 @@ use crate::capabilities::Capability;
 use crate::capability_types::CapabilityStatus;
 use crate::mcp_server::{McpToolDefinition, McpToolLabel, mcp_tool_name};
 use crate::tools::Tool;
-use everruns_contracts::CapabilityId;
-use everruns_contracts::runtime::mcp_apps;
-use everruns_contracts::tool_types::{
+use agentskit_contracts::CapabilityId;
+use agentskit_contracts::runtime::mcp_apps;
+use agentskit_contracts::tool_types::{
     BuiltinTool, DeferrablePolicy, ToolDefinition, ToolHints, ToolPolicy,
 };
 use std::collections::HashMap;
@@ -130,11 +130,11 @@ impl McpCapability {
         if let Some(uri) = mcp_apps::tool_view_uri(mcp_tool.meta.as_ref()) {
             metadata[mcp_apps::MCP_APP_DETAILS_KEY] = serde_json::json!({ "resource_uri": uri });
         }
-        if let Some(spelling) = everruns_contracts::runtime::tools::CliSpelling::from_mcp_metadata(
+        if let Some(spelling) = agentskit_contracts::runtime::tools::CliSpelling::from_mcp_metadata(
             mcp_tool.meta.as_ref(),
             &mcp_tool.input_schema,
         ) {
-            metadata[everruns_contracts::runtime::tools::MCP_CLI_META_KEY] = serde_json::json!({ "root": spelling.root, "script_parameter": spelling.script_parameter });
+            metadata[agentskit_contracts::runtime::tools::MCP_CLI_META_KEY] = serde_json::json!({ "root": spelling.root, "script_parameter": spelling.script_parameter });
         }
         hints.metadata = Some(metadata);
 
@@ -214,8 +214,8 @@ impl Capability for McpCapability {
 
     fn narrate(
         &self,
-        _tool_def: Option<&everruns_contracts::tool_types::ToolDefinition>,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        _tool_def: Option<&agentskit_contracts::tool_types::ToolDefinition>,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: crate::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
         _ctx: crate::tool_narration::ToolNarrationContext<'_>,
@@ -605,7 +605,7 @@ mod narration_tests {
             let capability = McpCapability::new(Uuid::nil(), "notes".into(), None, vec![tool]);
             let definitions = capability.tool_definitions();
             assert_eq!(definitions[0].display_name(), Some(expected));
-            let call = everruns_contracts::tool_types::ToolCall {
+            let call = agentskit_contracts::tool_types::ToolCall {
                 id: "call".into(),
                 name: definitions[0].name().into(),
                 arguments: json!({}),
@@ -633,7 +633,7 @@ mod narration_tests {
             ],
         );
         for (name, owned) in [("mcp_notes__search", true), ("mcp_other__search", false)] {
-            let call = everruns_contracts::tool_types::ToolCall {
+            let call = agentskit_contracts::tool_types::ToolCall {
                 id: "call".into(),
                 name: name.into(),
                 arguments: json!({"query":"release notes"}),

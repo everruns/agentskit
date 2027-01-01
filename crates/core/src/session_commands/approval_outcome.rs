@@ -1,10 +1,10 @@
 //! Shared materialization of human decisions and unattended approval outcomes.
 use super::ToolApprovalDecision;
-use chrono::{DateTime, Utc};
-use everruns_contracts::tool_approval_types::{
+use agentskit_contracts::tool_approval_types::{
     StoredToolApproval, ToolApprovalRequired, always_decision_storage_key,
     one_off_decision_storage_key,
 };
+use chrono::{DateTime, Utc};
 /// How a pending request ends.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ApprovalOutcome {

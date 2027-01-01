@@ -6,12 +6,12 @@
 
 use std::fs;
 
-use everruns::{Agent, InMemoryEngine, Model};
+use agentskit::{Agent, InMemoryEngine, Model};
 
 #[cfg(feature = "builtins")]
 #[tokio::test]
 async fn compaction_is_configured_without_checkpoint_store_types() {
-    use everruns::{CompactionConfig, CompactionStrategy};
+    use agentskit::{CompactionConfig, CompactionStrategy};
 
     let agent = Agent::builder()
         .instructions("Keep long conversations useful.")
@@ -115,7 +115,7 @@ async fn agent_plugin_with_dotted_name_contributes_to_the_inspected_context() {
 #[cfg(feature = "mcp-stdio")]
 #[tokio::test]
 async fn stdio_mcp_is_discovered_through_the_framework() {
-    use everruns::McpServer;
+    use agentskit::McpServer;
 
     let server =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/mcp_stdio_server.py");
@@ -144,7 +144,7 @@ async fn stdio_mcp_is_discovered_through_the_framework() {
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn local_profile_exposes_workspace_and_schedule_tools() {
-    use everruns::LocalConfig;
+    use agentskit::LocalConfig;
 
     let root = tempfile::tempdir().expect("local root");
     let workspace = root.path().join("workspace");
@@ -172,7 +172,7 @@ async fn local_profile_exposes_workspace_and_schedule_tools() {
 fn fixture_sources_import_only_the_framework() {
     let source = include_str!("application_parity.rs");
     for forbidden in [
-        ["everruns", "core"].join("_"),
+        ["agentskit", "core"].join("_"),
         ["everruns", "runtime"].join("_"),
     ] {
         assert!(

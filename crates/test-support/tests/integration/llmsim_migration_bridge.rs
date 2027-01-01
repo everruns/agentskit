@@ -1,21 +1,21 @@
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::runtime_provider::Provider;
-use everruns_core::host::InProcessRuntimeBuilder;
-use everruns_test_support::llmsim_driver::SimTurn;
-use everruns_test_support::{LlmSimConfig, LlmSimDriver, LlmSimRuntimeExt};
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::runtime_provider::Provider;
+use agentskit_core::host::InProcessRuntimeBuilder;
+use agentskit_test_support::llmsim_driver::SimTurn;
+use agentskit_test_support::{LlmSimConfig, LlmSimDriver, LlmSimRuntimeExt};
 
 // Guards the 0.18 migration bridge documented on the crate root: code written
-// against the 0.17 simulator paths (`everruns_test_support::{LlmSimConfig,
+// against the 0.17 simulator paths (`agentskit_test_support::{LlmSimConfig,
 // LlmSimDriver}` and the `llmsim_driver` module) must keep compiling *and*
-// keep working against the current `everruns_llmsim`/`everruns_core::host` types,
+// keep working against the current `agentskit_llmsim`/`agentskit_core::host` types,
 // not just type-check as a no-op construction.
 #[tokio::test]
 async fn zero_eighteen_bridge_preserves_zero_seventeen_simulator_paths() {
     let config = LlmSimConfig::scripted(vec![SimTurn::Assistant("ok".into())]);
     // Assigning without an explicit conversion proves the re-exported
-    // `LlmSimConfig` is the same type as `everruns_llmsim::LlmSimConfig`, not
+    // `LlmSimConfig` is the same type as `agentskit_llmsim::LlmSimConfig`, not
     // just a similarly-shaped duplicate.
-    let direct_config: everruns_llmsim::LlmSimConfig = config.clone();
+    let direct_config: agentskit_llmsim::LlmSimConfig = config.clone();
 
     // Path 1: construct the driver directly, bypassing the `.llm_sim*(...)`
     // sugar, and register it as an ordinary provider.

@@ -19,8 +19,8 @@ integration plugin system.
 ## Quick Example
 
 ```rust
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::parallel::ParallelCapability;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::parallel::ParallelCapability;
 
 let capability = ParallelCapability;
 

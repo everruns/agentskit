@@ -26,12 +26,12 @@
 //!   and is replaced on every resume (which `PUT /network` does in place); a
 //!   sandbox that outlives it loses egress, it never falls back to direct.
 
-use everruns_contracts::runtime::network_access::NetworkAccessList;
-use everruns_contracts::runtime::sandbox_egress::{
+use agentskit_contracts::runtime::network_access::NetworkAccessList;
+use agentskit_contracts::runtime::sandbox_egress::{
     SandboxEgressMode, SandboxEgressRules, sandbox_egress_rules,
 };
-use everruns_contracts::runtime::{SandboxProxyCredential, ToolContext, ToolExecutionResult};
-use everruns_contracts::session_sandbox::{SessionSandboxConfig, SessionSandboxContext};
+use agentskit_contracts::runtime::{SandboxProxyCredential, ToolContext, ToolExecutionResult};
+use agentskit_contracts::session_sandbox::{SessionSandboxConfig, SessionSandboxContext};
 use serde_json::{Value, json};
 use std::time::Duration;
 use tracing::warn;

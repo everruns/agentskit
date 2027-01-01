@@ -1,7 +1,7 @@
 //! A staged receipt restores its canonical response, usage and effects once.
 use super::*;
-use everruns_contracts::native_async::NativeAsyncCheckpoint;
-use everruns_core::native_async_store::{NativeAsyncLease, NativeAsyncStore};
+use agentskit_contracts::native_async::NativeAsyncCheckpoint;
+use agentskit_core::native_async_store::{NativeAsyncLease, NativeAsyncStore};
 
 struct StagedReceipt {
     inner: RuntimeJournal,
@@ -122,10 +122,10 @@ async fn receipt_recovery(after_canonical: bool, max_iterations: usize) {
     assert_eq!(turn.iterations, if after_canonical { 1 } else { 2 });
     assert_eq!(fixture.fast_calls.load(Ordering::SeqCst), 1);
     let events = runtime.events().await.unwrap();
-    let fold = everruns_core::host::TurnLogFold::from_events(
+    let fold = agentskit_core::host::TurnLogFold::from_events(
         events
             .into_iter()
-            .filter(|e| !matches!(&e.data, everruns_core::events::EventData::TurnCompleted(_))),
+            .filter(|e| !matches!(&e.data, agentskit_core::events::EventData::TurnCompleted(_))),
     )
     .unwrap();
     assert_eq!(fold.reasons(), 2);

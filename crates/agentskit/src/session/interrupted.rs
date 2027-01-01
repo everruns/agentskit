@@ -1,8 +1,8 @@
 //! Turns a process exit cut off before they ended: reading one back from the
 //! log, and finishing it.
 
-use everruns_contracts::typed_id::TurnId;
-use everruns_core::host::TurnSteering;
+use agentskit_contracts::typed_id::TurnId;
+use agentskit_core::host::TurnSteering;
 use tokio::sync::{mpsc, oneshot, watch};
 
 use super::{Command, RunError, Session, SessionActor, TurnCompletion, TurnEntry, TurnHandle};
@@ -25,7 +25,7 @@ impl Session {
                 .ensure_cataloged()
                 .await
                 .map_err(|error| {
-                    everruns_contracts::error::AgentLoopError::store(error.to_string())
+                    agentskit_contracts::error::AgentLoopError::store(error.to_string())
                 })?;
             return Ok(self
                 .inner
@@ -69,13 +69,13 @@ impl Session {
                 .ensure_cataloged()
                 .await
                 .map_err(|error| {
-                    everruns_contracts::error::AgentLoopError::store(error.to_string())
+                    agentskit_contracts::error::AgentLoopError::store(error.to_string())
                 })?;
             let Some((_, input)) = self.inner.execution.interrupted_turn().await? else {
                 return Ok(None);
             };
             let admission = self.admission(input).await?.ok_or_else(|| {
-                everruns_contracts::error::AgentLoopError::store(
+                agentskit_contracts::error::AgentLoopError::store(
                     "interrupted turn has no original admission",
                 )
             })?;
@@ -142,7 +142,7 @@ impl SessionActor {
     /// The turn a process exit cut off, with its unfinished tool calls.
     async fn interrupted(
         &mut self,
-    ) -> Result<Option<everruns_core::host::InterruptedToolCalls>, RunError> {
+    ) -> Result<Option<agentskit_core::host::InterruptedToolCalls>, RunError> {
         self.ensure_runtime().await?;
         Ok(self
             .runtime

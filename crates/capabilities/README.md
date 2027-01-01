@@ -1,28 +1,10 @@
-# everruns-capabilities
+# agentskit-capabilities
 
-> Hosted capabilities and sandbox orchestration.
+The portable registry combines tools with host-provided services. Enable
+`environment-capabilities` to add filesystem and web integration support.
+Select A2A, AG-UI and sandbox adapters explicitly. The default application
+build does not load this package.
 
-Part of [Everruns](https://everruns.com).
-
-```rust
-use everruns_capabilities::capabilities::hosted_capability_registry;
-let _registry = hosted_capability_registry();
-```
-
-## Features
-
-Hosted execution services and optional A2A, AG-UI and environment capabilities.
-
-Enable `hosted-integration-catalog` for the Platform's shared capability and
-connector registration through `everruns_capabilities::integrations_catalog`.
-This replaces the retired `everruns-integrations-catalog` package, whose final
-deprecated forwarding release is 0.45.0. The feature is off by default so
-applications can select their own integrations.
-
-## Documentation
-
-[Everruns documentation](https://everruns.com/docs) · [Rust API](https://docs.rs/everruns-capabilities)
-
-## License
-
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+Use [PlatformStore](src/platform_store.rs) for session delegation. The host
+must enforce access checks for each operation. The hosted integration
+catalog and embedded product docs are outside the standalone profile.

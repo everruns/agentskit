@@ -8,8 +8,8 @@
 //! an `IntoCapability` value activates an open third-party reference — with
 //! no core/host imports and no central enum edit anywhere.
 
-use everruns::{Agent, Harness, InMemoryEngine, Model, ToolCall};
-use everruns_llmsim::LlmSimConfig;
+use agentskit::{Agent, Harness, InMemoryEngine, Model, ToolCall};
+use agentskit_llmsim::LlmSimConfig;
 use external_capability_pack::{VendorSearch, math_pack};
 
 #[tokio::main]

@@ -3,7 +3,7 @@
 // `RuntimeSessionLifecycle`, in its own impl block.
 
 use crate::events::{EventContext, EventRequest};
-use everruns_contracts::typed_id::{MessageId, TurnId};
+use agentskit_contracts::typed_id::{MessageId, TurnId};
 
 use crate::host::runtime_host::{RuntimeHostAdapter, RuntimeSessionLifecycle};
 
@@ -23,7 +23,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         turn_id: Option<TurnId>,
         input_message_id: MessageId,
         calls: Vec<(String, serde_json::Value)>,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let locale = self
             .adapter
             .session_store(self.org_id)
@@ -34,7 +34,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
             .and_then(|session| session.locale);
         let registry = self.adapter.capability_registry();
         for (tool_call_id, arguments) in calls {
-            let result = everruns_contracts::unattended_ask_user_result(&arguments);
+            let result = agentskit_contracts::unattended_ask_user_result(&arguments);
             let data = unattended_completion(
                 &registry,
                 tool_call_id.clone(),
@@ -70,9 +70,9 @@ fn unattended_completion(
     use crate::tool_narration::{
         ToolNarrationContext, ToolNarrationPhase, render_tool_narration_with_locale,
     };
-    let call = everruns_contracts::tool_types::ToolCall {
+    let call = agentskit_contracts::tool_types::ToolCall {
         id: tool_call_id.clone(),
-        name: everruns_contracts::ASK_USER_TOOL_NAME.into(),
+        name: agentskit_contracts::ASK_USER_TOOL_NAME.into(),
         arguments: arguments.clone(),
     };
     // Host builds can omit built-ins. Reuse the registered owner when present.
@@ -92,7 +92,7 @@ fn unattended_completion(
         });
     crate::events::ToolCompletedData::success(
         tool_call_id,
-        everruns_contracts::ASK_USER_TOOL_NAME.into(),
+        agentskit_contracts::ASK_USER_TOOL_NAME.into(),
         vec![crate::message::ContentPart::tool_result_text(result)],
         None,
     )

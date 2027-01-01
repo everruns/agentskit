@@ -221,7 +221,7 @@ mod tests {
     #[tokio::test]
     async fn boundary_denies_open_reads_of_flagged_hosts_only() {
         use crate::{EgressError, EgressRequest, EgressRequestKind, EgressService};
-        use everruns_contracts::runtime::{EgressPolicyMode, SystemEgressPolicy};
+        use agentskit_contracts::runtime::{EgressPolicyMode, SystemEgressPolicy};
         use std::sync::Arc;
 
         let server = MockServer::start().await;

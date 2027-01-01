@@ -3,7 +3,7 @@ use super::*;
 use crate::hosting::{
     AgentBuild, SESSION_RUNTIME_VERSION, SessionBinding, SessionCompatibility, SessionHosting,
 };
-use everruns_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::error::{AgentLoopError, Result};
 
 #[derive(Clone)]
 pub(super) struct Registration {
@@ -200,10 +200,10 @@ impl Engine {
         let runtime = self.query_runtime_hosted(session).await?.runtime;
         let context = runtime.load_context(session).await?;
         let org =
-            everruns_core::host::in_process_internal_org_id(&context.snapshot.organization_id);
+            agentskit_core::host::in_process_internal_org_id(&context.snapshot.organization_id);
         let host =
-            everruns_core::host::dreaming::RuntimeDreamingHost::new(runtime, org, session).await?;
-        everruns_core::engine::dreaming::runner::run_session(&host, org, session).await
+            agentskit_core::host::dreaming::RuntimeDreamingHost::new(runtime, org, session).await?;
+        agentskit_core::engine::dreaming::runner::run_session(&host, org, session).await
     }
     /// Inspect, accept, or discard pending Memory proposals. Accept and discard are mutually exclusive.
     pub async fn review_dreaming(
@@ -218,8 +218,8 @@ impl Engine {
         let runtime = self.query_runtime_hosted(session).await?.runtime;
         let context = runtime.load_context(session).await?;
         let org =
-            everruns_core::host::in_process_internal_org_id(&context.snapshot.organization_id);
-        everruns_core::host::dreaming::RuntimeDreamingHost::new(runtime, org, session)
+            agentskit_core::host::in_process_internal_org_id(&context.snapshot.organization_id);
+        agentskit_core::host::dreaming::RuntimeDreamingHost::new(runtime, org, session)
             .await?
             .proposals(accept, discard)
             .await
@@ -237,11 +237,11 @@ impl Engine {
         let runtime = self.query_runtime_hosted(session).await?.runtime;
         let context = runtime.load_context(session).await?;
         let org =
-            everruns_core::host::in_process_internal_org_id(&context.snapshot.organization_id);
+            agentskit_core::host::in_process_internal_org_id(&context.snapshot.organization_id);
         let host =
-            everruns_core::host::dreaming::RuntimeDreamingHost::new(runtime, org, session).await?;
+            agentskit_core::host::dreaming::RuntimeDreamingHost::new(runtime, org, session).await?;
         host.enqueue(true).await?;
-        everruns_core::engine::dreaming::runner::run_session(&host, org, session).await
+        agentskit_core::engine::dreaming::runner::run_session(&host, org, session).await
     }
 
     pub(crate) async fn inspect_hosted(&self, session: SessionId) -> Result<crate::SessionContext> {
@@ -263,7 +263,7 @@ impl Engine {
     ) -> Result<
         Option<(
             crate::InterruptedTurn,
-            everruns_contracts::typed_id::MessageId,
+            agentskit_contracts::typed_id::MessageId,
         )>,
     > {
         let status = self.session_status(session).await?;
@@ -406,7 +406,7 @@ impl Engine {
             .record(session, crate::hosting::cutover::CUTOVER_WORKSPACE)
             .await
         {
-            let imported: everruns_core::host::WorkspaceBinding = serde_json::from_value(imported)
+            let imported: agentskit_core::host::WorkspaceBinding = serde_json::from_value(imported)
                 .map_err(|_| AgentLoopError::store("imported workspace binding is corrupt"))?;
             if environment.workspace_head().binding() != &imported {
                 return Err(AgentLoopError::config(
@@ -693,7 +693,7 @@ impl Engine {
     pub(crate) fn member_build(
         &self,
         lead: &AgentBuild,
-        member: everruns_contracts::typed_id::AgentId,
+        member: agentskit_contracts::typed_id::AgentId,
     ) -> Option<AgentBuild> {
         let registration = self.registration(lead).ok()?;
         registration.agent.member_on_host(member)?;
@@ -774,9 +774,9 @@ impl Engine {
     pub async fn input_context(
         &self,
         session: SessionId,
-        message: everruns_contracts::typed_id::MessageId,
+        message: agentskit_contracts::typed_id::MessageId,
     ) -> Result<Option<crate::hosting::InputContext>> {
-        use everruns_core::host::{EventCursor, EventReadLimit, EventReadRequest};
+        use agentskit_core::host::{EventCursor, EventReadLimit, EventReadRequest};
         let profile = self.profile()?;
         let Some(receipt) = profile.receipt(session, message).await? else {
             return Ok(None);
@@ -857,7 +857,7 @@ impl Engine {
     /// session identity; authority and the retained registry decide its code.
     pub async fn activate(&self, session: SessionId) -> Result<()> {
         let profile = self.profile()?;
-        let config = everruns_core::host::session_actor::SessionActorConfig::new(
+        let config = agentskit_core::host::session_actor::SessionActorConfig::new(
             uuid::Uuid::new_v4().to_string(),
         );
         let mut ran = false;
@@ -881,7 +881,7 @@ impl Engine {
                 if status.suspended || (!status.runnable && status.wake_at.is_none()) {
                     return Ok(());
                 }
-                everruns_contracts::rt::sleep(Duration::from_millis(if status.runnable {
+                agentskit_contracts::rt::sleep(Duration::from_millis(if status.runnable {
                     50
                 } else {
                     1000
@@ -1000,7 +1000,7 @@ impl Engine {
                 // runs once the store answers. The actor's own retries cover
                 // the same outage inside the lease (`session_actor::turn`).
                 if outage_release(session, &error, profile.event_store_down()) {
-                    everruns_contracts::rt::sleep(BACKEND_RELEASE_BACKOFF).await;
+                    agentskit_contracts::rt::sleep(BACKEND_RELEASE_BACKOFF).await;
                     if let Err(release) = actor_store
                         .release_actor(session, &config.holder, fence, consumed)
                         .await
@@ -1042,7 +1042,7 @@ static OUTAGE_RELEASES: std::sync::LazyLock<
 /// `BACKEND_OUTAGE_LIMIT` per session, as the actor's own wait inside a lease;
 /// past it the poison guard applies as for any failure.
 fn outage_release(session: SessionId, error: &AgentLoopError, store_down: bool) -> bool {
-    use everruns_core::host::session_actor::BACKEND_OUTAGE_LIMIT;
+    use agentskit_core::host::session_actor::BACKEND_OUTAGE_LIMIT;
     if !error.is_backend_unavailable() || !store_down {
         return false;
     }
@@ -1075,7 +1075,7 @@ mod outage_tests {
         // Bounded: past the limit the claim counts again.
         OUTAGE_RELEASES.lock().unwrap().insert(
             down,
-            std::time::Instant::now() - everruns_core::host::session_actor::BACKEND_OUTAGE_LIMIT,
+            std::time::Instant::now() - agentskit_core::host::session_actor::BACKEND_OUTAGE_LIMIT,
         );
         assert!(!outage_release(down, &backend, true));
     }
@@ -1135,7 +1135,7 @@ impl Resolved {
 /// after a restart once the lead is available.
 fn member_registration(
     lead: &Registration,
-    member: everruns_contracts::typed_id::AgentId,
+    member: agentskit_contracts::typed_id::AgentId,
 ) -> Option<Registration> {
     Some(Registration {
         agent: lead.agent.member_on_host(member)?,
@@ -1387,8 +1387,8 @@ mod dreaming_tests {
             .runtime;
         let context = runtime.load_context(other.session_id()).await.unwrap();
         let org =
-            everruns_core::host::in_process_internal_org_id(&context.snapshot.organization_id);
-        let host = everruns_core::host::dreaming::RuntimeDreamingHost::new(
+            agentskit_core::host::in_process_internal_org_id(&context.snapshot.organization_id);
+        let host = agentskit_core::host::dreaming::RuntimeDreamingHost::new(
             runtime,
             org,
             other.session_id(),
@@ -1398,16 +1398,16 @@ mod dreaming_tests {
         assert!(host.enqueue(true).await.unwrap());
         // This due job deliberately has no local timer. Another session's
         // callback must leave it for its own host/alarm, not postpone it.
-        let store = everruns_core::engine::dreaming::runner::DreamingHost::store(&host);
-        let other_key = everruns_core::engine::dreaming::runner::job_key(other.session_id());
+        let store = agentskit_core::engine::dreaming::runner::DreamingHost::store(&host);
+        let other_key = agentskit_core::engine::dreaming::runner::job_key(other.session_id());
         let before = store.get(org, &other_key).await.unwrap().unwrap();
         config.trigger.mode = crate::DreamTriggerMode::Idle;
         config.trigger.min_new_turns = 1;
         config.trigger.idle_after_seconds = 1;
         let automatic = engine.create(make_agent(config));
         automatic.send_and_wait("Remember Rust.").await.unwrap();
-        let key = everruns_core::engine::dreaming::runner::job_key(automatic.session_id());
-        let deadline = everruns_contracts::rt::Instant::now() + Duration::from_secs(10);
+        let key = agentskit_core::engine::dreaming::runner::job_key(automatic.session_id());
+        let deadline = agentskit_contracts::rt::Instant::now() + Duration::from_secs(10);
         loop {
             let completed = store.get(org, &key).await.unwrap().is_some_and(|row| {
                 serde_json::from_str::<serde_json::Value>(&row.value).unwrap()["job"]["completed"]
@@ -1417,10 +1417,10 @@ mod dreaming_tests {
                 break;
             }
             assert!(
-                everruns_contracts::rt::Instant::now() < deadline,
+                agentskit_contracts::rt::Instant::now() < deadline,
                 "own dreaming job did not finish"
             );
-            everruns_contracts::rt::sleep(Duration::from_millis(10)).await;
+            agentskit_contracts::rt::sleep(Duration::from_millis(10)).await;
         }
         let after = store.get(org, &other_key).await.unwrap().unwrap();
         assert_eq!(before.revision, after.revision);

@@ -7,7 +7,7 @@
 //! Application authors normally use the same types through `everruns`.
 //!
 //! ```
-//! use everruns_contracts::{CapabilityRef, ModelSpec};
+//! use agentskit_contracts::{CapabilityRef, ModelSpec};
 //! let model = ModelSpec::on("company-gateway", "assistant-v2");
 //! let capability = CapabilityRef::new("vendor.search");
 //! assert_eq!(model.provider.as_str(), "company-gateway");
@@ -16,7 +16,7 @@
 
 /// Capability identity, configuration, and code-defined authoring.
 // Lets moved runtime code and its doctests name this crate by its package name.
-extern crate self as everruns_contracts;
+extern crate self as agentskit_contracts;
 
 pub mod capability;
 /// Model profile metadata and the offline registry, keyed by provider wire ID.

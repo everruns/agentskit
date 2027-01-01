@@ -5,11 +5,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, LlmCallConfig, LlmResponseStream, LlmStreamEvent, Message,
 };
-use everruns_contracts::runtime_provider::{Provider, ProviderEndpoint};
+use agentskit_contracts::runtime_provider::{Provider, ProviderEndpoint};
+use async_trait::async_trait;
 
 use crate::event_emitter::EventEmitter;
 use crate::events::{Event, EventRequest};
@@ -28,7 +28,7 @@ impl ChatDriver for CountingModel {
         _endpoint: &ProviderEndpoint,
         _messages: Vec<Message>,
         _config: &LlmCallConfig,
-    ) -> everruns_contracts::error::Result<LlmResponseStream> {
+    ) -> agentskit_contracts::error::Result<LlmResponseStream> {
         self.0.fetch_add(1, Ordering::SeqCst);
         let event = LlmStreamEvent::TextDelta("Done.".into());
         Ok(Box::pin(futures::stream::iter([Ok(event)])))

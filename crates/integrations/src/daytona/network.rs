@@ -15,12 +15,12 @@
 //!   direct IPs, `*.example.com` covers subdomains, a CIDR-only allowlist
 //!   blocks every domain, and an update applies to the running sandbox.
 
-use everruns_contracts::runtime::network_access::NetworkAccessList;
-use everruns_contracts::runtime::sandbox_egress::{
+use agentskit_contracts::runtime::network_access::NetworkAccessList;
+use agentskit_contracts::runtime::sandbox_egress::{
     SandboxEgressMode, SandboxEgressRules, sandbox_egress_rules,
 };
-use everruns_contracts::runtime::{ToolContext, ToolExecutionResult};
-use everruns_contracts::session_sandbox::{SessionSandboxConfig, SessionSandboxContext};
+use agentskit_contracts::runtime::{ToolContext, ToolExecutionResult};
+use agentskit_contracts::session_sandbox::{SessionSandboxConfig, SessionSandboxContext};
 use serde_json::Value;
 use tracing::warn;
 

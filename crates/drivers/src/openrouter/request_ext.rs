@@ -21,12 +21,14 @@ use crate::openrouter::options::{
     OPENROUTER_X_TITLE_METADATA_KEY, OpenRouterCapacityStrategy, OpenRouterPluginConfig,
     OpenRouterRoutingConfig, OpenRouterServerToolKind,
 };
-use everruns_contracts::OpenResponsesRequestExtension;
-use everruns_contracts::driver_registry::{LlmCallConfig, PromptCacheStrategy};
-use everruns_contracts::error::{AgentLoopError, BillingPressureReason, LlmErrorKind, Result};
-use everruns_contracts::http_transport::header::{HeaderMap, HeaderName, HeaderValue, RETRY_AFTER};
-use everruns_contracts::llm_retry::{RateLimitInfo, RateLimitType};
-use everruns_contracts::native_web_search::{NativeWebSearch, WEB_SEARCH_FUNCTION_TOOL};
+use agentskit_contracts::OpenResponsesRequestExtension;
+use agentskit_contracts::driver_registry::{LlmCallConfig, PromptCacheStrategy};
+use agentskit_contracts::error::{AgentLoopError, BillingPressureReason, LlmErrorKind, Result};
+use agentskit_contracts::http_transport::header::{
+    HeaderMap, HeaderName, HeaderValue, RETRY_AFTER,
+};
+use agentskit_contracts::llm_retry::{RateLimitInfo, RateLimitType};
+use agentskit_contracts::native_web_search::{NativeWebSearch, WEB_SEARCH_FUNCTION_TOOL};
 use serde_json::{Value, json};
 
 const HTTP_REFERER_HEADER: HeaderName = HeaderName::from_static("http-referer");
@@ -529,7 +531,7 @@ mod tests {
 
     #[test]
     fn claude_models_get_automatic_caching_with_the_requested_ttl() {
-        use everruns_contracts::driver_registry::{PromptCacheConfig, PromptCacheRetention};
+        use agentskit_contracts::driver_registry::{PromptCacheConfig, PromptCacheRetention};
         let decorate = |model: &str, cache: Option<PromptCacheConfig>| {
             let mut config = LlmCallConfig::new(model);
             config.prompt_cache = cache;
@@ -822,8 +824,8 @@ mod tests {
 
     #[test]
     fn native_search_extension_swaps_only_the_search_tool() {
-        use everruns_contracts::native_web_search::NativeWebSearch;
-        let search_tool = everruns_contracts::ToolDefinition::function(
+        use agentskit_contracts::native_web_search::NativeWebSearch;
+        let search_tool = agentskit_contracts::ToolDefinition::function(
             "web_search",
             "Search the web",
             json!({"type": "object"}),

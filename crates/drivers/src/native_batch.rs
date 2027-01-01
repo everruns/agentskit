@@ -1,7 +1,7 @@
 //! Transport for explicit application-owned jobs. Never replay a mutation.
 use std::{collections::HashSet, io::Write, time::Duration};
 
-use everruns_contracts::{ProviderEndpoint, batch::*};
+use agentskit_contracts::{ProviderEndpoint, batch::*};
 use reqwest::Method;
 #[cfg(any(
     feature = "openai",
@@ -141,7 +141,7 @@ impl Http<'_> {
                 .map_err(|_| BatchError::InvalidRequest("provider authentication failed"))?;
             // THREAT[TM-LLM-056]: Credentials stay on configured origins. Provider
             // output URLs, redirects and raw error bodies are never followed/exposed.
-            let client = everruns_contracts::driver_helpers::shared_request_http_client();
+            let client = agentskit_contracts::driver_helpers::shared_request_http_client();
             let mut request = client
                 .request(method, resolved.url)
                 .timeout(self.timeout)

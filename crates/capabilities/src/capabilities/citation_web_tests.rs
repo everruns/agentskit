@@ -1,6 +1,6 @@
 use super::*;
-use everruns_contracts::web_citation::CitedSpan;
-use everruns_core::message::{RuntimeMessageRole, ToolCallContentPart, ToolResultContentPart};
+use agentskit_contracts::web_citation::CitedSpan;
+use agentskit_core::message::{RuntimeMessageRole, ToolCallContentPart, ToolResultContentPart};
 use serde_json::json;
 
 const TOKIO: &str = "https://tokio.rs/blog/2026-10-tokio-1-50";

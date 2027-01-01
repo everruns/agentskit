@@ -33,7 +33,7 @@ mod builtin;
 mod forwarding;
 mod tree;
 
+pub use agentskit_cli_contract::tree::{CommandTree as CliTree, Leaf, ROOT};
 pub use builtin::{CliBuiltin, CliCommandSourceHandle, EverrunsBuiltin};
-pub use everruns_cli_contract::tree::{CommandTree as CliTree, Leaf, ROOT};
 pub use forwarding::{ForwardingBuiltin, forwarded_command_line, forwarding_builtin_for};
 pub use tree::{CliCommandSource, CliCommandSpec, tree_from_source};

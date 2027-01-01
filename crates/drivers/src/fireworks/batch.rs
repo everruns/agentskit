@@ -2,8 +2,8 @@
 //! without provider authentication, only from application-trusted origins.
 use super::FireworksChatDriver;
 use crate::native_batch::{BoundedBody, Http, http_error, valid_segment, validate};
+use agentskit_contracts::{ProviderEndpoint, batch::*};
 use async_trait::async_trait;
-use everruns_contracts::{ProviderEndpoint, batch::*};
 use reqwest::Method;
 use serde_json::{Value, json};
 use std::{collections::HashSet, io::Write, time::Duration};
@@ -365,12 +365,13 @@ impl BatchDriver for FireworksChatDriver {
             // THREAT[TM-LLM-056]: Never attach provider auth to a signed storage
             // URL, follow redirects, or surface a credential-bearing URL.
             let bytes = tokio::time::timeout(timeout, async {
-                let mut response = everruns_contracts::driver_helpers::shared_request_http_client()
-                    .get(url)
-                    .timeout(timeout)
-                    .send()
-                    .await
-                    .map_err(|_| BatchError::Transport)?;
+                let mut response =
+                    agentskit_contracts::driver_helpers::shared_request_http_client()
+                        .get(url)
+                        .timeout(timeout)
+                        .send()
+                        .await
+                        .map_err(|_| BatchError::Transport)?;
                 if !response.status().is_success() {
                     return Err(BatchError::Http {
                         status: response.status().as_u16(),

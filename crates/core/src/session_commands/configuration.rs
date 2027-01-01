@@ -12,13 +12,13 @@ pub struct SessionConfiguration {
     pub instructions: Option<Option<String>>,
     /// Replace the client-side tools, including an explicit empty set.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub client_tools: Option<Vec<everruns_contracts::tool_types::ToolDefinition>>,
+    pub client_tools: Option<Vec<agentskit_contracts::tool_types::ToolDefinition>>,
     /// Replace the session capability overlay: capabilities activated on this
     /// session in addition to its Agent and Harness layers (EVE-1297). Each
     /// entry names trusted, host-registered code by id; the configuration is
     /// validated by that code before a host commits the patch.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub capabilities: Option<Vec<everruns_contracts::CapabilityRef>>,
+    pub capabilities: Option<Vec<agentskit_contracts::CapabilityRef>>,
     /// Replace the live model selection; `Some(None)` returns to the Agent's
     /// model. Credential-free identity and its low-precedence request defaults
     /// move together; provider construction material is never accepted.
@@ -27,7 +27,7 @@ pub struct SessionConfiguration {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "nullable_patch"
     )]
-    pub model: Option<Option<everruns_contracts::ModelBinding>>,
+    pub model: Option<Option<agentskit_contracts::ModelBinding>>,
     /// Replace the live reasoning effort; `Some(None)` returns to effort
     /// carried by message controls.
     #[serde(
@@ -35,7 +35,7 @@ pub struct SessionConfiguration {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "nullable_patch"
     )]
-    pub reasoning_effort: Option<Option<everruns_contracts::ReasoningEffort>>,
+    pub reasoning_effort: Option<Option<agentskit_contracts::ReasoningEffort>>,
 }
 fn instructions_patch<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
@@ -64,7 +64,7 @@ impl SessionConfiguration {
                 || tools.iter().any(|tool| {
                     !matches!(
                         tool,
-                        everruns_contracts::tool_types::ToolDefinition::ClientSide(_)
+                        agentskit_contracts::tool_types::ToolDefinition::ClientSide(_)
                     )
                 }))
         {
@@ -152,20 +152,20 @@ pub fn validate_history_seed(messages: &[RuntimeMessage]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::model_spec::ModelSpec;
+    use agentskit_contracts::model_spec::ModelSpec;
 
     #[test]
     fn live_selections_merge_round_trip_and_clear_explicitly() {
-        let binding = everruns_contracts::ModelBinding::from(ModelSpec::on("team", "large"))
+        let binding = agentskit_contracts::ModelBinding::from(ModelSpec::on("team", "large"))
             .with_request_defaults(
-                everruns_contracts::ModelRequestDefaults::default()
-                    .with_reasoning_effort(everruns_contracts::ReasoningEffort::Low),
+                agentskit_contracts::ModelRequestDefaults::default()
+                    .with_reasoning_effort(agentskit_contracts::ReasoningEffort::Low),
             );
         let mut retained = SessionConfiguration::default();
         retained.merge(SessionConfiguration {
-            capabilities: Some(vec![everruns_contracts::CapabilityRef::new("overlay")]),
+            capabilities: Some(vec![agentskit_contracts::CapabilityRef::new("overlay")]),
             model: Some(Some(binding.clone())),
-            reasoning_effort: Some(Some(everruns_contracts::ReasoningEffort::High)),
+            reasoning_effort: Some(Some(agentskit_contracts::ReasoningEffort::High)),
             ..Default::default()
         });
         // A patch that names nothing else leaves the retained selections.
@@ -178,7 +178,7 @@ mod tests {
         assert_eq!(decoded.model, Some(Some(binding)));
         assert_eq!(
             decoded.reasoning_effort,
-            Some(Some(everruns_contracts::ReasoningEffort::High))
+            Some(Some(agentskit_contracts::ReasoningEffort::High))
         );
         assert_eq!(decoded.capabilities.as_ref().map(Vec::len), Some(1));
 
@@ -194,8 +194,8 @@ mod tests {
         #[cfg(feature = "host")]
         {
             let mut record =
-                crate::host::SessionBuilder::new(everruns_contracts::typed_id::HarnessId::new())
-                    .capability(everruns_contracts::CapabilityRef::new("stale_copy"))
+                crate::host::SessionBuilder::new(agentskit_contracts::typed_id::HarnessId::new())
+                    .capability(agentskit_contracts::CapabilityRef::new("stale_copy"))
                     .build();
             decoded.apply(&mut record);
             assert_eq!(record.capabilities.len(), 1);
@@ -208,7 +208,7 @@ mod tests {
         let patch = SessionConfiguration {
             capabilities: Some(
                 (0..65)
-                    .map(|index| everruns_contracts::CapabilityRef::new(format!("c{index}")))
+                    .map(|index| agentskit_contracts::CapabilityRef::new(format!("c{index}")))
                     .collect(),
             ),
             ..Default::default()

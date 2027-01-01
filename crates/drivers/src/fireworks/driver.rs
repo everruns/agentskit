@@ -11,17 +11,17 @@ use async_trait::async_trait;
 use chrono::TimeZone;
 use serde::Deserialize;
 
-use everruns_contracts::OpenAIProtocolChatDriver;
-use everruns_contracts::credential_schema::{CredentialFormSchema, FormField};
-use everruns_contracts::driver_helpers::fetch_models;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::OpenAIProtocolChatDriver;
+use agentskit_contracts::credential_schema::{CredentialFormSchema, FormField};
+use agentskit_contracts::driver_helpers::fetch_models;
+use agentskit_contracts::driver_registry::{
     ChatDriver, DiscoveredModel, DriverDescriptor, DriverId, DriverRegistry, LlmCallConfig,
     LlmResponse, LlmResponseStream, Message,
 };
-use everruns_contracts::error::Result;
-use everruns_contracts::model::{Modality, ModelLimits, ModelModalities, ModelProfile};
-use everruns_contracts::openai_protocol::{models_url_for_api_url, url_host_eq};
-use everruns_contracts::{BearerAuth, Provider, ProviderEndpoint};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::model::{Modality, ModelLimits, ModelModalities, ModelProfile};
+use agentskit_contracts::openai_protocol::{models_url_for_api_url, url_host_eq};
+use agentskit_contracts::{BearerAuth, Provider, ProviderEndpoint};
 
 /// Fireworks AI serverless inference endpoint (OpenAI-compatible Chat
 /// Completions). The chat URL is the normalized `…/chat/completions` form.
@@ -30,7 +30,7 @@ pub const FIREWORKS_DEFAULT_API_URL: &str =
 
 /// Ready-to-use Fireworks provider assembly.
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     api_key: impl Into<String>,
 ) -> Provider {
     Provider::new(id, FireworksChatDriver::new())
@@ -60,7 +60,7 @@ pub fn is_fireworks_api_url(api_url: &str) -> bool {
 /// # Example
 ///
 /// ```
-/// use everruns_drivers::fireworks::provider;
+/// use agentskit_drivers::fireworks::provider;
 ///
 /// let service = provider("fireworks", "fw-key");
 /// assert_eq!(
@@ -97,19 +97,19 @@ impl FireworksChatDriver {
 impl ChatDriver for FireworksChatDriver {
     fn tool_request_projection(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
+    ) -> agentskit_contracts::ToolRequestProjection {
         self.inner
             .tool_request_projection(endpoint, messages, config)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn batch_driver(&self) -> Option<&dyn everruns_contracts::batch::BatchDriver> {
+    fn batch_driver(&self) -> Option<&dyn agentskit_contracts::batch::BatchDriver> {
         self.batch
             .as_ref()
-            .map(|_| self as &dyn everruns_contracts::batch::BatchDriver)
+            .map(|_| self as &dyn agentskit_contracts::batch::BatchDriver)
     }
 
     async fn chat_completion_stream(
@@ -133,7 +133,7 @@ impl ChatDriver for FireworksChatDriver {
 
     async fn chat_completion_non_streaming(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponse> {
@@ -370,19 +370,20 @@ fn fireworks_credential_schema() -> CredentialFormSchema {
 /// # Example
 ///
 /// ```
-/// use everruns_contracts::DriverRegistry;
-/// use everruns_drivers::fireworks::register_driver;
+/// use agentskit_contracts::DriverRegistry;
+/// use agentskit_drivers::fireworks::register_driver;
 ///
 /// let mut registry = DriverRegistry::new();
 /// register_driver(&mut registry);
-/// assert!(registry.has_driver(&everruns_contracts::DriverId::Fireworks));
+/// assert!(registry.has_driver(&agentskit_contracts::DriverId::Fireworks));
 /// ```
 /// This driver's descriptor: identity, services, and the credential schema
 /// that declares its own environment variables.
 /// Curated model recommendations for this provider. Refresh when the vendor
 /// rotates flagships; keep every role default inside `recommended_models`.
-pub const FIREWORKS_RECOMMENDED: everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+pub const FIREWORKS_RECOMMENDED:
+    agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         provider: "fireworks",
         recommended_models: &[
             "deepseek-v3.2",
@@ -427,12 +428,12 @@ pub fn register_driver(registry: &mut DriverRegistry) {
 /// Standalone/CLI/dev only: server paths resolve credentials from storage and
 /// must never read the environment.
 pub fn from_env(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
 ) -> std::result::Result<
-    everruns_contracts::Provider,
-    everruns_contracts::credential_provider::EnvCredentialError,
+    agentskit_contracts::Provider,
+    agentskit_contracts::credential_provider::EnvCredentialError,
 > {
-    everruns_contracts::credential_provider::provider_from_env(&descriptor(), id)
+    agentskit_contracts::credential_provider::provider_from_env(&descriptor(), id)
 }
 
 impl Default for FireworksChatDriver {
@@ -444,7 +445,7 @@ impl Default for FireworksChatDriver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::driver_registry::{MessageRole, ProviderConfig, ServiceKind};
+    use agentskit_contracts::driver_registry::{MessageRole, ProviderConfig, ServiceKind};
     use serde_json::{Value, json};
     use wiremock::matchers::{header, method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -528,13 +529,13 @@ mod tests {
             .unwrap_err();
         assert_eq!(
             error.llm_error_kind(),
-            Some(everruns_contracts::error::LlmErrorKind::Authentication)
+            Some(agentskit_contracts::error::LlmErrorKind::Authentication)
         );
     }
 
     #[tokio::test]
     async fn discovery_host_gate_rejects_lookalikes_before_authentication() {
-        use everruns_contracts::runtime_provider::{ProviderAuth, ProviderAuthRequest};
+        use agentskit_contracts::runtime_provider::{ProviderAuth, ProviderAuthRequest};
         struct ForbiddenAuth;
         #[async_trait]
         impl ProviderAuth for ForbiddenAuth {

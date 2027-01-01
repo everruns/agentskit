@@ -7,8 +7,8 @@
 //! `deactivate_capability`), which performs the same write after validation.
 #![allow(deprecated)] // Exercises the legacy facade lane until its retirement (EVE-1298).
 
-use everruns::hosting::spi::{EventReadLimit, EventReadRequest, HostBackends, SessionMutator};
-use everruns::{Agent, AgentBuilder, CapabilityRef, Engine, Model, SessionId};
+use agentskit::hosting::spi::{EventReadLimit, EventReadRequest, HostBackends, SessionMutator};
+use agentskit::{Agent, AgentBuilder, CapabilityRef, Engine, Model, SessionId};
 use serde_json::{Value, json};
 
 fn agent(backends: &HostBackends, model: Model) -> AgentBuilder {
@@ -70,13 +70,13 @@ async fn engine_reconstruction_keeps_the_session_capability_overlay() {
 #[cfg(feature = "builtins")]
 mod registered {
     use super::*;
-    use everruns::{LlmSimConfig, ToolCall};
+    use agentskit::{LlmSimConfig, ToolCall};
 
-    fn tool_names(context: &everruns::SessionContext) -> Vec<String> {
+    fn tool_names(context: &agentskit::SessionContext) -> Vec<String> {
         context.tools.iter().map(|tool| tool.name.clone()).collect()
     }
 
-    fn overlay_ids(record: &everruns::hosting::spi::ExecutionSession) -> Vec<String> {
+    fn overlay_ids(record: &agentskit::hosting::spi::ExecutionSession) -> Vec<String> {
         record
             .capabilities
             .iter()
@@ -262,8 +262,8 @@ mod registered {
         drop(first);
 
         let mut record = store.get_session(id).await.unwrap().unwrap();
-        let stale_harness = everruns_contracts::typed_id::HarnessId::new();
-        let stale_workspace = everruns_contracts::typed_id::WorkspaceId::new();
+        let stale_harness = agentskit_contracts::typed_id::HarnessId::new();
+        let stale_workspace = agentskit_contracts::typed_id::WorkspaceId::new();
         record.harness_id = stale_harness;
         record.workspace_id = stale_workspace;
         record.title = Some("legacy title".into());
@@ -342,7 +342,7 @@ mod registered {
 /// session-disabled one stays off.
 mod host_registered {
     use super::*;
-    use everruns::hosting::services::{Capability, HostServices};
+    use agentskit::hosting::services::{Capability, HostServices};
 
     struct Marker(&'static str, &'static str);
 
@@ -417,14 +417,14 @@ mod host_registered {
 #[cfg(feature = "builtins")]
 mod engine_controls {
     use super::*;
-    use everruns::hosting::services::{Capability, HostServices};
-    use everruns::{LlmSimConfig, SessionControlError, ToolCall};
+    use agentskit::hosting::services::{Capability, HostServices};
+    use agentskit::{LlmSimConfig, SessionControlError, ToolCall};
 
-    fn tool_names(context: &everruns::SessionContext) -> Vec<String> {
+    fn tool_names(context: &agentskit::SessionContext) -> Vec<String> {
         context.tools.iter().map(|tool| tool.name.clone()).collect()
     }
 
-    fn overlay_ids(record: &everruns::hosting::spi::ExecutionSession) -> Vec<String> {
+    fn overlay_ids(record: &agentskit::hosting::spi::ExecutionSession) -> Vec<String> {
         record
             .capabilities
             .iter()

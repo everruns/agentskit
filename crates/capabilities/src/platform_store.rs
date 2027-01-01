@@ -7,17 +7,17 @@
 //   half was retired with `platform_management` (EVE-953); management flows
 //   go through the domain-command catalog instead.
 
+use agentskit_contracts::error::Result;
+use agentskit_contracts::typed_id::SessionParticipantId;
+use agentskit_core::{AgentDefinition, ExecutionSession, HarnessDefinition};
 use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::typed_id::SessionParticipantId;
-use everruns_core::{AgentDefinition, ExecutionSession, HarnessDefinition};
 
-use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId};
+use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId};
 
 // The narrow session-delegation DTOs live in `everruns-core` (they are part of
 // the `SubagentSessionDelegate` contract portable code depends on); the full
 // `PlatformStore` reuses them. See EVE-839.
-pub use everruns_core::subagent_delegation::{PlatformCreateSessionRequest, PlatformMessage};
+pub use agentskit_core::subagent_delegation::{PlatformCreateSessionRequest, PlatformMessage};
 
 /// Hosted command and delegation services, phrased entirely in runtime views.
 ///
@@ -38,21 +38,21 @@ pub trait PlatformStore: Send + Sync {
 
     /// Search the authoritative domain-command catalog.
     async fn platform_discover(&self, _arguments: serde_json::Value) -> Result<String> {
-        Err(everruns_contracts::error::AgentLoopError::config(
+        Err(agentskit_contracts::error::AgentLoopError::config(
             "Platform command surface is not available in this host",
         ))
     }
 
     /// Execute a bounded script against read-only domain commands.
     async fn platform_query(&self, _arguments: serde_json::Value) -> Result<String> {
-        Err(everruns_contracts::error::AgentLoopError::config(
+        Err(agentskit_contracts::error::AgentLoopError::config(
             "Platform command surface is not available in this host",
         ))
     }
 
     /// Execute a bounded script against the full authorized command catalog.
     async fn platform_execute(&self, _arguments: serde_json::Value) -> Result<String> {
-        Err(everruns_contracts::error::AgentLoopError::config(
+        Err(agentskit_contracts::error::AgentLoopError::config(
             "Platform command surface is not available in this host",
         ))
     }
@@ -60,7 +60,7 @@ pub trait PlatformStore: Send + Sync {
     /// Run one command of the full catalog by wire name with structured
     /// params: `platform_execute` for a caller that already parsed the line.
     async fn platform_run(&self, _command: &str, _params: serde_json::Value) -> Result<String> {
-        Err(everruns_contracts::error::AgentLoopError::config(
+        Err(agentskit_contracts::error::AgentLoopError::config(
             "Platform command surface is not available in this host",
         ))
     }
@@ -117,7 +117,7 @@ pub trait PlatformStore: Send + Sync {
         &self,
         session_id: SessionId,
         content: &str,
-        _causes: &everruns_contracts::runtime::causal::CausalContext,
+        _causes: &agentskit_contracts::runtime::causal::CausalContext,
     ) -> Result<()> {
         self.send_message(session_id, content).await
     }
@@ -130,14 +130,14 @@ pub trait PlatformStore: Send + Sync {
         _assignment: &str,
         _message: &str,
         _content: &str,
-        _causes: &everruns_contracts::runtime::causal::CausalContext,
+        _causes: &agentskit_contracts::runtime::causal::CausalContext,
     ) -> Result<bool> {
         Ok(false)
     }
 
     /// Get the conversation of a session (most recent first): user messages
     /// and what the agent said, as defined by
-    /// [`everruns_core::conversation::said_text`]. Agent commentary and
+    /// [`agentskit_core::conversation::said_text`]. Agent commentary and
     /// tool-only messages are left out. Default limit is 10.
     async fn get_messages(
         &self,
@@ -176,13 +176,13 @@ pub trait PlatformStore: Send + Sync {
         if !archived {
             return Ok(());
         }
-        Err(everruns_contracts::error::AgentLoopError::config(
+        Err(agentskit_contracts::error::AgentLoopError::config(
             "Archiving sessions is not available in this host",
         ))
     }
 }
 
-/// Typed [`ToolContext`](everruns_core::tool_context::ToolContext) extension carrying the
+/// Typed [`ToolContext`](agentskit_core::tool_context::ToolContext) extension carrying the
 /// hosted `PlatformStore` (EVE-839). Replaces the former
 /// `ToolContext::platform_store` field; hosted capabilities resolve it via
 /// `context.extension::<PlatformStoreExt>()`.
@@ -234,14 +234,19 @@ pub(crate) fn invite_reason(target: &str) -> String {
 }
 
 /// Adapter implementing core's narrow
-/// [`SubagentSessionDelegate`](everruns_core::subagent_delegation::SubagentSessionDelegate)
+/// [`SubagentSessionDelegate`](agentskit_core::subagent_delegation::SubagentSessionDelegate)
 /// over a runtime-only `PlatformStore`, so hosted subagent/handoff orchestration can
 /// drive child sessions without depending on the hosted seam.
 pub struct PlatformStoreSubagentDelegate(pub std::sync::Arc<dyn PlatformStore>);
 
 #[async_trait]
-impl everruns_core::subagent_delegation::SubagentSessionDelegate for PlatformStoreSubagentDelegate {
-    async fn get_agent_by_id(&self, id: AgentId) -> Result<Option<everruns_core::AgentDefinition>> {
+impl agentskit_core::subagent_delegation::SubagentSessionDelegate
+    for PlatformStoreSubagentDelegate
+{
+    async fn get_agent_by_id(
+        &self,
+        id: AgentId,
+    ) -> Result<Option<agentskit_core::AgentDefinition>> {
         self.0.get_agent_by_id(id).await
     }
     async fn get_harness(&self, id: HarnessId) -> Result<Option<HarnessDefinition>> {
@@ -273,7 +278,7 @@ impl everruns_core::subagent_delegation::SubagentSessionDelegate for PlatformSto
         &self,
         session_id: SessionId,
         content: &str,
-        causes: &everruns_contracts::runtime::causal::CausalContext,
+        causes: &agentskit_contracts::runtime::causal::CausalContext,
     ) -> Result<()> {
         self.0
             .send_message_with_causal_context(session_id, content, causes)
@@ -286,7 +291,7 @@ impl everruns_core::subagent_delegation::SubagentSessionDelegate for PlatformSto
         assignment: &str,
         message: &str,
         content: &str,
-        causes: &everruns_contracts::runtime::causal::CausalContext,
+        causes: &agentskit_contracts::runtime::causal::CausalContext,
     ) -> Result<bool> {
         self.0
             .queue_thread_message(session, assignment, message, content, causes)
@@ -325,7 +330,7 @@ impl everruns_core::subagent_delegation::SubagentSessionDelegate for PlatformSto
 #[cfg(test)]
 pub mod tests {
     use super::*;
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
 
     /// Mock PlatformStore for unit tests.
     ///
@@ -384,11 +389,11 @@ pub mod tests {
                     let id = SessionId::new();
                     let mut session = ExecutionSession::new(
                         id,
-                        everruns_contracts::typed_id::WorkspaceId::from_uuid(id.uuid()),
+                        agentskit_contracts::typed_id::WorkspaceId::from_uuid(id.uuid()),
                         HarnessId::new(),
                     );
                     session.title = Some("Test Session".to_string());
-                    session.status = everruns_core::session::SessionExecutionState::Idle;
+                    session.status = agentskit_core::session::SessionExecutionState::Idle;
                     session
                 },
                 extra_sessions: std::sync::Mutex::new(std::collections::HashMap::new()),
@@ -411,7 +416,7 @@ pub mod tests {
             _reason: &str,
         ) -> Result<()> {
             if self.archive_failure {
-                return Err(everruns_contracts::error::AgentLoopError::config(
+                return Err(agentskit_contracts::error::AgentLoopError::config(
                     "restore refused by host",
                 ));
             }
@@ -441,7 +446,7 @@ pub mod tests {
         }
         async fn get_agent_by_id(
             &self,
-            _id: everruns_contracts::typed_id::AgentId,
+            _id: agentskit_contracts::typed_id::AgentId,
         ) -> Result<Option<AgentDefinition>> {
             Ok(Some(self.agent.clone()))
         }

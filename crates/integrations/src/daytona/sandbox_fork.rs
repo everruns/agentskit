@@ -1,7 +1,7 @@
 //! Copying a running Daytona sandbox for a forked session.
 
 use super::*;
-use everruns_contracts::runtime::resource_names::unique_resource_name;
+use agentskit_contracts::runtime::resource_names::unique_resource_name;
 
 /// Daytona refuses to fork a container sandbox with 422 "Forking is not
 /// supported for this sandbox".

@@ -1,9 +1,9 @@
 //! Field-by-field precedence for runtime reconstruction (EVE-1299).
 
 use super::*;
-use everruns_contracts::tool_types::{ClientSideTool, ToolDefinition};
-use everruns_contracts::typed_id::{AgentId, HarnessId, ModelId, SessionId, WorkspaceId};
-use everruns_core::host::SessionBuilder;
+use agentskit_contracts::tool_types::{ClientSideTool, ToolDefinition};
+use agentskit_contracts::typed_id::{AgentId, HarnessId, ModelId, SessionId, WorkspaceId};
+use agentskit_core::host::SessionBuilder;
 use serde_json::json;
 
 fn client_tool(name: &str) -> ToolDefinition {
@@ -54,7 +54,7 @@ fn persisted(id: SessionId) -> ExecutionSession {
     record.blueprint_id = Some("blueprint".into());
     record.blueprint_config = Some(json!({"kept": true}));
     record.usage = Some(Default::default());
-    record.status = everruns_core::session::SessionExecutionState::WaitingForToolResults;
+    record.status = agentskit_core::session::SessionExecutionState::WaitingForToolResults;
     record.mcp_servers.insert(
         "stale".into(),
         serde_json::from_value(json!({"url": "https://stale.invalid/mcp"})).unwrap(),
@@ -134,7 +134,7 @@ fn session_owned_fields_survive_and_agent_owned_fields_are_rederived() {
     assert_eq!(merged.parallel_tool_calls, None);
     assert_eq!(
         merged.status,
-        everruns_core::session::SessionExecutionState::Started
+        agentskit_core::session::SessionExecutionState::Started
     );
 
     // Capabilities: the hot-enabled overlay stays; the legacy copy of an Agent
@@ -187,7 +187,7 @@ fn a_disabled_overlay_stays_disabled_and_reconciling_is_idempotent() {
 
 #[tokio::test]
 async fn a_new_record_is_the_fresh_build() {
-    let store = everruns_core::host::HostBackends::in_memory().session_store;
+    let store = agentskit_core::host::HostBackends::in_memory().session_store;
     let fresh = SessionBuilder::new(HarnessId::new())
         .title("fresh")
         .capability(CapabilityRef::new("overlay"))

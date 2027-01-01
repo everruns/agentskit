@@ -17,7 +17,7 @@ use tokio::sync::Mutex;
 use web_time::{SystemTime, UNIX_EPOCH};
 
 use super::{ChannelError, ChannelStore, DeliveryResult};
-use everruns_contracts::runtime::channel::DeliveryReceiptSink;
+use agentskit_contracts::runtime::channel::DeliveryReceiptSink;
 
 const MAX_CHECKPOINT_BYTES: usize = 8 * 1024 * 1024;
 const MAX_PARTS: usize = 256;

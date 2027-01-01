@@ -10,7 +10,7 @@ fn concurrent_framework_openai_construction_initializes_tls() {
         let barrier = Arc::clone(&barrier);
         handles.push(std::thread::spawn(move || {
             barrier.wait();
-            let _: everruns::Provider = everruns::OpenAI::new("not-a-real-key").into();
+            let _: agentskit::Provider = agentskit::OpenAI::new("not-a-real-key").into();
         }));
     }
 

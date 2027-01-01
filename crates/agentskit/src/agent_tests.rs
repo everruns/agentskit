@@ -4,7 +4,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::tool_types::ToolCall;
 use serde_json::{Value, json};
 
 use super::*;
@@ -355,7 +355,7 @@ async fn build_runtime_seeds_the_requested_session_id() {
     // The seeded session id is usable directly: a caller can run a turn
     // against it without going through `default_session_id`.
     let result = runtime
-        .run_turn(session_id, everruns_core::InputMessage::user("hi"))
+        .run_turn(session_id, agentskit_core::InputMessage::user("hi"))
         .await
         .expect("turn runs");
     assert!(result.success);

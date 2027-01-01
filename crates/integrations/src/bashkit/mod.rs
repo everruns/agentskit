@@ -11,8 +11,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::Capability;
-//! use everruns_integrations::bashkit::BashkitShellCapability;
+//! use agentskit_contracts::runtime::Capability;
+//! use agentskit_integrations::bashkit::BashkitShellCapability;
 //!
 //! assert_eq!(BashkitShellCapability.id(), "bashkit_shell");
 //! assert_eq!(BashkitShellCapability.aliases(), vec!["virtual_bash"]);
@@ -36,6 +36,15 @@ use crate::bashkit::session_file::SessionFile;
 use crate::bashkit::tool_types::{DeferrablePolicy, ToolHints};
 use crate::bashkit::tools::{Tool, ToolExecutionResult};
 use crate::bashkit::typed_id::SessionId;
+#[cfg(test)]
+use agentskit_contracts::error;
+use agentskit_contracts::runtime::capabilities::{
+    Capability, CapabilityLocalization, CapabilityStatus, RiskLevel,
+};
+use agentskit_contracts::runtime::session_files::SessionFileSystem;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::*;
+use agentskit_contracts::{tool_types, typed_id};
 use async_trait::async_trait;
 use bashkit::{
     Bash, BashBuilder, BashTool as BashkitTool, DirEntry, ExecutionLimits, FileSystem,
@@ -43,15 +52,6 @@ use bashkit::{
     SearchMatch as BashkitSearchMatch, SearchProvider, SearchQuery, SearchResults,
     Tool as BashkitToolTrait, TraceEventKind, TraceMode,
 };
-#[cfg(test)]
-use everruns_contracts::error;
-use everruns_contracts::runtime::capabilities::{
-    Capability, CapabilityLocalization, CapabilityStatus, RiskLevel,
-};
-use everruns_contracts::runtime::session_files::SessionFileSystem;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::*;
-use everruns_contracts::{tool_types, typed_id};
 pub use hook_dispatch::BashkitShellHookDispatcher;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
@@ -145,9 +145,9 @@ impl BashkitShell {
     }
 }
 
-impl everruns_contracts::IntoCapability for BashkitShell {
-    fn into_capability(self) -> everruns_contracts::CapabilitySpec {
-        everruns_contracts::CapabilityRef::new(BASHKIT_SHELL_CAPABILITY_ID)
+impl agentskit_contracts::IntoCapability for BashkitShell {
+    fn into_capability(self) -> agentskit_contracts::CapabilitySpec {
+        agentskit_contracts::CapabilityRef::new(BASHKIT_SHELL_CAPABILITY_ID)
             .config(serde_json::json!({ "enable_http": self.enable_http }))
             .into()
     }

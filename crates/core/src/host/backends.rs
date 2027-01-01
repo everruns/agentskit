@@ -19,10 +19,10 @@ use crate::{
     provider_resolution::ProviderStore, session_services::SessionScheduleStore,
     session_services::SessionStorageStore,
 };
+use agentskit_contracts::error::Result;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::typed_id::HarnessId;
 use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::typed_id::HarnessId;
 use std::sync::Arc;
 
 /// Factory producing a per-org [`SessionScheduleStore`]. Embedders that have a
@@ -68,7 +68,7 @@ pub trait RuntimeSessionStore: SessionStore + SessionMutator + Send + Sync {
     /// waiting for one to go idle) persists it here.
     async fn set_execution_state(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
+        _session_id: agentskit_contracts::typed_id::SessionId,
         _state: crate::session::SessionExecutionState,
     ) -> Result<()> {
         Ok(())
@@ -85,10 +85,10 @@ pub trait RuntimeProviderStore: ProviderStore + Send + Sync {
     /// before accepting nonempty defaults, rather than silently discarding them.
     async fn set_default_model_binding(
         &self,
-        binding: everruns_contracts::ModelBinding,
+        binding: agentskit_contracts::ModelBinding,
     ) -> Result<()> {
         if !binding.request_defaults.is_empty() {
-            return Err(everruns_contracts::error::AgentLoopError::config(
+            return Err(agentskit_contracts::error::AgentLoopError::config(
                 "this provider store does not support model request defaults",
             ));
         }
@@ -364,7 +364,7 @@ impl RuntimeProviderStore for InMemoryProviderStore {
 
     async fn set_default_model_binding(
         &self,
-        binding: everruns_contracts::ModelBinding,
+        binding: agentskit_contracts::ModelBinding,
     ) -> Result<()> {
         InMemoryProviderStore::set_default_model_binding(self, binding).await;
         Ok(())

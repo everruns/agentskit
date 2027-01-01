@@ -1,13 +1,13 @@
 //! Offline evals with one provider batch and application-owned polling.
 //!
-//! ANTHROPIC_API_KEY=... cargo run -p everruns --features anthropic --example batch_eval
+//! ANTHROPIC_API_KEY=... cargo run -p agentskit --features anthropic --example batch_eval
 //! This calls a real provider, incurs charges and can take up to 24 hours.
 //! Unlike batch_classification, this short example keeps its ticket in memory;
 //! restarting it submits another job. Use the persisted example for recovery.
 
 mod batch_support;
 
-use everruns::{
+use agentskit::{
     LlmCallConfig,
     batch::{Batch, BatchRequest, BatchStatus},
     llm::{Message, MessageRole},

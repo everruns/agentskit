@@ -3,9 +3,7 @@
 //! Channelkit owns parsing, provider scope, REST payloads and acceptance errors.
 use std::{collections::HashMap, sync::Arc};
 
-use async_trait::async_trait;
-use channelkit::{Adapter, Content, EventKind};
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::{
     channel::{
         ChannelDeliveryAdapter, ChannelDriver, ChannelError, ChannelRequest, DeliveryContext,
         DeliveryResult, DeliveryTarget, ExternalActor, Inbound, InboundChannelEvent,
@@ -13,6 +11,8 @@ use everruns_contracts::runtime::{
     },
     egress::EgressService,
 };
+use async_trait::async_trait;
+use channelkit::{Adapter, Content, EventKind};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -259,7 +259,7 @@ impl ChannelDeliveryAdapter for Discord {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::runtime::egress::*;
+    use agentskit_contracts::runtime::egress::*;
     use std::{collections::BTreeMap, sync::Mutex};
 
     struct FakeEgress {
@@ -307,7 +307,7 @@ mod tests {
     #[derive(Default)]
     struct Receipts(Mutex<Vec<String>>);
     #[async_trait]
-    impl everruns_contracts::runtime::channel::DeliveryReceiptSink for Receipts {
+    impl agentskit_contracts::runtime::channel::DeliveryReceiptSink for Receipts {
         async fn confirmed(&self, reference: &str) -> Result<(), ChannelError> {
             self.0.lock().unwrap().push(reference.into());
             Ok(())
@@ -328,7 +328,7 @@ mod tests {
             let outcome = driver()
                 .deliver(
                     &OutboundChannelMessage {
-                        session_id: everruns_contracts::typed_id::SessionId::new(),
+                        session_id: agentskit_contracts::typed_id::SessionId::new(),
                         text: "Ж".repeat(2100),
                         thread_ref: "50".into(),
                         correlation_id: None,
@@ -363,7 +363,7 @@ mod tests {
         let outcome = driver()
             .deliver(
                 &OutboundChannelMessage {
-                    session_id: everruns_contracts::typed_id::SessionId::new(),
+                    session_id: agentskit_contracts::typed_id::SessionId::new(),
                     text: "denied".into(),
                     thread_ref: "50".into(),
                     correlation_id: None,

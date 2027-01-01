@@ -1,9 +1,9 @@
 //! One vendor operation with host-owned credential acquisition.
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::{
     GitHubAccess, tool_context::ToolContext, tools::ToolExecutionResult,
 };
+use async_trait::async_trait;
 
 use super::{GitHubActsAs, client::GitHubClient, tools};
 

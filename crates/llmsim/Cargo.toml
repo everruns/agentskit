@@ -1,13 +1,12 @@
 [package]
-name = "everruns-llmsim"
+publish = false
+name = "agentskit-llmsim"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-homepage.workspace = true
 repository.workspace = true
-documentation = "https://docs.rs/everruns-llmsim"
 description = "Deterministic in-process LLM simulation for Everruns agents and runtimes"
 readme = "README.md"
 keywords = ["agent", "llm", "testing", "simulation", "offline"]
@@ -17,10 +16,10 @@ categories = ["development-tools", "asynchronous"]
 default = []
 # `.llm_sim(...)` registration and `.llm_sim_as_default(...)` selection
 # conveniences for `everruns_host::InProcessRuntimeBuilder`.
-host = ["everruns-core/host"]
+host = ["agentskit-core/host"]
 
 [dependencies]
-everruns-contracts = { workspace = true, default-features = false }
+agentskit-contracts = { workspace = true, default-features = false }
 
 async-trait.workspace = true
 anyhow.workspace = true
@@ -32,7 +31,7 @@ tokio = { workspace = true, features = ["time", "sync", "macros"] }
 # llmsim's server, CLI, TUI, tokenization, and tracing-subscriber subtrees.
 llmsim = { version = "0.9.0", default-features = false }
 
-everruns-core = { workspace = true, optional = true, default-features = false }
+agentskit-core = { workspace = true, optional = true, default-features = false }
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt", "test-util", "time"] }
 

@@ -30,8 +30,8 @@ use crate::events::Event;
 /// # Example
 ///
 /// ```ignore
-/// use everruns_core::EventListener;
-/// use everruns_core::events::Event;
+/// use agentskit_core::EventListener;
+/// use agentskit_core::events::Event;
 ///
 /// struct MetricsListener;
 ///

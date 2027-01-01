@@ -38,6 +38,179 @@ dependencies = [
 ]
 
 [[package]]
+name = "agentskit"
+version = "0.2.0-alpha.1"
+dependencies = [
+ "aes-gcm",
+ "agentskit-capabilities",
+ "agentskit-contracts",
+ "agentskit-core",
+ "agentskit-integrations",
+ "agentskit-llmsim",
+ "agentskit-macros",
+ "agentskit-runner",
+ "anyhow",
+ "async-trait",
+ "base64",
+ "chrono",
+ "chrono-tz",
+ "futures",
+ "libc",
+ "parking_lot 0.13.0",
+ "rand 0.10.3",
+ "rusqlite",
+ "schemars",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "agentskit-capabilities"
+version = "0.2.0-alpha.1"
+dependencies = [
+ "agentskit-contracts",
+ "agentskit-core",
+ "anyhow",
+ "async-trait",
+ "chrono",
+ "inventory",
+ "jsonschema",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "agentskit-contracts"
+version = "0.2.0-alpha.1"
+dependencies = [
+ "aho-corasick",
+ "anyhow",
+ "async-trait",
+ "base64",
+ "bytes",
+ "chrono",
+ "cron",
+ "eventsource-stream",
+ "futures",
+ "getrandom 0.3.4",
+ "getrandom 0.4.3",
+ "globset",
+ "gloo-timers",
+ "hex",
+ "http",
+ "hyper-util",
+ "icu_segmenter",
+ "inventory",
+ "jsonschema",
+ "rand 0.10.3",
+ "regex",
+ "reqwest",
+ "rustls",
+ "schemars",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
+ "sha2",
+ "thiserror",
+ "tokio",
+ "tokio-util",
+ "toml",
+ "tracing",
+ "unicode-normalization",
+ "url",
+ "uuid",
+ "wasm-bindgen-futures",
+ "web-time",
+]
+
+[[package]]
+name = "agentskit-core"
+version = "0.2.0-alpha.1"
+dependencies = [
+ "agentskit-contracts",
+ "anyhow",
+ "async-trait",
+ "base64",
+ "chrono",
+ "chrono-tz",
+ "fs2",
+ "futures",
+ "globset",
+ "ignore",
+ "jsonschema",
+ "libc",
+ "rand 0.10.3",
+ "regex",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
+ "serde_urlencoded",
+ "sha2",
+ "thiserror",
+ "tokio",
+ "tokio-util",
+ "toml",
+ "tracing",
+ "url",
+ "uuid",
+ "web-time",
+ "zip",
+]
+
+[[package]]
+name = "agentskit-integrations"
+version = "0.2.0-alpha.1"
+dependencies = [
+ "agentskit-contracts",
+ "anyhow",
+ "async-trait",
+ "base64",
+ "globset",
+ "hex",
+ "serde_json",
+ "sha2",
+ "similar",
+]
+
+[[package]]
+name = "agentskit-llmsim"
+version = "0.2.0-alpha.1"
+dependencies = [
+ "agentskit-contracts",
+ "agentskit-core",
+ "anyhow",
+ "async-trait",
+ "futures",
+ "llmsim",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "agentskit-macros"
+version = "0.2.0-alpha.1"
+dependencies = [
+ "proc-macro-crate",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.6",
+]
+
+[[package]]
+name = "agentskit-runner"
+version = "0.2.0-alpha.1"
+
+[[package]]
 name = "ahash"
 version = "0.8.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -555,185 +728,18 @@ dependencies = [
 ]
 
 [[package]]
-name = "everruns"
-version = "0.55.0"
-dependencies = [
- "aes-gcm",
- "anyhow",
- "async-trait",
- "base64",
- "chrono",
- "chrono-tz",
- "everruns-capabilities",
- "everruns-contracts",
- "everruns-core",
- "everruns-integrations",
- "everruns-llmsim",
- "everruns-macros",
- "futures",
- "libc",
- "parking_lot 0.13.0",
- "rand 0.10.3",
- "rusqlite",
- "schemars",
- "serde",
- "serde_json",
- "thiserror",
- "tokio",
- "tokio-util",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "everruns-capabilities"
-version = "0.55.0"
-dependencies = [
- "anyhow",
- "async-trait",
- "chrono",
- "everruns-contracts",
- "everruns-core",
- "inventory",
- "jsonschema",
- "serde",
- "serde_json",
- "sha2",
- "thiserror",
- "tokio",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "everruns-contracts"
-version = "0.55.0"
-dependencies = [
- "aho-corasick",
- "anyhow",
- "async-trait",
- "base64",
- "bytes",
- "chrono",
- "cron",
- "eventsource-stream",
- "futures",
- "getrandom 0.3.4",
- "getrandom 0.4.3",
- "globset",
- "gloo-timers",
- "hex",
- "http",
- "hyper-util",
- "icu_segmenter",
- "inventory",
- "jsonschema",
- "rand 0.10.3",
- "regex",
- "reqwest",
- "rustls",
- "schemars",
- "serde",
- "serde-saphyr",
- "serde_json",
- "sha2",
- "thiserror",
- "tokio",
- "tokio-util",
- "toml",
- "tracing",
- "unicode-normalization",
- "url",
- "uuid",
- "wasm-bindgen-futures",
- "web-time",
-]
-
-[[package]]
-name = "everruns-core"
-version = "0.55.0"
-dependencies = [
- "anyhow",
- "async-trait",
- "base64",
- "chrono",
- "chrono-tz",
- "everruns-contracts",
- "fs2",
- "futures",
- "globset",
- "ignore",
- "jsonschema",
- "libc",
- "rand 0.10.3",
- "regex",
- "serde",
- "serde-saphyr",
- "serde_json",
- "serde_urlencoded",
- "sha2",
- "thiserror",
- "tokio",
- "tokio-util",
- "toml",
- "tracing",
- "url",
- "uuid",
- "web-time",
- "zip",
-]
-
-[[package]]
-name = "everruns-integrations"
-version = "0.55.0"
-dependencies = [
- "anyhow",
- "async-trait",
- "base64",
- "everruns-contracts",
- "globset",
- "hex",
- "serde_json",
- "sha2",
- "similar",
-]
-
-[[package]]
-name = "everruns-llmsim"
-version = "0.55.0"
-dependencies = [
- "anyhow",
- "async-trait",
- "everruns-contracts",
- "everruns-core",
- "futures",
- "llmsim",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "everruns-macros"
-version = "0.55.0"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 3.0.6",
-]
-
-[[package]]
 name = "external-builtin-pack"
 version = "0.0.0"
 dependencies = [
- "everruns-contracts",
- "everruns-core",
+ "agentskit-contracts",
+ "agentskit-core",
 ]
 
 [[package]]
 name = "external-capability-pack"
 version = "0.0.0"
 dependencies = [
- "everruns-contracts",
+ "agentskit-contracts",
  "serde_json",
 ]
 
@@ -741,8 +747,8 @@ dependencies = [
 name = "external-consumer-app"
 version = "0.0.0"
 dependencies = [
- "everruns",
- "everruns-llmsim",
+ "agentskit",
+ "agentskit-llmsim",
  "external-capability-pack",
  "serde_json",
  "tokio",
@@ -752,10 +758,10 @@ dependencies = [
 name = "external-event-log"
 version = "0.0.0"
 dependencies = [
+ "agentskit-contracts",
+ "agentskit-core",
+ "agentskit-llmsim",
  "async-trait",
- "everruns-contracts",
- "everruns-core",
- "everruns-llmsim",
  "tokio",
 ]
 
@@ -763,16 +769,16 @@ dependencies = [
 name = "external-execution-contracts"
 version = "0.0.0"
 dependencies = [
+ "agentskit-contracts",
+ "agentskit-core",
  "async-trait",
- "everruns-contracts",
- "everruns-core",
 ]
 
 [[package]]
 name = "external-history-lineage"
 version = "0.0.0"
 dependencies = [
- "everruns",
+ "agentskit",
  "tempfile",
  "tokio",
  "uuid",
@@ -782,7 +788,7 @@ dependencies = [
 name = "external-host-services"
 version = "0.0.0"
 dependencies = [
- "everruns",
+ "agentskit",
  "futures",
  "serde_json",
  "tokio",
@@ -792,12 +798,12 @@ dependencies = [
 name = "external-platform-store"
 version = "0.0.0"
 dependencies = [
+ "agentskit",
+ "agentskit-capabilities",
+ "agentskit-contracts",
+ "agentskit-core",
  "async-trait",
  "chrono",
- "everruns",
- "everruns-capabilities",
- "everruns-contracts",
- "everruns-core",
  "serde_json",
  "tokio",
 ]
@@ -806,8 +812,8 @@ dependencies = [
 name = "external-provider-pack"
 version = "0.0.0"
 dependencies = [
+ "agentskit-contracts",
  "async-trait",
- "everruns-contracts",
  "futures",
  "tokio",
 ]
@@ -816,8 +822,8 @@ dependencies = [
 name = "external-workspace-backend"
 version = "0.0.0"
 dependencies = [
+ "agentskit-core",
  "async-trait",
- "everruns-core",
 ]
 
 [[package]]
@@ -1913,6 +1919,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "proc-macro-crate"
+version = "3.5.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f"
+dependencies = [
+ "toml_edit",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2791,6 +2806,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "toml_edit"
+version = "0.25.15+spec-1.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1340ea94a5856333492c9064b02c778b191dd2c853778d9609debdcdfea3a614"
+dependencies = [
+ "indexmap",
+ "toml_datetime",
+ "toml_parser",
+ "winnow 1.0.4",
+]
+
+[[package]]
 name = "toml_parser"
 version = "1.1.3+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3319,6 +3346,9 @@ name = "winnow"
 version = "1.0.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "23b97319f7b8343df12cc98938e5c3eb436064524c8d2b4e30a1d3a36eecdf81"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "wit-bindgen"

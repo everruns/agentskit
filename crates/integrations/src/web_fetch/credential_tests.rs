@@ -58,7 +58,7 @@ async fn invalid_or_incomplete_responses_never_partially_capture_or_expose_paylo
         let result = execute(&arguments(), Some(&ctx), None).await;
         assert!(matches!(
             result,
-            everruns_contracts::runtime::ToolExecutionResult::ToolError(_)
+            agentskit_contracts::runtime::ToolExecutionResult::ToolError(_)
         ));
         assert!(!format!("{result:?}").contains("withheld-sentinel"));
         assert!(svc.commits.lock().unwrap().is_empty());
@@ -88,7 +88,7 @@ async fn interrupted_oversize_and_failed_persistence_withhold_the_entire_respons
         .await;
         assert!(matches!(
             result,
-            everruns_contracts::runtime::ToolExecutionResult::ToolError(_)
+            agentskit_contracts::runtime::ToolExecutionResult::ToolError(_)
         ));
         assert!(!format!("{result:?}").contains("withheld-sentinel"));
         assert!(svc.commits.lock().unwrap().is_empty());
@@ -112,7 +112,7 @@ async fn unsafe_placements_and_processing_modes_fail_before_network() {
         let result = execute(&args, Some(&ctx), None).await;
         assert!(matches!(
             result,
-            everruns_contracts::runtime::ToolExecutionResult::ToolError(_)
+            agentskit_contracts::runtime::ToolExecutionResult::ToolError(_)
         ));
         assert!(http.seen.lock().unwrap().is_empty());
     }
@@ -120,7 +120,7 @@ async fn unsafe_placements_and_processing_modes_fail_before_network() {
 
 #[tokio::test]
 async fn json_echoes_decode_unicode_escapes_before_redaction_without_capture() {
-    use everruns_contracts::runtime::{
+    use agentskit_contracts::runtime::{
         SecretAuth, SecretBinding, credential_services::*, resource_access::ResourceScope,
     };
     let svc = Arc::new(Credentials::default());
@@ -146,7 +146,7 @@ async fn json_echoes_decode_unicode_escapes_before_redaction_without_capture() {
         None,
     )
     .await;
-    let everruns_contracts::runtime::ToolExecutionResult::Success(value) = result else {
+    let agentskit_contracts::runtime::ToolExecutionResult::Success(value) = result else {
         panic!("{result:?}")
     };
     let body: Value = serde_json::from_str(value["body"].as_str().unwrap()).unwrap();

@@ -2,8 +2,8 @@
 //! `activate_skill` must accept `arguments: null`: models often send it for
 //! skills that take no arguments.
 
-use everruns_core::Capability;
-use everruns_core::builtins::SkillsCapability;
+use agentskit_core::Capability;
+use agentskit_core::builtins::SkillsCapability;
 
 fn arguments_type(schema: &serde_json::Value) -> &serde_json::Value {
     &schema["properties"]["arguments"]["type"]

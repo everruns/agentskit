@@ -16,7 +16,7 @@ impl MemoryHosting {
             serde_json::from_value::<SessionBinding>(binding.clone()).map_err(core_error)?;
             session_commands::prepare(
                 command.clone(),
-                CommandView::new(id, everruns_contracts::rt::utc_now().timestamp_millis()),
+                CommandView::new(id, agentskit_contracts::rt::utc_now().timestamp_millis()),
             )?;
             let mut sessions = self.sessions.lock().unwrap_or_else(|p| p.into_inner());
             if sessions.len() >= 100_000 && !sessions.contains_key(&id) {
@@ -60,7 +60,7 @@ impl MemoryHosting {
             .map(|a| a.turn_id);
         let view = CommandView {
             session: id,
-            now_ms: everruns_contracts::rt::utc_now().timestamp_millis(),
+            now_ms: agentskit_contracts::rt::utc_now().timestamp_millis(),
             binding: state.binding.as_ref().map(|value| json!(value)),
             execution_active: state.holder.is_some()
                 && state.expires.is_some_and(|at| at > Instant::now()),
@@ -151,7 +151,7 @@ impl MemoryHosting {
             ControlUpdate::None => {}
             ControlUpdate::Bind { .. } => {
                 if state.binding.is_none() {
-                    state.created_at = everruns_contracts::rt::utc_now_iso();
+                    state.created_at = agentskit_contracts::rt::utc_now_iso();
                 }
                 state.binding = binding;
             }

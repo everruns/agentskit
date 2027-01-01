@@ -1,19 +1,19 @@
 //! End-to-end discovery and bounded tool selection from a paginated MCP catalog.
 
-use async_trait::async_trait;
-use everruns_contracts::CapabilityRef;
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::runtime::mcp_server::{ScopedMcpServer, ScopedMcpServers};
-use everruns_core::builtins::ToolSearchCapability;
-use everruns_core::host::{AgentBuilder, HarnessBuilder, HostComposition, SessionBuilder};
-use everruns_core::{
+use agentskit_contracts::CapabilityRef;
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::runtime::mcp_server::{ScopedMcpServer, ScopedMcpServers};
+use agentskit_core::builtins::ToolSearchCapability;
+use agentskit_core::host::{AgentBuilder, HarnessBuilder, HostComposition, SessionBuilder};
+use agentskit_core::{
     CapabilityRegistry, EgressRequest, EgressResponse, EgressResult, EgressService,
     EgressStreamResponse,
 };
-use everruns_llmsim::LlmSimRuntimeExt;
-use everruns_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+use agentskit_llmsim::LlmSimRuntimeExt;
+use agentskit_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+use async_trait::async_trait;
 use futures::stream;
 use serde_json::{Value, json};
 use std::collections::HashSet;
@@ -136,11 +136,11 @@ async fn search_reveals_one_tool_from_a_complete_large_mcp_catalog() {
         .build();
 
     let seed = 2914;
-    let harness_id = everruns_contracts::typed_id::HarnessId::from_seed(seed);
-    let agent_id = everruns_contracts::typed_id::AgentId::from_seed(seed);
-    let session_id = everruns_contracts::typed_id::SessionId::from_seed(seed);
+    let harness_id = agentskit_contracts::typed_id::HarnessId::from_seed(seed);
+    let agent_id = agentskit_contracts::typed_id::AgentId::from_seed(seed);
+    let session_id = agentskit_contracts::typed_id::SessionId::from_seed(seed);
     let target = "mcp_docs__search_1999";
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
         .llm_sim_as_default(LlmSimConfig::scripted(vec![
             SimTurn::ToolCalls(vec![SimToolCall {

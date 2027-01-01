@@ -29,9 +29,7 @@ use super::tools::{Tool, ToolExecutionResult};
 use super::{Capability, CapabilityLocalization, CapabilityStatus, SystemPromptContext};
 use crate::session_files::SessionFileSystem;
 use crate::tool_context::ToolContext;
-use async_trait::async_trait;
-use chrono::Utc;
-use everruns_contracts::runtime::memory::{
+use agentskit_contracts::runtime::memory::{
     AgentMemoryConfig, CARD_ENTRIES_PER_STORE, CARD_FILES_PER_STORE, MemoryAccess, MemoryCard,
     MemoryEntry, MemoryEntryKind, MemoryError, MemoryFileHit, MemoryFileSummary, MemoryResult,
     MemorySource, MemoryStoreKey, MemoryStoreScope, MemoryStoreSummary, NewMemoryEntry,
@@ -39,7 +37,9 @@ use everruns_contracts::runtime::memory::{
     excerpt, file_title, lexical_score, parse_entry_file, query_terms, render_entry_file,
     validate_new_entry,
 };
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
+use async_trait::async_trait;
+use chrono::Utc;
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -737,7 +737,7 @@ impl Tool for RememberTool {
                 "source": {
                     "type": "object",
                     "properties": {
-                        "kind": {"type": "string", "enum": everruns_contracts::runtime::memory::SOURCE_KINDS},
+                        "kind": {"type": "string", "enum": agentskit_contracts::runtime::memory::SOURCE_KINDS},
                         "reference": {"type": "string", "description": "Message id, owner/repo#123, file path."},
                         "url": {"type": "string"}
                     },
@@ -837,7 +837,7 @@ impl Tool for RecallTool {
                 "kinds": {"type": "array", "items": {"type": "string", "enum": KIND_ENUM}},
                 "include_closed": {"type": "boolean", "description": "Also return resolved blocked items and pending proposals."},
                 "include_files": {"type": "boolean", "description": "Also search free-form files (default true)."},
-                "limit": {"type": "integer", "minimum": 1, "maximum": everruns_contracts::runtime::memory::MAX_RECALL}
+                "limit": {"type": "integer", "minimum": 1, "maximum": agentskit_contracts::runtime::memory::MAX_RECALL}
             },
             "additionalProperties": false
         })

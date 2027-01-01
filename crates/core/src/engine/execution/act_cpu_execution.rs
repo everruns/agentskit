@@ -35,7 +35,7 @@ impl<T: ToolExecutor + 'static, E: PhaseEffectSink> ActAtom<T, E> {
             let def = tool_def.clone();
             let ctx = context.clone();
             let clock = self.thread_cpu_clock.clone();
-            match AbortOnDropJoinHandle::new(everruns_contracts::rt::spawn(async move {
+            match AbortOnDropJoinHandle::new(agentskit_contracts::rt::spawn(async move {
                 super::super::cpu_time::observe_cpu(
                     executor.execute_with_context(&call, &def, &ctx),
                     clock.as_deref(),

@@ -7,27 +7,27 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::egress::{
+use agentskit_contracts::runtime::egress::{
     EgressError, EgressRequest, EgressResponse, EgressResult, EgressScope, EgressService,
     EgressStreamResponse,
 };
-use everruns_contracts::runtime::leased_resource::LeasedResourceStatus;
-use everruns_contracts::runtime::network_access::NetworkAccessList;
-use everruns_contracts::runtime::tools::ToolExecutionResult;
-use everruns_contracts::runtime::{SandboxProxyCredential, tool_context::ToolContext};
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::runtime::leased_resource::LeasedResourceStatus;
+use agentskit_contracts::runtime::network_access::NetworkAccessList;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
+use agentskit_contracts::runtime::{SandboxProxyCredential, tool_context::ToolContext};
+use agentskit_contracts::session_sandbox::{
     SessionSandboxConfig, SessionSandboxContext, SessionSandboxCredential,
     SessionSandboxCredentialSource, SessionSandboxExecRequest, SessionSandboxInstance,
     SessionSandboxLease, SessionSandboxProvider, SessionSandboxState, SessionSandboxStatus,
 };
-use everruns_contracts::typed_id::{OrgId, SessionId};
-use everruns_integrations::kubernetes_sandbox::gate::{
+use agentskit_contracts::typed_id::{OrgId, SessionId};
+use agentskit_integrations::kubernetes_sandbox::gate::{
     PlatformSandboxGate, SandboxGrant, SandboxRun,
 };
-use everruns_integrations::kubernetes_sandbox::{
+use agentskit_integrations::kubernetes_sandbox::{
     EgressRoute, GuestRoute, KubernetesSandboxProvider, KubernetesSandboxSettings,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 
 mod common;
@@ -488,7 +488,7 @@ async fn the_organization_cap_counts_running_sandboxes_only() {
 #[tokio::test]
 async fn deployment_limits_on_size_and_image_hold_at_creation() {
     let f = fixture_with(|settings| {
-        settings.sizes = vec![everruns_integrations::kubernetes_sandbox::SandboxSize::Small];
+        settings.sizes = vec![agentskit_integrations::kubernetes_sandbox::SandboxSize::Small];
         settings.allowed_image_prefixes = vec!["ghcr.io/everruns/".into()];
     })
     .await;

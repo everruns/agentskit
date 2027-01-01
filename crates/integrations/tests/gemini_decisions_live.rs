@@ -8,8 +8,8 @@
 //! `doppler run -- cargo test -p everruns-integrations --features gemini-decisions-live-tests --test gemini_decisions_live`.
 #![cfg(feature = "gemini-decisions-live-tests")]
 
-use everruns_contracts::runtime::{DecisionAnswer, DecisionQuestion, DecisionRequest};
-use everruns_drivers::gemini::provider;
+use agentskit_contracts::runtime::{DecisionAnswer, DecisionQuestion, DecisionRequest};
+use agentskit_drivers::gemini::provider;
 
 #[tokio::test]
 async fn gemini_decision_1_answers_each_primitive() {

@@ -615,10 +615,10 @@ mod tests {
         let entries = [("agent.toml".into(), text.clone())].into();
         let mut before = AgentPackage::from_manifest_entries(entries, "agent.toml").unwrap();
         before.manifest.model =
-            Some(everruns_contracts::ModelSpec::on("openai", "host-default").into());
+            Some(agentskit_contracts::ModelSpec::on("openai", "host-default").into());
         let mut desired = before.clone();
         desired.manifest.model =
-            Some(everruns_contracts::ModelSpec::on("openai", "selected-model").into());
+            Some(agentskit_contracts::ModelSpec::on("openai", "selected-model").into());
         let entries = [("agent.toml".into(), text)].into();
         let result = AgentPackage::edit_entries(entries, "agent.toml", &before, &desired).unwrap();
         let result = AgentPackage::from_manifest_entries(result, "agent.toml").unwrap();

@@ -18,13 +18,13 @@
 
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::connection_services::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::connection_services::{
     DecisionModelExecutorExt, SystemDecisionModel,
 };
-use everruns_contracts::runtime::events::EventContext;
-use everruns_contracts::runtime::execution_context::ExecutionContext;
+use agentskit_contracts::runtime::events::EventContext;
+use agentskit_contracts::runtime::execution_context::ExecutionContext;
+use async_trait::async_trait;
 
 use crate::tool_context::{ToolContext, ToolContextServices};
 use crate::{DecisionOutcome, DecisionRequest, DecisionsService};

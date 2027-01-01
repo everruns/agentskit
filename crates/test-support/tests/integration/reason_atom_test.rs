@@ -1,24 +1,24 @@
 // Deterministic reason workflows driven by the simulated LLM driver.
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{DriverId, DriverRegistry, LlmCompletionMetadata};
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
-use everruns_core::capabilities::CapabilityRegistry;
-use everruns_core::engine::{ReasonInput, ReasonResult};
-use everruns_core::host::{
+use agentskit_contracts::driver_registry::{DriverId, DriverRegistry, LlmCompletionMetadata};
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
+use agentskit_core::capabilities::CapabilityRegistry;
+use agentskit_core::engine::{ReasonInput, ReasonResult};
+use agentskit_core::host::{
     InMemoryAgentStore, InMemoryCompactionCheckpointStore, InMemoryHarnessStore,
     InMemoryProviderStore, InMemorySessionStore,
 };
-use everruns_core::session::ExecutionSession;
-use everruns_core::{
+use agentskit_core::session::ExecutionSession;
+use agentskit_core::{
     AgentDefinition, CompactionCheckpointStore, Controls, ExecutionContext, MessageRetriever,
     RuntimeMessage,
 };
-use everruns_llmsim::{LlmSimConfig, LlmSimDriver};
-use everruns_test_support::{
+use agentskit_llmsim::{LlmSimConfig, LlmSimDriver};
+use agentskit_test_support::{
     InMemoryEventEmitter, InMemoryMessageRetriever, reason_atom_with_stores,
 };
+use async_trait::async_trait;
 use futures::stream;
 use serde_json::json;
 use std::sync::Arc;
@@ -69,14 +69,14 @@ struct FlakyStreamDriver {
 #[derive(Clone, Debug)]
 struct NativeCompactRetryDriver {
     attempts: Arc<AtomicUsize>,
-    compact_request: Arc<Mutex<Option<everruns_contracts::compact::CompactRequest>>>,
+    compact_request: Arc<Mutex<Option<agentskit_contracts::compact::CompactRequest>>>,
     calls: Arc<Mutex<Vec<CapturedLlmCall>>>,
     expect_opaque: Arc<AtomicBool>,
 }
 
 type CapturedLlmCall = (
-    Vec<everruns_contracts::driver_registry::Message>,
-    everruns_contracts::driver_registry::LlmCallConfig,
+    Vec<agentskit_contracts::driver_registry::Message>,
+    agentskit_contracts::driver_registry::LlmCallConfig,
 );
 
 /// Cost the fake gateway reports for each compaction call, mirroring an
@@ -86,7 +86,7 @@ const PROACTIVE_COMPACT_COST_USD: f64 = 0.0125;
 #[derive(Clone, Debug)]
 struct ProactiveCompactDriver {
     compact_attempts: Arc<AtomicUsize>,
-    compact_requests: Arc<Mutex<Vec<everruns_contracts::compact::CompactRequest>>>,
+    compact_requests: Arc<Mutex<Vec<agentskit_contracts::compact::CompactRequest>>>,
     chat_attempts: Arc<AtomicUsize>,
     request_too_large_attempt: Arc<Mutex<Option<usize>>>,
     calls: Arc<Mutex<Vec<CapturedLlmCall>>>,
@@ -97,26 +97,26 @@ struct ProactiveCompactDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for ProactiveCompactDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for ProactiveCompactDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        messages: Vec<everruns_contracts::driver_registry::Message>,
-        config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::driver_registry::Message>,
+        config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         self.calls.lock().await.push((messages, config.clone()));
         let attempt = self.chat_attempts.fetch_add(1, Ordering::SeqCst);
         if *self.request_too_large_attempt.lock().await == Some(attempt) {
             return Err(
-                everruns_contracts::error::AgentLoopError::request_too_large(
+                agentskit_contracts::error::AgentLoopError::request_too_large(
                     "forced reactive compaction",
                 ),
             );
         }
         Ok(Box::pin(stream::iter(vec![
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::TextDelta("ok".to_string())),
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::Done(
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta("ok".to_string())),
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Done(
                 Box::default(),
             )),
         ])))
@@ -136,22 +136,24 @@ impl everruns_contracts::driver_registry::ChatDriver for ProactiveCompactDriver 
 
     async fn compact(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        request: everruns_contracts::compact::CompactRequest,
-    ) -> everruns_contracts::error::Result<Option<everruns_contracts::compact::CompactResponse>>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        request: agentskit_contracts::compact::CompactRequest,
+    ) -> agentskit_contracts::error::Result<Option<agentskit_contracts::compact::CompactResponse>>
     {
         self.compact_attempts.fetch_add(1, Ordering::SeqCst);
         self.compact_requests.lock().await.push(request);
         if self.fail_compact {
-            return Err(everruns_contracts::error::AgentLoopError::llm(
+            return Err(agentskit_contracts::error::AgentLoopError::llm(
                 "compact failed",
             ));
         }
-        Ok(Some(everruns_contracts::compact::CompactResponse {
-            output: vec![everruns_contracts::compact::CompactOutputItem::Compaction {
-                encrypted_content: "proactive-opaque-payload".to_string(),
-            }],
-            usage: Some(everruns_contracts::compact::CompactUsage {
+        Ok(Some(agentskit_contracts::compact::CompactResponse {
+            output: vec![
+                agentskit_contracts::compact::CompactOutputItem::Compaction {
+                    encrypted_content: "proactive-opaque-payload".to_string(),
+                },
+            ],
+            usage: Some(agentskit_contracts::compact::CompactUsage {
                 input_tokens: Some(self.usage.0),
                 output_tokens: Some(self.usage.1),
                 total_tokens: Some(self.usage.0.saturating_add(self.usage.1)),
@@ -175,7 +177,7 @@ struct ProactiveTestRig {
     agent_id: Uuid,
     session_id: Uuid,
     compact_attempts: Arc<AtomicUsize>,
-    compact_requests: Arc<Mutex<Vec<everruns_contracts::compact::CompactRequest>>>,
+    compact_requests: Arc<Mutex<Vec<agentskit_contracts::compact::CompactRequest>>>,
     request_too_large_attempt: Arc<Mutex<Option<usize>>>,
     calls: Arc<Mutex<Vec<CapturedLlmCall>>>,
     provider_type: DriverId,
@@ -190,9 +192,9 @@ impl ProactiveTestRig {
         stateful: bool,
         fail_compact: bool,
     ) -> Self {
-        use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-        use everruns_core::builtins::{COMPACTION_CAPABILITY_ID, CompactionCapability};
-        use everruns_core::execution_loading::SessionStore;
+        use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+        use agentskit_core::builtins::{COMPACTION_CAPABILITY_ID, CompactionCapability};
+        use agentskit_core::execution_loading::SessionStore;
 
         let (
             harness_store,
@@ -277,15 +279,15 @@ impl ProactiveTestRig {
     async fn execute(
         &self,
         previous_response_id: Option<&str>,
-    ) -> everruns_contracts::error::Result<ReasonResult> {
+    ) -> agentskit_contracts::error::Result<ReasonResult> {
         self.execute_with_checkpoint_store(previous_response_id, self.checkpoint_store.clone())
             .await
     }
 
     async fn configure_cost_pressure(&self, messages: Vec<RuntimeMessage>) {
-        use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-        use everruns_core::builtins::COMPACTION_CAPABILITY_ID;
-        use everruns_core::execution_loading::SessionStore;
+        use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+        use agentskit_core::builtins::COMPACTION_CAPABILITY_ID;
+        use agentskit_core::execution_loading::SessionStore;
 
         self.message_retriever
             .seed(self.session_id.into(), messages)
@@ -296,7 +298,7 @@ impl ProactiveTestRig {
             .await
             .unwrap()
             .unwrap();
-        session.usage = Some(everruns_core::TokenUsage::new(100_000, 1_000));
+        session.usage = Some(agentskit_core::TokenUsage::new(100_000, 1_000));
         session.capabilities = vec![AgentCapabilityConfig::with_config(
             COMPACTION_CAPABILITY_ID,
             json!({
@@ -317,8 +319,8 @@ impl ProactiveTestRig {
     async fn execute_with_checkpoint_store(
         &self,
         previous_response_id: Option<&str>,
-        checkpoint_store: Arc<dyn everruns_core::CompactionCheckpointStore>,
-    ) -> everruns_contracts::error::Result<ReasonResult> {
+        checkpoint_store: Arc<dyn agentskit_core::CompactionCheckpointStore>,
+    ) -> agentskit_contracts::error::Result<ReasonResult> {
         let atom = reason_atom_with_stores(
             self.harness_store.clone(),
             self.agent_store.clone(),
@@ -348,13 +350,13 @@ struct FailingProactiveAttemptStore {
 }
 
 #[async_trait]
-impl everruns_core::CompactionCheckpointStore for FailingProactiveAttemptStore {
+impl agentskit_core::CompactionCheckpointStore for FailingProactiveAttemptStore {
     async fn get_latest(
         &self,
         session_id: SessionId,
         provider_type: &str,
         model: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::CompactionCheckpoint>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::CompactionCheckpoint>> {
         self.checkpoints
             .get_latest(session_id, provider_type, model)
             .await
@@ -362,8 +364,8 @@ impl everruns_core::CompactionCheckpointStore for FailingProactiveAttemptStore {
 
     async fn install(
         &self,
-        checkpoint: everruns_core::CompactionCheckpoint,
-    ) -> everruns_contracts::error::Result<bool> {
+        checkpoint: agentskit_core::CompactionCheckpoint,
+    ) -> agentskit_contracts::error::Result<bool> {
         self.checkpoints.install(checkpoint).await
     }
 
@@ -372,8 +374,9 @@ impl everruns_core::CompactionCheckpointStore for FailingProactiveAttemptStore {
         _session_id: SessionId,
         _provider_type: &str,
         _model: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::ProactiveCompactionAttempt>> {
-        Err(everruns_contracts::error::AgentLoopError::store(
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::ProactiveCompactionAttempt>>
+    {
+        Err(agentskit_contracts::error::AgentLoopError::store(
             "attempt lookup unavailable",
         ))
     }
@@ -383,27 +386,27 @@ impl everruns_core::CompactionCheckpointStore for FailingProactiveAttemptStore {
         _session_id: SessionId,
         _provider_type: &str,
         _model: &str,
-        _attempt: everruns_core::ProactiveCompactionAttempt,
-    ) -> everruns_contracts::error::Result<()> {
-        Err(everruns_contracts::error::AgentLoopError::store(
+        _attempt: agentskit_core::ProactiveCompactionAttempt,
+    ) -> agentskit_contracts::error::Result<()> {
+        Err(agentskit_contracts::error::AgentLoopError::store(
             "attempt write unavailable",
         ))
     }
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for NativeCompactRetryDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for NativeCompactRetryDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        messages: Vec<everruns_contracts::driver_registry::Message>,
-        config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::driver_registry::Message>,
+        config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         self.calls.lock().await.push((messages, config.clone()));
         if self.attempts.fetch_add(1, Ordering::SeqCst) == 0 {
             return Err(
-                everruns_contracts::error::AgentLoopError::request_too_large("test context limit"),
+                agentskit_contracts::error::AgentLoopError::request_too_large("test context limit"),
             );
         }
 
@@ -411,11 +414,11 @@ impl everruns_contracts::driver_registry::ChatDriver for NativeCompactRetryDrive
             assert!(config.provider_opaque_context.is_none());
             return Ok(Box::pin(stream::iter(vec![
                 Ok(
-                    everruns_contracts::driver_registry::LlmStreamEvent::TextDelta(
+                    agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta(
                         "Used raw history for incompatible model.".to_string(),
                     ),
                 ),
-                Ok(everruns_contracts::driver_registry::LlmStreamEvent::Done(
+                Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Done(
                     Box::default(),
                 )),
             ])));
@@ -426,7 +429,7 @@ impl everruns_contracts::driver_registry::ChatDriver for NativeCompactRetryDrive
             .provider_opaque_context
             .as_ref()
             .expect("retry must carry the standalone compact output");
-        let everruns_contracts::driver_registry::ProviderOpaqueContext::OpenResponsesCompact {
+        let agentskit_contracts::driver_registry::ProviderOpaqueContext::OpenResponsesCompact {
             output,
             ..
         } = context
@@ -435,29 +438,29 @@ impl everruns_contracts::driver_registry::ChatDriver for NativeCompactRetryDrive
         };
         assert!(matches!(
             &output[0],
-            everruns_contracts::compact::CompactOutputItem::Message { role, content }
+            agentskit_contracts::compact::CompactOutputItem::Message { role, content }
                 if role == "user"
-                    && matches!(content, everruns_contracts::compact::CompactContent::Text(text) if text == "first")
+                    && matches!(content, agentskit_contracts::compact::CompactContent::Text(text) if text == "first")
         ));
         assert!(matches!(
             &output[1],
-            everruns_contracts::compact::CompactOutputItem::Compaction { encrypted_content }
+            agentskit_contracts::compact::CompactOutputItem::Compaction { encrypted_content }
                 if encrypted_content == "encrypted-compact-context"
         ));
         assert!(matches!(
             &output[2],
-            everruns_contracts::compact::CompactOutputItem::Message { role, content }
+            agentskit_contracts::compact::CompactOutputItem::Message { role, content }
                 if role == "user"
-                    && matches!(content, everruns_contracts::compact::CompactContent::Text(text) if text == "last")
+                    && matches!(content, agentskit_contracts::compact::CompactContent::Text(text) if text == "last")
         ));
 
         Ok(Box::pin(stream::iter(vec![
             Ok(
-                everruns_contracts::driver_registry::LlmStreamEvent::TextDelta(
+                agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta(
                     "Recovered from native compact context.".to_string(),
                 ),
             ),
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::Done(
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Done(
                 Box::new({
                     let mut metadata = LlmCompletionMetadata::default();
                     metadata.total_tokens = Some(8);
@@ -481,26 +484,28 @@ impl everruns_contracts::driver_registry::ChatDriver for NativeCompactRetryDrive
 
     async fn compact(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        request: everruns_contracts::compact::CompactRequest,
-    ) -> everruns_contracts::error::Result<Option<everruns_contracts::compact::CompactResponse>>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        request: agentskit_contracts::compact::CompactRequest,
+    ) -> agentskit_contracts::error::Result<Option<agentskit_contracts::compact::CompactResponse>>
     {
         *self.compact_request.lock().await = Some(request);
-        Ok(Some(everruns_contracts::compact::CompactResponse {
+        Ok(Some(agentskit_contracts::compact::CompactResponse {
             output: vec![
-                everruns_contracts::compact::CompactOutputItem::Message {
+                agentskit_contracts::compact::CompactOutputItem::Message {
                     role: "user".to_string(),
-                    content: everruns_contracts::compact::CompactContent::Text("first".to_string()),
+                    content: agentskit_contracts::compact::CompactContent::Text(
+                        "first".to_string(),
+                    ),
                 },
-                everruns_contracts::compact::CompactOutputItem::Compaction {
+                agentskit_contracts::compact::CompactOutputItem::Compaction {
                     encrypted_content: "encrypted-compact-context".to_string(),
                 },
-                everruns_contracts::compact::CompactOutputItem::Message {
+                agentskit_contracts::compact::CompactOutputItem::Message {
                     role: "user".to_string(),
-                    content: everruns_contracts::compact::CompactContent::Text("last".to_string()),
+                    content: agentskit_contracts::compact::CompactContent::Text("last".to_string()),
                 },
             ],
-            usage: Some(everruns_contracts::compact::CompactUsage {
+            usage: Some(agentskit_contracts::compact::CompactUsage {
                 input_tokens: Some(1_000),
                 output_tokens: Some(100),
                 total_tokens: Some(1_100),
@@ -511,20 +516,20 @@ impl everruns_contracts::driver_registry::ChatDriver for NativeCompactRetryDrive
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for FlakyStreamDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for FlakyStreamDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        _messages: Vec<everruns_contracts::driver_registry::Message>,
-        config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        _messages: Vec<agentskit_contracts::driver_registry::Message>,
+        config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         let attempt = self.attempts.fetch_add(1, Ordering::SeqCst);
 
         if attempt == 0 {
             return Ok(Box::pin(stream::iter(vec![Ok(
-                everruns_contracts::driver_registry::LlmStreamEvent::Error(
-                    everruns_contracts::driver_registry::LlmStreamError::provider(
+                agentskit_contracts::driver_registry::LlmStreamEvent::Error(
+                    agentskit_contracts::driver_registry::LlmStreamError::provider(
                         Some("processing_error"),
                         None,
                         "An error occurred while processing your request.",
@@ -535,11 +540,11 @@ impl everruns_contracts::driver_registry::ChatDriver for FlakyStreamDriver {
 
         Ok(Box::pin(stream::iter(vec![
             Ok(
-                everruns_contracts::driver_registry::LlmStreamEvent::TextDelta(
+                agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta(
                     "Recovered after retry.".to_string(),
                 ),
             ),
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::Done(
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Done(
                 Box::new({
                     let mut metadata = LlmCompletionMetadata::default();
                     metadata.total_tokens = Some(8);
@@ -568,13 +573,13 @@ struct StallingStreamDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for StallingStreamDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for StallingStreamDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        messages: Vec<everruns_contracts::driver_registry::Message>,
-        config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::driver_registry::Message>,
+        config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         self.seen_message_counts.lock().await.push(messages.len());
         let attempt = self.attempts.fetch_add(1, Ordering::SeqCst);
@@ -582,19 +587,19 @@ impl everruns_contracts::driver_registry::ChatDriver for StallingStreamDriver {
         if attempt < self.max_stalls {
             // A stream that never yields a token: the watchdog must abort it.
             return Ok(Box::pin(stream::pending::<
-                everruns_contracts::error::Result<
-                    everruns_contracts::driver_registry::LlmStreamEvent,
+                agentskit_contracts::error::Result<
+                    agentskit_contracts::driver_registry::LlmStreamEvent,
                 >,
             >()));
         }
 
         Ok(Box::pin(stream::iter(vec![
             Ok(
-                everruns_contracts::driver_registry::LlmStreamEvent::TextDelta(
+                agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta(
                     "Recovered after stall.".to_string(),
                 ),
             ),
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::Done(
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Done(
                 Box::new({
                     let mut metadata = LlmCompletionMetadata::default();
                     metadata.total_tokens = Some(8);
@@ -615,19 +620,19 @@ struct SpeedCapturingDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for SpeedCapturingDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for SpeedCapturingDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        _messages: Vec<everruns_contracts::driver_registry::Message>,
-        config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        _messages: Vec<agentskit_contracts::driver_registry::Message>,
+        config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         *self.captured_speed.lock().await = config.speed.clone();
 
         Ok(Box::pin(stream::iter(vec![
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::TextDelta("ok".to_string())),
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::Done(
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta("ok".to_string())),
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Done(
                 Box::new({
                     let mut metadata = LlmCompletionMetadata::default();
                     metadata.total_tokens = Some(4);
@@ -656,8 +661,8 @@ fn create_speed_capturing_driver_registry(
 
 #[tokio::test]
 async fn native_compact_retry_reuses_ordered_opaque_output_without_previous_response_id() {
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_core::builtins::{COMPACTION_CAPABILITY_ID, CompactionCapability};
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_core::builtins::{COMPACTION_CAPABILITY_ID, CompactionCapability};
 
     let (
         harness_store,
@@ -757,9 +762,9 @@ async fn native_compact_retry_reuses_ordered_opaque_output_without_previous_resp
     assert_eq!(compact_request.input.len(), 1);
     assert!(matches!(
         &compact_request.input[0],
-        everruns_contracts::compact::CompactInputItem::Message { role, content }
+        agentskit_contracts::compact::CompactInputItem::Message { role, content }
             if role == "user"
-                && matches!(content, everruns_contracts::compact::CompactContent::Text(text) if text == "latest delta")
+                && matches!(content, agentskit_contracts::compact::CompactContent::Text(text) if text == "latest delta")
     ));
 
     let public_events = serde_json::to_string(&event_emitter.events().await).unwrap();
@@ -771,7 +776,7 @@ async fn native_compact_retry_reuses_ordered_opaque_output_without_previous_resp
     message_retriever
         .add(
             session_id.into(),
-            everruns_core::InputMessage::user("surviving raw suffix"),
+            agentskit_core::InputMessage::user("surviving raw suffix"),
         )
         .await
         .unwrap();
@@ -804,10 +809,10 @@ async fn native_compact_retry_reuses_ordered_opaque_output_without_previous_resp
     assert!(resumed_config.provider_opaque_context.is_some());
     assert!(resumed_config.previous_response_id.is_none());
     assert!(resumed_messages.iter().any(|message| {
-        matches!(&message.content, everruns_contracts::driver_registry::MessageContent::Text(text) if text == "surviving raw suffix")
+        matches!(&message.content, agentskit_contracts::driver_registry::MessageContent::Text(text) if text == "surviving raw suffix")
     }));
     assert!(!resumed_messages.iter().any(|message| {
-        matches!(&message.content, everruns_contracts::driver_registry::MessageContent::Text(text) if text == "latest delta")
+        matches!(&message.content, agentskit_contracts::driver_registry::MessageContent::Text(text) if text == "latest delta")
     }));
     drop(resumed_calls);
 
@@ -852,7 +857,7 @@ async fn native_compact_retry_reuses_ordered_opaque_output_without_previous_resp
     let (messages, config) = calls.last().unwrap();
     assert!(config.provider_opaque_context.is_none());
     assert!(messages.iter().any(|message| {
-        matches!(&message.content, everruns_contracts::driver_registry::MessageContent::Text(text) if text == "latest delta")
+        matches!(&message.content, agentskit_contracts::driver_registry::MessageContent::Text(text) if text == "latest delta")
     }));
 }
 
@@ -873,7 +878,7 @@ async fn native_compaction_cost_reaches_generation_usage_and_stays_attributable(
     let generations: Vec<_> = events
         .iter()
         .filter_map(|event| match &event.data {
-            everruns_core::EventData::LlmGeneration(data) => Some(data),
+            agentskit_core::EventData::LlmGeneration(data) => Some(data),
             _ => None,
         })
         .collect();
@@ -943,7 +948,7 @@ async fn proactive_native_compaction_installs_checkpoint_at_reason_entry_point()
     let compacted = events
         .iter()
         .find_map(|event| match &event.data {
-            everruns_core::EventData::ContextCompacted(data) => Some(data),
+            agentskit_core::EventData::ContextCompacted(data) => Some(data),
             _ => None,
         })
         .expect("effective proactive compaction must emit success");
@@ -976,7 +981,7 @@ async fn proactive_native_noop_retries_only_after_meaningful_source_growth() {
     rig.message_retriever
         .add(
             rig.session_id.into(),
-            everruns_core::InputMessage::user("tiny growth"),
+            agentskit_core::InputMessage::user("tiny growth"),
         )
         .await
         .unwrap();
@@ -987,7 +992,7 @@ async fn proactive_native_noop_retries_only_after_meaningful_source_growth() {
         rig.message_retriever
             .add(
                 rig.session_id.into(),
-                everruns_core::InputMessage::user(format!("suffix-{suffix}")),
+                agentskit_core::InputMessage::user(format!("suffix-{suffix}")),
             )
             .await
             .unwrap();
@@ -998,7 +1003,7 @@ async fn proactive_native_noop_retries_only_after_meaningful_source_growth() {
     rig.message_retriever
         .add(
             rig.session_id.into(),
-            everruns_core::InputMessage::user("z".repeat(40_000)),
+            agentskit_core::InputMessage::user("z".repeat(40_000)),
         )
         .await
         .unwrap();
@@ -1026,7 +1031,7 @@ async fn proactive_native_noop_retries_only_after_meaningful_source_growth() {
             .all(|event| {
                 !matches!(
                     event.data,
-                    everruns_core::EventData::ContextCompacted(ref data)
+                    agentskit_core::EventData::ContextCompacted(ref data)
                         if data.checkpoint_id.is_some()
                 )
             })
@@ -1096,7 +1101,7 @@ async fn proactive_checkpoint_stays_disarmed_for_small_following_suffix() {
     rig.message_retriever
         .add(
             rig.session_id.into(),
-            everruns_core::InputMessage::user("y".repeat(4_000)),
+            agentskit_core::InputMessage::user("y".repeat(4_000)),
         )
         .await
         .unwrap();
@@ -1151,7 +1156,7 @@ async fn proactive_chained_checkpoint_compacts_prior_opaque_context_then_suffix_
         rig.message_retriever
             .add(
                 rig.session_id.into(),
-                everruns_core::InputMessage::user(format!("{suffix}:{}", "z".repeat(4_000))),
+                agentskit_core::InputMessage::user(format!("{suffix}:{}", "z".repeat(4_000))),
             )
             .await
             .unwrap();
@@ -1164,14 +1169,14 @@ async fn proactive_chained_checkpoint_compacts_prior_opaque_context_then_suffix_
     assert!(chained.previous_response_id.is_none());
     assert!(matches!(
         &chained.input[0],
-        everruns_contracts::compact::CompactInputItem::Compaction { encrypted_content }
+        agentskit_contracts::compact::CompactInputItem::Compaction { encrypted_content }
             if encrypted_content == "proactive-opaque-payload"
     ));
     let suffix_texts: Vec<&str> = chained.input[1..]
         .iter()
         .map(|item| match item {
-            everruns_contracts::compact::CompactInputItem::Message {
-                content: everruns_contracts::compact::CompactContent::Text(text),
+            agentskit_contracts::compact::CompactInputItem::Message {
+                content: agentskit_contracts::compact::CompactContent::Text(text),
                 ..
             } => text.as_str(),
             other => panic!("unexpected chained suffix item: {other:?}"),
@@ -1201,7 +1206,7 @@ async fn reactive_compaction_composes_restored_checkpoint_with_raw_suffix() {
     rig.message_retriever
         .add(
             rig.session_id.into(),
-            everruns_core::InputMessage::user("reactive-suffix"),
+            agentskit_core::InputMessage::user("reactive-suffix"),
         )
         .await
         .unwrap();
@@ -1212,13 +1217,13 @@ async fn reactive_compaction_composes_restored_checkpoint_with_raw_suffix() {
     assert_eq!(requests.len(), 2);
     assert!(matches!(
         &requests[1].input[0],
-        everruns_contracts::compact::CompactInputItem::Compaction { encrypted_content }
+        agentskit_contracts::compact::CompactInputItem::Compaction { encrypted_content }
             if encrypted_content == "proactive-opaque-payload"
     ));
     assert!(matches!(
         &requests[1].input[1],
-        everruns_contracts::compact::CompactInputItem::Message {
-            content: everruns_contracts::compact::CompactContent::Text(text),
+        agentskit_contracts::compact::CompactInputItem::Message {
+            content: agentskit_contracts::compact::CompactContent::Text(text),
             ..
         } if text == "reactive-suffix"
     ));
@@ -1317,7 +1322,7 @@ async fn proactive_native_failure_is_atomic() {
             .all(|event| {
                 !matches!(
                     event.data,
-                    everruns_core::EventData::ContextCompacted(ref data)
+                    agentskit_core::EventData::ContextCompacted(ref data)
                         if data.checkpoint_id.is_some()
                 )
             })
@@ -1708,9 +1713,9 @@ async fn test_reason_atom_emits_output_message_completed_on_success() {
 
     // Verify the completed event has the correct message
     if let Some(event) = output_completed {
-        if let everruns_core::EventData::OutputMessageCompleted(data) = &event.data {
+        if let agentskit_core::EventData::OutputMessageCompleted(data) = &event.data {
             assert_eq!(data.message.text(), Some("Paris."));
-            assert_eq!(data.message.role, everruns_core::RuntimeMessageRole::Agent);
+            assert_eq!(data.message.role, agentskit_core::RuntimeMessageRole::Agent);
         } else {
             panic!("Expected OutputMessageCompleted data");
         }
@@ -1728,7 +1733,7 @@ async fn test_reason_atom_emits_output_message_completed_on_success() {
 
     // Verify reason.completed shows success
     if let Some(event) = reason_completed
-        && let everruns_core::EventData::ReasonCompleted(data) = &event.data
+        && let agentskit_core::EventData::ReasonCompleted(data) = &event.data
     {
         assert!(data.success, "reason.completed should indicate success");
     }
@@ -1736,7 +1741,7 @@ async fn test_reason_atom_emits_output_message_completed_on_success() {
     let generation = events
         .iter()
         .find_map(|event| match &event.data {
-            everruns_core::EventData::LlmGeneration(data) => Some(data),
+            agentskit_core::EventData::LlmGeneration(data) => Some(data),
             _ => None,
         })
         .expect("llm.generation event should be emitted");
@@ -1815,7 +1820,7 @@ async fn test_reason_atom_retries_structured_processing_error_before_output() {
         .find(|e| e.event_type == "llm.generation")
         .expect("llm.generation event should be emitted");
 
-    if let everruns_core::EventData::LlmGeneration(data) = &llm_event.data {
+    if let agentskit_core::EventData::LlmGeneration(data) = &llm_event.data {
         assert!(data.metadata.success, "retry should recover the generation");
         let retry = data
             .metadata
@@ -1913,7 +1918,7 @@ async fn test_reason_atom_retries_provider_stream_stall_before_output() {
         .iter()
         .find(|e| e.event_type == "llm.generation")
         .expect("llm.generation event should be emitted");
-    if let everruns_core::EventData::LlmGeneration(data) = &llm_event.data {
+    if let agentskit_core::EventData::LlmGeneration(data) = &llm_event.data {
         assert!(data.metadata.success, "retry should recover the generation");
         let retry = data
             .metadata
@@ -2102,7 +2107,7 @@ async fn test_reason_atom_handles_model_not_available() {
         "Should emit output.message.completed event for error"
     );
     if let Some(event) = output_msg {
-        if let everruns_core::EventData::OutputMessageCompleted(data) = &event.data {
+        if let agentskit_core::EventData::OutputMessageCompleted(data) = &event.data {
             let text = data.message.text().unwrap_or_default();
             assert!(
                 text.contains("not available"),
@@ -2310,25 +2315,25 @@ async fn test_previous_response_id_round_trips_through_serde() {
 struct ToolCallsThenErrorDriver;
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for ToolCallsThenErrorDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for ToolCallsThenErrorDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        _messages: Vec<everruns_contracts::driver_registry::Message>,
-        _config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        _messages: Vec<agentskit_contracts::driver_registry::Message>,
+        _config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         Ok(Box::pin(stream::iter(vec![
             // Tool calls arrive first (fully streamed)
             Ok(
-                everruns_contracts::driver_registry::LlmStreamEvent::ToolCalls(vec![ToolCall {
+                agentskit_contracts::driver_registry::LlmStreamEvent::ToolCalls(vec![ToolCall {
                     id: "call_session_1".to_string(),
                     name: "manage_sessions".to_string(),
                     arguments: json!({"operation": "create", "agent_id": "agent_123"}),
                 }]),
             ),
             // Trailing server error after valid output
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::Error(
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Error(
                 "server_error: An error occurred while processing your request.".into(),
             )),
         ])))
@@ -2408,21 +2413,21 @@ async fn test_reason_atom_preserves_tool_calls_on_trailing_stream_error() {
 struct TextThenErrorDriver;
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for TextThenErrorDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for TextThenErrorDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        _messages: Vec<everruns_contracts::driver_registry::Message>,
-        _config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        _messages: Vec<agentskit_contracts::driver_registry::Message>,
+        _config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         Ok(Box::pin(stream::iter(vec![
             Ok(
-                everruns_contracts::driver_registry::LlmStreamEvent::TextDelta(
+                agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta(
                     "Here are the links:\n\n- Research Agent:".to_string(),
                 ),
             ),
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::Error(
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Error(
                 "server_error: internal failure".into(),
             )),
         ])))
@@ -2500,18 +2505,18 @@ struct PureErrorDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for PureErrorDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for PureErrorDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        _messages: Vec<everruns_contracts::driver_registry::Message>,
-        _config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        _messages: Vec<agentskit_contracts::driver_registry::Message>,
+        _config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         self.attempts.fetch_add(1, Ordering::SeqCst);
         Ok(Box::pin(stream::iter(vec![Ok(
-            everruns_contracts::driver_registry::LlmStreamEvent::Error(
-                everruns_contracts::driver_registry::LlmStreamError::provider(
+            agentskit_contracts::driver_registry::LlmStreamEvent::Error(
+                agentskit_contracts::driver_registry::LlmStreamError::provider(
                     Some(self.code),
                     None,
                     "An error occurred while processing your request.",
@@ -2854,7 +2859,7 @@ async fn test_reason_atom_keeps_non_placeholder_messages_that_share_prefixes() {
     let assistant_messages: Vec<String> = captured
         .iter()
         .filter(|message| {
-            message.role == everruns_contracts::driver_registry::MessageRole::Assistant
+            message.role == agentskit_contracts::driver_registry::MessageRole::Assistant
         })
         .map(|message| message.content_as_text())
         .collect();
@@ -2873,25 +2878,25 @@ struct SystemPromptCapturingDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for SystemPromptCapturingDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for SystemPromptCapturingDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        messages: Vec<everruns_contracts::driver_registry::Message>,
-        config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::driver_registry::Message>,
+        config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         // Capture the system message
         if let Some(sys) = messages
             .iter()
-            .find(|m| m.role == everruns_contracts::driver_registry::MessageRole::System)
+            .find(|m| m.role == agentskit_contracts::driver_registry::MessageRole::System)
         {
             *self.captured_system.lock().await = Some(sys.content_as_text());
         }
 
         Ok(Box::pin(stream::iter(vec![
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::TextDelta("ok".to_string())),
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::Done(
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta("ok".to_string())),
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Done(
                 Box::new({
                     let mut metadata = LlmCompletionMetadata::default();
                     metadata.total_tokens = Some(4);
@@ -2908,23 +2913,23 @@ impl everruns_contracts::driver_registry::ChatDriver for SystemPromptCapturingDr
 
 #[derive(Clone, Debug)]
 struct ConversationCapturingDriver {
-    captured_messages: Arc<Mutex<Vec<everruns_contracts::driver_registry::Message>>>,
+    captured_messages: Arc<Mutex<Vec<agentskit_contracts::driver_registry::Message>>>,
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for ConversationCapturingDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for ConversationCapturingDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        messages: Vec<everruns_contracts::driver_registry::Message>,
-        config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::driver_registry::Message>,
+        config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         *self.captured_messages.lock().await = messages;
 
         Ok(Box::pin(stream::iter(vec![
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::TextDelta("ok".to_string())),
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::Done(
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta("ok".to_string())),
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Done(
                 Box::new({
                     let mut metadata = LlmCompletionMetadata::default();
                     metadata.total_tokens = Some(4);
@@ -2940,7 +2945,7 @@ impl everruns_contracts::driver_registry::ChatDriver for ConversationCapturingDr
 }
 
 fn create_conversation_capturing_driver_registry(
-    captured_messages: Arc<Mutex<Vec<everruns_contracts::driver_registry::Message>>>,
+    captured_messages: Arc<Mutex<Vec<agentskit_contracts::driver_registry::Message>>>,
 ) -> DriverRegistry {
     let mut registry = DriverRegistry::new();
     registry.register(DriverId::LlmSim, move |_config| {
@@ -3122,8 +3127,8 @@ async fn test_empty_session_system_prompt_is_ignored() {
 fn astra_history() -> Vec<RuntimeMessage> {
     let mut first = RuntimeMessage::user("original task");
     first.controls = Some(Controls {
-        reasoning: Some(everruns_core::message::ReasoningConfig {
-            effort: Some(everruns_contracts::ReasoningEffort::Low),
+        reasoning: Some(agentskit_core::message::ReasoningConfig {
+            effort: Some(agentskit_contracts::ReasoningEffort::Low),
         }),
         ..Default::default()
     });
@@ -3138,8 +3143,8 @@ fn astra_history() -> Vec<RuntimeMessage> {
     ]));
     let mut next = RuntimeMessage::user("hard follow-up ".repeat(30_000));
     next.controls = Some(Controls {
-        reasoning: Some(everruns_core::message::ReasoningConfig {
-            effort: Some(everruns_contracts::ReasoningEffort::High),
+        reasoning: Some(agentskit_core::message::ReasoningConfig {
+            effort: Some(agentskit_contracts::ReasoningEffort::High),
         }),
         ..Default::default()
     });
@@ -3160,14 +3165,14 @@ async fn astra_proactive_and_reactive_compaction_restore_durable_effort_after_re
             rig.configure_cost_pressure(astra_history()).await;
         }
         if !proactive {
-            use everruns_core::execution_loading::SessionStore;
+            use agentskit_core::execution_loading::SessionStore;
             let mut session = rig
                 .session_store
                 .get_session(rig.session_id.into())
                 .await
                 .unwrap()
                 .unwrap();
-            session.capabilities = vec![everruns_contracts::CapabilityRef::with_config(
+            session.capabilities = vec![agentskit_contracts::CapabilityRef::with_config(
                 "compaction",
                 json!({"strategy":"native","proactive":false}),
             )];
@@ -3183,11 +3188,11 @@ async fn astra_proactive_and_reactive_compaction_restore_durable_effort_after_re
             .expect("explicit compaction selected");
         assert_eq!(
             state.baseline,
-            Some(everruns_contracts::ReasoningEffort::Low)
+            Some(agentskit_contracts::ReasoningEffort::Low)
         );
         assert_eq!(
             state.effective,
-            Some(everruns_contracts::ReasoningEffort::High)
+            Some(agentskit_contracts::ReasoningEffort::High)
         );
         let input = serde_json::to_value(&requests[0].input).unwrap();
         let items = input.as_array().unwrap();
@@ -3209,9 +3214,9 @@ async fn astra_proactive_and_reactive_compaction_restore_durable_effort_after_re
             .await
             .unwrap()
             .unwrap();
-        let everruns_core::CompactionCheckpointPayload::ProviderOpaque {
+        let agentskit_core::CompactionCheckpointPayload::ProviderOpaque {
             context:
-                everruns_contracts::driver_registry::ProviderOpaqueContext::OpenResponsesCompact {
+                agentskit_contracts::driver_registry::ProviderOpaqueContext::OpenResponsesCompact {
                     reasoning_state,
                     ..
                 },
@@ -3220,16 +3225,16 @@ async fn astra_proactive_and_reactive_compaction_restore_durable_effort_after_re
             panic!("native checkpoint required")
         };
         let persisted = serde_json::from_value::<
-            everruns_contracts::reasoning_updates::ReasoningState,
+            agentskit_contracts::reasoning_updates::ReasoningState,
         >(serde_json::to_value(reasoning_state.unwrap()).unwrap())
         .unwrap();
         assert_eq!(
             persisted.baseline,
-            Some(everruns_contracts::ReasoningEffort::Low)
+            Some(agentskit_contracts::ReasoningEffort::Low)
         );
         assert_eq!(
             persisted.effective,
-            Some(everruns_contracts::ReasoningEffort::High)
+            Some(agentskit_contracts::ReasoningEffort::High)
         );
         assert_eq!(persisted.pending, None);
         // Each execute creates a new atom, simulating a process-local state reset.
@@ -3238,24 +3243,26 @@ async fn astra_proactive_and_reactive_compaction_restore_durable_effort_after_re
         let (_, config) = calls.last().unwrap();
         assert_eq!(
             config.reasoning_effort,
-            Some(everruns_contracts::ReasoningEffort::Low)
+            Some(agentskit_contracts::ReasoningEffort::Low)
         );
         assert_eq!(
             config.reasoning_state.as_ref().unwrap().effective,
-            Some(everruns_contracts::ReasoningEffort::High)
+            Some(agentskit_contracts::ReasoningEffort::High)
         );
         assert!(config.provider_opaque_context.is_some());
         let events = rig.event_emitter.events().await;
         let compacted_generation = events
             .iter()
             .find_map(|event| match &event.data {
-                everruns_core::EventData::LlmGeneration(data) => data.metadata.compaction.as_ref(),
+                agentskit_core::EventData::LlmGeneration(data) => data.metadata.compaction.as_ref(),
                 _ => None,
             })
             .expect("compaction generation metadata");
         assert_eq!(compacted_generation.input_tokens_before, Some(100_000));
         let options = events.iter().rev().find_map(|event| match &event.data {
-            everruns_core::EventData::LlmGeneration(data) => data.metadata.request_options.as_ref(),
+            agentskit_core::EventData::LlmGeneration(data) => {
+                data.metadata.request_options.as_ref()
+            }
             _ => None,
         });
         assert_eq!(options.unwrap().reasoning_effort.as_deref(), Some("high"));
@@ -3267,8 +3274,8 @@ async fn astra_proactive_and_reactive_compaction_restore_durable_effort_after_re
         let mut history = astra_history();
         let mut next = RuntimeMessage::user("another hard follow-up");
         next.controls = Some(Controls {
-            reasoning: Some(everruns_core::message::ReasoningConfig {
-                effort: Some(everruns_contracts::ReasoningEffort::Max),
+            reasoning: Some(agentskit_core::message::ReasoningConfig {
+                effort: Some(agentskit_contracts::ReasoningEffort::Max),
             }),
             ..Default::default()
         });
@@ -3288,14 +3295,14 @@ async fn astra_proactive_and_reactive_compaction_restore_durable_effort_after_re
         drop(requests);
         // Choosing a local strategy must restore semantic history from events,
         // not feed an opaque checkpoint into a text summarizer.
-        use everruns_core::execution_loading::SessionStore;
+        use agentskit_core::execution_loading::SessionStore;
         let mut session = rig
             .session_store
             .get_session(rig.session_id.into())
             .await
             .unwrap()
             .unwrap();
-        session.capabilities = vec![everruns_contracts::CapabilityRef::with_config(
+        session.capabilities = vec![agentskit_contracts::CapabilityRef::with_config(
             "compaction",
             json!({"strategy":"summarization","proactive":false}),
         )];
@@ -3315,15 +3322,15 @@ async fn astra_proactive_and_reactive_compaction_restore_durable_effort_after_re
 }
 
 #[derive(Clone)]
-struct AstraPartialStore(everruns_core::durability::PartialStreamState);
+struct AstraPartialStore(agentskit_core::durability::PartialStreamState);
 
 #[async_trait]
-impl everruns_core::durability::PartialStreamStore for AstraPartialStore {
+impl agentskit_core::durability::PartialStreamStore for AstraPartialStore {
     async fn get_partial_stream(
         &self,
         _: SessionId,
         _: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::durability::PartialStreamState>>
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::durability::PartialStreamState>>
     {
         Ok(Some(self.0.clone()))
     }
@@ -3331,7 +3338,7 @@ impl everruns_core::durability::PartialStreamStore for AstraPartialStore {
 
 #[tokio::test]
 async fn astra_interrupted_worker_restores_prepared_effort_with_or_without_text() {
-    use everruns_contracts::ReasoningEffort::{Low, Max};
+    use agentskit_contracts::ReasoningEffort::{Low, Max};
     for text in ["", "partial answer"] {
         let mut rig =
             ProactiveTestRig::new(DriverId::OpenAI, 1_050_000, (1000, 100), true, false).await;
@@ -3341,13 +3348,13 @@ async fn astra_interrupted_worker_restores_prepared_effort_with_or_without_text(
         rig.message_retriever
             .seed(rig.session_id.into(), history[..2].to_vec())
             .await;
-        let state = everruns_contracts::reasoning_updates::ReasoningState {
+        let state = agentskit_contracts::reasoning_updates::ReasoningState {
             epoch: "epoch".into(),
             baseline: Some(Low),
             effective: Some(Max),
             pending: None,
         };
-        let partial = everruns_core::durability::PartialStreamState {
+        let partial = agentskit_core::durability::PartialStreamState {
             message_id: MessageId::new(),
             accumulated: text.into(),
             reasoning_state: Some(state),
@@ -3381,7 +3388,7 @@ async fn astra_interrupted_worker_restores_prepared_effort_with_or_without_text(
             .iter()
             .rev()
             .find_map(|event| match &event.data {
-                everruns_core::EventData::OutputMessageCompleted(data) => Some(&data.message),
+                agentskit_core::EventData::OutputMessageCompleted(data) => Some(&data.message),
                 _ => None,
             })
             .unwrap();
@@ -3390,8 +3397,8 @@ async fn astra_interrupted_worker_restores_prepared_effort_with_or_without_text(
         assert_eq!(completed.id, message_id);
         assert!(!events.iter().any(|event| matches!(
             event.data,
-            everruns_core::EventData::ReasonStarted(_)
-                | everruns_core::EventData::OutputMessageStarted(_)
+            agentskit_core::EventData::ReasonStarted(_)
+                | agentskit_core::EventData::OutputMessageStarted(_)
         )));
         let metadata = completed.metadata.as_ref().unwrap();
         assert_eq!(metadata["reasoning_effort"], "max");
@@ -3409,7 +3416,7 @@ async fn astra_interrupted_worker_restores_prepared_effort_with_or_without_text(
 
 #[tokio::test]
 async fn astra_failed_explicit_compaction_keeps_history_and_checkpoint_unchanged() {
-    use everruns_core::execution_loading::SessionStore;
+    use agentskit_core::execution_loading::SessionStore;
     let mut rig = ProactiveTestRig::new(DriverId::OpenAI, 1000, (1000, 100), true, true).await;
     rig.model = "gpt-6-astra".into();
     set_default_test_model(&rig.provider_store, DriverId::OpenAI, &rig.model, None).await;
@@ -3423,7 +3430,7 @@ async fn astra_failed_explicit_compaction_keeps_history_and_checkpoint_unchanged
         .await
         .unwrap()
         .unwrap();
-    session.capabilities = vec![everruns_contracts::CapabilityRef::with_config(
+    session.capabilities = vec![agentskit_contracts::CapabilityRef::with_config(
         "compaction",
         json!({"strategy":"auto","proactive":false}),
     )];
@@ -3452,6 +3459,6 @@ async fn astra_failed_explicit_compaction_keeps_history_and_checkpoint_unchanged
     assert!(
         !events
             .iter()
-            .any(|event| matches!(event.data, everruns_core::EventData::ContextCompacted(_)))
+            .any(|event| matches!(event.data, agentskit_core::EventData::ContextCompacted(_)))
     );
 }

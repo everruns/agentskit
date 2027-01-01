@@ -10,8 +10,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::capabilities::Capability;
-//! use everruns_integrations::e2b::E2BCapability;
+//! use agentskit_contracts::runtime::capabilities::Capability;
+//! use agentskit_integrations::e2b::E2BCapability;
 //!
 //! let capability = E2BCapability;
 //! assert_eq!(capability.id(), "e2b");
@@ -34,12 +34,12 @@ mod session_sandbox;
 pub mod state;
 mod tools;
 
-use everruns_contracts::connector::ConnectorPlugin;
-use everruns_contracts::runtime::LEASED_RESOURCES_FEATURE;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::connector::ConnectorPlugin;
+use agentskit_contracts::runtime::LEASED_RESOURCES_FEATURE;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, IntegrationPlugin, RiskLevel,
 };
-use everruns_contracts::runtime::tools::Tool;
+use agentskit_contracts::runtime::tools::Tool;
 
 use std::sync::LazyLock;
 
@@ -53,7 +53,7 @@ use tools::{
 /// Feature flags this module's plugins name: none. Desktop computer use is a
 /// Sandbox Template option (`target.options.desktop`), not a flagged
 /// capability.
-pub const FEATURE_FLAGS: &[everruns_contracts::runtime::FeatureFlagDefinition] = &[];
+pub const FEATURE_FLAGS: &[agentskit_contracts::runtime::FeatureFlagDefinition] = &[];
 
 /// Capability plugins this crate contributes to a hosted catalog.
 pub const CAPABILITY_PLUGINS: &[IntegrationPlugin] = &[IntegrationPlugin {
@@ -67,7 +67,7 @@ pub const CONNECTOR_PLUGINS: &[ConnectorPlugin] = &[ConnectorPlugin {
     factory: || Box::new(E2BConnector),
 }];
 inventory::submit! {
-    everruns_contracts::session_sandbox::SessionSandboxProviderPlugin {
+    agentskit_contracts::session_sandbox::SessionSandboxProviderPlugin {
         factory: || Box::new(E2BSessionSandboxProvider),
     }
 }
@@ -82,7 +82,7 @@ static SYSTEM_PROMPT: LazyLock<String> = LazyLock::new(|| {
     let mut prompt = String::from(
         "E2B sandboxes are isolated networked Linux environments. Create or select a sandbox before sandbox-scoped operations, prefer `/home/user` as workspace root, and pause or delete sandboxes when done.",
     );
-    prompt.push_str(everruns_contracts::runtime::tool_output_sanitizer::EXEC_OUTPUT_HINT);
+    prompt.push_str(agentskit_contracts::runtime::tool_output_sanitizer::EXEC_OUTPUT_HINT);
     prompt
 });
 
@@ -159,7 +159,7 @@ mod tests {
     #[test]
     fn the_e2b_sandbox_secret_prefix_is_reserved_from_session_storage() {
         assert!(
-            everruns_core::host::session_services::capabilities::is_internal_session_secret_name(
+            agentskit_core::host::session_services::capabilities::is_internal_session_secret_name(
                 &format!("{E2B_SANDBOX_SECRET_PREFIX}i-example")
             )
         );
@@ -169,8 +169,8 @@ mod tests {
     async fn system_prompt_within_budget() {
         let cap = E2BCapability;
         let ctx =
-            everruns_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
-                everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
+                agentskit_contracts::typed_id::SessionId::new(),
             );
         let prompt = cap
             .system_prompt_contribution(&ctx, &serde_json::Value::Null)

@@ -1,18 +1,18 @@
-//! In-crate tests for `#[everruns::tool]` (EVE-829).
+//! In-crate tests for `#[agentskit::tool]` (EVE-829).
 //!
 //! These live inside the crate (not `tests/`) so they can read the generated
 //! tool's `pub(crate)` schema and drive a scripted tool call through the
 //! `pub(crate)` simulator hook. Compile-pass/compile-fail coverage of rejected
 //! signatures lives in `tests/ui/` via `trybuild`.
 
-use everruns_contracts::tool_types::ToolCall;
-use everruns_core::tools::Tool as CoreTool;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_core::tools::Tool as CoreTool;
 use serde_json::{Value, json};
 
 use crate::{Agent, InMemoryEngine, Model};
 
 /// Look up weather for a city. Doc comment becomes the tool description.
-#[everruns::tool]
+#[agentskit::tool]
 async fn weather(
     city: String,
     #[tool(rename = "unit")] temperature_unit: Option<String>,
@@ -24,13 +24,13 @@ async fn weather(
 }
 
 /// Explicit options override the defaults; doc text here is ignored.
-#[everruns::tool(name = "adder", description = "Add one to a number.")]
+#[agentskit::tool(name = "adder", description = "Add one to a number.")]
 async fn add_one(n: i64) -> i64 {
     n + 1
 }
 
 /// A tool with no return value.
-#[everruns::tool]
+#[agentskit::tool]
 async fn record(note: String) {
     let _ = note;
 }
@@ -171,7 +171,7 @@ async fn invalid_arguments_surface_as_a_tool_error() {
     // its own call, and the message describes the call, not the host.
     let tool = weather();
     match CoreTool::execute(&tool, json!({ "unit": "C" })).await {
-        everruns_core::tools::ToolExecutionResult::ToolError(message) => {
+        agentskit_core::tools::ToolExecutionResult::ToolError(message) => {
             assert!(
                 message.contains("invalid arguments for tool `weather`"),
                 "unexpected message: {message}"
@@ -188,20 +188,20 @@ async fn invalid_arguments_surface_as_a_tool_error() {
 // --- Call context, typed arguments, and approval -------------------------
 
 /// Report progress, then echo the call id.
-#[everruns::tool]
+#[agentskit::tool]
 async fn traced(ctx: &crate::ToolCallContext, label: String) -> Value {
     ctx.progress(format!("tracing {label}")).await;
     json!({ "call": ctx.tool_call_id(), "label": label })
 }
 
 /// Run a statement; destructive ones need approval.
-#[everruns::tool(needs_approval = |args: &GuardedSqlArgs| args.sql.contains("drop"))]
+#[agentskit::tool(needs_approval = |args: &GuardedSqlArgs| args.sql.contains("drop"))]
 async fn guarded_sql(sql: String) -> String {
     sql
 }
 
 /// Always gated.
-#[everruns::tool(needs_approval)]
+#[agentskit::tool(needs_approval)]
 async fn gated(ctx: crate::ToolCallContext) -> String {
     ctx.tool_name().to_string()
 }
@@ -282,7 +282,7 @@ async fn context_tool_executes_through_agent_builder() {
 #[tokio::test]
 async fn context_tool_runs_detached_outside_a_turn() {
     match CoreTool::execute(&traced(), json!({ "label": "x" })).await {
-        everruns_core::tools::ToolExecutionResult::Success(value) => {
+        agentskit_core::tools::ToolExecutionResult::Success(value) => {
             assert_eq!(value, json!({ "call": "", "label": "x" }));
         }
         other => panic!("expected success, got {other:?}"),
@@ -290,7 +290,7 @@ async fn context_tool_runs_detached_outside_a_turn() {
 }
 
 /// Convert Celsius to Fahrenheit with owned narration.
-#[everruns::tool(narrate = |args: &NarratedConvertArgs, call: &crate::ToolNarration<'_>| {
+#[agentskit::tool(narrate = |args: &NarratedConvertArgs, call: &crate::ToolNarration<'_>| {
     Some(match call.phase() {
         crate::ToolNarrationPhase::Completed => format!("Converted {} °C", args.celsius),
         _ => format!("Converting {} °C", args.celsius),

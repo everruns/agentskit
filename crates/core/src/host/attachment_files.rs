@@ -18,14 +18,14 @@ use async_trait::async_trait;
 use base64::Engine as _;
 use uuid::Uuid;
 
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::attachments::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::attachments::{
     ATTACHMENTS_ROOT, ZIP_MEDIA_TYPE, attachment_path, sniff_media_type, unpacked_dir,
 };
-use everruns_contracts::runtime::message::{ContentPart, FileContentPart, ImageFileContentPart};
-use everruns_contracts::runtime::session_file::InitialFile;
-use everruns_contracts::runtime::session_files::SessionFileSystem;
-use everruns_contracts::typed_id::{FileId, ImageId, SessionId};
+use agentskit_contracts::runtime::message::{ContentPart, FileContentPart, ImageFileContentPart};
+use agentskit_contracts::runtime::session_file::InitialFile;
+use agentskit_contracts::runtime::session_files::SessionFileSystem;
+use agentskit_contracts::typed_id::{FileId, ImageId, SessionId};
 
 use crate::file_services::{FileResolver, ResolvedFile};
 use crate::image_services::{ImageResolver, ResolvedImage};
@@ -119,12 +119,13 @@ impl SessionAttachmentFiles {
     /// it is attached to one.
     pub fn for_session(
         files: Arc<dyn SessionFileSystem>,
-        context: &everruns_contracts::runtime::execution_context::ExecutionContext,
+        context: &agentskit_contracts::runtime::execution_context::ExecutionContext,
     ) -> Self {
         let files = match context.workspace_id {
-            Some(workspace_id) => {
-                everruns_contracts::runtime::mount_fs::scoped_prompt_file_store(files, workspace_id)
-            }
+            Some(workspace_id) => agentskit_contracts::runtime::mount_fs::scoped_prompt_file_store(
+                files,
+                workspace_id,
+            ),
             None => files,
         };
         Self::new(files, context.session_id)

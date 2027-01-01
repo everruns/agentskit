@@ -7,13 +7,13 @@
 // the `browser` tool. Replay: `browser` calls go back as member calls and
 // their results carry `toolset_name` and a `browser_state` block.
 
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     LlmCallConfig, LlmContentPart, LlmStreamEvent, Message, MessageContent, MessageRole,
 };
-use everruns_contracts::native_computer::{NativeBrowserUse, NativeComputerUse};
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::{Provider, StaticHeaderAuth, ToolDefinition};
-use everruns_drivers::anthropic::AnthropicChatDriver;
+use agentskit_contracts::native_computer::{NativeBrowserUse, NativeComputerUse};
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::{Provider, StaticHeaderAuth, ToolDefinition};
+use agentskit_drivers::anthropic::AnthropicChatDriver;
 use futures::StreamExt;
 use serde_json::{Value, json};
 use wiremock::matchers::{method, path};

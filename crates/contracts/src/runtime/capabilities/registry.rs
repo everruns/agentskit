@@ -33,7 +33,7 @@ use super::*;
 /// # Example
 ///
 /// ```
-/// use everruns_contracts::runtime::capabilities::CapabilityRegistry;
+/// use agentskit_contracts::runtime::capabilities::CapabilityRegistry;
 ///
 /// let registry = CapabilityRegistry::new();
 /// assert!(registry.is_empty());

@@ -1,15 +1,15 @@
 //! Deferred MCP servers ("load on demand") inside a shell call.
 
 use super::*;
-use everruns_contracts::runtime::mcp_deferred::{
+use agentskit_contracts::runtime::mcp_deferred::{
     DEFERRED_MCP_REVEAL_KV_PREFIX, DeferredMcpServerTool, deferred_mcp_server_definition,
 };
-use everruns_contracts::runtime::mcp_proxy::{
+use agentskit_contracts::runtime::mcp_proxy::{
     McpServerTools, McpToolInvoker, ScopedMcpToolInvoker,
 };
-use everruns_contracts::runtime::session_services::SessionStorageStore;
-use everruns_contracts::runtime::tools::ToolRegistry;
-use everruns_core::host::InMemorySessionStorageStore;
+use agentskit_contracts::runtime::session_services::SessionStorageStore;
+use agentskit_contracts::runtime::tools::ToolRegistry;
+use agentskit_core::host::InMemorySessionStorageStore;
 
 #[derive(Clone, Copy)]
 enum Listing {
@@ -47,7 +47,7 @@ fn result(result: Option<Value>, error: Option<String>) -> ToolResult {
 
 #[async_trait]
 impl McpToolInvoker for DocsServer {
-    async fn invoke(&self, call: &ToolCall) -> everruns_contracts::error::Result<ToolResult> {
+    async fn invoke(&self, call: &ToolCall) -> agentskit_contracts::error::Result<ToolResult> {
         Ok(result(
             Some(json!({"tool": call.name, "input": call.arguments})),
             None,
@@ -58,7 +58,7 @@ impl McpToolInvoker for DocsServer {
         &self,
         server_prefix: &str,
         _session_id: uuid::Uuid,
-    ) -> everruns_contracts::error::Result<Option<McpServerTools>> {
+    ) -> agentskit_contracts::error::Result<Option<McpServerTools>> {
         assert_eq!(server_prefix, "docs");
         *self.listed.lock().unwrap() += 1;
         Ok(match self.listing {

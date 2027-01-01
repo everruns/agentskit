@@ -98,7 +98,7 @@ impl EngineSessionRunner {
                 }
             }
             #[cfg(feature = "host-shell")]
-            everruns_core::host::capabilities::shell::reopen_session_commands(thread)
+            agentskit_core::host::capabilities::shell::reopen_session_commands(thread)
                 .map_err(|error| AgentLoopError::tool(error.to_string()))?;
         }
         Ok(())

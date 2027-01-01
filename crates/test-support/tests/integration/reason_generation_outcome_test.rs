@@ -3,17 +3,17 @@
 //! response was cut off.
 
 use crate::reason_atom_test::{create_context, setup_test_environment};
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, DriverId, DriverRegistry, LlmCallConfig, LlmCompletionMetadata, LlmResponseStream,
     LlmStreamEvent, Message,
 };
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_core::RuntimeMessage;
-use everruns_core::capabilities::CapabilityRegistry;
-use everruns_core::engine::ReasonInput;
-use everruns_core::events::LlmGenerationMetadata;
-use everruns_test_support::{InMemoryEventEmitter, reason_atom_with_stores};
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_core::RuntimeMessage;
+use agentskit_core::capabilities::CapabilityRegistry;
+use agentskit_core::engine::ReasonInput;
+use agentskit_core::events::LlmGenerationMetadata;
+use agentskit_test_support::{InMemoryEventEmitter, reason_atom_with_stores};
+use async_trait::async_trait;
 use futures::stream;
 
 /// A driver whose stream ends with the given completion metadata.
@@ -29,7 +29,7 @@ impl ChatDriver for EndingDriver {
         _endpoint: &ProviderEndpoint,
         _messages: Vec<Message>,
         _config: &LlmCallConfig,
-    ) -> everruns_contracts::error::Result<LlmResponseStream> {
+    ) -> agentskit_contracts::error::Result<LlmResponseStream> {
         Ok(Box::pin(stream::iter(vec![
             Ok(LlmStreamEvent::TextDelta("partial answer".to_string())),
             Ok(LlmStreamEvent::Done(Box::new(self.metadata.clone()))),
@@ -86,7 +86,7 @@ async fn generation_for(metadata: LlmCompletionMetadata) -> LlmGenerationMetadat
         .await
         .into_iter()
         .find_map(|event| match event.data {
-            everruns_core::EventData::LlmGeneration(data) => Some(data.metadata),
+            agentskit_core::EventData::LlmGeneration(data) => Some(data.metadata),
             _ => None,
         })
         .expect("llm.generation emitted")

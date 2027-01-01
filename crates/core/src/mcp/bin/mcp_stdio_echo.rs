@@ -5,7 +5,7 @@
 //! `notifications/initialized` notification, `tools/list`, and `tools/call`
 //! for a single `echo` tool, plus two pages of resources, one resource
 //! template and `resources/read` — to exercise
-//! [`everruns_core::mcp::StdioTransport`] end to end.
+//! [`agentskit_core::mcp::StdioTransport`] end to end.
 
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};

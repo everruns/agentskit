@@ -140,14 +140,14 @@ async fn execution_state_reaches_a_store_that_keeps_it() {
         store.as_ref(),
         ExecutionSession::new(
             session,
-            everruns_contracts::typed_id::WorkspaceId::new(),
-            everruns_contracts::typed_id::HarnessId::new(),
+            agentskit_contracts::typed_id::WorkspaceId::new(),
+            agentskit_contracts::typed_id::HarnessId::new(),
         ),
     )
     .await
     .unwrap();
     let runtime = InProcessRuntimeBuilder::new()
-        .model_spec(everruns_contracts::model_spec::ModelSpec::on(
+        .model_spec(agentskit_contracts::model_spec::ModelSpec::on(
             "test", "model",
         ))
         .backends(HostBackends::in_memory().with_session_store(store.clone()))

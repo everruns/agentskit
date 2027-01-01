@@ -5,8 +5,9 @@
 //! frozen by the file-size guard: allowlisted files over 1500 lines may not grow.
 
 /// Curated model recommendations for Anthropic.
-pub const ANTHROPIC_RECOMMENDED: everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+pub const ANTHROPIC_RECOMMENDED:
+    agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         provider: "anthropic",
         recommended_models: &[
             "claude-opus-5-6",

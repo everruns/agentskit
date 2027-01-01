@@ -103,7 +103,7 @@ const PROMPT_CACHE_KEY_PREFIX: &str = "everruns:";
 /// # Example
 ///
 /// ```ignore
-/// use everruns_contracts::OpenResponsesProtocolChatDriver;
+/// use agentskit_contracts::OpenResponsesProtocolChatDriver;
 ///
 /// let driver = OpenResponsesProtocolChatDriver::new();
 /// // Endpoint and authentication are configured on a runtime Provider.
@@ -933,7 +933,7 @@ impl OpenResponsesProtocolChatDriver {
     /// # Example
     ///
     /// ```ignore
-    /// use everruns_contracts::{OpenResponsesProtocolChatDriver, CompactRequest, CompactInputItem, CompactContent};
+    /// use agentskit_contracts::{OpenResponsesProtocolChatDriver, CompactRequest, CompactInputItem, CompactContent};
     ///
     /// let driver = OpenResponsesProtocolChatDriver::new();
     ///

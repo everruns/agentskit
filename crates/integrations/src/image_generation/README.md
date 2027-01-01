@@ -19,7 +19,7 @@ GPT Image 2.6 Flare. Requests go through the host's egress service with the type
 `OpenAIImagesDriver` from `everruns-drivers`.
 
 ```rust
-use everruns_integrations::image_generation::ImageGenerationCapability;
+use agentskit_integrations::image_generation::ImageGenerationCapability;
 
 let _capability = ImageGenerationCapability::new();
 ```

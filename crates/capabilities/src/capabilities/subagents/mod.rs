@@ -30,22 +30,22 @@ use super::{
     SPAWN_AGENT_CONCURRENCY_CLASS, SpawnMode,
 };
 use crate::background_run::{BackgroundRunPermit, try_acquire_background_run_permit};
-use async_trait::async_trait;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::helper_models::{HelperModelSettings, SpawnHelperModel};
-use everruns_core::session::SessionSeedMode;
-use everruns_core::session_task::{
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::helper_models::{HelperModelSettings, SpawnHelperModel};
+use agentskit_core::session::SessionSeedMode;
+use agentskit_core::session_task::{
     CreateSessionTask, SessionTask, SessionTaskFilter, SessionTaskState, SessionTaskUpdate,
     TASK_KIND_SESSION, TASK_KIND_SUBAGENT, TaskError, TaskExecutor, TaskExecutorPlugin, TaskLinks,
     TaskMessage, TaskWakePolicy, task_message_text,
 };
-use everruns_core::subagent_delegation::{PlatformCreateSessionRequest, SubagentSessionDelegate};
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{
+use agentskit_core::subagent_delegation::{PlatformCreateSessionRequest, SubagentSessionDelegate};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{
     delegation_services::SpawnClaimResult, execution_loading::SessionStore,
     tool_context::ToolContext,
 };
+use async_trait::async_trait;
 
 use serde_json::{Value, json};
 use std::collections::{HashSet, VecDeque};
@@ -101,7 +101,7 @@ impl Capability for SubagentCapability {
 
     fn config_schema(&self) -> Option<Value> {
         let (helper_models_schema, helper_model_pick_schema) =
-            everruns_core::helper_models::helper_model_config_schema();
+            agentskit_core::helper_models::helper_model_config_schema();
         Some(json!({
             "type": "object",
             "additionalProperties": false,
@@ -110,7 +110,7 @@ impl Capability for SubagentCapability {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 16,
-                    "default": everruns_core::delegation_services::DEFAULT_MAX_SUBAGENT_DEPTH,
+                    "default": agentskit_core::delegation_services::DEFAULT_MAX_SUBAGENT_DEPTH,
                     "description": "Maximum child depth allowed from a top-level session. Top-level sessions are depth 0; setting 0 blocks all subagent spawning."
                 },
                 "max_depth": {
@@ -123,7 +123,7 @@ impl Capability for SubagentCapability {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 1024,
-                    "default": everruns_core::delegation_services::DEFAULT_MAX_ACTIVE_DESCENDANT_SUBAGENT_TASKS,
+                    "default": agentskit_core::delegation_services::DEFAULT_MAX_ACTIVE_DESCENDANT_SUBAGENT_TASKS,
                     "description": "Maximum non-terminal descendant subagent tasks allowed under one root session. Counts queued, running, and awaiting_input tasks."
                 },
                 "max_concurrent_descendant_tasks": {
@@ -136,21 +136,21 @@ impl Capability for SubagentCapability {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 10000,
-                    "default": everruns_core::delegation_services::DEFAULT_MAX_TOTAL_DESCENDANT_SUBAGENT_TASKS,
+                    "default": agentskit_core::delegation_services::DEFAULT_MAX_TOTAL_DESCENDANT_SUBAGENT_TASKS,
                     "description": "Maximum descendant subagent task records allowed under one root session before rejecting new spawns."
                 },
                 "max_active_detached_tasks": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 1024,
-                    "default": everruns_core::delegation_services::DEFAULT_MAX_ACTIVE_DETACHED_TASKS,
+                    "default": agentskit_core::delegation_services::DEFAULT_MAX_ACTIVE_DETACHED_TASKS,
                     "description": "Maximum non-terminal detached peer sessions allowed under one origin root session. Detached spawns reset depth but are still capped here so a loop cannot run unbounded (EVE-767)."
                 },
                 "max_total_detached_tasks": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 10000,
-                    "default": everruns_core::delegation_services::DEFAULT_MAX_TOTAL_DETACHED_TASKS,
+                    "default": agentskit_core::delegation_services::DEFAULT_MAX_TOTAL_DETACHED_TASKS,
                     "description": "Maximum detached peer session task records allowed under one origin root session before rejecting new detached spawns."
                 },
                 "helper_models": helper_models_schema,
@@ -204,7 +204,7 @@ impl Capability for SubagentCapability {
                 return Err("max_active_detached_tasks must be <= 1024".to_string());
             }
         }
-        everruns_core::helper_models::validate_helper_model_config(config)
+        agentskit_core::helper_models::validate_helper_model_config(config)
     }
 
     fn system_prompt_addition(&self) -> Option<&str> {
@@ -246,30 +246,30 @@ const BACKGROUND_HEARTBEAT_INTERVAL_SECS: u64 = 15;
 /// (paused / waiting_for_tool_results) so the watcher does not spin.
 const BACKGROUND_POLL_BACKOFF_SECS: u64 = 5;
 
-fn terminal_subagent_status(wait_status: &str) -> Option<everruns_core::session::SubagentStatus> {
+fn terminal_subagent_status(wait_status: &str) -> Option<agentskit_core::session::SubagentStatus> {
     match wait_status {
         // Plain `idle` only means the worker is ready for another turn — failed
         // turns also leave the session idle — so only explicit terminal
         // outcomes may settle the spawn handle and persist terminal metadata.
-        "completed" => Some(everruns_core::session::SubagentStatus::Completed),
-        "error" | "failed" => Some(everruns_core::session::SubagentStatus::Failed),
-        "cancelled" => Some(everruns_core::session::SubagentStatus::Cancelled),
+        "completed" => Some(agentskit_core::session::SubagentStatus::Completed),
+        "error" | "failed" => Some(agentskit_core::session::SubagentStatus::Failed),
+        "cancelled" => Some(agentskit_core::session::SubagentStatus::Cancelled),
         "max_iterations_reached" => {
-            Some(everruns_core::session::SubagentStatus::MaxIterationsReached)
+            Some(agentskit_core::session::SubagentStatus::MaxIterationsReached)
         }
         // A sealed turn (no forward progress / budget exhausted) is terminal but
         // distinct from a failure — surface it so the parent can decide next steps.
-        "sealed" => Some(everruns_core::session::SubagentStatus::Sealed),
+        "sealed" => Some(agentskit_core::session::SubagentStatus::Sealed),
         _ => None,
     }
 }
 
 fn terminal_subagent_task_state(
-    subagent_status: &everruns_core::session::SubagentStatus,
+    subagent_status: &agentskit_core::session::SubagentStatus,
 ) -> SessionTaskState {
     match subagent_status {
-        everruns_core::session::SubagentStatus::Completed => SessionTaskState::Succeeded,
-        everruns_core::session::SubagentStatus::Cancelled => SessionTaskState::Canceled,
+        agentskit_core::session::SubagentStatus::Completed => SessionTaskState::Succeeded,
+        agentskit_core::session::SubagentStatus::Cancelled => SessionTaskState::Canceled,
         _ => SessionTaskState::Failed,
     }
 }
@@ -305,7 +305,7 @@ fn normalize_push_configs(arguments: &Value) -> Result<Option<Value>, ToolExecut
                 "Each push_configs entry requires a string `url`.",
             ));
         };
-        if let Err(e) = everruns_contracts::url_validation::validate_safe_url(url) {
+        if let Err(e) = agentskit_contracts::url_validation::validate_safe_url(url) {
             return Err(ToolExecutionResult::tool_error(format!(
                 "Invalid push_configs url \"{url}\": {e}"
             )));
@@ -359,7 +359,7 @@ use super::util::{get_subagent_delegate, require_str_nonblank as require_str};
 
 fn get_session_store(
     context: &ToolContext,
-) -> Result<&dyn everruns_core::execution_loading::SessionStore, ToolExecutionResult> {
+) -> Result<&dyn agentskit_core::execution_loading::SessionStore, ToolExecutionResult> {
     context
         .session_store
         .as_ref()
@@ -371,7 +371,7 @@ fn get_session_store(
 
 async fn current_subagent_depth(
     session_store: &dyn SessionStore,
-    session: &everruns_core::session::ExecutionSession,
+    session: &agentskit_core::session::ExecutionSession,
     max_subagent_depth: u32,
 ) -> Result<u32, ToolExecutionResult> {
     if let Some(ancestors) = session_store
@@ -407,7 +407,7 @@ async fn current_subagent_depth(
 
 async fn root_session_for_subagent_tree(
     session_store: &dyn SessionStore,
-    session: &everruns_core::session::ExecutionSession,
+    session: &agentskit_core::session::ExecutionSession,
 ) -> Result<SessionId, ToolExecutionResult> {
     if let Some(ancestors) = session_store
         .session_lineage(session.id)
@@ -451,7 +451,7 @@ struct DescendantTaskCounts {
 }
 
 async fn descendant_subagent_task_counts(
-    registry: &dyn everruns_core::session_task::SessionTaskRegistry,
+    registry: &dyn agentskit_core::session_task::SessionTaskRegistry,
     root_session_id: SessionId,
     max_active: u32,
     max_total: u32,
@@ -495,7 +495,7 @@ async fn descendant_subagent_task_counts(
 
 async fn enforce_subagent_task_caps(
     session_store: &dyn SessionStore,
-    session: &everruns_core::session::ExecutionSession,
+    session: &agentskit_core::session::ExecutionSession,
     context: &ToolContext,
 ) -> Result<(), ToolExecutionResult> {
     let Some(registry) = context.session_task_registry.as_ref() else {
@@ -533,7 +533,7 @@ async fn enforce_subagent_task_caps(
 /// peers — are all attributed to the origin root. Only `session`-kind tasks are
 /// counted; subagent accounting is untouched.
 async fn descendant_detached_task_counts(
-    registry: &dyn everruns_core::session_task::SessionTaskRegistry,
+    registry: &dyn agentskit_core::session_task::SessionTaskRegistry,
     root_session_id: SessionId,
     max_active: u32,
     max_total: u32,
@@ -611,7 +611,7 @@ async fn enforce_detached_spawn_caps(
 
 async fn enforce_subagent_depth_cap(
     session_store: &dyn SessionStore,
-    session: &everruns_core::session::ExecutionSession,
+    session: &agentskit_core::session::ExecutionSession,
     context: &ToolContext,
 ) -> Result<(), ToolExecutionResult> {
     let max_subagent_depth = context.subagent_nesting_policy.max_subagent_depth();

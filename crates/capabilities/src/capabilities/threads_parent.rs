@@ -77,7 +77,7 @@ pub async fn open_assignment_for_thread(
     thread: SessionId,
     session_store: &dyn SessionStore,
     task_registry: &dyn SessionTaskRegistry,
-) -> everruns_contracts::error::Result<Option<ThreadAssignment>> {
+) -> agentskit_contracts::error::Result<Option<ThreadAssignment>> {
     let Some(session) = session_store.get_session(thread).await? else {
         return Ok(None);
     };
@@ -128,10 +128,10 @@ struct ReportProgressTool(ThreadAssignment);
 impl Tool for ReportProgressTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         narrate_coordination(&tool_call.name, &tool_call.arguments, phase, locale)
     }
@@ -262,10 +262,10 @@ struct FinishTool(ThreadAssignment);
 impl Tool for FinishTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         narrate_coordination(&tool_call.name, &tool_call.arguments, phase, locale)
     }
@@ -381,10 +381,10 @@ pub(super) struct AskParentTool(pub(super) ThreadAssignment);
 impl Tool for AskParentTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         narrate_coordination(&tool_call.name, &tool_call.arguments, phase, locale)
     }
@@ -475,10 +475,10 @@ pub(super) struct HandBackTool(pub(super) ThreadAssignment);
 impl Tool for HandBackTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         narrate_coordination(&tool_call.name, &tool_call.arguments, phase, locale)
     }
@@ -564,7 +564,7 @@ pub async fn settle_thread_turn(
     parent: SessionId,
     thread: SessionId,
     turn: ThreadTurn,
-) -> everruns_contracts::error::Result<()> {
+) -> agentskit_contracts::error::Result<()> {
     let Some(assignment) = registry
         .list(
             parent,
@@ -592,7 +592,7 @@ pub async fn settle_thread_assignment(
     thread: SessionId,
     assignment_id: &str,
     turn: ThreadTurn,
-) -> everruns_contracts::error::Result<()> {
+) -> agentskit_contracts::error::Result<()> {
     let Some(assignment) = registry.get(parent, assignment_id).await? else {
         return Ok(());
     };
@@ -609,7 +609,7 @@ async fn settle_assignment(
     parent: SessionId,
     assignment: SessionTask,
     turn: ThreadTurn,
-) -> everruns_contracts::error::Result<()> {
+) -> agentskit_contracts::error::Result<()> {
     let update = match (turn, assignment.state) {
         (ThreadTurn::Started, SessionTaskState::AwaitingInput) => SessionTaskUpdate {
             state: Some(SessionTaskState::Running),

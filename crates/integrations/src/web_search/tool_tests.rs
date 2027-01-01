@@ -1,6 +1,6 @@
 use super::*;
 use crate::web_search::free::FreeSearchEndpoints;
-use everruns_contracts::runtime::tools::ToolExecutionResult;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
 use wiremock::matchers::{body_partial_json, header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -191,32 +191,32 @@ fn narration_names_sites_and_handles_empty_results() {
 /// A session in an organization with one Brave search account and the given
 /// defaults; records which account keys were asked for.
 struct OrgResolver {
-    settings: everruns_contracts::runtime::web_search::WebSearchOrgSettings,
+    settings: agentskit_contracts::runtime::web_search::WebSearchOrgSettings,
     key_requests: std::sync::Mutex<Vec<uuid::Uuid>>,
 }
 
 #[async_trait]
-impl everruns_contracts::runtime::connection_services::UserConnectionResolver for OrgResolver {
+impl agentskit_contracts::runtime::connection_services::UserConnectionResolver for OrgResolver {
     async fn get_connection_token(
         &self,
-        _: everruns_contracts::typed_id::SessionId,
+        _: agentskit_contracts::typed_id::SessionId,
         _: &str,
-    ) -> everruns_contracts::error::Result<Option<String>> {
+    ) -> agentskit_contracts::error::Result<Option<String>> {
         Ok(None)
     }
     async fn get_web_search_settings(
         &self,
-        _: everruns_contracts::typed_id::SessionId,
-    ) -> everruns_contracts::error::Result<
-        Option<everruns_contracts::runtime::web_search::WebSearchOrgSettings>,
+        _: agentskit_contracts::typed_id::SessionId,
+    ) -> agentskit_contracts::error::Result<
+        Option<agentskit_contracts::runtime::web_search::WebSearchOrgSettings>,
     > {
         Ok(Some(self.settings.clone()))
     }
     async fn get_web_search_account_key(
         &self,
-        _: everruns_contracts::typed_id::SessionId,
+        _: agentskit_contracts::typed_id::SessionId,
         account: uuid::Uuid,
-    ) -> everruns_contracts::error::Result<Option<String>> {
+    ) -> agentskit_contracts::error::Result<Option<String>> {
         self.key_requests.lock().unwrap().push(account);
         Ok((account == ACCOUNT).then(|| "org-brave-key".to_string()))
     }
@@ -226,9 +226,9 @@ const ACCOUNT: uuid::Uuid = uuid::Uuid::from_u128(0x7f);
 
 fn org_context(defaults: Value) -> (ToolContext, Arc<OrgResolver>) {
     let resolver = Arc::new(OrgResolver {
-        settings: everruns_contracts::runtime::web_search::WebSearchOrgSettings {
+        settings: agentskit_contracts::runtime::web_search::WebSearchOrgSettings {
             defaults: serde_json::from_value(defaults).unwrap(),
-            accounts: vec![everruns_contracts::runtime::web_search::SearchAccount {
+            accounts: vec![agentskit_contracts::runtime::web_search::SearchAccount {
                 id: ACCOUNT,
                 provider: "brave_search".into(),
                 name: "Team".into(),
@@ -237,7 +237,7 @@ fn org_context(defaults: Value) -> (ToolContext, Arc<OrgResolver>) {
         },
         key_requests: Default::default(),
     });
-    let mut context = ToolContext::new(everruns_contracts::typed_id::SessionId::new());
+    let mut context = ToolContext::new(agentskit_contracts::typed_id::SessionId::new());
     context.connection_resolver = Some(resolver.clone());
     (context, resolver)
 }
@@ -309,9 +309,9 @@ async fn an_account_without_a_key_falls_back_to_free_search() {
     let (mut context, _) = org_context(json!({}));
     // Automatic with a second account whose key the org no longer has.
     let resolver = Arc::new(OrgResolver {
-        settings: everruns_contracts::runtime::web_search::WebSearchOrgSettings {
+        settings: agentskit_contracts::runtime::web_search::WebSearchOrgSettings {
             defaults: Default::default(),
-            accounts: vec![everruns_contracts::runtime::web_search::SearchAccount {
+            accounts: vec![agentskit_contracts::runtime::web_search::SearchAccount {
                 id: other,
                 provider: "brave_search".into(),
                 name: "Gone".into(),
@@ -356,9 +356,9 @@ async fn automatic_searches_with_an_org_parallel_account() {
     mount_parallel(&server, "org-brave-key").await;
     let (mut context, _) = org_context(json!({}));
     let resolver = Arc::new(OrgResolver {
-        settings: everruns_contracts::runtime::web_search::WebSearchOrgSettings {
+        settings: agentskit_contracts::runtime::web_search::WebSearchOrgSettings {
             defaults: Default::default(),
-            accounts: vec![everruns_contracts::runtime::web_search::SearchAccount {
+            accounts: vec![agentskit_contracts::runtime::web_search::SearchAccount {
                 id: ACCOUNT,
                 provider: "parallel".into(),
                 name: "Research".into(),
@@ -412,16 +412,16 @@ async fn automatic_searches_with_an_org_cloudflare_account() {
         .await;
     let (mut context, _) = org_context(json!({}));
     let resolver = Arc::new(OrgResolver {
-        settings: everruns_contracts::runtime::web_search::WebSearchOrgSettings {
+        settings: agentskit_contracts::runtime::web_search::WebSearchOrgSettings {
             defaults: Default::default(),
             accounts: vec![
-                everruns_contracts::runtime::web_search::SearchAccount {
+                agentskit_contracts::runtime::web_search::SearchAccount {
                     id: uuid::Uuid::from_u128(0xbad),
                     provider: "cloudflare_web_search".into(),
                     name: "Broken".into(),
                     options: None,
                 },
-                everruns_contracts::runtime::web_search::SearchAccount {
+                agentskit_contracts::runtime::web_search::SearchAccount {
                     id: ACCOUNT,
                     provider: "cloudflare_web_search".into(),
                     name: "Team".into(),

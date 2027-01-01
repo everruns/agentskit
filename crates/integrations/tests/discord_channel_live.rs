@@ -1,20 +1,20 @@
 //! Explicit provider API proof for the new bridge. This does not simulate a
 //! native user message or claim Gateway-origin admission.
-use anyhow::{Context, Result, ensure};
-use async_trait::async_trait;
-use channelkit::{Adapter, ConversationKey, MessageRef, Provider};
-use everruns_contracts::{
+use agentskit_contracts::{
     runtime::channel::{
         ChannelDeliveryAdapter, ChannelError, DeliveryReceiptSink, DeliveryResult, DeliveryTarget,
         OutboundChannelMessage,
     },
     typed_id::SessionId,
 };
-use everruns_core::host::DirectEgressService;
-use everruns_integrations::{
+use agentskit_core::host::DirectEgressService;
+use agentskit_integrations::{
     channelkit_bridge::EgressTransport,
     discord_channel::{Discord, DiscordConfig},
 };
+use anyhow::{Context, Result, ensure};
+use async_trait::async_trait;
+use channelkit::{Adapter, ConversationKey, MessageRef, Provider};
 use std::sync::{Arc, Mutex};
 
 fn required(name: &str) -> Result<String> {

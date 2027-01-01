@@ -2,7 +2,7 @@ use super::*;
 use crate::capabilities::session_tasks::tests::InMemorySessionTaskRegistry;
 use crate::platform_store::tests::MockPlatformStore;
 use crate::{PlatformStore, PlatformStoreSubagentDelegate};
-use everruns_contracts::typed_id::HarnessId;
+use agentskit_contracts::typed_id::HarnessId;
 
 /// Session store view over the mock platform store.
 struct MockSessionStore(Arc<MockPlatformStore>);
@@ -12,7 +12,7 @@ impl SessionStore for MockSessionStore {
     async fn get_session(
         &self,
         session_id: SessionId,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::session::ExecutionSession>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::session::ExecutionSession>> {
         self.0.get_session_by_id(session_id).await
     }
 }
@@ -186,7 +186,7 @@ async fn threads_cannot_start_threads() {
 /// coordinator keeps both.
 #[tokio::test]
 async fn a_thread_is_not_offered_the_thread_tools() {
-    use everruns_core::host::HostToolAugmentor;
+    use agentskit_core::host::HostToolAugmentor;
     let fixture = Fixture::new();
     let (thread, _) = fixture.start_ok("Parent work").await;
     let sessions: Arc<dyn SessionStore> = Arc::new(MockSessionStore(fixture.store.clone()));

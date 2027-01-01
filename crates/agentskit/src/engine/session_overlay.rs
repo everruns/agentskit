@@ -44,8 +44,8 @@
 
 use std::collections::HashSet;
 
-use everruns_contracts::CapabilityRef;
-use everruns_core::session::ExecutionSession;
+use agentskit_contracts::CapabilityRef;
+use agentskit_core::session::ExecutionSession;
 
 /// Client hints the runtime builder derives from the Agent on every build.
 /// Persisted values are discarded so the hints match the re-derived tools.

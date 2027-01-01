@@ -1,10 +1,10 @@
 //! Configure portable workspace access without importing runtime backends.
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example workspace_policy
+//! cargo run -p agentskit --features openai --example workspace_policy
 //! ```
 
-use everruns::{Agent, Engine, OpenAI, WorkspacePolicy};
+use agentskit::{Agent, Engine, OpenAI, WorkspacePolicy};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

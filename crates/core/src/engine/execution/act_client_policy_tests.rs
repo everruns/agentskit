@@ -6,8 +6,8 @@ use super::*;
 use crate::engine::tool_context::ToolContext;
 use crate::engine::tools::ToolRegistry;
 use crate::engine::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
+use agentskit_contracts::ClientSideTool;
 use async_trait::async_trait;
-use everruns_contracts::ClientSideTool;
 use serde_json::json;
 
 struct DenyNamedHook {

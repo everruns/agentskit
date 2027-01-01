@@ -3,8 +3,8 @@ use crate::engine::test_fixtures::NoopEventEmitter;
 use crate::engine::tools::ToolRegistry;
 use crate::engine::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
 use crate::{Capability, DisabledUtilityLlmService, Tool, ToolExecutionResult};
+use agentskit_contracts::{BuiltinTool, ClientSideTool};
 use async_trait::async_trait;
-use everruns_contracts::{BuiltinTool, ClientSideTool};
 use serde_json::json;
 
 pub(super) struct ArgumentEchoTool;

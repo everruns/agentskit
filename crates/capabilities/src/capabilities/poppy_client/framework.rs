@@ -16,12 +16,12 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use agentskit_contracts::capability::definition::{self, Handler, schemars};
+use agentskit_contracts::capability::{CapabilitySpec, IntoCapability};
+use agentskit_core::EgressService;
+use agentskit_core::capabilities::Capability;
+use agentskit_core::tools::Tool;
 use async_trait::async_trait;
-use everruns_contracts::capability::definition::{self, Handler, schemars};
-use everruns_contracts::capability::{CapabilitySpec, IntoCapability};
-use everruns_core::EgressService;
-use everruns_core::capabilities::Capability;
-use everruns_core::tools::Tool;
 use serde_json::Value;
 
 use super::client::{
@@ -54,7 +54,7 @@ impl PoppyPersonalAgent {
         Self::with_egress(
             base_url,
             key,
-            Arc::new(everruns_core::host::DirectEgressService::new()),
+            Arc::new(agentskit_core::host::DirectEgressService::new()),
         )
     }
 

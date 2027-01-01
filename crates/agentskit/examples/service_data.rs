@@ -1,6 +1,6 @@
 //! Persistent SQL, citable knowledge and named memory with a real model.
-//! cargo run -p everruns --features openai,sql-database,knowledge --example service_data
-use everruns::{
+//! cargo run -p agentskit --features openai,sql-database,knowledge --example service_data
+use agentskit::{
     Agent, Engine, MemoryDirectory, Model, OpenAI,
     database::SqlDatabase,
     knowledge::{Document, Knowledge},

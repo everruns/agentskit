@@ -11,15 +11,15 @@
 //! stdio behind the separate `mcp-stdio` feature), credential acquisition
 //! ([`McpAuthProvider`](crate::mcp::McpAuthProvider)), result mapping, and tool execution ([`McpExecutor`](crate::mcp::McpExecutor),
 //! which implements
-//! `everruns_core::McpToolInvoker` so MCP tools register as regular `Tool`s).
+//! `agentskit_core::McpToolInvoker` so MCP tools register as regular `Tool`s).
 //! Wire types and tool-name helpers live in `everruns-core` and are reused
 //! as-is.
 //!
 //! # Example
 //!
 //! ```
-//! use everruns_core::DisabledEgressService;
-//! use everruns_core::mcp::{McpClient, McpConnection, NoAuthProvider};
+//! use agentskit_core::DisabledEgressService;
+//! use agentskit_core::mcp::{McpClient, McpConnection, NoAuthProvider};
 //! use std::sync::Arc;
 //!
 //! # async fn run() -> anyhow::Result<()> {
@@ -55,6 +55,7 @@ pub mod user_store;
 #[cfg(feature = "mcp-stdio")]
 pub mod stdio;
 
+pub use agentskit_contracts::mcp_metadata::visible_mcp_description;
 pub use auth::{
     McpAuthProvider, McpAuthRequest, McpCredential, NoAuthProvider, StaticAuthProvider,
 };
@@ -73,7 +74,6 @@ pub use elicitation::{
     ElicitationConsentStore, GrantedConsent, RelayUrlElicitations, StoredConsent, UrlElicitation,
     UrlElicitationHandler, UrlElicitationPending, consent_storage_key, validate_elicitation_url,
 };
-pub use everruns_contracts::mcp_metadata::visible_mcp_description;
 pub use executor::{McpConnectionResolver, McpExecutor, StaticConnectionResolver};
 pub use extensions::{
     InjectedServerState, InjectedToolHooks, apply_after_tool, load_injected_server_state,

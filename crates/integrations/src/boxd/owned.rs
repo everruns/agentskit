@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use everruns_contracts::session_sandbox::{OwnedSandbox, ProviderSandboxView, SandboxAdminError};
+use agentskit_contracts::session_sandbox::{OwnedSandbox, ProviderSandboxView, SandboxAdminError};
 
 use super::MachineRef;
 use super::client::{BoxdClient, Machine, is_not_found};

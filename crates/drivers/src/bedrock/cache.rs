@@ -14,7 +14,7 @@
 // only to qualified Claude models; other models keep their native default
 // (30 minutes for Ergo, 5 minutes for Claude/Nova).
 
-use everruns_contracts::driver_registry::{LlmCallConfig, PromptCacheStrategy};
+use agentskit_contracts::driver_registry::{LlmCallConfig, PromptCacheStrategy};
 use serde_json::{Value, json};
 
 use super::driver::WireMessage;
@@ -110,7 +110,7 @@ fn supports_one_hour(model: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::driver_registry::{PromptCacheConfig, PromptCacheRetention};
+    use agentskit_contracts::driver_registry::{PromptCacheConfig, PromptCacheRetention};
 
     fn config(
         model: &str,

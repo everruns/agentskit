@@ -261,7 +261,7 @@ mod http {
         bytes.extend_from_slice(&width.to_be_bytes());
         bytes.extend_from_slice(&height.to_be_bytes());
         bytes.extend_from_slice(&[8, 6, 0, 0, 0]);
-        everruns_contracts::runtime::computer_use::png_screenshot(
+        agentskit_contracts::runtime::computer_use::png_screenshot(
             &bytes,
             DisplaySize { width, height },
         )

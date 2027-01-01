@@ -22,10 +22,10 @@
 use std::borrow::Cow;
 use std::collections::HashSet;
 
-use everruns_contracts::driver_registry::{Message, MessageRole};
-use everruns_contracts::message::TURN_SCOPED_SYSTEM_MARKER;
-use everruns_contracts::model::{CLEAR_AT_PARAMETER, MID_CONVERSATION_SYSTEM_PARAMETER};
-use everruns_contracts::tool_changes::ToolChanges;
+use agentskit_contracts::driver_registry::{Message, MessageRole};
+use agentskit_contracts::message::TURN_SCOPED_SYSTEM_MARKER;
+use agentskit_contracts::model::{CLEAR_AT_PARAMETER, MID_CONVERSATION_SYSTEM_PARAMETER};
+use agentskit_contracts::tool_changes::ToolChanges;
 
 use super::{
     AnthropicCacheControl, AnthropicContentBlock, AnthropicMessage, MESSAGE_CACHE_BREAKPOINTS,
@@ -78,7 +78,7 @@ fn in_families(model: &str, families: &[&str]) -> bool {
 }
 
 fn supports_parameter(model: &str, parameter: &str) -> bool {
-    everruns_contracts::get_model_profile(&everruns_contracts::DriverId::Anthropic, model)
+    agentskit_contracts::get_model_profile(&agentskit_contracts::DriverId::Anthropic, model)
         .is_some_and(|profile| profile.supports_parameter(parameter))
 }
 

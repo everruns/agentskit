@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
-use everruns_core::tools::ToolExecutionResult;
+use agentskit_core::tools::ToolExecutionResult;
 
 use super::SessionSandboxReadFileResponse;
 

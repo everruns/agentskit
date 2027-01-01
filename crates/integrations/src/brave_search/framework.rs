@@ -1,13 +1,13 @@
 //! Application-owned Brave credentials and the Framework capability adapter.
 
-use everruns_contracts::capability::{
+use agentskit_contracts::capability::{
     CapabilitySpec, IntoCapability,
     definition::{self, Handler},
 };
 use serde_json::Value;
 
 use crate::brave_search::{BraveSearchCapability, client::BraveSearchClient, search::SearchInput};
-use everruns_contracts::runtime::Capability;
+use agentskit_contracts::runtime::Capability;
 
 /// Brave Search for `AgentBuilder::capability`.
 ///

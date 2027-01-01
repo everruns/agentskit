@@ -7,10 +7,10 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use agentskit_contracts::rt::JoinHandle;
+use agentskit_core::EventListener as CoreEventListener;
+use agentskit_core::events::Event as CoreEvent;
 use async_trait::async_trait;
-use everruns_contracts::rt::JoinHandle;
-use everruns_core::EventListener as CoreEventListener;
-use everruns_core::events::Event as CoreEvent;
 use tokio::sync::{mpsc, watch};
 
 use crate::SessionEvent;
@@ -294,11 +294,11 @@ async fn finish_shutdown(
     timeout: Duration,
     completion: watch::Sender<Option<ObserverReport>>,
 ) {
-    let deadline = everruns_contracts::rt::Instant::now().checked_add(timeout);
+    let deadline = agentskit_contracts::rt::Instant::now().checked_add(timeout);
     let mut timed_out = false;
     for (slot, mut handle) in handles {
         let outcome = match deadline {
-            Some(deadline) => everruns_contracts::rt::timeout_at(deadline, &mut handle).await,
+            Some(deadline) => agentskit_contracts::rt::timeout_at(deadline, &mut handle).await,
             None => Ok((&mut handle).await),
         };
         match outcome {
@@ -387,7 +387,7 @@ impl ListenerSlot {
         let Some(receiver) = worker.receiver.take() else {
             return;
         };
-        worker.handle = Some(everruns_contracts::rt::spawn(drain_listener(
+        worker.handle = Some(agentskit_contracts::rt::spawn(drain_listener(
             self.listener.clone(),
             receiver,
             self.counters.clone(),
@@ -492,7 +492,7 @@ async fn drain_listener(
 ) {
     while let Some(event) = receiver.recv().await {
         let listener = listener.clone();
-        let mut invocation = AbortOnDrop(everruns_contracts::rt::spawn(async move {
+        let mut invocation = AbortOnDrop(agentskit_contracts::rt::spawn(async move {
             listener.on_event(&event.event).await
         }));
         match (&mut invocation.0).await {
@@ -507,7 +507,7 @@ async fn drain_listener(
     }
 
     let flush_listener = listener.clone();
-    let mut flush = AbortOnDrop(everruns_contracts::rt::spawn(async move {
+    let mut flush = AbortOnDrop(agentskit_contracts::rt::spawn(async move {
         flush_listener.flush().await
     }));
     match (&mut flush.0).await {
@@ -550,7 +550,7 @@ impl ObserverDispatcher {
 
     pub(crate) fn prepare_causal_context(
         &self,
-        request: &everruns_core::events::EventRequest,
+        request: &agentskit_core::events::EventRequest,
     ) -> Option<String> {
         if !self.accepting.load(Ordering::Acquire) {
             return None;
@@ -569,7 +569,7 @@ impl ObserverDispatcher {
     }
     pub(crate) fn turn_causal_context(
         &self,
-        context: &everruns_core::events::EventContext,
+        context: &agentskit_core::events::EventContext,
     ) -> crate::CausalContext {
         let mut causes = crate::CausalContext::default();
         for slot in &self.slots {
@@ -585,7 +585,7 @@ impl ObserverDispatcher {
     }
     pub(crate) fn restore_turn_context(
         &self,
-        context: &everruns_core::events::EventContext,
+        context: &agentskit_core::events::EventContext,
         metadata: Option<&serde_json::Value>,
     ) {
         for slot in &self.slots {
@@ -672,7 +672,7 @@ impl ObserverDispatcher {
                     .collect();
                 let slots = self.slots.clone();
                 let (sender, completion) = watch::channel(None);
-                everruns_contracts::rt::spawn(finish_shutdown(slots, handles, timeout, sender));
+                agentskit_contracts::rt::spawn(finish_shutdown(slots, handles, timeout, sender));
                 *shutdown = Some(completion.clone());
                 completion
             }
@@ -706,15 +706,15 @@ mod tests {
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
+    use agentskit_contracts::tool_types::ToolCall;
+    use agentskit_contracts::typed_id::EventId;
+    use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+    use agentskit_core::event_emitter::EventEmitter;
+    use agentskit_core::events::EventData;
+    use agentskit_core::events::OutputMessageDeltaData;
+    use agentskit_core::events::{EventContext, EventRequest, TurnStartedData};
+    use agentskit_core::host::{HostBackends, HostEventEmitter, InMemoryEventLog};
     use async_trait::async_trait;
-    use everruns_contracts::tool_types::ToolCall;
-    use everruns_contracts::typed_id::EventId;
-    use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
-    use everruns_core::event_emitter::EventEmitter;
-    use everruns_core::events::EventData;
-    use everruns_core::events::OutputMessageDeltaData;
-    use everruns_core::events::{EventContext, EventRequest, TurnStartedData};
-    use everruns_core::host::{HostBackends, HostEventEmitter, InMemoryEventLog};
     use serde_json::json;
     use tokio::sync::Notify;
 
@@ -796,15 +796,15 @@ mod tests {
         }
         let dispatcher =
             ObserverDispatcher::new(vec![ListenerRegistration::Host(Arc::new(FailedFlush))], 8);
-        let session_id = everruns_contracts::typed_id::SessionId::new();
+        let session_id = agentskit_contracts::typed_id::SessionId::new();
         let bus = Arc::new(FacadeEventBus::new(session_id, dispatcher.clone()));
         let emitter = HostEventEmitter::new(Arc::new(InMemoryEventLog::new()), bus);
         emitter
             .emit(EventRequest::new(
                 session_id,
                 EventContext::empty(),
-                everruns_core::events::InputMessageData {
-                    message: everruns_core::message::RuntimeMessage::user("synthetic"),
+                agentskit_core::events::InputMessageData {
+                    message: agentskit_core::message::RuntimeMessage::user("synthetic"),
                 },
             ))
             .await
@@ -832,7 +832,7 @@ mod tests {
     }
 
     /// Build a core `output.message.delta` carrying a large `accumulated` prefix.
-    fn output_delta_with_accumulated(accumulated: &str) -> everruns_core::events::Event {
+    fn output_delta_with_accumulated(accumulated: &str) -> agentskit_core::events::Event {
         let turn_id = TurnId::new();
         let message_id = MessageId::new();
         EventRequest::new(
@@ -1135,12 +1135,12 @@ mod tests {
             })
             .build();
         let session = engine.create(simple_agent());
-        let run = everruns_contracts::rt::spawn(async move { session.run("hello").await });
+        let run = agentskit_contracts::rt::spawn(async move { session.run("hello").await });
 
-        everruns_contracts::rt::timeout(Duration::from_secs(5), entered.notified())
+        agentskit_contracts::rt::timeout(Duration::from_secs(5), entered.notified())
             .await
             .expect("listener receives an event");
-        let turn = everruns_contracts::rt::timeout(Duration::from_secs(5), run)
+        let turn = agentskit_contracts::rt::timeout(Duration::from_secs(5), run)
             .await
             .expect("slow listener does not delay the turn")
             .expect("turn task remains healthy")
@@ -1188,12 +1188,12 @@ mod tests {
             })
             .build();
         let session = engine.create(simple_agent());
-        let run = everruns_contracts::rt::spawn(async move { session.run("hello").await });
+        let run = agentskit_contracts::rt::spawn(async move { session.run("hello").await });
 
-        everruns_contracts::rt::timeout(Duration::from_secs(5), entered.notified())
+        agentskit_contracts::rt::timeout(Duration::from_secs(5), entered.notified())
             .await
             .expect("host listener receives an event");
-        let turn = everruns_contracts::rt::timeout(Duration::from_secs(5), run)
+        let turn = agentskit_contracts::rt::timeout(Duration::from_secs(5), run)
             .await
             .expect("full host listener does not delay the turn")
             .expect("turn task remains healthy")
@@ -1220,21 +1220,21 @@ mod tests {
             })
             .build();
         let session = engine.create(simple_agent());
-        let run = everruns_contracts::rt::spawn(async move { session.run("hello").await });
+        let run = agentskit_contracts::rt::spawn(async move { session.run("hello").await });
         entered.notified().await;
         run.await
             .expect("turn task remains healthy")
             .expect("turn runs");
 
         let first_engine = engine.clone();
-        let first = everruns_contracts::rt::spawn(async move {
+        let first = agentskit_contracts::rt::spawn(async move {
             first_engine.shutdown(Duration::from_secs(5)).await
         });
         let second =
-            everruns_contracts::rt::spawn(
+            agentskit_contracts::rt::spawn(
                 async move { engine.shutdown(Duration::from_secs(5)).await },
             );
-        everruns_contracts::rt::sleep(Duration::from_millis(20)).await;
+        agentskit_contracts::rt::sleep(Duration::from_millis(20)).await;
         assert!(!first.is_finished());
         assert!(!second.is_finished());
 
@@ -1358,7 +1358,7 @@ mod tests {
         let report = dispatcher.shutdown(Duration::ZERO).await;
 
         assert!(report.timed_out);
-        everruns_contracts::rt::timeout(Duration::from_secs(1), cancelled.notified())
+        agentskit_contracts::rt::timeout(Duration::from_secs(1), cancelled.notified())
             .await
             .expect("deadline cancels the active listener callback");
     }

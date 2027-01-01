@@ -1,8 +1,8 @@
 //! Slack vendor operations shared by Server and application-owned Framework bots.
 use super::markdown::neutralize_broadcasts;
 use super::web_api::SlackApiError;
-use everruns_contracts::runtime::channel::DeliveryContext;
-use everruns_contracts::slack_action::{SlackActionError, SlackActionOutcome, SlackFile};
+use agentskit_contracts::runtime::channel::DeliveryContext;
+use agentskit_contracts::slack_action::{SlackActionError, SlackActionOutcome, SlackFile};
 use serde_json::{Value, json};
 // THREAT[TM-DOS-031]: validate at the vendor seam as well as in model-facing tool arguments.
 /// Same as `send_message`'s combined file cap; Slack itself takes far more.
@@ -15,13 +15,13 @@ pub fn action_error(error: SlackApiError) -> SlackActionError {
         SlackApiError::Permanent(message) => SlackActionError::Rejected(message),
         SlackApiError::Transient(message) => SlackActionError::Transient(message),
         SlackApiError::Delivery(
-            everruns_contracts::runtime::channel::DeliveryResult::Partial { confirmed, cause },
+            agentskit_contracts::runtime::channel::DeliveryResult::Partial { confirmed, cause },
         ) => SlackActionError::PartialDelivery {
             confirmed,
             retry_after_secs: cause.retry_after().map(|duration| duration.as_secs()),
             reason: match cause.as_ref() {
-                everruns_contracts::runtime::channel::DeliveryResult::PermanentError(message)
-                | everruns_contracts::runtime::channel::DeliveryResult::TransientError(message) => {
+                agentskit_contracts::runtime::channel::DeliveryResult::PermanentError(message)
+                | agentskit_contracts::runtime::channel::DeliveryResult::TransientError(message) => {
                     message.clone()
                 }
                 other => other.to_string(),

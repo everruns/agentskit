@@ -12,51 +12,51 @@
 
 /// Errors returned by authority and storage operations.
 pub mod error {
-    pub use everruns_contracts::error::{AgentLoopError, Result};
+    pub use agentskit_contracts::error::{AgentLoopError, Result};
 }
 /// Typed authority identities.
 pub mod ids {
-    pub use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
+    pub use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
 }
 /// Canonical event values shared by the authority and Engine.
 pub mod events {
-    pub use everruns_core::events::{
+    pub use agentskit_core::events::{
         Event, EventContext, EventData, EventRequest, InputMessageData, OutputMessageCompletedData,
         ToolCompletedData,
     };
 }
 /// Admission payloads and retained conversation values.
 pub mod message {
-    pub use everruns_core::{RuntimeMessage, RuntimeMessageRole};
+    pub use agentskit_core::{RuntimeMessage, RuntimeMessageRole};
 }
 /// Epoch ownership, renewal, release and bounded journal reads.
 pub mod actor {
-    pub use everruns_core::host::session_actor::store::{
+    pub use agentskit_core::host::session_actor::store::{
         ActorFence, ActorJournal, ActorLeaseLost, ActorRelease, ActorRenewal, LeasedActor,
         SessionActorStore, actor_lease_lost, is_actor_lease_lost,
     };
 }
 /// Read the retained execution view; Engine supplies executable definitions.
 pub mod loading {
-    pub use everruns_core::execution_loading::SessionStore;
+    pub use agentskit_core::execution_loading::SessionStore;
 }
 /// Session-scoped values and secrets; unsupported services must fail explicitly.
 pub mod storage {
-    pub use everruns_core::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
+    pub use agentskit_core::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
 }
 /// Durable approval request interpretation shared with Engine.
 pub mod approval {
-    pub use everruns_contracts::tool_approval_types::ToolApprovalRequired;
+    pub use agentskit_contracts::tool_approval_types::ToolApprovalRequired;
 }
-pub use everruns_contracts::ASK_USER_TOOL_NAME;
-pub use everruns_core::host::{
+pub use agentskit_contracts::ASK_USER_TOOL_NAME;
+pub use agentskit_core::host::{
     AcceptedTurnInput, EventCursor, EventDurability, EventLog, EventLogError, EventPage,
     EventReadLimit, EventReadRequest, EventReader, HostBackends, RuntimeSessionStore,
     SessionMutator,
 };
 /// Shared command reducer; execute inside the authority transaction, including remote hosts.
-pub use everruns_core::session_commands;
-pub use everruns_core::{
+pub use agentskit_core::session_commands;
+pub use agentskit_core::{
     CompactionCheckpoint, CompactionCheckpointPayload, CompactionCheckpointStore, ExecutionSession,
     ProactiveCompactionAttempt, RuntimeMessage,
 };
@@ -65,10 +65,10 @@ pub use everruns_core::{
 /// Only valid in a single-threaded Wasm embedding; never move JavaScript values
 /// between threads. Native hosts must use genuinely Send/Sync transports.
 #[cfg(target_arch = "wasm32")]
-pub use everruns_contracts::rt::AssertSend;
+pub use agentskit_contracts::rt::AssertSend;
 
 /// Background consolidation persistence, including atomic claims and shared scope quotas.
 pub mod dreaming {
-    pub use everruns_core::dreaming::{DreamStateRow, DreamingStore};
-    pub use everruns_core::engine::dreaming::UnsupportedDreamingStore;
+    pub use agentskit_core::dreaming::{DreamStateRow, DreamingStore};
+    pub use agentskit_core::engine::dreaming::UnsupportedDreamingStore;
 }

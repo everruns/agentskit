@@ -3,16 +3,16 @@
 // These tests verify that both built-in tools (via ToolRegistry) and
 // the ToolExecutor trait work correctly together.
 
-use async_trait::async_trait;
-use everruns_contracts::ToolResultImage;
-use everruns_contracts::tool_types::{
+use agentskit_contracts::ToolResultImage;
+use agentskit_contracts::tool_types::{
     BuiltinTool, DeferrablePolicy, ToolCall, ToolDefinition, ToolHints, ToolPolicy,
 };
-use everruns_core::{
+use agentskit_core::{
     RuntimeMessage, RuntimeMessageRole,
     tool_execution::ToolExecutor,
     tools::{Tool, ToolExecutionResult, ToolRegistry},
 };
+use async_trait::async_trait;
 use serde_json::json;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -415,11 +415,11 @@ async fn test_tool_result_with_images_message() {
     assert_eq!(msg.content.len(), 2);
     assert!(matches!(
         msg.content[0],
-        everruns_core::ContentPart::ToolResult(_)
+        agentskit_core::ContentPart::ToolResult(_)
     ));
     assert!(matches!(
         msg.content[1],
-        everruns_core::ContentPart::Image(_)
+        agentskit_core::ContentPart::Image(_)
     ));
 }
 
@@ -443,32 +443,32 @@ async fn test_tool_result_with_images_llm_conversion() {
 
     let resolved = HashMap::new();
     let llm_msg =
-        everruns_core::llm_conversions::llm_message_from_message_with_images(&msg, &resolved);
+        agentskit_core::llm_conversions::llm_message_from_message_with_images(&msg, &resolved);
 
     // Should be Tool role with tool_call_id
     assert_eq!(
         llm_msg.role,
-        everruns_contracts::driver_registry::MessageRole::Tool
+        agentskit_contracts::driver_registry::MessageRole::Tool
     );
     assert_eq!(llm_msg.tool_call_id, Some("call_456".to_string()));
 
     // Content should have text (JSON result) + 2 images
     match &llm_msg.content {
-        everruns_contracts::driver_registry::MessageContent::Parts(parts) => {
+        agentskit_contracts::driver_registry::MessageContent::Parts(parts) => {
             assert_eq!(parts.len(), 3, "should have 1 text + 2 images");
             assert!(matches!(
                 &parts[0],
-                everruns_contracts::driver_registry::LlmContentPart::Text { .. }
+                agentskit_contracts::driver_registry::LlmContentPart::Text { .. }
             ));
             match &parts[1] {
-                everruns_contracts::driver_registry::LlmContentPart::Image { url } => {
+                agentskit_contracts::driver_registry::LlmContentPart::Image { url } => {
                     assert!(url.starts_with("data:image/png;base64,"));
                     assert!(url.contains("AAAA"));
                 }
                 _ => panic!("Expected Image part"),
             }
             match &parts[2] {
-                everruns_contracts::driver_registry::LlmContentPart::Image { url } => {
+                agentskit_contracts::driver_registry::LlmContentPart::Image { url } => {
                     assert!(url.starts_with("data:image/jpeg;base64,"));
                     assert!(url.contains("BBBB"));
                 }
@@ -485,7 +485,7 @@ async fn test_tool_result_with_images_llm_conversion() {
 
 #[test]
 fn test_connection_required_into_tool_result() {
-    use everruns_core::tools::ToolExecutionResult;
+    use agentskit_core::tools::ToolExecutionResult;
 
     let result = ToolExecutionResult::connection_required("daytona");
     assert!(result.is_connection_required());
@@ -496,7 +496,7 @@ fn test_connection_required_into_tool_result() {
     assert_eq!(tool_result.tool_call_id, "call_conn");
     assert_eq!(
         tool_result.connection_required,
-        Some(everruns_contracts::ConnectionRequired::provider_only(
+        Some(agentskit_contracts::ConnectionRequired::provider_only(
             "daytona"
         ))
     );

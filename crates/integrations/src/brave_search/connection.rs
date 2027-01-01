@@ -5,10 +5,10 @@
 // Decision: All Brave Search connection config (form schema, instructions, validation)
 //   lives in this crate, not in the server crate.
 
-use async_trait::async_trait;
-use everruns_contracts::connector::{
+use agentskit_contracts::connector::{
     Connector, ConnectorFormSchema, ConnectorType, ConnectorValidation, FormField,
 };
+use async_trait::async_trait;
 
 use crate::brave_search::BRAVE_SEARCH_API_BASE;
 
@@ -18,7 +18,7 @@ pub struct BraveSearchConnector;
 impl Connector for BraveSearchConnector {
     /// Organization Brave accounts answer the provider-neutral `web_search`.
     fn capabilities(&self) -> &'static [&'static str] {
-        &[everruns_contracts::runtime::web_search::WEB_SEARCH_CONNECTOR_CAPABILITY]
+        &[agentskit_contracts::runtime::web_search::WEB_SEARCH_CONNECTOR_CAPABILITY]
     }
     fn provider_id(&self) -> &str {
         "brave_search"

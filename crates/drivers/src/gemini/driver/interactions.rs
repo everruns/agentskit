@@ -27,8 +27,8 @@
 
 use super::*;
 use crate::gemini::computer_use::{self, GeminiComputer};
-use everruns_contracts::native_computer::COMPUTER_TOOL_NAME;
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::native_computer::COMPUTER_TOOL_NAME;
+use agentskit_contracts::tool_types::ToolCall;
 use std::collections::HashSet;
 
 /// One Interactions request body.
@@ -52,7 +52,7 @@ impl GeminiChatDriver {
     /// Whether this call goes through the Interactions API.
     pub(super) fn uses_interactions(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         config: &LlmCallConfig,
     ) -> bool {
         let on_google = self
@@ -151,7 +151,7 @@ impl GeminiChatDriver {
 
     pub(super) async fn interaction_response(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
     ) -> Result<LlmResponseStream> {
@@ -253,7 +253,7 @@ impl GeminiChatDriver {
 
     async fn send_interaction(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         config: &LlmCallConfig,
         url: &str,
         request: &InteractionRequest,
@@ -468,7 +468,7 @@ pub(super) struct InteractionState {
     calls: StreamToolCallAccumulator,
     call_counter: u32,
     answer: String,
-    citations: Vec<everruns_contracts::web_citation::WebCitation>,
+    citations: Vec<agentskit_contracts::web_citation::WebCitation>,
     searches: u32,
     interaction_id: Option<String>,
     status: Option<String>,
@@ -671,12 +671,12 @@ impl InteractionState {
                 {
                     self.searches = self.searches.saturating_add(1);
                     self.pending.push_back(LlmStreamEvent::HostedToolCall(
-                        everruns_contracts::driver_registry::HostedToolCall {
+                        agentskit_contracts::driver_registry::HostedToolCall {
                             id: format!("google_search_{}", self.searches),
-                            tool: everruns_contracts::native_web_search::WEB_SEARCH_FUNCTION_TOOL
+                            tool: agentskit_contracts::native_web_search::WEB_SEARCH_FUNCTION_TOOL
                                 .to_string(),
                             status:
-                                everruns_contracts::driver_registry::HostedToolCallStatus::Completed,
+                                agentskit_contracts::driver_registry::HostedToolCallStatus::Completed,
                             summary: Some(query.chars().take(200).collect()),
                         },
                     ));
@@ -702,7 +702,7 @@ impl InteractionState {
                 .and_then(|n| usize::try_from(n).ok())
         };
         let span = match (range("start_index"), range("end_index")) {
-            (Some(from), Some(to)) => everruns_contracts::web_citation::CitedSpan::from_bytes(
+            (Some(from), Some(to)) => agentskit_contracts::web_citation::CitedSpan::from_bytes(
                 &self.answer,
                 start + from,
                 start + to,
@@ -710,7 +710,7 @@ impl InteractionState {
             _ => None,
         };
         self.citations
-            .push(everruns_contracts::web_citation::WebCitation {
+            .push(agentskit_contracts::web_citation::WebCitation {
                 url: url.to_string(),
                 title: annotation
                     .get("title")
@@ -785,7 +785,7 @@ impl InteractionState {
         metadata.finish_reason = finish_reason.map(str::to_string);
         metadata.provider_finish_reason = status.clone();
         metadata.tool_calls_dropped = dropped;
-        everruns_contracts::llm_telemetry::warn_tool_calls_dropped(
+        agentskit_contracts::llm_telemetry::warn_tool_calls_dropped(
             "gemini",
             &self.model,
             dropped,
@@ -809,7 +809,7 @@ impl InteractionState {
             return;
         }
         self.pending.push_back(LlmStreamEvent::Error(
-            everruns_contracts::driver_registry::LlmStreamError::provider(
+            agentskit_contracts::driver_registry::LlmStreamError::provider(
                 None::<String>,
                 error.http_status(),
                 error.to_string(),

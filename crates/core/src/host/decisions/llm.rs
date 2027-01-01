@@ -28,9 +28,9 @@ use crate::{
     DecisionRequest, DecisionUsage, NativePrimitives, UtilityLlmReasoningEffort, UtilityLlmRequest,
     UtilityLlmService,
 };
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::message::{Message, MessageRole};
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::message::{Message, MessageRole};
 use serde_json::Value;
 
 /// Driver id for `UTILITY_DECISION_DRIVER` and `llm/...` routing.
@@ -89,7 +89,7 @@ impl DecisionDriver for LlmDecisionDriver {
 
     async fn evaluate(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
         request: DecisionRequest,
     ) -> Result<DecisionOutcome> {
         if let Some(model) = &request.model {
@@ -288,7 +288,7 @@ fn offered_option<'a>(text: &str, options: &'a [(String, Option<String>)]) -> Op
 mod tests {
     use super::*;
     use crate::DisabledUtilityLlmService;
-    use everruns_contracts::driver_registry::{
+    use agentskit_contracts::driver_registry::{
         LlmCompletionMetadata, LlmResponse, LlmResponseStream,
     };
     use std::sync::Mutex;
@@ -370,7 +370,7 @@ mod tests {
             "```json\n{\"answers\": {\"q1\": \"Yes\", \"q2\": \"security\", \"q3\": 2}}\n```",
         );
         let outcome = LlmDecisionDriver::new(service.clone())
-            .evaluate(&everruns_contracts::ProviderEndpoint::default(), request())
+            .evaluate(&agentskit_contracts::ProviderEndpoint::default(), request())
             .await
             .unwrap();
         assert!(!outcome.calibrated);
@@ -427,7 +427,7 @@ mod tests {
             ),
         ] {
             let error = LlmDecisionDriver::new(Scripted::new(reply))
-                .evaluate(&everruns_contracts::ProviderEndpoint::default(), request())
+                .evaluate(&agentskit_contracts::ProviderEndpoint::default(), request())
                 .await
                 .unwrap_err();
             assert!(error.to_string().contains(why), "{reply}: {error}");
@@ -462,7 +462,7 @@ mod tests {
     async fn a_named_model_or_a_disabled_utility_service_is_refused() {
         let error = LlmDecisionDriver::new(Scripted::new("{}"))
             .evaluate(
-                &everruns_contracts::ProviderEndpoint::default(),
+                &agentskit_contracts::ProviderEndpoint::default(),
                 request().model("jev-latest"),
             )
             .await
@@ -473,7 +473,7 @@ mod tests {
         );
 
         let error = LlmDecisionDriver::new(Arc::new(DisabledUtilityLlmService))
-            .evaluate(&everruns_contracts::ProviderEndpoint::default(), request())
+            .evaluate(&agentskit_contracts::ProviderEndpoint::default(), request())
             .await
             .unwrap_err();
         assert!(

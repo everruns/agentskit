@@ -10,13 +10,13 @@ pub struct DaytonaExecTool;
 impl Tool for DaytonaExecTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_shell_exec(
+            agentskit_contracts::runtime::tool_narration::narrate_shell_exec(
                 &tool_call.arguments,
                 self.display_name().unwrap_or("Daytona"),
                 phase,
@@ -56,7 +56,7 @@ impl Tool for DaytonaExecTool {
                     "type": "integer",
                     "description": "Timeout in milliseconds (optional, default: 300000)"
                 },
-                "output": everruns_contracts::runtime::tool_output_sanitizer::output_verbosity_schema()
+                "output": agentskit_contracts::runtime::tool_output_sanitizer::output_verbosity_schema()
             },
             "required": ["sandbox_id", "command"],
             "additionalProperties": false
@@ -190,10 +190,10 @@ pub struct DaytonaApiCallTool;
 impl Tool for DaytonaApiCallTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         _locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         // Show only the endpoint path; never render the request body.
         let endpoint = safe_arg_str(&tool_call.arguments, &["path", "endpoint"])
@@ -448,7 +448,7 @@ impl DaytonaApiCallTool {
         // A data plane cell's session records name its own default org.
         if let Some(owner) = context
             .extensions
-            .get::<everruns_contracts::runtime::sandbox_context::ResourceOwnerOrg>(
+            .get::<agentskit_contracts::runtime::sandbox_context::ResourceOwnerOrg>(
         ) {
             labels.insert("everruns.org_id".to_string(), json!(owner.0));
         }

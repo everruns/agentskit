@@ -291,13 +291,13 @@ pub fn role_permissions(role: OrgRole) -> &'static [Permission] {
 /// # Example
 ///
 /// ```no_run
-/// use everruns_core::{Caller, Permission, PermissionResolver};
+/// use agentskit_core::{Caller, Permission, PermissionResolver};
 ///
 /// struct TierAwareResolver;
 ///
 /// impl PermissionResolver for TierAwareResolver {
 ///     fn has_permission(&self, caller: &Caller, permission: &Permission) -> bool {
-///         caller.role == everruns_core::organization::OrgRole::Owner
+///         caller.role == agentskit_core::organization::OrgRole::Owner
 ///             && permission == &Permission::OrgHarnessesDangerous
 ///     }
 ///

@@ -1,9 +1,9 @@
 //! Protocol checkpoints live in the session authority and inherit its epoch.
 //! A second owner within a live activation is refused; a new epoch can recover.
 use super::*;
-use everruns_contracts::error::AgentLoopError;
-use everruns_contracts::native_async::NativeAsyncCheckpoint;
-use everruns_core::native_async_store::{
+use agentskit_contracts::error::AgentLoopError;
+use agentskit_contracts::native_async::NativeAsyncCheckpoint;
+use agentskit_core::native_async_store::{
     MAX_NATIVE_ASYNC_CHECKPOINT_BYTES, NATIVE_ASYNC_LEASE_SECONDS, NativeAsyncLease,
     NativeAsyncStore,
 };

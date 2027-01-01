@@ -9,8 +9,8 @@
 //! Part of the [Everruns](https://everruns.com) ecosystem.
 //!
 //! ```rust
-//! use everruns_contracts::runtime::capabilities::Capability;
-//! use everruns_integrations::image_generation::ImageGenerationCapability;
+//! use agentskit_contracts::runtime::capabilities::Capability;
+//! use agentskit_integrations::image_generation::ImageGenerationCapability;
 //!
 //! assert_eq!(ImageGenerationCapability::new().id(), "image_generation");
 //! ```

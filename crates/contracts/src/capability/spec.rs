@@ -15,7 +15,7 @@ use crate::capability::reference::CapabilityRef;
 /// # Example
 ///
 /// ```
-/// use everruns_contracts::capability::{CapabilityRef, CapabilitySpec, IntoCapability};
+/// use agentskit_contracts::capability::{CapabilityRef, CapabilitySpec, IntoCapability};
 /// use serde_json::json;
 ///
 /// struct VendorSearch {

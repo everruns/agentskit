@@ -9,7 +9,7 @@
 //!
 //! The report is split into tenths of the run. Each row has turns per
 //! second, p50/p99 per turn and the authority writes and reads per turn
-//! (see [`everruns::hosting::AuthorityCounts`]: on a replicated authority
+//! (see [`agentskit::hosting::AuthorityCounts`]: on a replicated authority
 //! each is a round trip to the leader, and each write also waits for a
 //! quorum).
 //!
@@ -35,8 +35,8 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use everruns::hosting::{AgentBuild, AuthorityCounts, MemoryHosting};
-use everruns::{Agent, CompactionConfig, Engine, LlmSimConfig, Model, SessionId};
+use agentskit::hosting::{AgentBuild, AuthorityCounts, MemoryHosting};
+use agentskit::{Agent, CompactionConfig, Engine, LlmSimConfig, Model, SessionId};
 use serde_json::json;
 
 /// A turn may take this long before the run counts as broken.

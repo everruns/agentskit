@@ -1,8 +1,8 @@
 //! Tool implementations for DuckDuckGo operations.
 
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolHints;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
 
 use async_trait::async_trait;
 use serde_json::{Value, json};
@@ -19,13 +19,13 @@ pub struct DuckDuckGoSearchTool;
 impl Tool for DuckDuckGoSearchTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_search_web(
+            agentskit_contracts::runtime::tool_narration::narrate_search_web(
                 &tool_call.arguments,
                 phase,
                 locale,

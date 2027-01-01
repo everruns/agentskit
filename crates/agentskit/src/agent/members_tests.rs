@@ -18,7 +18,7 @@ fn reason(result: Result<Agent, BuildError>) -> String {
     }
 }
 
-fn capability<'a>(agent: &'a Agent, id: &str) -> Option<&'a everruns_contracts::CapabilityRef> {
+fn capability<'a>(agent: &'a Agent, id: &str) -> Option<&'a agentskit_contracts::CapabilityRef> {
     agent.capabilities.iter().find(|c| c.id() == id)
 }
 

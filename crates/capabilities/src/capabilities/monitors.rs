@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use everruns_core::session_task::{
+use agentskit_core::session_task::{
     SessionTaskState, SessionTaskUpdate, TASK_KIND_MONITOR, TaskExecutor, TaskExecutorPlugin,
 };
 
@@ -30,9 +30,9 @@ impl TaskExecutor for MonitorTaskExecutor {
     /// work has its own lifecycle and is not retracted by schedule cancellation.
     async fn cancel(
         &self,
-        task: &everruns_core::session_task::SessionTask,
-        context: &everruns_core::tool_context::ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+        task: &agentskit_core::session_task::SessionTask,
+        context: &agentskit_core::tool_context::ToolContext,
+    ) -> agentskit_contracts::error::Result<()> {
         cancel_monitor(task, context).await.map(|_| ())
     }
 }
@@ -41,13 +41,13 @@ impl TaskExecutor for MonitorTaskExecutor {
 /// Shared with cancel_task so API/executor and tool callers use the same controls.
 /// Retrying a terminal task still repairs a schedule left armed by an older host.
 pub(super) async fn cancel_monitor(
-    task: &everruns_core::session_task::SessionTask,
-    context: &everruns_core::tool_context::ToolContext,
-) -> everruns_contracts::error::Result<(
-    everruns_core::session_task::SessionTask,
-    everruns_core::session_schedule::SessionSchedule,
+    task: &agentskit_core::session_task::SessionTask,
+    context: &agentskit_core::tool_context::ToolContext,
+) -> agentskit_contracts::error::Result<(
+    agentskit_core::session_task::SessionTask,
+    agentskit_core::session_schedule::SessionSchedule,
 )> {
-    use everruns_contracts::{error::AgentLoopError, typed_id::ScheduleId};
+    use agentskit_contracts::{error::AgentLoopError, typed_id::ScheduleId};
 
     let pending = |detail: &str| {
         AgentLoopError::Refused(format!(
@@ -129,12 +129,12 @@ inventory::submit! {
 mod tests {
     use super::*;
     use crate::capabilities::session_tasks::tests::InMemorySessionTaskRegistry;
-    use everruns_contracts::typed_id::{ScheduleId, SessionId};
-    use everruns_core::session_schedule::SessionSchedule;
-    use everruns_core::session_task::{
+    use agentskit_contracts::typed_id::{ScheduleId, SessionId};
+    use agentskit_core::session_schedule::SessionSchedule;
+    use agentskit_core::session_task::{
         CreateSessionTask, SessionTaskRegistry, SessionTaskState, TaskLinks, TaskWakePolicy,
     };
-    use everruns_core::{session_services::SessionScheduleStore, tool_context::ToolContext};
+    use agentskit_core::{session_services::SessionScheduleStore, tool_context::ToolContext};
     use std::sync::{Arc, Mutex};
 
     // -------------------------------------------------------------------------
@@ -151,7 +151,7 @@ mod tests {
         SessionSchedule {
             id: schedule_id,
             session_id,
-            owner_principal_id: everruns_contracts::typed_id::PrincipalId::new(),
+            owner_principal_id: agentskit_contracts::typed_id::PrincipalId::new(),
             resolved_owner_user_id: None,
             owner: None,
             effective_owner: None,
@@ -160,7 +160,7 @@ mod tests {
             scheduled_at: None,
             timezone: "UTC".into(),
             enabled: false,
-            schedule_type: everruns_core::session_schedule::ScheduleType::OneShot,
+            schedule_type: agentskit_core::session_schedule::ScheduleType::OneShot,
             next_trigger_at: None,
             last_triggered_at: None,
             trigger_count: 0,
@@ -184,7 +184,7 @@ mod tests {
             cron_expression: Option<String>,
             scheduled_at: Option<chrono::DateTime<chrono::Utc>>,
             timezone: String,
-        ) -> everruns_contracts::error::Result<SessionSchedule> {
+        ) -> agentskit_contracts::error::Result<SessionSchedule> {
             let _ = (
                 session_id,
                 description,
@@ -199,7 +199,7 @@ mod tests {
             &self,
             session_id: SessionId,
             schedule_id: ScheduleId,
-        ) -> everruns_contracts::error::Result<SessionSchedule> {
+        ) -> agentskit_contracts::error::Result<SessionSchedule> {
             self.canceled.lock().unwrap().push(schedule_id);
             Ok(stub_schedule(session_id, schedule_id))
         }
@@ -207,18 +207,18 @@ mod tests {
         async fn count_active_schedules(
             &self,
             _session_id: SessionId,
-        ) -> everruns_contracts::error::Result<u32> {
+        ) -> agentskit_contracts::error::Result<u32> {
             Ok(0)
         }
 
-        async fn count_active_org_schedules(&self) -> everruns_contracts::error::Result<u32> {
+        async fn count_active_org_schedules(&self) -> agentskit_contracts::error::Result<u32> {
             Ok(0)
         }
 
         async fn list_schedules(
             &self,
             session_id: SessionId,
-        ) -> everruns_contracts::error::Result<Vec<SessionSchedule>> {
+        ) -> agentskit_contracts::error::Result<Vec<SessionSchedule>> {
             Ok(self
                 .schedule_id
                 .map(|id| stub_schedule(session_id, id))

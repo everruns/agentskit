@@ -4,8 +4,8 @@
 #[cfg(all(feature = "openai", feature = "mistral"))]
 #[tokio::test]
 async fn api_selection_controls_the_wire_endpoint_on_the_connection() {
-    use everruns::{Mistral, MistralApi, OpenAI, OpenAIApi, Provider};
-    use everruns_contracts::driver_registry::{LlmCallConfig, Message, MessageRole};
+    use agentskit::{Mistral, MistralApi, OpenAI, OpenAIApi, Provider};
+    use agentskit_contracts::driver_registry::{LlmCallConfig, Message, MessageRole};
     use serde_json::json;
     use wiremock::{
         Mock, MockServer, ResponseTemplate,
@@ -73,8 +73,8 @@ async fn api_selection_controls_the_wire_endpoint_on_the_connection() {
 #[cfg(feature = "openai")]
 #[test]
 fn openai_chat_selection_preserves_other_services() {
-    use everruns::{OpenAI, OpenAIApi, Provider};
-    use everruns_contracts::ServiceKind;
+    use agentskit::{OpenAI, OpenAIApi, Provider};
+    use agentskit_contracts::ServiceKind;
     for api in [OpenAIApi::Responses, OpenAIApi::ChatCompletions] {
         let provider: Provider = OpenAI::new("secret").api(api).into();
         for service in [
@@ -100,11 +100,11 @@ fn openai_chat_selection_preserves_other_services() {
 ))]
 #[test]
 fn every_new_wrapper_converts_without_network_and_redacts_credentials() {
-    use everruns::providers::mai::MaiAuth;
-    use everruns::{
+    use agentskit::providers::mai::MaiAuth;
+    use agentskit::{
         AzureOpenAI, ChatGpt, Cloudflare, Codex, Mai, Meta, Provider, TypeSafe, Vercel,
     };
-    use everruns_contracts::{BearerAuth, ServiceKind};
+    use agentskit_contracts::{BearerAuth, ServiceKind};
     let configurations = [
         format!("{:?}", Meta::new("private-key")),
         format!("{:?}", Vercel::new("private-key")),

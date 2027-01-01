@@ -6,10 +6,10 @@
 
 use std::time::Duration;
 
-use everruns_contracts::error::AgentLoopError;
-use everruns_contracts::turn::TurnStopReason;
-use everruns_contracts::typed_id::{SessionId, TurnId};
-use everruns_core::host::{
+use agentskit_contracts::error::AgentLoopError;
+use agentskit_contracts::turn::TurnStopReason;
+use agentskit_contracts::typed_id::{SessionId, TurnId};
+use agentskit_core::host::{
     AcceptedTurnInput, HostBackends, InProcessBackend, InProcessRuntime, TurnBackend, TurnInput,
     TurnRequest, TurnTicket,
 };
@@ -43,7 +43,7 @@ async fn backend_with_runtime(model: Model) -> (InProcessBackend, InProcessRunti
 }
 
 async fn start(backend: &InProcessBackend, session_id: SessionId, text: &str) -> TurnTicket {
-    let input = AcceptedTurnInput::new(everruns_core::InputMessage::user(text));
+    let input = AcceptedTurnInput::new(agentskit_core::InputMessage::user(text));
     backend
         .start_turn(TurnRequest::new(
             session_id,
@@ -122,7 +122,7 @@ async fn a_session_runs_one_turn_at_a_time_and_a_dropped_ticket_frees_it() {
     let mut first = start(&backend, session_id, "first").await;
     begin(&mut first).await;
 
-    let input = AcceptedTurnInput::new(everruns_core::InputMessage::user("second"));
+    let input = AcceptedTurnInput::new(agentskit_core::InputMessage::user("second"));
     let error = backend
         .start_turn(TurnRequest::new(
             session_id,
@@ -186,7 +186,7 @@ async fn resuming_without_a_parked_turn_fails_through_the_ticket() {
 #[tokio::test]
 async fn a_stored_message_starts_a_turn_without_writing_it_again() {
     let (backend, runtime, session_id) = backend_with_runtime(Model::simulated("Sure.")).await;
-    let input = AcceptedTurnInput::new(everruns_core::InputMessage::user("hi"));
+    let input = AcceptedTurnInput::new(agentskit_core::InputMessage::user("hi"));
     let message_id = runtime
         .persist_accepted_input(session_id, input)
         .await
@@ -251,13 +251,13 @@ async fn recorded_tool_results_with_nothing_parked_fail_and_release_the_session(
 fn actor(
     runtime: InProcessRuntime,
 ) -> (
-    everruns_core::host::ActorRunner,
-    everruns_core::host::InMemorySessionLeases,
+    agentskit_core::host::ActorRunner,
+    agentskit_core::host::InMemorySessionLeases,
 ) {
-    let leases = everruns_core::host::InMemorySessionLeases::new();
+    let leases = agentskit_core::host::InMemorySessionLeases::new();
     let elsewhere = leases.another_holder();
     (
-        everruns_core::host::ActorRunner::new(runtime, std::sync::Arc::new(leases))
+        agentskit_core::host::ActorRunner::new(runtime, std::sync::Arc::new(leases))
             .with_lease_ttl(Duration::from_millis(300)),
         elsewhere,
     )
@@ -269,14 +269,14 @@ async fn a_turn_waits_out_the_lease_a_dead_process_left_and_then_runs() {
     let (runner, elsewhere) = actor(runtime);
     // The other holder took the lease and stopped renewing, as a process
     // that died mid-turn does.
-    use everruns_core::host::SessionLeases as _;
+    use agentskit_core::host::SessionLeases as _;
     elsewhere
         .acquire(session_id, Duration::from_millis(100))
         .await
         .unwrap()
         .expect("free");
 
-    let input = AcceptedTurnInput::new(everruns_core::InputMessage::user("hi"));
+    let input = AcceptedTurnInput::new(agentskit_core::InputMessage::user("hi"));
     let ticket = runner
         .start_turn(TurnRequest::new(
             session_id,
@@ -292,14 +292,14 @@ async fn a_turn_waits_out_the_lease_a_dead_process_left_and_then_runs() {
 async fn a_turn_on_a_session_a_live_process_runs_fails() {
     let (_, runtime, session_id) = backend_with_runtime(Model::simulated("Sure.")).await;
     let (runner, elsewhere) = actor(runtime);
-    use everruns_core::host::SessionLeases as _;
+    use agentskit_core::host::SessionLeases as _;
     elsewhere
         .acquire(session_id, Duration::from_secs(30))
         .await
         .unwrap()
         .expect("free");
 
-    let input = AcceptedTurnInput::new(everruns_core::InputMessage::user("hi"));
+    let input = AcceptedTurnInput::new(agentskit_core::InputMessage::user("hi"));
     let error = runner
         .start_turn(TurnRequest::new(
             session_id,

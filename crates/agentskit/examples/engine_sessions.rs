@@ -1,10 +1,10 @@
 //! Concrete Engine ownership, isolated sessions, and engine-scoped resume.
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example engine_sessions
+//! cargo run -p agentskit --features openai --example engine_sessions
 //! ```
 
-use everruns::{Agent, Engine, OpenAI};
+use agentskit::{Agent, Engine, OpenAI};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

@@ -3,7 +3,7 @@ use crate::engine::event_emitter::EventEmitter;
 use crate::engine::events::EventRequest;
 use crate::engine::llm_retry::{RetryMetadata, is_transient_stream_error};
 use crate::engine::output_guardrail::{ArmedGuardrail, TrippedGuardrail, evaluate_guardrails};
-use everruns_contracts::reasoning::ReasoningContentPart;
+use agentskit_contracts::reasoning::ReasoningContentPart;
 use web_time::Instant;
 
 /// Before a retry that drops streamed text, emit the message's
@@ -24,7 +24,7 @@ pub(super) async fn restart_before_parking(
     emitter: &dyn EventEmitter,
     started: &EventRequest,
     text: &str,
-) -> everruns_contracts::error::Result<()> {
+) -> agentskit_contracts::error::Result<()> {
     if !text.is_empty() {
         emitter.emit(started.clone()).await?;
     }
@@ -226,7 +226,7 @@ mod tests {
             summary: false,
         });
         state.observe(&LlmStreamEvent::ReasoningItem(
-            everruns_contracts::reasoning::ReasoningContentPart::opaque("openai")
+            agentskit_contracts::reasoning::ReasoningContentPart::opaque("openai")
                 .with_item_id("item")
                 .with_encrypted("opaque")
                 .with_tokens(1),

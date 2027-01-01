@@ -4,12 +4,12 @@ use super::{
     markdown::neutralize_broadcasts,
     surfaces::{SLACK_RECIPIENT_TEAM_ID, SLACK_RECIPIENT_USER_ID},
 };
-use async_trait::async_trait;
-use channelkit::{Adapter, Content, Receipt};
-use everruns_contracts::runtime::channel::{
+use agentskit_contracts::runtime::channel::{
     ChannelAgentSurface, ChannelProgressSurface, ChannelStreamDelivery, DeliveryContext,
     DeliveryResult,
 };
+use async_trait::async_trait;
+use channelkit::{Adapter, Content, Receipt};
 use std::collections::BTreeMap;
 
 pub struct ChannelkitSurfaces<'a> {

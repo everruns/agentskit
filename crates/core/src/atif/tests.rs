@@ -3,9 +3,9 @@ use crate::events::{
     EventContext, InputMessageData, ModelMetadata, OutputMessageCompletedData, ReasonCompletedData,
     ToolCompletedData, TurnCompletedData, TurnFailedData,
 };
-use everruns_contracts::reasoning::{ReasoningContentPart, ReasoningText};
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::{SessionId, TurnId};
+use agentskit_contracts::reasoning::{ReasoningContentPart, ReasoningText};
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::{SessionId, TurnId};
 
 fn event(session: SessionId, data: impl Into<EventData>) -> Event {
     Event::new(session, EventContext::empty(), data)
@@ -81,7 +81,7 @@ fn sample_events(session: SessionId) -> Vec<Event> {
         event(
             session,
             TurnCompletedData {
-                termination_reason: Some(everruns_contracts::turn::TurnStopReason::EndTurn),
+                termination_reason: Some(agentskit_contracts::turn::TurnStopReason::EndTurn),
                 turn_id,
                 iterations: 2,
                 duration_ms: Some(1500),
@@ -235,7 +235,7 @@ fn redact_content_blanks_content_but_keeps_structure() {
 #[test]
 fn images_export_as_multimodal_content_parts() {
     use crate::message::{ImageContentPart, ImageFileContentPart};
-    use everruns_contracts::typed_id::ImageId;
+    use agentskit_contracts::typed_id::ImageId;
 
     let session = SessionId::new();
     let image_id = ImageId::new();
@@ -353,7 +353,7 @@ fn unmaterializable_image_is_still_omitted_and_counted() {
 #[test]
 fn redaction_blanks_image_sources() {
     use crate::message::{ImageContentPart, ImageFileContentPart};
-    use everruns_contracts::typed_id::ImageId;
+    use agentskit_contracts::typed_id::ImageId;
 
     let session = SessionId::new();
     let image_id = ImageId::new();

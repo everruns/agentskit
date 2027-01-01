@@ -20,8 +20,8 @@ integration plugin system.
 ## Quick Example
 
 ```rust
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::daytona::DaytonaCapability;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::daytona::DaytonaCapability;
 
 let capability = DaytonaCapability;
 

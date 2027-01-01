@@ -1,5 +1,5 @@
-error: unknown `everruns::tool` option `title`; expected `name`, `description`, `needs_approval`, or `narrate`
+error: unknown `agentskit::tool` option `title`; expected `name`, `description`, `needs_approval`, or `narrate`
  --> tests/ui/fail_unknown_option.rs:2:18
   |
-2 | #[everruns::tool(title = "nope")]
+2 | #[agentskit::tool(title = "nope")]
   |                  ^^^^^

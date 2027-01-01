@@ -9,11 +9,11 @@ use std::collections::VecDeque;
 use std::future::Future;
 use std::sync::{Arc, OnceLock};
 
-use everruns_contracts::error::AgentLoopError;
-use everruns_contracts::turn::TurnStopReason;
-use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
-use everruns_core::InputMessage;
-use everruns_core::host::{
+use agentskit_contracts::error::AgentLoopError;
+use agentskit_contracts::turn::TurnStopReason;
+use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+use agentskit_core::InputMessage;
+use agentskit_core::host::{
     AcceptedTurnInput, InProcessRuntime, TurnBackend, TurnInput, TurnRequest, TurnResult,
     TurnSteering, TurnSteeringPushError, TurnTicket,
 };
@@ -62,7 +62,7 @@ use interrupted::ResumedTurn;
 /// ```
 /// # #[tokio::main]
 /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// use everruns::prelude::*;
+/// use agentskit::prelude::*;
 ///
 /// let agent = Agent::builder()
 ///     .instructions("You are concise.")
@@ -89,13 +89,13 @@ pub(crate) struct SessionInner {
     pub(crate) event_bus: Arc<FacadeEventBus>,
     hook_state: Arc<HookRunState>,
     pub(crate) harness: OnceLock<Harness>,
-    environment: OnceLock<everruns_core::host::Environment>,
+    environment: OnceLock<agentskit_core::host::Environment>,
     environment_gate: tokio::sync::Mutex<()>,
     commands: OnceCell<mpsc::Sender<Command>>,
     /// The client-side tool calls the last turn parked on. Updated before
     /// the turn's completion is published, so a waiter that saw the turn
     /// end reads its parked calls.
-    parked_calls: watch::Sender<Option<everruns_core::host::ParkedToolCalls>>,
+    parked_calls: watch::Sender<Option<agentskit_core::host::ParkedToolCalls>>,
     /// Whether a run gave the session client-side tools that no later run
     /// has cleared.
     #[cfg(feature = "ag-ui")]
@@ -186,7 +186,7 @@ impl Session {
         &self,
         request: crate::hosting::QuestionAnswersRequest,
     ) -> Result<(), RunError> {
-        use everruns_core::builtins::ask_user::{AskUserAnsweredBy, AskUserResult, AskUserStatus};
+        use agentskit_core::builtins::ask_user::{AskUserAnsweredBy, AskUserResult, AskUserStatus};
         if !matches!(
             request.status,
             AskUserStatus::Answered | AskUserStatus::Declined
@@ -249,8 +249,8 @@ impl Session {
         &self,
         command: uuid::Uuid,
         turn: crate::TurnId,
-        decisions: Vec<everruns_contracts::execution_api::ToolApprovalAnswer>,
-    ) -> Result<everruns_contracts::execution_api::SubmitToolApprovalsResponse, RunError> {
+        decisions: Vec<agentskit_contracts::execution_api::ToolApprovalAnswer>,
+    ) -> Result<agentskit_contracts::execution_api::SubmitToolApprovalsResponse, RunError> {
         self.submit_approvals_as(command, turn, decisions, None)
             .await
     }
@@ -260,9 +260,9 @@ impl Session {
         &self,
         command: uuid::Uuid,
         turn: crate::TurnId,
-        decisions: Vec<everruns_contracts::execution_api::ToolApprovalAnswer>,
+        decisions: Vec<agentskit_contracts::execution_api::ToolApprovalAnswer>,
         authorizer: Option<uuid::Uuid>,
-    ) -> Result<everruns_contracts::execution_api::SubmitToolApprovalsResponse, RunError> {
+    ) -> Result<agentskit_contracts::execution_api::SubmitToolApprovalsResponse, RunError> {
         let profile = self
             .inner
             .execution
@@ -293,7 +293,7 @@ impl Session {
         results: Vec<crate::ToolAnswer>,
     ) -> Result<(), RunError> {
         if results.iter().any(|answer| {
-            answer.tool_name == everruns_contracts::tool_types::APPROVE_TOOL_CALL_TOOL
+            answer.tool_name == agentskit_contracts::tool_types::APPROVE_TOOL_CALL_TOOL
         }) {
             return Err(AgentLoopError::config("approval requests require approve_tool").into());
         }
@@ -342,7 +342,7 @@ impl Session {
         cursor: Option<crate::SessionEventCursor>,
         limit: usize,
     ) -> Result<crate::SessionEventPage, crate::HistoryError> {
-        use everruns_core::host::{EventReadLimit, EventReadRequest};
+        use agentskit_core::host::{EventReadLimit, EventReadRequest};
         self.inner.execution.ensure_cataloged().await?;
         let limit = EventReadLimit::new(limit).map_err(|_| crate::HistoryError::InvalidLimit {
             requested: limit,
@@ -388,7 +388,7 @@ impl Session {
 
     pub(crate) fn new(
         execution: Arc<dyn SessionExecution>,
-        environment: Option<everruns_core::host::Environment>,
+        environment: Option<agentskit_core::host::Environment>,
         observers: Arc<ObserverDispatcher>,
     ) -> Self {
         let session_id = execution.session_id();
@@ -441,13 +441,14 @@ impl Session {
     /// with status `cancelled` and an error the model reads. `false` when no
     /// such call is running in this process.
     pub fn cancel_tool_call(&self, tool_call_id: &str) -> bool {
-        everruns_core::engine::tool_cancel::shared().cancel(self.inner.session_id, tool_call_id)
+        agentskit_core::engine::tool_cancel::shared().cancel(self.inner.session_id, tool_call_id)
     }
 
     /// Whether a tool call of this session is running in this process and
     /// can still be cancelled with [`cancel_tool_call`](Self::cancel_tool_call).
     pub fn tool_call_running(&self, tool_call_id: &str) -> bool {
-        everruns_core::engine::tool_cancel::shared().is_running(self.inner.session_id, tool_call_id)
+        agentskit_core::engine::tool_cancel::shared()
+            .is_running(self.inner.session_id, tool_call_id)
     }
 
     /// Select and persist this Agent's default head without starting a turn.
@@ -498,7 +499,7 @@ impl Session {
 
     pub(crate) fn negotiate_environment(
         &self,
-        environment: &everruns_core::host::Environment,
+        environment: &agentskit_core::host::Environment,
     ) -> Result<(), SessionEnvironmentError> {
         match self.inner.harness.get() {
             Some(harness) => harness.negotiate(environment),
@@ -508,11 +509,11 @@ impl Session {
 
     /// The permanently selected workspace head after explicit or automatic
     /// Environment start.
-    pub fn workspace_head(&self) -> Option<&everruns_core::host::WorkspaceHead> {
+    pub fn workspace_head(&self) -> Option<&agentskit_core::host::WorkspaceHead> {
         self.inner
             .environment
             .get()
-            .map(everruns_core::host::Environment::workspace_head)
+            .map(agentskit_core::host::Environment::workspace_head)
     }
 
     /// Resolve a typed resource attached to this session's Environment.
@@ -724,7 +725,7 @@ impl Session {
             } => cancel_turn.await,
             () = async {
                 match timeout {
-                    Some(timeout) => everruns_contracts::rt::sleep(timeout).await,
+                    Some(timeout) => agentskit_contracts::rt::sleep(timeout).await,
                     None => std::future::pending().await,
                 }
             } => cancel_turn.await,
@@ -843,7 +844,7 @@ impl Session {
         let parked = status
             .open_turn
             .filter(|_| !status.waiting.is_empty())
-            .map(|turn_id| everruns_core::host::ParkedToolCalls::new(turn_id, status.waiting));
+            .map(|turn_id| agentskit_core::host::ParkedToolCalls::new(turn_id, status.waiting));
         self.inner.parked_calls.send_replace(parked);
         Ok(())
     }
@@ -866,7 +867,7 @@ impl Session {
     /// The client-side tool calls the session's last turn parked on, if it
     /// parked and has not been resumed or superseded since.
     #[cfg(feature = "ag-ui")]
-    pub(crate) fn parked_tool_calls(&self) -> Option<everruns_core::host::ParkedToolCalls> {
+    pub(crate) fn parked_tool_calls(&self) -> Option<agentskit_core::host::ParkedToolCalls> {
         self.inner.parked_calls.borrow().clone()
     }
 
@@ -875,7 +876,7 @@ impl Session {
     #[cfg(feature = "ag-ui")]
     pub(crate) fn watch_parked_tool_calls(
         &self,
-    ) -> watch::Receiver<Option<everruns_core::host::ParkedToolCalls>> {
+    ) -> watch::Receiver<Option<agentskit_core::host::ParkedToolCalls>> {
         self.inner.parked_calls.subscribe()
     }
 
@@ -885,7 +886,7 @@ impl Session {
     #[cfg(feature = "ag-ui")]
     pub(crate) async fn resume_tool_results(
         &self,
-        results: Vec<everruns_core::events::ToolCompletedData>,
+        results: Vec<agentskit_core::events::ToolCompletedData>,
     ) -> Result<(), RunError> {
         if let Some(profile) = self.inner.execution.hosting() {
             let target = profile
@@ -915,7 +916,7 @@ impl Session {
     #[cfg(feature = "ag-ui")]
     pub(crate) async fn seed_history(
         &self,
-        messages: Vec<everruns_core::RuntimeMessage>,
+        messages: Vec<agentskit_core::RuntimeMessage>,
     ) -> Result<bool, RunError> {
         if messages.is_empty() {
             return Ok(false);
@@ -985,7 +986,7 @@ impl Session {
             .commands
             .get_or_init(|| async {
                 let (sender, receiver) = mpsc::channel(SESSION_COMMAND_CAPACITY);
-                everruns_contracts::rt::spawn(SessionActor::new(&self.inner).run(receiver));
+                agentskit_contracts::rt::spawn(SessionActor::new(&self.inner).run(receiver));
                 sender
             })
             .await
@@ -1035,7 +1036,7 @@ enum Command {
     },
     Attach {
         request: Box<AttachRequest>,
-        response: oneshot::Sender<Result<everruns_core::ContentPart, AttachError>>,
+        response: oneshot::Sender<Result<agentskit_core::ContentPart, AttachError>>,
     },
     Cancel {
         turn_id: TurnId,
@@ -1054,12 +1055,12 @@ enum Command {
     },
     #[cfg(feature = "ag-ui")]
     Resume {
-        results: Vec<everruns_core::events::ToolCompletedData>,
+        results: Vec<agentskit_core::events::ToolCompletedData>,
         response: oneshot::Sender<Result<(), RunError>>,
     },
     #[cfg(feature = "ag-ui")]
     Seed {
-        messages: Vec<everruns_core::RuntimeMessage>,
+        messages: Vec<agentskit_core::RuntimeMessage>,
         response: oneshot::Sender<Result<bool, RunError>>,
     },
 }
@@ -1074,7 +1075,7 @@ enum TurnEntry {
     Interrupted,
     /// Client-side tool results continue a parked one.
     #[cfg(feature = "ag-ui")]
-    Resume(Vec<everruns_core::events::ToolCompletedData>),
+    Resume(Vec<agentskit_core::events::ToolCompletedData>),
 }
 
 /// Session record fields a run replaces for itself (see
@@ -1092,7 +1093,7 @@ pub(crate) struct SessionOverrides {
     /// The session's client-side tools, replacing any set before. A
     /// non-empty set also declares that the client answers a pause, so a
     /// turn parks on a call to one instead of running past it.
-    pub(crate) client_tools: Option<Vec<everruns_contracts::tool_types::ToolDefinition>>,
+    pub(crate) client_tools: Option<Vec<agentskit_contracts::tool_types::ToolDefinition>>,
 }
 
 struct ActorSentMessage {
@@ -1111,7 +1112,7 @@ enum TurnCompletion {
 /// A not-yet-running Session with its Environment selected.
 pub struct EnvironmentSessionBuilder {
     pub(crate) session: Session,
-    pub(crate) environment: everruns_core::host::Environment,
+    pub(crate) environment: agentskit_core::host::Environment,
 }
 
 impl EnvironmentSessionBuilder {

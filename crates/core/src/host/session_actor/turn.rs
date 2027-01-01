@@ -87,9 +87,9 @@
 use crate::engine::TurnExecution;
 use std::sync::Arc;
 
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::{MessageId, TurnId};
-use everruns_contracts::user_facing_error::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::{MessageId, TurnId};
+use agentskit_contracts::user_facing_error::{
     UserFacingError, UserFacingErrorContext, classify_runtime_error_message, codes,
 };
 
@@ -179,7 +179,7 @@ impl<H: ActorHosts> Made<H> {
 }
 
 /// Aborts the renewer when the actor's run ends, however it ends.
-struct AbortOnDrop(everruns_contracts::rt::JoinHandle<()>);
+struct AbortOnDrop(agentskit_contracts::rt::JoinHandle<()>);
 
 impl Drop for AbortOnDrop {
     fn drop(&mut self) {
@@ -201,7 +201,7 @@ impl<H: ActorHosts> SessionActorDriver<H> {
             .with_stall_timeout(self.config.stall_timeout)
             .with_pushed_inbox(self.pushed_inbox),
         );
-        let renewer = AbortOnDrop(everruns_contracts::rt::spawn(renew_loop(
+        let renewer = AbortOnDrop(agentskit_contracts::rt::spawn(renew_loop(
             lease.clone(),
             self.renew_poke.clone(),
             self.renew_epoch,
@@ -302,7 +302,7 @@ impl<H: ActorHosts> SessionActorDriver<H> {
         let (stop_tx, stop) = tokio::sync::watch::channel(false);
         let (mut lost, mut cancel) = (lease.lost(), lease.cancel());
         let cancel_view = lease.cancel();
-        everruns_contracts::rt::spawn(async move {
+        agentskit_contracts::rt::spawn(async move {
             tokio::select! {
                 _ = lost.wait_for(|lost| *lost) => {}
                 _ = cancel.wait_for(|cancel| *cancel) => {}
@@ -394,7 +394,7 @@ impl<H: ActorHosts> SessionActorDriver<H> {
                     // A queue that gave up already dropped what it held.
                     let _ = self.hosts.flush(host).await;
                 }
-                everruns_contracts::rt::sleep(backoff).await;
+                agentskit_contracts::rt::sleep(backoff).await;
             } => {}
         }
         !lease.is_lost()
@@ -870,7 +870,7 @@ impl<H: ActorHosts> SessionActorDriver<H> {
 
 /// The calls of the tail's latest client pause (`tool.call_requested`) that
 /// have no result yet.
-fn paused_calls(tail: &[Event]) -> Vec<everruns_contracts::tool_types::ToolCall> {
+fn paused_calls(tail: &[Event]) -> Vec<agentskit_contracts::tool_types::ToolCall> {
     let mut paused = Vec::new();
     for event in tail {
         match &event.data {
@@ -904,7 +904,7 @@ async fn settle_pause_for_input<A: RuntimeHostAdapter>(
     let emitter = host.event_emitter();
     for call in paused {
         // The same results the server's intake records for a waiting session.
-        let completed = if call.name == everruns_contracts::ASK_USER_TOOL_NAME {
+        let completed = if call.name == agentskit_contracts::ASK_USER_TOOL_NAME {
             let result = crate::builtins::ask_user::AskUserResult {
                 status: crate::builtins::ask_user::AskUserStatus::Cancelled,
                 answered_by: crate::builtins::ask_user::AskUserAnsweredBy::Unattended,

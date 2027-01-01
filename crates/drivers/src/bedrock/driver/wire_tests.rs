@@ -2,11 +2,11 @@
 //! tool input that does not parse, never hands a partial call to execution and
 //! never substitutes `{}` for input the model did not finish.
 
-use aws_smithy_types::event_stream::{Header, HeaderValue, Message as Frame};
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     LlmCallConfig, LlmCompletionMetadata, LlmStreamEvent, Message, MessageRole,
 };
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::tool_types::ToolCall;
+use aws_smithy_types::event_stream::{Header, HeaderValue, Message as Frame};
 use futures::StreamExt;
 use serde_json::{Value, json};
 
@@ -73,7 +73,7 @@ async fn stream(frames: Vec<Vec<u8>>) -> (Vec<ToolCall>, LlmCompletionMetadata) 
         .mount(&server)
         .await;
     let provider =
-        everruns_contracts::Provider::new("bedrock", BedrockChatDriver::new()).auth(auth(&server));
+        agentskit_contracts::Provider::new("bedrock", BedrockChatDriver::new()).auth(auth(&server));
     let mut events = provider
         .chat_completion_stream(
             vec![Message::text(MessageRole::User, "write the files")],
@@ -158,10 +158,10 @@ async fn tool_use_stop_withholds_only_unparseable_input() {
 /// reasoning replay and disjoint usage must agree on both paths.
 #[tokio::test]
 async fn ergo_wire_preserves_reasoning_tools_cache_and_limits_on_both_transports() {
-    use everruns_contracts::ToolDefinition;
-    use everruns_contracts::driver_registry::PromptCacheConfig;
-    use everruns_contracts::model::ReasoningEffort;
-    use everruns_contracts::reasoning::{ReasoningContentPart, ReasoningText};
+    use agentskit_contracts::ToolDefinition;
+    use agentskit_contracts::driver_registry::PromptCacheConfig;
+    use agentskit_contracts::model::ReasoningEffort;
+    use agentskit_contracts::reasoning::{ReasoningContentPart, ReasoningText};
     use wiremock::{
         Mock, MockServer, ResponseTemplate,
         matchers::{method, path},
@@ -209,14 +209,14 @@ async fn ergo_wire_preserves_reasoning_tools_cache_and_limits_on_both_transports
             .expect(1)
             .mount(&server)
             .await;
-        let provider = everruns_contracts::Provider::new("bedrock", BedrockChatDriver::new())
+        let provider = agentskit_contracts::Provider::new("bedrock", BedrockChatDriver::new())
             .auth(auth(&server));
         let mut config = LlmCallConfig::new("global.amazon.ergo-1.0");
         config.prefer_non_streaming = native;
         config.reasoning_effort = Some(ReasoningEffort::Xhigh);
         let schema = json!({"type":"object","properties":{"answer":{"type":"integer"}},"required":["answer"],"additionalProperties":false});
         config.response_format = Some(
-            everruns_contracts::structured_output::ResponseFormat::json_schema(
+            agentskit_contracts::structured_output::ResponseFormat::json_schema(
                 "answer",
                 schema.clone(),
             ),

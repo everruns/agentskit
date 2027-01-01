@@ -7,7 +7,7 @@
 
 use std::path::{Path, PathBuf};
 
-use everruns_contracts::typed_id::PrincipalId;
+use agentskit_contracts::typed_id::PrincipalId;
 
 /// Local environment configuration.
 #[derive(Debug, Clone)]
@@ -28,7 +28,7 @@ impl Default for LocalProfile {
         Self {
             workspace_root: data_dir.join("workspace"),
             data_dir,
-            org_public_id: everruns_core::DEFAULT_ORG_PUBLIC_ID.to_string(),
+            org_public_id: agentskit_core::DEFAULT_ORG_PUBLIC_ID.to_string(),
             owner_principal_id: PrincipalId::from_seed(1),
         }
     }

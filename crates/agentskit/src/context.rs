@@ -1,9 +1,9 @@
 //! Curated, application-facing session context inspection.
 
-use everruns_core::AssembledTurnContext;
+use agentskit_core::AssembledTurnContext;
 
 use crate::{ContentPart, MessageRole};
-use everruns_contracts::model_spec::ModelSpec;
+use agentskit_contracts::model_spec::ModelSpec;
 
 /// The effective context a session will send to its model on the next turn.
 ///
@@ -63,7 +63,7 @@ pub struct CommandArgument {
 }
 
 impl CommandInfo {
-    pub(crate) fn from_descriptor(command: everruns_core::command::CommandDescriptor) -> Self {
+    pub(crate) fn from_descriptor(command: agentskit_core::command::CommandDescriptor) -> Self {
         Self {
             name: command.name,
             description: command.description,
@@ -105,7 +105,7 @@ impl SessionContext {
     pub(crate) fn from_runtime(
         context: AssembledTurnContext,
         plugin_warnings: Vec<String>,
-        commands: Vec<everruns_core::command::CommandDescriptor>,
+        commands: Vec<agentskit_core::command::CommandDescriptor>,
         compaction: crate::CompactionStatus,
     ) -> Self {
         let model = ModelSpec::on(context.model.provider.clone(), context.model.model.clone());

@@ -1,7 +1,7 @@
 //! GitHub tokens for git inside a Daytona sandbox.
 
-use everruns_contracts::runtime::mcp_server::McpServerActsAs;
-use everruns_contracts::runtime::{GitHubAccess, ToolContext};
+use agentskit_contracts::runtime::mcp_server::McpServerActsAs;
+use agentskit_contracts::runtime::{GitHubAccess, ToolContext};
 use tracing::debug;
 
 /// What git in a sandbox asks GitHub for: contents read and write (clone,

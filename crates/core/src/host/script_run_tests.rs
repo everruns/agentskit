@@ -1,9 +1,9 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use everruns_contracts::driver_registry::{LlmStreamEvent, Message, MessageRole};
-use everruns_contracts::runtime::saved_scripts::SCRIPT_RUN_METADATA_KEY;
-use everruns_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::driver_registry::{LlmStreamEvent, Message, MessageRole};
+use agentskit_contracts::runtime::saved_scripts::SCRIPT_RUN_METADATA_KEY;
+use agentskit_contracts::tool_types::ToolDefinition;
 use futures::StreamExt;
 use serde_json::json;
 

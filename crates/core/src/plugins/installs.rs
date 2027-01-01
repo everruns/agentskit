@@ -14,8 +14,8 @@ use super::PluginManifest;
 pub(super) fn compile_installs(
     manifest: &PluginManifest,
     warnings: &mut Vec<String>,
-) -> Vec<everruns_contracts::runtime::capabilities::InstalledCapability> {
-    use everruns_contracts::runtime::capabilities::{
+) -> Vec<agentskit_contracts::runtime::capabilities::InstalledCapability> {
+    use agentskit_contracts::runtime::capabilities::{
         InstalledCapability, MAX_INSTALLED_CAPABILITIES, validate_installs,
     };
     let Some(entries) = manifest

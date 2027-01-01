@@ -25,10 +25,10 @@ use super::{
     AgentBlueprint, BlueprintModel, Capability, CapabilityLocalization, CapabilityStatus, RiskLevel,
 };
 use crate::openrouter::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::capability::json_schema_for;
+use agentskit_contracts::capability::schemars::JsonSchema;
+use agentskit_contracts::runtime::tool_context::ToolContext;
 use async_trait::async_trait;
-use everruns_contracts::capability::json_schema_for;
-use everruns_contracts::capability::schemars::JsonSchema;
-use everruns_contracts::runtime::tool_context::ToolContext;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -136,7 +136,7 @@ Guard rails:
 /// Configuration for the OpenRouter model scout.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, default)]
-#[schemars(crate = "everruns_contracts::capability::schemars")]
+#[schemars(crate = "agentskit_contracts::capability::schemars")]
 pub struct ScoutConfig {
     /// Model used to run the scout. If omitted, the blueprint default is used.
     #[schemars(length(min = 1))]
@@ -176,7 +176,7 @@ impl Default for ScoutConfig {
 
 /// A single probe task definition.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
-#[schemars(crate = "everruns_contracts::capability::schemars")]
+#[schemars(crate = "agentskit_contracts::capability::schemars")]
 pub struct ProbeTask {
     pub id: String,
     pub prompt: String,
@@ -341,13 +341,13 @@ struct ListOpenRouterCatalogTool;
 impl Tool for ListOpenRouterCatalogTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -456,7 +456,7 @@ impl Tool for ListOpenRouterCatalogTool {
 
         if !response.status().is_success() {
             let status = response.status();
-            let body = everruns_contracts::http_body::error_text(response).await;
+            let body = agentskit_contracts::http_body::error_text(response).await;
             return ToolExecutionResult::tool_error(format!(
                 "OpenRouter /models returned HTTP {status}: {body}"
             ));
@@ -559,13 +559,13 @@ struct ProbeModelTool;
 impl Tool for ProbeModelTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -791,7 +791,7 @@ async fn run_probe(
 
     if !response.status().is_success() {
         let status = response.status();
-        let body = everruns_contracts::http_body::error_text(response).await;
+        let body = agentskit_contracts::http_body::error_text(response).await;
         return ProbeResult {
             model_id: model_id.to_string(),
             task_id: task.id.clone(),
@@ -892,13 +892,13 @@ struct RankModelsTool;
 impl Tool for RankModelsTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -971,13 +971,13 @@ struct ProposeRouterUpdateTool;
 impl Tool for ProposeRouterUpdateTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,

@@ -23,11 +23,11 @@ use std::collections::HashMap;
 use std::pin::pin;
 use std::sync::{Arc, Mutex};
 
+use agentskit_capabilities::{PlatformCreateSessionRequest, PlatformMessage};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId};
+use agentskit_core::session::ExecutionSession;
 use async_trait::async_trait;
-use everruns_capabilities::{PlatformCreateSessionRequest, PlatformMessage};
-use everruns_contracts::error::Result;
-use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId};
-use everruns_core::session::ExecutionSession;
 use tokio::sync::Notify;
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 
@@ -229,8 +229,8 @@ impl<R: LocalSessionRunner> LocalSessionRunner for HostRoutedRunner<R> {
         &self,
         session_id: SessionId,
         content: &str,
-        occurrence: everruns_contracts::typed_id::MessageId,
-        origin: &everruns_contracts::message_origin::MessageOrigin,
+        occurrence: agentskit_contracts::typed_id::MessageId,
+        origin: &agentskit_contracts::message_origin::MessageOrigin,
     ) -> Result<()> {
         let Some(_delivery) = self.routes.deliver_or_claim(session_id, content) else {
             return Ok(());
@@ -292,7 +292,7 @@ impl<R: LocalSessionRunner> LocalSessionRunner for HostRoutedRunner<R> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::error::AgentLoopError;
+    use agentskit_contracts::error::AgentLoopError;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     #[derive(Default)]

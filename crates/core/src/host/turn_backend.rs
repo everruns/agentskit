@@ -41,9 +41,9 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::task::{Context, Poll};
 
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
@@ -68,14 +68,14 @@ use crate::events::ToolCompletedData;
 /// # Example
 ///
 /// ```no_run
-/// use everruns_contracts::typed_id::TurnId;
-/// use everruns_core::InputMessage;
-/// use everruns_core::host::{
+/// use agentskit_contracts::typed_id::TurnId;
+/// use agentskit_core::InputMessage;
+/// use agentskit_core::host::{
 ///     AcceptedTurnInput, InProcessBackend, InProcessRuntime, TurnBackend, TurnInput,
 ///     TurnRequest,
 /// };
 ///
-/// # async fn run() -> everruns_contracts::error::Result<()> {
+/// # async fn run() -> agentskit_contracts::error::Result<()> {
 /// // A real host registers a provider and a default model on the builder.
 /// let runtime = InProcessRuntime::builder()
 ///     .single_session(|session| session)

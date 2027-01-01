@@ -18,12 +18,12 @@
 use std::sync::Arc;
 
 use crate::McpToolInvoker;
+use agentskit_contracts::error::Result;
+use agentskit_contracts::hosted_mcp::HostedMcpResolver;
+use agentskit_contracts::knowledge::KnowledgeRuntime;
+use agentskit_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::typed_id::{AgentId, MessageId};
 use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::hosted_mcp::HostedMcpResolver;
-use everruns_contracts::knowledge::KnowledgeRuntime;
-use everruns_contracts::tool_types::ToolDefinition;
-use everruns_contracts::typed_id::{AgentId, MessageId};
 
 use crate::delegation_services::{SessionCreationAuthority, SubagentSpawnStore};
 use crate::engine::tool_detach::ToolDetacher;
@@ -188,7 +188,7 @@ pub fn automatic_knowledge(capabilities: &[crate::AgentCapabilityConfig]) -> boo
 pub async fn add_automatic_knowledge(
     knowledge: &dyn KnowledgeRuntime,
     capabilities: &[crate::AgentCapabilityConfig],
-    session: everruns_contracts::typed_id::SessionId,
+    session: agentskit_contracts::typed_id::SessionId,
     input: MessageId,
     messages: &mut Vec<crate::RuntimeMessage>,
 ) {

@@ -1,7 +1,7 @@
 //! The authority-bearing service behind Platform tools, independent of session
 //! delegation or a worker's transport. Implementations remain in the host.
+use agentskit_contracts::error::Result;
 use async_trait::async_trait;
-use everruns_contracts::error::Result;
 use serde_json::Value;
 use std::sync::Arc;
 

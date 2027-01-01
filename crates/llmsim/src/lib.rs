@@ -10,11 +10,11 @@
 //! credentials or network access and supports deterministic tool calls,
 //! injected failures, latency controls, and request capture.
 //!
-//! Framework applications can use `everruns::Model::simulated` without naming
+//! Framework applications can use `agentskit::Model::simulated` without naming
 //! this crate. Advanced hosts and tests can configure the driver directly:
 //!
 //! ```
-//! use everruns_llmsim::{LlmSimConfig, LlmSimDriver};
+//! use agentskit_llmsim::{LlmSimConfig, LlmSimDriver};
 //!
 //! let driver = LlmSimDriver::new(LlmSimConfig::fixed("Hello."));
 //! ```
@@ -47,12 +47,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 type SessionSequenceCounters =
     std::collections::HashMap<String, (Arc<AtomicUsize>, Arc<AtomicUsize>)>;
 
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     BoxedChatDriver, ChatDriver, DriverDescriptor, DriverId, DriverRegistry, LlmCallConfig,
     LlmCompletionMetadata, LlmResponseStream, LlmStreamEvent, Message, MessageRole,
 };
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::tool_types::ToolCall;
 use llmsim::generator::{LoremGenerator, ResponseGenerator};
 use llmsim::latency::LatencyProfile;
 use llmsim::openai::{ChatCompletionRequest, Message as SimMessage, Role, Usage};
@@ -346,7 +346,7 @@ impl SimError {
     }
 
     fn agent_error(&self) -> AgentLoopError {
-        use everruns_contracts::error::LlmErrorKind;
+        use agentskit_contracts::error::LlmErrorKind;
 
         match self {
             SimError::RateLimit => {
@@ -473,7 +473,7 @@ fn materialize_scripted_tool_calls(
 /// # Example
 ///
 /// ```ignore
-/// use everruns_llmsim::{LlmSimDriver, LlmSimConfig};
+/// use agentskit_llmsim::{LlmSimDriver, LlmSimConfig};
 ///
 /// // Simple fixed response
 /// let driver = LlmSimDriver::new(LlmSimConfig::fixed("Hello!"));
@@ -763,7 +763,7 @@ impl ChatDriver for LlmSimDriver {
 
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponseStream> {
@@ -936,11 +936,11 @@ impl ChatDriver for LlmSimDriver {
             .reasoning_effort
             .is_some_and(|effort| effort.requests_reasoning())
         {
-            let part = everruns_contracts::reasoning::ReasoningContentPart::opaque("llmsim")
+            let part = agentskit_contracts::reasoning::ReasoningContentPart::opaque("llmsim")
                 .with_item_id("rs_llmsim_0")
                 .with_signature("llmsim-signature-opaque")
                 .with_encrypted(replay::encrypted_payload(8))
-                .with_text(everruns_contracts::reasoning::ReasoningText::Plain {
+                .with_text(agentskit_contracts::reasoning::ReasoningText::Plain {
                     text: LLMSIM_REASONING_TEXT.to_string(),
                 })
                 .with_tokens(8);
@@ -1040,8 +1040,8 @@ pub const LLMSIM_REASONING_TEXT: &str = "llmsim deliberating about the request";
 
 /// Curated model recommendations for this provider. Refresh when the vendor
 /// rotates flagships; keep every role default inside `recommended_models`.
-pub const LLMSIM_RECOMMENDED: everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+pub const LLMSIM_RECOMMENDED: agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         provider: "llmsim",
         recommended_models: &["llmsim-default"],
         coding_model: "llmsim-default",
@@ -1060,8 +1060,8 @@ pub const LLMSIM_RECOMMENDED: everruns_contracts::recommended_models::ProviderRe
 /// # Example
 ///
 /// ```ignore
-/// use everruns_core::DriverRegistry;
-/// use everruns_llmsim::register_driver;
+/// use agentskit_core::DriverRegistry;
+/// use agentskit_llmsim::register_driver;
 ///
 /// let mut registry = DriverRegistry::new();
 /// register_driver(&mut registry);
@@ -1100,7 +1100,7 @@ pub fn register_driver_with_config(registry: &mut DriverRegistry, config: LlmSim
 /// # Example
 ///
 /// ```ignore
-/// use everruns_llmsim::{create_chat_driver, LlmSimConfig};
+/// use agentskit_llmsim::{create_chat_driver, LlmSimConfig};
 ///
 /// let driver = create_chat_driver(
 ///     LlmSimConfig::fixed("I'll help you with that!")

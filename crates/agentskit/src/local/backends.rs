@@ -9,11 +9,11 @@
 
 use std::sync::Arc;
 
-use everruns_capabilities::{PlatformHostBackendsExt, PlatformStore, PlatformStoreFactory};
-use everruns_contracts::error::Result;
-use everruns_contracts::typed_id::{PrincipalId, SessionId};
-use everruns_core::host::{HostBackends, ScheduleStoreFactory};
-use everruns_core::session_services::SessionScheduleStore;
+use agentskit_capabilities::{PlatformHostBackendsExt, PlatformStore, PlatformStoreFactory};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::typed_id::{PrincipalId, SessionId};
+use agentskit_core::host::{HostBackends, ScheduleStoreFactory};
+use agentskit_core::session_services::SessionScheduleStore;
 
 use super::db::SqliteDb;
 use super::platform_store::{LocalPlatformStore, LocalSessionRunner};
@@ -59,9 +59,9 @@ impl LocalBackends {
     pub fn new(profile: LocalProfile, runtime_backends: HostBackends) -> Result<Self> {
         profile
             .ensure_dirs()
-            .map_err(|e| everruns_contracts::error::AgentLoopError::config(e.to_string()))?;
+            .map_err(|e| agentskit_contracts::error::AgentLoopError::config(e.to_string()))?;
         let db = SqliteDb::open(profile.db_path())
-            .map_err(everruns_contracts::error::AgentLoopError::from)?;
+            .map_err(agentskit_contracts::error::AgentLoopError::from)?;
         Self::with_db(profile, runtime_backends, db)
     }
 
@@ -74,7 +74,7 @@ impl LocalBackends {
     ) -> Result<Self> {
         let mut runtime_backends = crate::batteries::runtime_backends(runtime_backends);
         runtime_backends.dreaming_store = super::dreaming::LocalDreamingStore::new(db.clone())?;
-        let org_id = everruns_core::host::in_process_internal_org_id(&profile.org_public_id);
+        let org_id = agentskit_core::host::in_process_internal_org_id(&profile.org_public_id);
         let task_registry = Arc::new(LocalSessionTaskRegistry::new(db.clone())?);
         let task_recovery = Arc::new(LocalTaskRecovery::new(db.clone(), task_registry.clone()));
 
@@ -142,7 +142,7 @@ impl LocalBackends {
         LocalScheduleRunner::new(self.schedule_store()?, runner)
             .with_config(config)
             .start()
-            .map_err(everruns_contracts::error::AgentLoopError::from)
+            .map_err(agentskit_contracts::error::AgentLoopError::from)
     }
 
     /// Attach a platform store factory built from a caller-supplied

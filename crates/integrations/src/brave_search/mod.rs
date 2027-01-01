@@ -7,8 +7,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::capability::IntoCapability;
-//! use everruns_integrations::brave_search::BraveSearch;
+//! use agentskit_contracts::capability::IntoCapability;
+//! use agentskit_integrations::brave_search::BraveSearch;
 //!
 //! let capability = BraveSearch::new("your-api-key").into_capability();
 //! # let _ = capability;
@@ -25,13 +25,13 @@ pub use framework::BraveSearch;
 pub use search::SearchInput;
 
 #[cfg(feature = "brave-search-hosted")]
-use everruns_contracts::connector::ConnectorPlugin;
+use agentskit_contracts::connector::ConnectorPlugin;
 #[cfg(feature = "brave-search-hosted")]
-use everruns_contracts::runtime::capabilities::IntegrationPlugin;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::runtime::capabilities::IntegrationPlugin;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus,
 };
-use everruns_contracts::runtime::tools::Tool;
+use agentskit_contracts::runtime::tools::Tool;
 
 #[cfg(feature = "brave-search-hosted")]
 use connection::BraveSearchConnector;
@@ -138,8 +138,8 @@ mod tests {
     async fn system_prompt_within_budget() {
         let cap = BraveSearchCapability;
         let ctx =
-            everruns_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
-                everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
+                agentskit_contracts::typed_id::SessionId::new(),
             );
         let prompt = cap
             .system_prompt_contribution(&ctx, &serde_json::Value::Null)

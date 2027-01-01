@@ -11,16 +11,16 @@
 use std::sync::atomic::AtomicUsize;
 use std::sync::{Arc, Mutex, Weak};
 
+use agentskit_contracts::runtime::mcp_deferred::reveal_deferred_mcp_server;
+use agentskit_contracts::runtime::mcp_proxy::{
+    McpServerTools, ScopedMcpToolInvoker, build_mcp_proxy_tools,
+};
+use agentskit_contracts::runtime::saved_scripts::{SavedScript, SavedScripts};
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::tool_types::{ToolCall, ToolResult, ToolResultImage};
 use async_trait::async_trait;
 use base64::Engine as _;
 use bashkit::ExecResult;
-use everruns_contracts::runtime::mcp_deferred::reveal_deferred_mcp_server;
-use everruns_contracts::runtime::mcp_proxy::{
-    McpServerTools, ScopedMcpToolInvoker, build_mcp_proxy_tools,
-};
-use everruns_contracts::runtime::saved_scripts::{SavedScript, SavedScripts};
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::tool_types::{ToolCall, ToolResult, ToolResultImage};
 use serde_json::{Value, json};
 
 use super::catalog::{Catalog, Entry, Pending, tool_help};
@@ -296,7 +296,7 @@ impl ToolsBuiltin {
         if !source_matches.is_empty() {
             out.push_str("\nMatching sources (refine search with an operation name):\n");
             for source in source_matches {
-                use everruns_contracts::runtime::tool_catalog::ToolSearchSourceKind;
+                use agentskit_contracts::runtime::tool_catalog::ToolSearchSourceKind;
                 let line = match source.kind {
                     ToolSearchSourceKind::McpServer => {
                         let command = source.id.replace('_', "-");
@@ -415,7 +415,7 @@ impl ToolsBuiltin {
     /// It may be installed without Shell Code Mode, but never bypasses policy.
     pub(crate) async fn forward(
         &self,
-        tool: Arc<dyn everruns_contracts::runtime::tools::Tool>,
+        tool: Arc<dyn agentskit_contracts::runtime::tools::Tool>,
         arguments: Value,
         ctx: &bashkit::BuiltinContext<'_>,
     ) -> ExecResult {
@@ -436,9 +436,9 @@ impl ToolsBuiltin {
             ));
         }
         let definition = tool.to_definition();
-        let source = everruns_contracts::runtime::mcp_proxy::mcp_proxy_call_name(&definition)
-            .and_then(everruns_contracts::runtime::mcp_server::parse_mcp_tool_name)
-            .or_else(|| everruns_contracts::runtime::mcp_server::parse_mcp_tool_name(tool.name()))
+        let source = agentskit_contracts::runtime::mcp_proxy::mcp_proxy_call_name(&definition)
+            .and_then(agentskit_contracts::runtime::mcp_server::parse_mcp_tool_name)
+            .or_else(|| agentskit_contracts::runtime::mcp_server::parse_mcp_tool_name(tool.name()))
             .map(|(source, _)| source);
         let entry = Entry {
             tool_name: tool.name().to_owned(),
@@ -448,7 +448,7 @@ impl ToolsBuiltin {
             tool: tool.clone(),
             scope_parent: self
                 .context
-                .extension::<everruns_contracts::runtime::tools::RuntimeCliTools>()
+                .extension::<agentskit_contracts::runtime::tools::RuntimeCliTools>()
                 .filter(|declared| {
                     declared
                         .0
@@ -606,19 +606,19 @@ impl ToolsBuiltin {
 /// the server after it has been loaded.
 fn inherit_mcp_server_search_context(
     pending: &Pending,
-    definitions: &mut [everruns_contracts::tool_types::ToolDefinition],
+    definitions: &mut [agentskit_contracts::tool_types::ToolDefinition],
 ) {
     let placeholder = pending.placeholder.to_definition();
     let owner_hints = &pending.hints;
     let source_metadata = match &placeholder {
-        everruns_contracts::tool_types::ToolDefinition::Builtin(tool) => tool
+        agentskit_contracts::tool_types::ToolDefinition::Builtin(tool) => tool
             .hints
             .metadata
             .as_ref()
             .and_then(|metadata| metadata.get("mcp_server"))
             .filter(|metadata| metadata.is_object())
             .cloned(),
-        everruns_contracts::tool_types::ToolDefinition::ClientSide(_) => None,
+        agentskit_contracts::tool_types::ToolDefinition::ClientSide(_) => None,
     };
     let source_name = source_metadata
         .as_ref()
@@ -638,7 +638,7 @@ fn inherit_mcp_server_search_context(
     ]);
 
     for definition in definitions {
-        let everruns_contracts::tool_types::ToolDefinition::Builtin(tool) = definition else {
+        let agentskit_contracts::tool_types::ToolDefinition::Builtin(tool) = definition else {
             continue;
         };
         tool.hints.capability_id = tool
@@ -707,7 +707,7 @@ fn needs_approval(outcome: &ToolResult) -> bool {
         .as_ref()
         .and_then(|v| v.get("code"))
         .and_then(Value::as_str)
-        == Some(everruns_contracts::TOOL_APPROVAL_REQUIRED_CODE)
+        == Some(agentskit_contracts::TOOL_APPROVAL_REQUIRED_CODE)
 }
 
 /// The tool's own schema check, reported before anything runs.
@@ -717,7 +717,7 @@ fn schema_problem(entry: &Entry, arguments: &Value) -> Option<String> {
         name: entry.tool_name.clone(),
         arguments: arguments.clone(),
     };
-    match everruns_contracts::runtime::tools::validate_tool_arguments(entry.tool.as_ref(), &call) {
+    match agentskit_contracts::runtime::tools::validate_tool_arguments(entry.tool.as_ref(), &call) {
         Ok(None) => None,
         Ok(Some(problem)) => Some(problem),
         Err(_) => Some("the tool's input schema could not be checked".to_string()),
@@ -729,7 +729,7 @@ fn schema_problem(entry: &Entry, arguments: &Value) -> Option<String> {
 /// the document the tool returned rather than a quoted string.
 ///
 /// MCP text results reach here wrapped as `{"result": "<text>"}` (see
-/// `everruns_core::mcp::map_tool_call_result`, which keeps that shape for the
+/// `agentskit_core::mcp::map_tool_call_result`, which keeps that shape for the
 /// model's direct calls). The shell unwraps it, so a JSON server's reply is
 /// the JSON document itself and scripts need no `jq '.result | fromjson'`.
 async fn render(

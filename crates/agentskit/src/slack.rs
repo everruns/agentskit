@@ -1,7 +1,7 @@
 //! Slack-native action tools with an explicitly bound conversation. Stability: alpha.
 use crate::capability::async_trait;
-use everruns_contracts::slack_action::*;
-use everruns_integrations::slack_channel::{
+use agentskit_contracts::slack_action::*;
+use agentskit_integrations::slack_channel::{
     actions,
     web_api::{SLACK_API_BASE, slack_api_call_scoped},
 };
@@ -15,7 +15,7 @@ pub struct SlackActions {
     channel: String,
     thread: String,
     api_base: String,
-    egress: Option<Arc<dyn everruns_core::EgressService>>,
+    egress: Option<Arc<dyn agentskit_core::EgressService>>,
 }
 impl fmt::Debug for SlackActions {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -46,12 +46,12 @@ impl SlackActions {
         self
     }
     /// Route credential discovery, actions and every media hop through this host service.
-    pub fn egress(mut self, egress: Arc<dyn everruns_core::EgressService>) -> Self {
+    pub fn egress(mut self, egress: Arc<dyn agentskit_core::EgressService>) -> Self {
         self.egress = Some(egress);
         self
     }
-    fn delivery_context(&self) -> everruns_contracts::runtime::channel::DeliveryContext {
-        let mut context = everruns_integrations::slack_channel::web_api::tool_context(
+    fn delivery_context(&self) -> agentskit_contracts::runtime::channel::DeliveryContext {
+        let mut context = agentskit_integrations::slack_channel::web_api::tool_context(
             &self.token,
             &self.channel,
             &self.thread,
@@ -186,28 +186,28 @@ impl SlackActionInvoker for SlackActions {
                     format!("{input_message_id}:{tool_call_id}").as_bytes(),
                 );
                 let context = self.delivery_context();
-                let client = everruns_integrations::slack_channel::bridge::direct_factory()
-                    .map_err(everruns_integrations::slack_channel::web_api::provider_error)
+                let client = agentskit_integrations::slack_channel::bridge::direct_factory()
+                    .map_err(agentskit_integrations::slack_channel::web_api::provider_error)
                     .map_err(actions::action_error)?
                     .for_context(&context, &self.api_base)
                     .await
-                    .map_err(everruns_integrations::slack_channel::web_api::provider_error)
+                    .map_err(agentskit_integrations::slack_channel::web_api::provider_error)
                     .map_err(actions::action_error)?;
                 let target =
-                    everruns_integrations::slack_channel::bridge::target(&client, &context)
-                        .map_err(everruns_integrations::slack_channel::web_api::provider_error)
+                    agentskit_integrations::slack_channel::bridge::target(&client, &context)
+                        .map_err(agentskit_integrations::slack_channel::web_api::provider_error)
                         .map_err(actions::action_error)?;
                 let receipt = client
                     .post_markdown_single(
                         &target,
-                        &everruns_integrations::slack_channel::markdown::neutralize_broadcasts(
+                        &agentskit_integrations::slack_channel::markdown::neutralize_broadcasts(
                             &text,
                         ),
                         &Default::default(),
                         Some(&id.to_string()),
                     )
                     .await
-                    .map_err(everruns_integrations::slack_channel::web_api::provider_error)
+                    .map_err(agentskit_integrations::slack_channel::web_api::provider_error)
                     .map_err(actions::action_error)?;
                 let timestamp = receipt
                     .messages

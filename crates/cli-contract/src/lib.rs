@@ -13,7 +13,7 @@
 //! # Example
 //!
 //! ```
-//! use everruns_cli_contract::{ArgKind, ContractArg, ContractCommand, ContractExample};
+//! use agentskit_cli_contract::{ArgKind, ContractArg, ContractCommand, ContractExample};
 //!
 //! let command = ContractCommand {
 //!     wire_name: "list_agents".into(),
@@ -36,7 +36,7 @@
 //!         intent: "List the ten most recent agents".into(),
 //!         command: "everruns agents list --limit 10".into(),
 //!     }],
-//!     output: everruns_cli_contract::output_note("paginated").map(Into::into),
+//!     output: agentskit_cli_contract::output_note("paginated").map(Into::into),
 //! };
 //!
 //! assert_eq!(command.spelling(), "agents list");

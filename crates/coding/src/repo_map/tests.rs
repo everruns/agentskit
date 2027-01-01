@@ -1,6 +1,6 @@
 use super::*;
 use crate::host::LocalCodeHost;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use std::sync::Arc;
 
 #[test]

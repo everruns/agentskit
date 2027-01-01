@@ -29,14 +29,14 @@
 use std::collections::VecDeque;
 use std::sync::{Mutex, OnceLock};
 
-use everruns_contracts::typed_id::{SessionId, TurnId};
-use everruns_core::events::{
+use agentskit_contracts::typed_id::{SessionId, TurnId};
+use agentskit_core::events::{
     self, Event, EventContext, EventData, EventRequest, InputMessageData,
     OutputMessageCompletedData, OutputMessageDeltaData, OutputMessageReplacedData,
     OutputMessageStartedData, ReasonCompletedData, ToolCompletedData, ToolOutputDeltaData,
     ToolProgressData, ToolStartedData, TurnCancelledData, TurnFailedData,
 };
-use everruns_core::host::{EventSink, EventSinkError};
+use agentskit_core::host::{EventSink, EventSinkError};
 use serde_json::Value;
 use tokio::sync::broadcast;
 
@@ -49,7 +49,7 @@ use tokio::sync::broadcast;
 pub const EVENT_STREAM_CAPACITY: usize = 4096;
 
 /// A validated, session-scoped continuation for canonical event replay.
-pub use everruns_core::host::EventCursor as SessionEventCursor;
+pub use agentskit_core::host::EventCursor as SessionEventCursor;
 
 /// One bounded snapshot of canonical session events.
 pub struct SessionEventPage {
@@ -387,7 +387,7 @@ impl SessionEvent {
         // `canonical_json` can still hand back everything the runtime emitted.
         let canonical = raw.clone();
         if let Some(metadata) = raw.get_mut("metadata") {
-            *metadata = everruns_contracts::public_metadata::event(metadata);
+            *metadata = agentskit_contracts::public_metadata::event(metadata);
         }
         let turn_id = event.context.turn_id.map(|id| id.to_string());
         let kind = match event.event_type.as_str() {
@@ -821,7 +821,7 @@ impl EventStream {
         }
         loop {
             if let Some((hosting, session, after)) = &mut self.authority {
-                use everruns_core::host::{EventCursor, EventReadLimit, EventReadRequest};
+                use agentskit_core::host::{EventCursor, EventReadLimit, EventReadRequest};
                 let cursor = EventCursor::after(*session, *after)
                     .map_err(|_| EventStreamError::Unavailable)?;
                 let page = hosting
@@ -841,7 +841,7 @@ impl EventStream {
                     return Ok(self.backlog.pop_front());
                 }
                 tokio::select! {
-                    _ = everruns_contracts::rt::sleep(std::time::Duration::from_millis(50)) => continue,
+                    _ = agentskit_contracts::rt::sleep(std::time::Duration::from_millis(50)) => continue,
                     event = self.rx.recv() => match event {
                         // Canonical events use the cursor reader, so a local
                         // notification cannot skip an unseen journal gap.
@@ -1082,19 +1082,19 @@ impl FacadeEventBus {
 impl EventSink for FacadeEventBus {
     fn prepare_causal_context(
         &self,
-        request: &everruns_core::events::EventRequest,
+        request: &agentskit_core::events::EventRequest,
     ) -> Option<String> {
         self.observers.prepare_causal_context(request)
     }
     fn turn_causal_context(
         &self,
-        context: &everruns_core::events::EventContext,
+        context: &agentskit_core::events::EventContext,
     ) -> crate::CausalContext {
         self.observers.turn_causal_context(context)
     }
     fn restore_turn_context(
         &self,
-        context: &everruns_core::events::EventContext,
+        context: &agentskit_core::events::EventContext,
         metadata: Option<&serde_json::Value>,
     ) {
         self.observers.restore_turn_context(context, metadata);

@@ -1,7 +1,7 @@
 use super::*;
 use crate::engine::typed_id::{PrincipalId, ScheduleId, SessionId};
+use agentskit_contracts::dependency_outage::unreachable_message;
 use async_trait::async_trait;
-use everruns_contracts::dependency_outage::unreachable_message;
 use std::sync::Mutex as StdMutex;
 
 fn at(minute: i64, second: i64) -> DateTime<Utc> {
@@ -211,7 +211,7 @@ impl SessionScheduleStore for Store {
         _cron_expression: Option<String>,
         scheduled_at: Option<DateTime<Utc>>,
         _timezone: String,
-    ) -> everruns_contracts::error::Result<SessionSchedule> {
+    ) -> agentskit_contracts::error::Result<SessionSchedule> {
         let created = schedule(session_id, description, scheduled_at);
         self.schedules.lock().unwrap().push(created.clone());
         Ok(created)
@@ -221,7 +221,7 @@ impl SessionScheduleStore for Store {
         &self,
         _session_id: SessionId,
         schedule_id: ScheduleId,
-    ) -> everruns_contracts::error::Result<SessionSchedule> {
+    ) -> agentskit_contracts::error::Result<SessionSchedule> {
         let mut schedules = self.schedules.lock().unwrap();
         let index = schedules.iter().position(|s| s.id == schedule_id).unwrap();
         Ok(schedules.remove(index))
@@ -230,18 +230,18 @@ impl SessionScheduleStore for Store {
     async fn list_schedules(
         &self,
         _session_id: SessionId,
-    ) -> everruns_contracts::error::Result<Vec<SessionSchedule>> {
+    ) -> agentskit_contracts::error::Result<Vec<SessionSchedule>> {
         Ok(self.schedules.lock().unwrap().clone())
     }
 
     async fn count_active_schedules(
         &self,
         _session_id: SessionId,
-    ) -> everruns_contracts::error::Result<u32> {
+    ) -> agentskit_contracts::error::Result<u32> {
         Ok(0)
     }
 
-    async fn count_active_org_schedules(&self) -> everruns_contracts::error::Result<u32> {
+    async fn count_active_org_schedules(&self) -> agentskit_contracts::error::Result<u32> {
         Ok(0)
     }
 }

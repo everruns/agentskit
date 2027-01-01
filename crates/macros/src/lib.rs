@@ -1,22 +1,21 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
-//! Procedural macros for the [`everruns`](https://docs.rs/everruns) agentic
-//! framework.
+//! Procedural macros for the Agentskit framework.
 //!
-//! This crate is an implementation detail of `everruns`: the
-//! [`macro@tool`] attribute is re-exported as `everruns::tool` behind the
-//! default-enabled `macros` feature, and end users depend on `everruns`, not on
+//! This crate is an implementation detail of `agentskit`: the
+//! [`macro@tool`] attribute is re-exported as `agentskit::tool` behind the
+//! default-enabled `macros` feature, and end users depend on `agentskit`, not on
 //! this crate. All code the macro emits is resolved through
-//! `::everruns::__macro_support::…`, so no direct dependency on `serde`,
+//! `::agentskit::__macro_support::…`, so no direct dependency on `serde`,
 //! `schemars`, or `serde_json` is required in the calling crate.
 //! It is part of the [Everruns](https://everruns.com) ecosystem.
 //!
 //! # Example
 //!
-//! Applications use the re-export from `everruns`; this implementation crate
+//! Applications use the re-export from `agentskit`; this implementation crate
 //! exposes the same attribute symbol:
 //!
 //! ```
-//! use everruns_macros::tool;
+//! use agentskit_macros::tool;
 //!
 //! let macro_name = stringify!(tool);
 //! assert_eq!(macro_name, "tool");
@@ -33,8 +32,8 @@ use syn::{
 
 /// Turn a typed async function into an agent tool.
 ///
-/// `#[everruns::tool]` generates a JSON Schema for the function's arguments and
-/// wraps its body in an `everruns::FunctionTool`, so a library user hands a
+/// `#[agentskit::tool]` generates a JSON Schema for the function's arguments and
+/// wraps its body in an `agentskit::FunctionTool`, so a library user hands a
 /// plain async function to `AgentBuilder::tool` without writing a schema or an
 /// adapter by hand.
 ///
@@ -44,14 +43,14 @@ use syn::{
 /// runs when the model calls the tool.
 ///
 /// ```text
-/// use everruns::{Agent, Model};
+/// use agentskit::{Agent, Model};
 /// use serde::{Deserialize, Serialize};
 ///
 /// #[derive(Serialize)]
 /// struct Weather { forecast: String }
 ///
 /// /// Return the weather for a city.
-/// #[everruns::tool]
+/// #[agentskit::tool]
 /// async fn weather(city: String, fahrenheit: Option<bool>) -> Result<Weather, String> {
 ///     Ok(Weather { forecast: format!("sunny in {city}") })
 /// }
@@ -65,19 +64,19 @@ use syn::{
 ///
 /// # Options
 ///
-/// - `#[everruns::tool(name = "…")]` overrides the tool name (default: the
+/// - `#[agentskit::tool(name = "…")]` overrides the tool name (default: the
 ///   function name).
-/// - `#[everruns::tool(description = "…")]` sets the description; otherwise the
+/// - `#[agentskit::tool(description = "…")]` sets the description; otherwise the
 ///   function's doc comment is used. A description is required.
 /// - `#[tool(rename = "…")]` on a parameter renames that argument in the schema
 ///   and the accepted JSON.
-/// - `#[everruns::tool(needs_approval)]` asks the agent's approver before every
+/// - `#[agentskit::tool(needs_approval)]` asks the agent's approver before every
 ///   call (`FunctionTool::always_needs_approval`).
-/// - `#[everruns::tool(needs_approval = <rule>)]` asks only when `rule` returns
+/// - `#[agentskit::tool(needs_approval = <rule>)]` asks only when `rule` returns
 ///   `true`. `rule` is a closure or function taking `&<Name>Args` (see below)
 ///   and returning `bool`; arguments that do not parse are treated as needing
 ///   approval. An agent with a gated tool and no approver fails to build.
-/// - `#[everruns::tool(narrate = <narrator>)]` sets the call's human-readable
+/// - `#[agentskit::tool(narrate = <narrator>)]` sets the call's human-readable
 ///   narration (`FunctionTool::narrate`). `narrator` is a closure or function
 ///   taking `(&<Name>Args, &ToolNarration)` and returning `Option<String>`;
 ///   `None`, or arguments that do not parse, keep the generic fallback.
@@ -97,10 +96,10 @@ use syn::{
 /// model argument, and the tool is built with `FunctionTool::with_context`:
 ///
 /// ```text
-/// use everruns::ToolCallContext;
+/// use agentskit::ToolCallContext;
 ///
 /// /// Export a report.
-/// #[everruns::tool(needs_approval = |args: &ExportArgs| args.pages > 10)]
+/// #[agentskit::tool(needs_approval = |args: &ExportArgs| args.pages > 10)]
 /// async fn export(ctx: &ToolCallContext, pages: u32) -> String {
 ///     ctx.progress("rendering").await;
 ///     format!("{pages} pages")
@@ -129,7 +128,7 @@ pub fn tool(attr: TokenStream, item: TokenStream) -> TokenStream {
     }
 }
 
-/// Parsed `#[everruns::tool(...)]` attribute arguments.
+/// Parsed `#[agentskit::tool(...)]` attribute arguments.
 #[derive(Default)]
 struct ToolArgs {
     name: Option<String>,
@@ -192,7 +191,7 @@ impl syn::parse::Parse for ToolArgs {
                     return Err(syn::Error::new(
                         path.span(),
                         format!(
-                            "unknown `everruns::tool` option `{other}`; expected `name`, `description`, `needs_approval`, or `narrate`"
+                            "unknown `agentskit::tool` option `{other}`; expected `name`, `description`, `needs_approval`, or `narrate`"
                         ),
                     ));
                 }
@@ -225,7 +224,7 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
     if sig.asyncness.is_none() {
         return Err(syn::Error::new_spanned(
             func.sig.fn_token,
-            "`#[everruns::tool]` requires an `async fn`",
+            "`#[agentskit::tool]` requires an `async fn`",
         ));
     }
 
@@ -237,13 +236,13 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
         };
         return Err(syn::Error::new(
             span,
-            "`#[everruns::tool]` does not support generic parameters",
+            "`#[agentskit::tool]` does not support generic parameters",
         ));
     }
     if let Some(where_clause) = &sig.generics.where_clause {
         return Err(syn::Error::new_spanned(
             where_clause,
-            "`#[everruns::tool]` does not support `where` clauses",
+            "`#[agentskit::tool]` does not support `where` clauses",
         ));
     }
 
@@ -257,7 +256,7 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
             FnArg::Receiver(receiver) => {
                 return Err(syn::Error::new_spanned(
                     receiver,
-                    "`#[everruns::tool]` does not support a `self` receiver",
+                    "`#[agentskit::tool]` does not support a `self` receiver",
                 ));
             }
             FnArg::Typed(pat_type) => match context_param(&pat_type.ty) {
@@ -265,7 +264,7 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
                 Some(_) => {
                     return Err(syn::Error::new_spanned(
                         &pat_type.ty,
-                        "`ToolCallContext` must be the first parameter of an `#[everruns::tool]` function",
+                        "`ToolCallContext` must be the first parameter of an `#[agentskit::tool]` function",
                     ));
                 }
                 None => fields.push(lower_param(pat_type)?),
@@ -281,8 +280,8 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
     if description.trim().is_empty() {
         return Err(syn::Error::new_spanned(
             &func.sig.ident,
-            "`#[everruns::tool]` requires a description: add a doc comment or \
-             `#[everruns::tool(description = \"…\")]`",
+            "`#[agentskit::tool]` requires a description: add a doc comment or \
+             `#[agentskit::tool(description = \"…\")]`",
         ));
     }
     let description = description.trim().to_string();
@@ -323,12 +322,20 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
     });
     let field_idents: Vec<&Ident> = fields.iter().map(|f| &f.ident).collect();
 
-    let dispatch = result_dispatch(orig_output, &tool_name);
+    // Resolve the Cargo dependency key once for generated Rust and derive paths.
+    // The self alias also works in this package's examples and integration tests.
+    let root = match proc_macro_crate::crate_name("agentskit") {
+        Ok(proc_macro_crate::FoundCrate::Name(name)) => format_ident!("{}", name),
+        _ => format_ident!("agentskit"),
+    };
+    let serde_path = format!("::{root}::__macro_support::serde");
+    let schema_path = format!("::{root}::__macro_support::schemars");
+    let dispatch = result_dispatch(orig_output, &tool_name, &root);
 
     let (constructor, handler_params, context_arg) = match context {
         None => (
-            quote!(::everruns::FunctionTool::new),
-            quote!(__args: ::everruns::__macro_support::Value),
+            quote!(::#root::FunctionTool::new),
+            quote!(__args: ::#root::__macro_support::Value),
             quote!(),
         ),
         Some(kind) => {
@@ -337,10 +344,10 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
                 ContextParam::Ref => quote!(&__ctx,),
             };
             (
-                quote!(::everruns::FunctionTool::with_context),
+                quote!(::#root::FunctionTool::with_context),
                 quote!(
-                    __ctx: ::everruns::ToolCallContext,
-                    __args: ::everruns::__macro_support::Value
+                    __ctx: ::#root::ToolCallContext,
+                    __args: ::#root::__macro_support::Value
                 ),
                 pass,
             )
@@ -362,8 +369,8 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
                     rule
                 }
                 let __rule = __everruns_approval_rule(#rule);
-                move |__args: &::everruns::__macro_support::Value| {
-                    match ::everruns::__macro_support::from_value::<#args_ident>(
+                move |__args: &::#root::__macro_support::Value| {
+                    match ::#root::__macro_support::from_value::<#args_ident>(
                         ::core::clone::Clone::clone(__args),
                     ) {
                         ::core::result::Result::Ok(__parsed) => __rule(&__parsed),
@@ -384,7 +391,7 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
                 fn __everruns_narrator<
                     __F: ::core::ops::Fn(
                             &#args_ident,
-                            &::everruns::ToolNarration<'_>,
+                            &::#root::ToolNarration<'_>,
                         ) -> ::core::option::Option<::std::string::String>
                         + ::core::marker::Send
                         + ::core::marker::Sync
@@ -393,10 +400,10 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
                     narrator
                 }
                 let __narrator = __everruns_narrator(#narrator);
-                move |__call: &::everruns::ToolNarration<'_>| {
+                move |__call: &::#root::ToolNarration<'_>| {
                     // Arguments the narrator cannot read keep the generic
                     // fallback narration.
-                    let __parsed = ::everruns::__macro_support::from_value::<#args_ident>(
+                    let __parsed = ::#root::__macro_support::from_value::<#args_ident>(
                         ::core::clone::Clone::clone(__call.arguments()),
                     )
                     .ok()?;
@@ -408,11 +415,11 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
 
     let expanded = quote! {
         #[derive(
-            ::everruns::__macro_support::serde::Deserialize,
-            ::everruns::__macro_support::schemars::JsonSchema,
+            ::#root::__macro_support::serde::Deserialize,
+            ::#root::__macro_support::schemars::JsonSchema,
         )]
-        #[serde(crate = "::everruns::__macro_support::serde")]
-        #[schemars(crate = "::everruns::__macro_support::schemars", rename = "__Args")]
+        #[serde(crate = #serde_path)]
+        #[schemars(crate = #schema_path, rename = "__Args")]
         #[allow(missing_docs, non_camel_case_types, dead_code)]
         #vis struct #args_ident {
             #(#field_decls,)*
@@ -421,18 +428,18 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
         // `let __out = …await` binds `()` for unit-returning tools, which the
         // `let_unit_value` lint flags; the binding is intentional here.
         #[allow(clippy::let_unit_value)]
-        #vis fn #fn_ident() -> ::everruns::FunctionTool {
+        #vis fn #fn_ident() -> ::#root::FunctionTool {
             #[allow(clippy::used_underscore_items)]
             async fn #impl_ident(#inner_inputs) #orig_output #orig_body
 
-            let __schema = ::everruns::__macro_support::schema_for::<#args_ident>();
+            let __schema = ::#root::__macro_support::schema_for::<#args_ident>();
 
             #constructor(
                 #tool_name,
                 #description,
                 __schema,
                 move |#handler_params| async move {
-                    let __parsed: #args_ident = match ::everruns::__macro_support::from_value(__args) {
+                    let __parsed: #args_ident = match ::#root::__macro_support::from_value(__args) {
                         ::core::result::Result::Ok(__v) => __v,
                         ::core::result::Result::Err(__e) => {
                             // Model-visible on purpose, unlike the `Err` channel
@@ -440,7 +447,7 @@ fn expand(args: ToolArgs, func: ItemFn) -> syn::Result<TokenStream2> {
                             // the bad field is what lets it fix its own call.
                             // It describes the call, never the host.
                             return ::core::result::Result::Ok(
-                                ::everruns::ToolResponse::error(::std::format!(
+                                ::#root::ToolResponse::error(::std::format!(
                                     "invalid arguments for tool `{}`: {}",
                                     #tool_name,
                                     __e,
@@ -510,7 +517,7 @@ fn lower_param(pat_type: &PatType) -> syn::Result<Field> {
         other => {
             return Err(syn::Error::new_spanned(
                 other,
-                "`#[everruns::tool]` parameters must be plain identifiers (`name: Type`)",
+                "`#[agentskit::tool]` parameters must be plain identifiers (`name: Type`)",
             ));
         }
     };
@@ -563,11 +570,11 @@ fn doc_comment(attrs: &[Attribute]) -> String {
 ///
 /// `Result<T, E>` returns map `Err(E: Display)` to a model-visible tool error;
 /// any other return type (including `()`) is serialized as a success.
-fn result_dispatch(output: &ReturnType, tool_name: &str) -> TokenStream2 {
+fn result_dispatch(output: &ReturnType, tool_name: &str, root: &syn::Ident) -> TokenStream2 {
     let serialize = |value: TokenStream2| {
         quote! {
-            ::everruns::__macro_support::to_value(&#value)
-                .map(::everruns::ToolResponse::json)
+            ::#root::__macro_support::to_value(&#value)
+                .map(::#root::ToolResponse::json)
                 .map_err(|__e| ::std::format!(
                     "failed to serialize result of tool `{}`: {}", #tool_name, __e,
                 ))
@@ -579,7 +586,7 @@ fn result_dispatch(output: &ReturnType, tool_name: &str) -> TokenStream2 {
             match __out {
                 ::core::result::Result::Ok(__ok) => { #serialize_ok }
                 ::core::result::Result::Err(__err) => ::core::result::Result::Ok(
-                    ::everruns::ToolResponse::error(::std::string::ToString::to_string(&__err)),
+                    ::#root::ToolResponse::error(::std::string::ToString::to_string(&__err)),
                 ),
             }
         }

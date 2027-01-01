@@ -76,7 +76,7 @@ pub struct Decoded {
 /// processing model (see the [consumer module docs](super)).
 ///
 /// ```
-/// use everruns_core::ag_ui::consumer::decode_event;
+/// use agentskit_core::ag_ui::consumer::decode_event;
 /// use serde_json::json;
 ///
 /// // Unknown event types are dropped, not fatal.

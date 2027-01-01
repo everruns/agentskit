@@ -22,13 +22,13 @@ use crate::message_retriever::MessageRetriever;
 use crate::provider_resolution::ProviderStore;
 use crate::runtime_context::{AssembledTurnContext, ResolvedModelExecution};
 use crate::session_files::SessionFileSystem;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, DriverRegistry, LlmCallConfig, Message, MessageRole, ToolSearchConfig,
 };
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_contracts::typed_id::SessionId;
-use everruns_contracts::user_facing_error::UserFacingErrorContext;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_contracts::user_facing_error::UserFacingErrorContext;
 
 use crate::host::runtime_context::{inspect_turn_context_for_session, resolve_model_execution};
 
@@ -142,7 +142,7 @@ impl StoreCommandHost {
                 .get("purpose")
                 .cloned()
                 .unwrap_or_else(|| "session_completion".into()),
-            started: everruns_contracts::rt::Instant::now(),
+            started: agentskit_contracts::rt::Instant::now(),
             operation: Uuid::now_v7(),
         })
     }
@@ -316,7 +316,7 @@ struct PreparedCompletion {
     llm_config: LlmCallConfig,
     driver: Arc<dyn ChatDriver>,
     context: UserFacingErrorContext,
-    provider_type: everruns_contracts::DriverId,
+    provider_type: agentskit_contracts::DriverId,
     provider_id: String,
 }
 

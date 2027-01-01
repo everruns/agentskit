@@ -8,13 +8,13 @@ use super::*;
 /// # Example
 ///
 /// ```ignore
-/// use everruns_contracts::{DriverRegistry, DriverId};
-/// use everruns_drivers::anthropic::register_driver;
-/// use everruns_drivers::openai::register_driver as register_openai;
+/// use agentskit_contracts::{DriverRegistry, DriverId};
+/// use agentskit_drivers::anthropic::register_driver;
+/// use agentskit_drivers::openai::register_driver as register_openai;
 ///
 /// let mut registry = DriverRegistry::new();
-/// everruns_drivers::anthropic::register_driver(&mut registry);
-/// everruns_drivers::openai::register_driver(&mut registry);
+/// agentskit_drivers::anthropic::register_driver(&mut registry);
+/// agentskit_drivers::openai::register_driver(&mut registry);
 ///
 /// // Later, create a driver from config
 /// let driver = registry.create_chat_driver(&config)?;

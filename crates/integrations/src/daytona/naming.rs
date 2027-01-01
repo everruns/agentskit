@@ -1,4 +1,4 @@
-use everruns_contracts::runtime::resource_names::{UniqueResourceName, unique_resource_name};
+use agentskit_contracts::runtime::resource_names::{UniqueResourceName, unique_resource_name};
 use serde_json::Value;
 
 use crate::daytona::api::management::types::CreateSandbox;

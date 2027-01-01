@@ -1,11 +1,11 @@
 [package]
-name = "everruns-cli-contract"
+publish = false
+name = "agentskit-cli-contract"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
 description = "The `everruns` command-line contract: one grammar, shared by the CLI and the agent-facing command tree."
-documentation = "https://docs.rs/everruns-cli-contract"
 readme = "README.md"
 
 [features]

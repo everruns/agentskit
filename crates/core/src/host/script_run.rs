@@ -19,14 +19,14 @@
 
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, LlmCallConfig, LlmResponseStream, LlmStreamEvent, Message, MessageRole,
 };
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::saved_scripts::{ScriptRun, is_valid_script_name};
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::saved_scripts::{ScriptRun, is_valid_script_name};
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::tool_types::ToolCall;
+use async_trait::async_trait;
 use serde_json::Value;
 
 use crate::message::{RuntimeMessage, RuntimeMessageRole};

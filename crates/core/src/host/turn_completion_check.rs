@@ -53,10 +53,10 @@
 mod semantic;
 pub use semantic::{COMPLETION_REVIEW_PURPOSE, REVIEW_TIMEOUT};
 
+use agentskit_contracts::error::Result;
+use agentskit_contracts::turn::TurnStopReason;
+use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
 use chrono::{DateTime, Utc};
-use everruns_contracts::error::Result;
-use everruns_contracts::turn::TurnStopReason;
-use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
 
 use crate::RuntimeMessage;
 use crate::engine::{ReasonResult, TurnState};
@@ -69,7 +69,7 @@ use crate::message::MESSAGE_ORIGIN_METADATA_KEY;
 use crate::turn_completion::{
     CompletionState, ContinuationBudget, GateDecision, TurnSummary, gate_turn,
 };
-use everruns_contracts::message_origin::{MessageOrigin, MessageOriginKind};
+use agentskit_contracts::message_origin::{MessageOrigin, MessageOriginKind};
 
 /// Message metadata key carrying a continuation's budget bookkeeping.
 const CONTINUATION_METADATA_KEY: &str = "everruns_turn_continuation";

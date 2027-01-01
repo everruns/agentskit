@@ -17,11 +17,11 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex};
 
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
+use agentskit_core::capabilities::Capability;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tool_hooks::{AfterToolHook, BeforeToolDecision, BeforeToolHook};
 use async_trait::async_trait;
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
-use everruns_core::capabilities::Capability;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tool_hooks::{AfterToolHook, BeforeToolDecision, BeforeToolHook};
 use serde_json::Value;
 
 mod durable;
@@ -674,7 +674,7 @@ mod tests {
             .run_completion(CompletionContext {
                 agent_name: "agent".into(),
                 session_id: crate::SessionId::new(),
-                turn: crate::Turn::cancelled(everruns_contracts::typed_id::TurnId::new()),
+                turn: crate::Turn::cancelled(agentskit_contracts::typed_id::TurnId::new()),
             })
             .await;
 

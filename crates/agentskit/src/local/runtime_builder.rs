@@ -9,12 +9,12 @@
 // `LocalBackends::with_platform_runner` and rebuild, or use the standalone
 // `LocalPlatformStore`.
 
-use everruns_core::host::HostComposition;
+use agentskit_core::host::HostComposition;
 use std::sync::Arc;
 
-use everruns_contracts::error::Result;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_core::host::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_core::host::{
     InProcessRuntime, InProcessRuntimeBuilder, RealDiskSessionFileSystemFactory,
     SessionFileSystemFactory, SessionFileSystemFactoryContext,
 };
@@ -30,22 +30,22 @@ use super::profile::LocalProfile;
 /// Callers that assemble their own [`HostComposition`] for a local profile
 /// should start here, so build-time capability validation sees the same set the
 /// local runtime executes.
-pub fn local_capability_registry() -> everruns_core::CapabilityRegistry {
-    let mut registry = everruns_capabilities::capabilities::hosted_capability_registry();
+pub fn local_capability_registry() -> agentskit_core::CapabilityRegistry {
+    let mut registry = agentskit_capabilities::capabilities::hosted_capability_registry();
     // The hosted catalog carries the durable `tool_approval` gate, which is
     // answered through the server API. A local host has no such endpoint and
     // supplies its own in-process approver through the agent builder instead.
     registry.unregister("tool_approval");
     // The hosted `poppy_client` tools ask the control plane to run the
     // protocol. A Framework app is its own personal agent instead: it adds
-    // `everruns::poppy::PoppyPersonalAgent` (feature `poppy`), the same tools
+    // `agentskit::poppy::PoppyPersonalAgent` (feature `poppy`), the same tools
     // under the same id, with the client in process.
-    registry.unregister(everruns_capabilities::capabilities::POPPY_CLIENT_CAPABILITY_ID);
+    registry.unregister(agentskit_capabilities::capabilities::POPPY_CLIENT_CAPABILITY_ID);
     // Decision: delegation is registered regardless of `FEATURE_AGENT_DELEGATION`.
     // That flag is the hosted product's experimental gate. In the framework the
     // opt-in is the Cargo feature (`a2a`, ...) plus the developer adding the
     // capability ref to an agent in code; an unattached capability is inert.
-    everruns_capabilities::capabilities::register_agent_delegation_capabilities(&mut registry);
+    agentskit_capabilities::capabilities::register_agent_delegation_capabilities(&mut registry);
     crate::batteries::compose_runtime_capability_registry(registry)
 }
 
@@ -86,11 +86,11 @@ impl LocalRuntimeBuilder {
     /// the runtime model to `model_id` on it when nothing else set one.
     ///
     /// Deterministic local runs pass the `llmsim` provider built by
-    /// `everruns_llmsim::llm_sim_provider(...)` here; testing/demo helpers are
+    /// `agentskit_llmsim::llm_sim_provider(...)` here; testing/demo helpers are
     /// not part of the production dependency tree.
     pub fn provider_with_default_model(
         mut self,
-        provider: everruns_contracts::runtime_provider::Provider,
+        provider: agentskit_contracts::runtime_provider::Provider,
         model_id: impl Into<String>,
     ) -> Self {
         self.inner = self.inner.provider_with_default_model(provider, model_id);
@@ -104,19 +104,19 @@ impl LocalRuntimeBuilder {
     }
 
     /// Seed a harness definition (under its embedder-chosen id).
-    pub fn harness(mut self, harness: everruns_core::host::SeededHarness) -> Self {
+    pub fn harness(mut self, harness: agentskit_core::host::SeededHarness) -> Self {
         self.inner = self.inner.harness(harness);
         self
     }
 
     /// Seed an agent.
-    pub fn agent(mut self, agent: everruns_core::AgentDefinition) -> Self {
+    pub fn agent(mut self, agent: agentskit_core::AgentDefinition) -> Self {
         self.inner = self.inner.agent(agent);
         self
     }
 
     /// Seed a session.
-    pub fn session(mut self, session: everruns_core::ExecutionSession) -> Self {
+    pub fn session(mut self, session: agentskit_core::ExecutionSession) -> Self {
         self.inner = self.inner.session(session);
         self
     }
@@ -143,11 +143,11 @@ impl LocalRuntimeBuilder {
     pub async fn build(self) -> Result<(InProcessRuntime, LocalBackends)> {
         self.profile
             .ensure_dirs()
-            .map_err(|e| everruns_contracts::error::AgentLoopError::config(e.to_string()))?;
+            .map_err(|e| agentskit_contracts::error::AgentLoopError::config(e.to_string()))?;
 
         let local = LocalBackends::new(
             self.profile.clone(),
-            everruns_core::host::HostBackends::in_memory(),
+            agentskit_core::host::HostBackends::in_memory(),
         )?;
 
         // Respect a caller-supplied platform definition; otherwise build the
@@ -164,7 +164,7 @@ impl LocalRuntimeBuilder {
                 });
                 HostComposition::builder()
                     .capability_registry(local_capability_registry())
-                    .driver_registry(everruns_contracts::DriverRegistry::new())
+                    .driver_registry(agentskit_contracts::DriverRegistry::new())
                     .egress_service(crate::batteries::runtime_egress_service())
                     .session_file_system_factory(factory)
                     .build()

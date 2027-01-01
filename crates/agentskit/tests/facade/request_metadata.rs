@@ -6,15 +6,15 @@
 use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex};
 
-use async_trait::async_trait;
-use everruns::hosting::services::{HostServices, RequestMetadata};
-use everruns::hosting::spi::HostBackends;
-use everruns::hosting::{AgentBuild, MemoryHosting};
-use everruns::llm::Message;
-use everruns::{
+use agentskit::hosting::services::{HostServices, RequestMetadata};
+use agentskit::hosting::spi::HostBackends;
+use agentskit::hosting::{AgentBuild, MemoryHosting};
+use agentskit::llm::Message;
+use agentskit::{
     Agent, AgentLoopError, BuildError, ChatDriver, CompletionRequest, Engine, LlmCallConfig,
     LlmResponseStream, LlmStreamEvent, Provider, ProviderEndpoint, Session, SessionId,
 };
+use async_trait::async_trait;
 
 const MODEL: &str = "recorded-model";
 

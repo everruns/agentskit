@@ -39,8 +39,8 @@ fn bare_generation_metadata(model: &str) -> LlmGenerationMetadata {
         tool_changes: None,
     }
 }
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
 use serde_json::json;
 use tokio::time::sleep;
 use uuid::Uuid;

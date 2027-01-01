@@ -13,7 +13,7 @@
 //! Decision: every inline call registers, in the [`ToolCallCancels`] a host
 //! put in the tool context extensions, else in the process-wide [`shared`]
 //! one. So an in-process embedder cancels through its session
-//! (`everruns::Session::cancel_tool_call`) without wiring anything, and a host
+//! (`agentskit::Session::cancel_tool_call`) without wiring anything, and a host
 //! that wants its own registry still can. Only calls the act runs inline register: a detached call
 //! ([`super::tool_detach`]) belongs to its host once it detaches, and a call a
 //! pre-tool hook blocked or deferred never runs.
@@ -25,7 +25,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use tokio_util::sync::CancellationToken;
 
 use crate::engine::tool_types::ToolResult;

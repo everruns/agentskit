@@ -5,11 +5,11 @@
 
 use std::sync::Arc;
 
-use everruns_contracts::runtime::leased_resource::LeasedResourceStatus;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::ToolExecutionResult;
-use everruns_integrations::boxd::BoxdCapability;
-use everruns_integrations::boxd::state::BoxdServerUrlOverride;
+use agentskit_contracts::runtime::leased_resource::LeasedResourceStatus;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
+use agentskit_integrations::boxd::BoxdCapability;
+use agentskit_integrations::boxd::state::BoxdServerUrlOverride;
 use serde_json::{Value, json};
 
 mod common;

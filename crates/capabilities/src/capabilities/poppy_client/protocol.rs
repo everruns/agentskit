@@ -24,7 +24,7 @@ use parking_lot::Mutex;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-use everruns_core::{EgressRequest, EgressRequestKind, EgressService};
+use agentskit_core::{EgressRequest, EgressRequestKind, EgressService};
 
 use super::key::PoppyKey;
 

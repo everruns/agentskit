@@ -1,7 +1,7 @@
 use super::*;
 use crate::event_emitter::EventEmitter as _;
 use crate::events::{EventContext, InputMessageData, OutputMessageDeltaData, SessionStartedData};
-use everruns_contracts::typed_id::{HarnessId, TurnId};
+use agentskit_contracts::typed_id::{HarnessId, TurnId};
 
 #[cfg(feature = "builtins")]
 #[tokio::test]
@@ -713,7 +713,7 @@ async fn a_final_answer_rides_on_turn_completed_and_a_tool_call_does_not_wait() 
             EventContext::empty(),
             OutputMessageCompletedData::new(RuntimeMessage::assistant_with_tools(
                 "",
-                vec![everruns_contracts::tool_types::ToolCall {
+                vec![agentskit_contracts::tool_types::ToolCall {
                     id: "call_1".into(),
                     name: "search".into(),
                     arguments: serde_json::json!({}),
@@ -775,7 +775,7 @@ async fn append_turn(log: &InMemoryEventLog, session_id: SessionId, question: &s
         EventContext::empty(),
         OutputMessageCompletedData::new(RuntimeMessage::assistant_with_tools(
             "",
-            vec![everruns_contracts::tool_types::ToolCall {
+            vec![agentskit_contracts::tool_types::ToolCall {
                 id: format!("call_{question}"),
                 name: "read_file".into(),
                 arguments: serde_json::json!({}),

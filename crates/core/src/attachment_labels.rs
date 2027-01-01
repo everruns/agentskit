@@ -12,7 +12,7 @@
 
 use crate::driver_registry::{LlmContentPart, Message, MessageContent};
 use crate::message::ContentPart;
-use everruns_contracts::runtime::attachments::is_attachment_label;
+use agentskit_contracts::runtime::attachments::is_attachment_label;
 
 /// Media type of a `data:` URL, if it has one.
 fn data_url_media_type(url: &str) -> Option<&str> {

@@ -8,7 +8,7 @@
 
 #![cfg(feature = "cursor-live-tests")]
 
-use everruns_integrations::cursor::client::CursorClient;
+use agentskit_integrations::cursor::client::CursorClient;
 
 fn require_api_key() -> String {
     match std::env::var("CURSOR_API_KEY") {

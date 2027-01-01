@@ -1,7 +1,7 @@
 // Dependency blocker detection
 //
 // The neutral reason value stays in core. Store-backed lifecycle probes live
-// in everruns_contracts::runtime::host.
+// in agentskit_contracts::runtime::host.
 
 /// Reason why execution was blocked before it started.
 #[derive(Debug, Clone, Copy)]

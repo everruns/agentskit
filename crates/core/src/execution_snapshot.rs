@@ -104,7 +104,7 @@ pub struct ResolvedExecutionSnapshot {
     /// Host-selected identity and request defaults, before message overrides.
     /// Set together with the configured id through `with_model_binding`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub model_binding: Option<everruns_contracts::ModelBinding>,
+    pub model_binding: Option<agentskit_contracts::ModelBinding>,
     /// Configured capability references with per-layer config merged.
     pub capabilities: Vec<AgentCapabilityConfig>,
     /// Explicitly configured tools (client-side or capability-provided).
@@ -163,7 +163,7 @@ impl ResolvedExecutionSnapshot {
     pub fn with_model_binding(
         mut self,
         model_id: Option<ModelId>,
-        binding: everruns_contracts::ModelBinding,
+        binding: agentskit_contracts::ModelBinding,
     ) -> Self {
         self.default_model_id = model_id;
         self.model_binding = Some(binding);
@@ -421,7 +421,7 @@ mod tests {
         // `CapabilityRef` serializes to the persisted attachment shape, loads
         // back as `AgentCapabilityConfig` (the same type), and survives
         // snapshot projection (the worker resolution input) unchanged.
-        let framework_ref = everruns_contracts::CapabilityRef::new("web_fetch")
+        let framework_ref = agentskit_contracts::CapabilityRef::new("web_fetch")
             .config(serde_json::json!({"enable_file_download": true}));
         let persisted = serde_json::to_value(&framework_ref).unwrap();
         assert_eq!(

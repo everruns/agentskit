@@ -1,5 +1,5 @@
 use super::*;
-use everruns_contracts::tool_types::{BuiltinTool, ToolDefinition};
+use agentskit_contracts::tool_types::{BuiltinTool, ToolDefinition};
 
 fn computer_tool(navigation: bool) -> ToolDefinition {
     let mut actions = vec!["screenshot", "left_click"];

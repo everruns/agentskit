@@ -1,8 +1,8 @@
 use super::*;
 use crate::{AstEditCapability, AstGrepCapability, RepoMapCapability};
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_contracts::tools::ToolExecutionResult;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_contracts::tools::ToolExecutionResult;
+use agentskit_contracts::typed_id::SessionId;
 use serde_json::{Value, json};
 use std::path::PathBuf;
 use std::sync::atomic::AtomicUsize;

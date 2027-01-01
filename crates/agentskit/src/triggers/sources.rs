@@ -44,19 +44,19 @@ pub fn github(
     }) {
         return Ok(None);
     }
-    let delivery = everruns_core::triggers_github::GitHubDelivery {
+    let delivery = agentskit_core::triggers_github::GitHubDelivery {
         event: request.event.into(),
         delivery_id: request.delivery.into(),
         payload,
     };
-    let mut github = everruns_core::triggers_github::github_context(&delivery);
+    let mut github = agentskit_core::triggers_github::github_context(&delivery);
     github["repository_key"] = github["repository"]
         .as_str()
         .map(|r| json!(r.to_ascii_lowercase()))
         .unwrap_or(Value::Null);
-    let subject = everruns_core::triggers_github::subject(&github);
+    let subject = agentskit_core::triggers_github::subject(&github);
     github["delivery_id"] = json!(delivery.delivery_id);
-    let kind = everruns_core::triggers_github::event_key(
+    let kind = agentskit_core::triggers_github::event_key(
         &delivery.event,
         delivery.payload["action"].as_str(),
     );
@@ -83,7 +83,7 @@ pub struct McpRequest<'a> {
     /// Actual x-mcp-subscription-id header.
     pub subscription: &'a str,
     /// Standard Webhooks signing headers.
-    pub headers: everruns_integrations::standard_webhooks::SignedHeaders<'a>,
+    pub headers: agentskit_integrations::standard_webhooks::SignedHeaders<'a>,
     /// Exact signed body.
     pub body: &'a [u8],
     /// Current Unix seconds, supplied by the host clock.
@@ -92,10 +92,10 @@ pub struct McpRequest<'a> {
     pub subject: Option<&'a str>,
 }
 /// Standard Webhooks header values for MCP callbacks.
-pub use everruns_integrations::standard_webhooks::SignedHeaders;
+pub use agentskit_integrations::standard_webhooks::SignedHeaders;
 /// Authenticate and normalize an MCP event. Subscription renewal and scheduling belong to the application.
 pub fn mcp(secret: &str, request: McpRequest<'_>) -> Result<Event, Error> {
-    use everruns_integrations::standard_webhooks as standard;
+    use agentskit_integrations::standard_webhooks as standard;
     if request.expected_subscription.is_empty()
         || request.subscription != request.expected_subscription
     {

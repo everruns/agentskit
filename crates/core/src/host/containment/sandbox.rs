@@ -13,7 +13,7 @@ use tokio::process::Command;
 /// How much of the host a command may reach.
 ///
 /// Ordered from most contained to least, matching
-/// `everruns_core::host::ContainmentLevel`'s direction of travel. The string forms
+/// `agentskit_core::host::ContainmentLevel`'s direction of travel. The string forms
 /// are the wire names Yolop already uses, so a config written for one runs on
 /// the other.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]

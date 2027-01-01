@@ -11,7 +11,7 @@
 //!
 //! These helpers are pure so every authority applies the same rules; the
 //! session-command reducer owns the quiescence and revision checks.
-use everruns_contracts::typed_id::TurnId;
+use agentskit_contracts::typed_id::TurnId;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 

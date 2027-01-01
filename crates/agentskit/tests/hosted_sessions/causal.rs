@@ -1,8 +1,8 @@
 //! Real Engine/authority execution with a local in-memory exporter only.
 use super::*;
-use everruns::observability::{OpenTelemetry, SdkTracerProvider};
-use everruns::{CausalContext, FunctionTool, InputMessage, ToolCall, ToolCallContext};
-use everruns_core::host::observability::InMemorySpanExporter;
+use agentskit::observability::{OpenTelemetry, SdkTracerProvider};
+use agentskit::{CausalContext, FunctionTool, InputMessage, ToolCall, ToolCallContext};
+use agentskit_core::host::observability::InMemorySpanExporter;
 use serde_json::json;
 use std::time::Duration;
 
@@ -25,7 +25,7 @@ fn observed(profile: impl SessionHosting, agent: Agent) -> (Engine, InMemorySpan
         exporter,
     )
 }
-async fn wait(sent: &everruns::SentMessage) -> everruns::Turn {
+async fn wait(sent: &agentskit::SentMessage) -> agentskit::Turn {
     tokio::time::timeout(Duration::from_secs(10), sent.wait())
         .await
         .unwrap()
@@ -35,7 +35,7 @@ async fn wait(sent: &everruns::SentMessage) -> everruns::Turn {
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn causal_batch_survives_sqlite_reopen_and_duplicate_carrier_changes() {
-    use everruns::hosting::SqliteHosting;
+    use agentskit::hosting::SqliteHosting;
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("causal.db");
     let session_id = SessionId::new();
@@ -156,7 +156,7 @@ async fn causal_steering_links_both_inputs_and_child_links_real_exported_anchor(
     let parent = Agent::builder()
         .instructions("Call child once")
         .model(Model::simulated_with_config(
-            everruns::LlmSimConfig::fixed("done").with_tool_call_sequence(vec![
+            agentskit::LlmSimConfig::fixed("done").with_tool_call_sequence(vec![
                 vec![ToolCall {
                     id: "call_child".into(),
                     name: "child".into(),
@@ -220,7 +220,7 @@ async fn causal_steering_links_both_inputs_and_child_links_real_exported_anchor(
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn causal_parked_turn_restores_exported_anchor_in_a_new_engine() {
-    use everruns::hosting::SqliteHosting;
+    use agentskit::hosting::SqliteHosting;
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("parked.db");
     let id = SessionId::new();
@@ -228,7 +228,7 @@ async fn causal_parked_turn_restores_exported_anchor_in_a_new_engine() {
     let definition = Agent::builder()
         .instructions("Use the client tool")
         .model(Model::simulated_with_config(
-            everruns::LlmSimConfig::fixed("resolved").with_tool_call_sequence(vec![
+            agentskit::LlmSimConfig::fixed("resolved").with_tool_call_sequence(vec![
                 vec![ToolCall {
                     id: "client_call".into(),
                     name: "client".into(),
@@ -270,7 +270,7 @@ async fn causal_parked_turn_restores_exported_anchor_in_a_new_engine() {
         .resolve_tools(
             uuid::Uuid::new_v4(),
             turn,
-            vec![everruns::ToolAnswer {
+            vec![agentskit::ToolAnswer {
                 tool_call_id: "client_call".into(),
                 tool_name: "client".into(),
                 result: json!("done"),

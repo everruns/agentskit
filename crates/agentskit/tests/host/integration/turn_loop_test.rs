@@ -7,27 +7,27 @@
 //! steering) continues the same turn to completion, delivers input at reason
 //! boundaries, and closes the inbox when the turn finishes.
 
-use everruns_core::engine::TurnExecution;
+use agentskit_core::engine::TurnExecution;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::error::Result;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::tool_types::{ClientSideTool, ToolCall, ToolDefinition};
-use everruns_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
-use everruns_core::engine::{TurnPlan, TurnState};
-use everruns_core::events::ToolCompletedData;
-use everruns_core::host::{
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::error::Result;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::tool_types::{ClientSideTool, ToolCall, ToolDefinition};
+use agentskit_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
+use agentskit_core::engine::{TurnPlan, TurnState};
+use agentskit_core::events::ToolCompletedData;
+use agentskit_core::host::{
     AcceptedTurnInput, AgentBuilder, HarnessBuilder, HostComposition, InProcessRuntime,
     PendingInput, SessionBuilder, TurnDrive, TurnInbox, TurnLogFold, drive_turn,
     in_process_internal_org_id, resume_entry_plan, resume_plan_from_log,
 };
-use everruns_core::{CapabilityRegistry, ContentPart, InputMessage, RuntimeMessageRole};
-use everruns_llmsim::{LlmSimConfig, LlmSimRuntimeExt, SimToolCall, SimTurn};
-use everruns_test_support::TestMathCapability;
+use agentskit_core::{CapabilityRegistry, ContentPart, InputMessage, RuntimeMessageRole};
+use agentskit_llmsim::{LlmSimConfig, LlmSimRuntimeExt, SimToolCall, SimTurn};
+use agentskit_test_support::TestMathCapability;
+use async_trait::async_trait;
 use serde_json::json;
 
 /// A runtime whose session exposes the client-side `confirm` tool and whose
@@ -59,7 +59,7 @@ async fn client_tool_runtime(seed: u128, answers: &[&str]) -> (InProcessRuntime,
     );
     let mut capabilities = CapabilityRegistry::new();
     capabilities.register(TestMathCapability);
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(HostComposition::new(capabilities, DriverRegistry::new()))
         .harness(
             HarnessBuilder::new("deploy", "You deploy things.")
@@ -208,7 +208,7 @@ async fn resume_from_log(
     runtime: &InProcessRuntime,
     session_id: SessionId,
     inbox: &TestInbox<'_>,
-) -> everruns_core::host::TurnResult {
+) -> agentskit_core::host::TurnResult {
     let snapshot = runtime
         .resolved_execution_snapshot(session_id)
         .await
@@ -231,7 +231,7 @@ async fn resume_from_log(
         .expect("turn resumes")
 }
 
-fn count_events(events: &[everruns_core::events::Event], event_type: &str) -> usize {
+fn count_events(events: &[agentskit_core::events::Event], event_type: &str) -> usize {
     events
         .iter()
         .filter(|event| event.data.event_type() == event_type)
@@ -317,11 +317,11 @@ async fn drive_turn_delivers_inbox_input_at_reason_boundaries_and_closes_on_fini
 /// its retry and must reach the next request of this same turn.
 #[tokio::test]
 async fn truncation_retry_keeps_steering_open() {
-    use everruns_contracts::driver_registry::{
+    use agentskit_contracts::driver_registry::{
         ChatDriver, LlmCallConfig, LlmCompletionMetadata, LlmResponse, LlmResponseStream, Message,
     };
-    use everruns_contracts::runtime_provider::{Provider, ProviderEndpoint};
-    use everruns_core::host::TurnSteering;
+    use agentskit_contracts::runtime_provider::{Provider, ProviderEndpoint};
+    use agentskit_core::host::TurnSteering;
 
     struct Driver {
         step: AtomicUsize,
@@ -375,7 +375,7 @@ async fn truncation_retry_keeps_steering_open() {
         step: AtomicUsize::new(0),
         steering: steering.clone(),
     };
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .provider_with_default_model(Provider::new("script", driver), "script")
         .single_session(|s| s.harness("chat", "Help.").agent("agent", "Answer."))
         .build()

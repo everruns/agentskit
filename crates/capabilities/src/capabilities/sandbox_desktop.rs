@@ -12,14 +12,14 @@
 
 use std::sync::{Arc, LazyLock};
 
-use async_trait::async_trait;
-use everruns_core::capabilities::{Capability, CapabilityStatus, RiskLevel};
-use everruns_core::computer_use::{
+use agentskit_core::capabilities::{Capability, CapabilityStatus, RiskLevel};
+use agentskit_core::computer_use::{
     COMPUTER_TOOL_NAME, COMPUTER_USE_SYSTEM_PROMPT, ComputerBackend, ComputerSession, ComputerTool,
     ComputerUseConfig, DisplaySize,
 };
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use async_trait::async_trait;
 use serde_json::Value;
 
 use crate::sandbox_state::load_state_for_provider;
@@ -42,8 +42,8 @@ static SYSTEM_PROMPT: LazyLock<String> = LazyLock::new(|| {
 pub struct SandboxDesktopCapability;
 
 impl Capability for SandboxDesktopCapability {
-    fn localizations(&self) -> Vec<everruns_core::capabilities::CapabilityLocalization> {
-        vec![everruns_core::capabilities::CapabilityLocalization::text(
+    fn localizations(&self) -> Vec<agentskit_core::capabilities::CapabilityLocalization> {
+        vec![agentskit_core::capabilities::CapabilityLocalization::text(
             "uk",
             "Робочий стіл пісочниці",
             "Дозволяє агенту працювати з робочим столом основної пісочниці сесії: робити знімки екрана, натискати, вводити текст, прокручувати та використовувати клавіші.",

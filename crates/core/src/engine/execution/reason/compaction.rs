@@ -130,7 +130,7 @@ fn context_window(
         .effective_context_window(model)
         .or_else(|| {
             crate::engine::model_profiles::get_model_profile(
-                &everruns_contracts::DriverId::external(provider_type),
+                &agentskit_contracts::DriverId::external(provider_type),
                 model,
             )
             .and_then(|profile| profile.limits.map(|limits| limits.context as usize))
@@ -183,7 +183,7 @@ async fn proactive_compaction(
         .checkpoint_store
         .zip(context.message_source_sequence);
     let projection = context.chat_driver.tool_request_projection(
-        &everruns_contracts::ProviderEndpoint::default(),
+        &agentskit_contracts::ProviderEndpoint::default(),
         messages,
         config,
     );
@@ -312,7 +312,7 @@ async fn proactive_compaction(
                 );
             }
         };
-        if !everruns_contracts::durable_retry::single_attempt() {
+        if !agentskit_contracts::durable_retry::single_attempt() {
             mark_attempt().await;
         }
         let _ = context
@@ -355,11 +355,11 @@ async fn proactive_compaction(
             config,
         )
         .await;
-        if everruns_contracts::durable_retry::single_attempt()
+        if agentskit_contracts::durable_retry::single_attempt()
             && !applied
                 .as_ref()
                 .err()
-                .is_some_and(everruns_contracts::durable_retry::is_retryable_start)
+                .is_some_and(agentskit_contracts::durable_retry::is_retryable_start)
         {
             mark_attempt().await;
         }
@@ -1015,7 +1015,7 @@ async fn reactive_compaction(
                 Ok(response) => {
                     let usage = super::hosted_tools::completion_usage(
                         &response.metadata,
-                        &everruns_contracts::DriverId::external(context.provider_type),
+                        &agentskit_contracts::DriverId::external(context.provider_type),
                         &summary_config.model,
                     );
                     context
@@ -1067,11 +1067,11 @@ async fn reactive_compaction(
                     );
                 }
                 Err(error)
-                    if everruns_contracts::durable_retry::single_attempt()
+                    if agentskit_contracts::durable_retry::single_attempt()
                         && (error.is_transient_llm_error()
-                            || everruns_contracts::durable_retry::is_retryable_start(&error)) =>
+                            || agentskit_contracts::durable_retry::is_retryable_start(&error)) =>
                 {
-                    return Err(everruns_contracts::durable_retry::retryable_start(error));
+                    return Err(agentskit_contracts::durable_retry::retryable_start(error));
                 }
                 Err(error) => tracing::warn!(
                     session_id = %context.session_id,

@@ -7,9 +7,9 @@
 //! (direct Gemini) accept the result; the others reject it before any
 //! round trip.
 
-use everruns_contracts::decisions::{DecisionMedia, DecisionRequest};
-use everruns_contracts::runtime::SessionFile;
-use everruns_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::decisions::{DecisionMedia, DecisionRequest};
+use agentskit_contracts::runtime::SessionFile;
+use agentskit_contracts::runtime::tool_context::ToolContext;
 
 /// Files per call.
 pub(crate) const MAX_FILES: usize = 8;

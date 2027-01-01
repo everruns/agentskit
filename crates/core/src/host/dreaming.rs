@@ -10,8 +10,8 @@ use crate::{
     error::{AgentLoopError, Result},
     typed_id::SessionId,
 };
+use agentskit_contracts::rt::utc_now;
 use async_trait::async_trait;
-use everruns_contracts::rt::utc_now;
 use std::sync::Arc;
 
 pub struct RuntimeDreamingHost<A: RuntimeHostAdapter> {
@@ -105,7 +105,7 @@ impl<A: RuntimeHostAdapter> RuntimeDreamingHost<A> {
                 super::runtime_context::resolve_model_execution_for_session(
                     self.adapter.provider_store(self.org).as_ref(),
                     &self.adapter.driver_registry(),
-                    everruns_contracts::model_spec::ModelSpec::on(
+                    agentskit_contracts::model_spec::ModelSpec::on(
                         self.assembled.model.provider.clone(),
                         model.clone(),
                     ),
@@ -203,7 +203,9 @@ impl<A: RuntimeHostAdapter> DreamingHost for RuntimeDreamingHost<A> {
         let model = self.model(job).await?;
         let input =
             ((self.prompt(job, existing).len() + DREAM_SYSTEM_PROMPT.len() + 4096) * 2) as u32;
-        use everruns_contracts::model_profiles::{cache_write_1h_surcharge_usd, estimate_cost_usd};
+        use agentskit_contracts::model_profiles::{
+            cache_write_1h_surcharge_usd, estimate_cost_usd,
+        };
         let output = job.config.budget.max_output_tokens_per_run;
         let Some(uncached) =
             estimate_cost_usd(&model.provider_type, &model.model, input, output, 0, 0)
@@ -237,15 +239,15 @@ impl<A: RuntimeHostAdapter> DreamingHost for RuntimeDreamingHost<A> {
         ];
         let mut config = LlmCallConfig::new(&model.model);
         config.max_tokens = Some(job.config.budget.max_output_tokens_per_run);
-        config.reasoning_effort = Some(everruns_contracts::model::ReasoningEffort::Low);
+        config.reasoning_effort = Some(agentskit_contracts::model::ReasoningEffort::Low);
         config
             .metadata
             .insert("dreaming_operation_id".into(), job.operation_id.clone());
-        let started = everruns_contracts::rt::Instant::now();
-        let response = everruns_contracts::rt::timeout(
+        let started = agentskit_contracts::rt::Instant::now();
+        let response = agentskit_contracts::rt::timeout(
             std::time::Duration::from_secs(240),
             model.driver.chat_completion(
-                &everruns_contracts::ProviderEndpoint::default(),
+                &agentskit_contracts::ProviderEndpoint::default(),
                 messages,
                 &config,
             ),
@@ -260,7 +262,7 @@ impl<A: RuntimeHostAdapter> DreamingHost for RuntimeDreamingHost<A> {
         usage.cache_read_tokens = metadata.cache_read_tokens;
         usage.cache_creation_tokens = metadata.cache_creation_tokens;
         usage.actual_cost_usd = metadata.provider_cost_usd;
-        usage.estimated_cost_usd = everruns_contracts::model_profiles::estimate_cost_usd_for_speed(
+        usage.estimated_cost_usd = agentskit_contracts::model_profiles::estimate_cost_usd_for_speed(
             &model.provider_type,
             &model.model,
             usage.input_tokens,
@@ -269,7 +271,7 @@ impl<A: RuntimeHostAdapter> DreamingHost for RuntimeDreamingHost<A> {
             usage.cache_creation_tokens.unwrap_or(0),
             metadata.service_tier.as_deref(),
         );
-        if let Some(surcharge) = everruns_contracts::model_profiles::cache_write_1h_surcharge_usd(
+        if let Some(surcharge) = agentskit_contracts::model_profiles::cache_write_1h_surcharge_usd(
             &model.provider_type,
             &model.model,
             usage
@@ -280,7 +282,7 @@ impl<A: RuntimeHostAdapter> DreamingHost for RuntimeDreamingHost<A> {
         ) {
             usage.estimated_cost_usd = usage.estimated_cost_usd.map(|cost| cost + surcharge);
         }
-        if let Some(surcharge) = everruns_contracts::model_profiles::cache_write_12h_surcharge_usd(
+        if let Some(surcharge) = agentskit_contracts::model_profiles::cache_write_12h_surcharge_usd(
             &model.provider_type,
             &model.model,
             usage
@@ -559,8 +561,8 @@ impl<A: RuntimeHostAdapter> crate::capabilities::TurnEndListener for AfterTurn<A
             })
             .unwrap_or(0);
         let store = host.store.clone();
-        everruns_contracts::rt::spawn(async move {
-            everruns_contracts::rt::sleep(std::time::Duration::from_secs(u64::from(delay))).await;
+        agentskit_contracts::rt::spawn(async move {
+            agentskit_contracts::rt::sleep(std::time::Duration::from_secs(u64::from(delay))).await;
             // Embedded adapters can be scoped to one session. A local timer must
             // never discover or postpone another session's durable obligations.
             let _ = run_one(adapter, store, org, session).await;
@@ -615,7 +617,7 @@ impl<A: RuntimeHostAdapter> DreamingCommand for RuntimeDreamingCommand<A> {
             let adapter = self.adapter.clone();
             let org = self.org;
             let session = self.session;
-            everruns_contracts::rt::spawn(async move {
+            agentskit_contracts::rt::spawn(async move {
                 if let Some(store) = adapter.background_services().dreaming {
                     let _ = run_one(adapter, store, org, session).await;
                 }

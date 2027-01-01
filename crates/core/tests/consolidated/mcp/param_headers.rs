@@ -2,11 +2,11 @@
 //! 2026-07-28 Streamable HTTP). The scripted server behaves like GitHub's MCP
 //! server: it marks `owner`/`repo` and rejects a `tools/call` whose headers do
 //! not mirror them with `400` / `-32020 HeaderMismatch`.
-use async_trait::async_trait;
-use everruns_core::mcp::{McpClient, McpConnection, NoAuthProvider};
-use everruns_core::{
+use agentskit_core::mcp::{McpClient, McpConnection, NoAuthProvider};
+use agentskit_core::{
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};

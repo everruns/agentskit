@@ -3,7 +3,7 @@
 //! Decision: the workspace binding, Harness requirement and cutover marker of a
 //! custom-backend session live in that backend bundle's own
 //! [`SessionStorageStore`], under the reserved
-//! [`FRAMEWORK_SESSION_KV_PREFIX`](everruns_contracts::runtime::FRAMEWORK_SESSION_KV_PREFIX).
+//! [`FRAMEWORK_SESSION_KV_PREFIX`](agentskit_contracts::runtime::FRAMEWORK_SESSION_KV_PREFIX).
 //! They used to live in a process-local store owned by the Agent value, so a
 //! host that rebuilt its Agent (a restart, or simply a new value over the same
 //! backends) lost the binding and provisioned a fresh default workspace for an
@@ -12,15 +12,15 @@
 
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::FRAMEWORK_SESSION_KV_PREFIX;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::host::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::FRAMEWORK_SESSION_KV_PREFIX;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::host::{
     EnvironmentBindingError, EnvironmentBindingStore, InMemoryEnvironmentBindingStore,
     WorkspaceBinding,
 };
-use everruns_core::session_services::SessionStorageStore;
+use agentskit_core::session_services::SessionStorageStore;
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
 use super::HarnessBindingStore;

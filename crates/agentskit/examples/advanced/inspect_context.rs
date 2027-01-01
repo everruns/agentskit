@@ -10,15 +10,15 @@
 //! Run it:
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example inspect_context
+//! cargo run -p agentskit --features openai --example inspect_context
 //! ```
 
-use everruns_core::host::HostComposition;
-use everruns_test_support::TestMathCapability;
+use agentskit_core::host::HostComposition;
+use agentskit_test_support::TestMathCapability;
 
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_core::{
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_core::{
     AgentDefinition, CapabilityRegistry, ExecutionSession, HarnessDefinition, SessionExecutionState,
 };
 
@@ -32,14 +32,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     capabilities.register(TestMathCapability);
     let platform = HostComposition::new(capabilities, DriverRegistry::new());
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
-        .provider(everruns::OpenAI::from_env()?.into())
+        .provider(agentskit::OpenAI::from_env()?.into())
         .default_model(ModelSpec::on("openai", "gpt-6.2-sol"))
-        .harness(everruns_core::host::SeededHarness {
+        .harness(agentskit_core::host::SeededHarness {
             id: harness_id,
             definition: HarnessDefinition {
-                capabilities: vec![everruns_contracts::CapabilityRef::new("test_math")],
+                capabilities: vec![agentskit_contracts::CapabilityRef::new("test_math")],
                 ..HarnessDefinition::new("math", "You are a math harness.")
             },
         })
@@ -50,8 +50,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         })
         .session(ExecutionSession {
             id: session_id,
-            workspace_id: everruns_contracts::typed_id::WorkspaceId::from_uuid((session_id).uuid()),
-            organization_id: everruns_core::DEFAULT_ORG_PUBLIC_ID.to_string(),
+            workspace_id: agentskit_contracts::typed_id::WorkspaceId::from_uuid(
+                (session_id).uuid(),
+            ),
+            organization_id: agentskit_core::DEFAULT_ORG_PUBLIC_ID.to_string(),
             harness_id,
             agent_id: Some(agent_id),
             title: Some("Context ExecutionSession".into()),

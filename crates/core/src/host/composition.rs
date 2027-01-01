@@ -27,7 +27,7 @@ use crate::{
     Capability, CapabilityRegistry, DecisionsService, EgressService, UtilityLlmService,
     tool_context::ToolContextExtensions,
 };
-use everruns_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::driver_registry::DriverRegistry;
 use std::sync::{Arc, RwLock};
 
 /// The execution surface a deployment runs with.
@@ -39,15 +39,15 @@ use std::sync::{Arc, RwLock};
 /// # Example
 ///
 /// ```rust,ignore
-/// use everruns_contracts::driver_registry::DriverRegistry;
-/// use everruns_core::host::HostComposition;
+/// use agentskit_contracts::driver_registry::DriverRegistry;
+/// use agentskit_core::host::HostComposition;
 ///
 /// let mut drivers = DriverRegistry::new();
-/// everruns_drivers::openai::register_driver(&mut drivers);
+/// agentskit_drivers::openai::register_driver(&mut drivers);
 ///
 /// let composition = HostComposition::builder()
 ///     .driver_registry(drivers)
-///     .capability(everruns_core::builtins::HumanIntentCapability)
+///     .capability(agentskit_core::builtins::HumanIntentCapability)
 ///     .build();
 /// ```
 pub struct HostComposition {
@@ -104,7 +104,7 @@ impl HostComposition {
     pub fn register_capability(
         &self,
         capability: Arc<dyn Capability>,
-    ) -> Result<(), everruns_contracts::CapabilityError> {
+    ) -> Result<(), agentskit_contracts::CapabilityError> {
         self.update_registry(|registry| registry.try_register_arc(capability))
     }
 
@@ -117,7 +117,7 @@ impl HostComposition {
     pub fn register_capability_overriding(&self, capability: Arc<dyn Capability>) {
         let _ = self.update_registry(|registry| {
             registry.register_arc(capability);
-            Ok::<(), everruns_contracts::CapabilityError>(())
+            Ok::<(), agentskit_contracts::CapabilityError>(())
         });
     }
 

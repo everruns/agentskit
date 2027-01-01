@@ -8,20 +8,19 @@
 # consumer still compiles only the vendors it names. The former vendor packages
 # shipped deprecated compatibility shims in 0.35 and then retired.
 #
-# everruns-llmsim stays its own crate: its `host` feature depends on
+# agentskit-llmsim stays its own crate: its `host` feature depends on
 # everruns-host, which depends on the openrouter driver here, so folding it in
 # would make the two crates depend on each other.
 
 [package]
-name = "everruns-drivers"
+publish = false
+name = "agentskit-drivers"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-homepage.workspace = true
 repository.workspace = true
-documentation = "https://docs.rs/everruns-drivers"
 description = "Model vendor drivers for Everruns: Anthropic, OpenAI, Gemini, Bedrock, OpenRouter and more"
 keywords = ["agent", "llm", "ai", "anthropic", "openai"]
 categories = ["api-bindings", "asynchronous"]
@@ -59,7 +58,7 @@ gemini = ["dep:tokio", "dep:futures", "dep:eventsource-stream", "dep:tracing"]
 mai = ["dep:tokio", "dep:tracing"]
 meta = []
 mistral = ["dep:tokio"]
-openai = ["dep:futures", "dep:tokio", "dep:tracing", "dep:tokio-tungstenite", "dep:base64", "dep:eventsource-stream", "reqwest/multipart", "everruns-contracts/responses-websocket"]
+openai = ["dep:futures", "dep:tokio", "dep:tracing", "dep:tokio-tungstenite", "dep:base64", "dep:eventsource-stream", "reqwest/multipart", "agentskit-contracts/responses-websocket"]
 openrouter = ["dep:tokio", "dep:tracing"]
 typesafe = ["dep:tokio", "dep:tracing"]
 vercel = []
@@ -105,9 +104,9 @@ aws-credential-types = { version = "1", optional = true }
 
 # Internal dependencies
 # Provider SPI only (EVE-874): wire-protocol crates never depend on
-# everruns-core. Intentional optional features of everruns-contracts (`openapi`
+# agentskit-core. Intentional optional features of agentskit-contracts (`openapi`
 # schema derives, `sqlx` TypedId codecs) stay off.
-everruns-contracts = { path = "../../contracts", version = "0.55.0", default-features = false, features = ["http"] }
+agentskit-contracts = { path = "../contracts", default-features = false, features = ["http"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tokio = { workspace = true, optional = true }

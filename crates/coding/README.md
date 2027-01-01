@@ -1,4 +1,4 @@
-# everruns-coding
+# agentskit-coding
 
 > Code navigation for Everruns agents: language servers, structural search and edit, and repository maps.
 
@@ -24,8 +24,8 @@ is built over a `CodeHost`:
   such as [Yolop](https://github.com/everruns/yolop) uses this one.
 
 ```rust
-use everruns_coding::{LspCapability, SandboxCodeHost};
-use everruns_contracts::runtime::capabilities::Capability;
+use agentskit_coding::{LspCapability, SandboxCodeHost};
+use agentskit_contracts::runtime::capabilities::Capability;
 use std::sync::Arc;
 
 let capability = LspCapability::new(Arc::new(SandboxCodeHost));
@@ -50,11 +50,3 @@ rooted at that repository.
 ## Features
 
 - `local`: `LocalCodeHost`, for code on the machine the agent runs on.
-
-## Documentation
-
-See the [code navigation guide](https://everruns.com/docs/capabilities/code-navigation) and the [API reference](https://docs.rs/everruns-coding).
-
-## License
-
-MIT. See the [repository license](https://github.com/everruns/everruns/blob/main/LICENSE).

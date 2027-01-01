@@ -22,8 +22,8 @@ integration plugin system.
 ## Quick Example
 
 ```rust
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::duckduckgo::DuckDuckGoCapability;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::duckduckgo::DuckDuckGoCapability;
 
 let capability = DuckDuckGoCapability;
 

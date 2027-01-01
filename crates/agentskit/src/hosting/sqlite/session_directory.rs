@@ -3,7 +3,7 @@ use super::*;
 
 mod source;
 
-use everruns_core::session_task::{
+use agentskit_core::session_task::{
     CreateSessionTask, NewTaskMessage, SessionTask, SessionTaskFilter, SessionTaskRegistry,
     SessionTaskUpdate, TaskMessage,
 };
@@ -29,7 +29,7 @@ impl SqliteHosting {
     /// shared agent definitions require a separate host control plane.
     ///
     /// ```no_run
-    /// use everruns::{SessionId, hosting::SqliteHosting};
+    /// use agentskit::{SessionId, hosting::SqliteHosting};
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// let _hosting = SqliteHosting::open_session("sessions", SessionId::new())?;
     /// # Ok(())
@@ -208,7 +208,7 @@ impl SqliteHosting {
                 result = running.join_next(), if !running.is_empty() => {
                     result.ok_or_else(|| error("session supervisor disappeared"))?.map_err(error)??;
                 }
-                () = everruns_contracts::rt::sleep(Duration::from_millis(100)) => {}
+                () = agentskit_contracts::rt::sleep(Duration::from_millis(100)) => {}
             }
         }
     }
@@ -385,12 +385,12 @@ impl SessionTaskRegistry for RoutedTasks {
 // fallible operation boundary so an I/O failure is reported, never panicked.
 pub(super) struct SessionDreaming(pub(super) SqliteHosting, pub(super) SessionId);
 #[async_trait]
-impl everruns_core::dreaming::DreamingStore for SessionDreaming {
+impl agentskit_core::dreaming::DreamingStore for SessionDreaming {
     async fn get(
         &self,
         org: i64,
         key: &str,
-    ) -> Result<Option<everruns_core::dreaming::DreamStateRow>> {
+    ) -> Result<Option<agentskit_core::dreaming::DreamStateRow>> {
         self.0.for_session(self.1)?.get(org, key).await
     }
     async fn compare_exchange(
@@ -595,7 +595,7 @@ impl SqliteHosting {
         &self,
         session: SessionId,
         org: i64,
-    ) -> Arc<dyn everruns_core::session_services::SessionScheduleStore> {
+    ) -> Arc<dyn agentskit_core::session_services::SessionScheduleStore> {
         Arc::new(SessionSchedules {
             hosting: self.clone(),
             session,
@@ -618,7 +618,7 @@ impl SessionSchedules {
     }
 }
 #[async_trait]
-impl everruns_core::session_services::SessionScheduleStore for SessionSchedules {
+impl agentskit_core::session_services::SessionScheduleStore for SessionSchedules {
     async fn create_schedule(
         &self,
         session: SessionId,
@@ -626,7 +626,7 @@ impl everruns_core::session_services::SessionScheduleStore for SessionSchedules 
         cron: Option<String>,
         at: Option<chrono::DateTime<chrono::Utc>>,
         timezone: String,
-    ) -> Result<everruns_contracts::runtime::session_schedule::SessionSchedule> {
+    ) -> Result<agentskit_contracts::runtime::session_schedule::SessionSchedule> {
         self.store(session)?
             .create_schedule(session, description, cron, at, timezone)
             .await
@@ -638,21 +638,21 @@ impl everruns_core::session_services::SessionScheduleStore for SessionSchedules 
         cron: Option<String>,
         at: Option<chrono::DateTime<chrono::Utc>>,
         timezone: String,
-        bounds: everruns_contracts::runtime::session_schedule::ScheduleBounds,
+        bounds: agentskit_contracts::runtime::session_schedule::ScheduleBounds,
     ) -> std::result::Result<
-        everruns_contracts::runtime::session_schedule::SessionSchedule,
-        everruns_contracts::runtime::session_schedule::ScheduleLimitError,
+        agentskit_contracts::runtime::session_schedule::SessionSchedule,
+        agentskit_contracts::runtime::session_schedule::ScheduleLimitError,
     > {
         self.store(session)
-            .map_err(everruns_contracts::runtime::session_schedule::ScheduleLimitError::Store)?
+            .map_err(agentskit_contracts::runtime::session_schedule::ScheduleLimitError::Store)?
             .create_schedule_enforcing_limits(session, description, cron, at, timezone, bounds)
             .await
     }
     async fn cancel_schedule(
         &self,
         session: SessionId,
-        schedule: everruns_contracts::typed_id::ScheduleId,
-    ) -> Result<everruns_contracts::runtime::session_schedule::SessionSchedule> {
+        schedule: agentskit_contracts::typed_id::ScheduleId,
+    ) -> Result<agentskit_contracts::runtime::session_schedule::SessionSchedule> {
         self.store(session)?
             .cancel_schedule(session, schedule)
             .await
@@ -660,7 +660,7 @@ impl everruns_core::session_services::SessionScheduleStore for SessionSchedules 
     async fn list_schedules(
         &self,
         session: SessionId,
-    ) -> Result<Vec<everruns_contracts::runtime::session_schedule::SessionSchedule>> {
+    ) -> Result<Vec<agentskit_contracts::runtime::session_schedule::SessionSchedule>> {
         self.store(session)?.list_schedules(session).await
     }
     async fn count_active_schedules(&self, session: SessionId) -> Result<u32> {
@@ -768,7 +768,7 @@ mod tests {
 
     #[tokio::test]
     async fn migration_preserves_canonical_state_and_only_the_owning_sessions_rows() {
-        use everruns_core::session_task::{CreateSessionTask, NewTaskMessage, SessionTaskState};
+        use agentskit_core::session_task::{CreateSessionTask, NewTaskMessage, SessionTaskState};
         let dir = tempfile::tempdir().unwrap();
         let shared = dir.path().join("shared.sqlite");
         let root = dir.path().join("sessions");
@@ -793,7 +793,7 @@ mod tests {
             .run("keep this history")
             .await
             .unwrap();
-        let pending = everruns_core::RuntimeMessage::user("pending input");
+        let pending = agentskit_core::RuntimeMessage::user("pending input");
         let pending_id = pending.id;
         source.admit(a, pending, false).await.unwrap();
         let tasks = source.task_registry();
@@ -1185,7 +1185,7 @@ mod tests {
             .run("child history")
             .await
             .unwrap();
-        let input = everruns_core::RuntimeMessage::user("retain this pending input");
+        let input = agentskit_core::RuntimeMessage::user("retain this pending input");
         let input_id = input.id;
         source.admit(parent, input, false).await.unwrap();
         source

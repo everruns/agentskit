@@ -12,13 +12,13 @@
 //!
 //! One pair lives elsewhere by design. `session` and `session_storage` are the
 //! capability face of the session-service seam and sit under
-//! [`session_services`](everruns_core::host::session_services) next to `session_mutator`,
+//! [`session_services`](agentskit_core::host::session_services) next to `session_mutator`,
 //! which `session` depends on. A capability that fronts another seam belongs
 //! with that seam; everything else belongs here.
 
 use std::sync::Arc;
 
-use everruns_core::{CapabilityRegistry, EgressService};
+use agentskit_core::{CapabilityRegistry, EgressService};
 
 /// Return the runtime-safe portable bundle and integrations enabled as host Cargo features.
 pub fn runtime_capability_registry() -> CapabilityRegistry {
@@ -26,7 +26,7 @@ pub fn runtime_capability_registry() -> CapabilityRegistry {
     #[cfg(feature = "builtins")]
     let registry = {
         let mut registry = registry;
-        everruns_core::builtins::register_runtime_capabilities(&mut registry)
+        agentskit_core::builtins::register_runtime_capabilities(&mut registry)
             .expect("portable runtime catalog must have unique capability IDs");
         registry
     };
@@ -42,53 +42,53 @@ pub fn compose_runtime_capability_registry(mut registry: CapabilityRegistry) -> 
     register_session_service_capabilities(&mut registry);
     #[cfg(feature = "monty")]
     if !registry.has("python_code_mode") {
-        registry.register(everruns_integrations::monty::PythonCodeModeCapability::default());
+        registry.register(agentskit_integrations::monty::PythonCodeModeCapability::default());
     }
     // `AgentBuilder::spawns` attaches Spawn agents; it is inert on an agent
     // that does not have it. Threads need a local profile, whose registry
     // carries every delegation capability (`local::runtime_builder`).
     #[cfg(feature = "local")]
     if registry
-        .get(everruns_capabilities::capabilities::SPAWN_AGENTS_CAPABILITY_ID)
+        .get(agentskit_capabilities::capabilities::SPAWN_AGENTS_CAPABILITY_ID)
         .is_none()
     {
-        registry.register(everruns_capabilities::capabilities::SpawnAgentsCapability);
+        registry.register(agentskit_capabilities::capabilities::SpawnAgentsCapability);
     }
     #[cfg(feature = "sql-database")]
     if !registry.has("session_sql_database") {
-        registry.register(everruns_capabilities::capabilities::SessionSqlDatabaseCapability);
+        registry.register(agentskit_capabilities::capabilities::SessionSqlDatabaseCapability);
     }
     #[cfg(feature = "knowledge")]
     if !registry.has("knowledge") {
-        registry.register(everruns_capabilities::capabilities::KnowledgeCapability);
+        registry.register(agentskit_capabilities::capabilities::KnowledgeCapability);
     }
     #[cfg(feature = "slack-actions")]
     if !registry.has("slack") {
-        registry.register(everruns_capabilities::capabilities::SlackCapability);
+        registry.register(agentskit_capabilities::capabilities::SlackCapability);
     }
     #[cfg(feature = "cursor")]
     if !registry.has("cursor") {
-        registry.register(everruns_integrations::cursor::CursorCapability);
+        registry.register(agentskit_integrations::cursor::CursorCapability);
     }
     #[cfg(feature = "browserless")]
     if !registry.has("browserless") {
-        registry.register(everruns_integrations::browserless::BrowserlessCapability);
+        registry.register(agentskit_integrations::browserless::BrowserlessCapability);
     }
     #[cfg(feature = "browserless")]
     {
         if !registry.has("computer_use") {
             registry.register(
-                everruns_integrations::browserless::computer::BrowserlessComputerUseCapability,
+                agentskit_integrations::browserless::computer::BrowserlessComputerUseCapability,
             );
         }
         if !registry.has("browser_use") {
             registry
-                .register(everruns_integrations::browserless::browser_use::BrowserUseCapability);
+                .register(agentskit_integrations::browserless::browser_use::BrowserUseCapability);
         }
     }
     #[cfg(feature = "e2b")]
     if !registry.has("e2b") {
-        registry.register(everruns_integrations::e2b::E2BCapability);
+        registry.register(agentskit_integrations::e2b::E2BCapability);
     }
     register_selected_integrations(&mut registry);
     registry
@@ -103,16 +103,16 @@ pub fn compose_runtime_capability_registry(mut registry: CapabilityRegistry) -> 
 /// product composition.
 fn register_session_service_capabilities(registry: &mut CapabilityRegistry) {
     if registry
-        .get(everruns_core::host::SESSION_CAPABILITY_ID)
+        .get(agentskit_core::host::SESSION_CAPABILITY_ID)
         .is_none()
     {
-        registry.register(everruns_core::host::SessionCapability);
+        registry.register(agentskit_core::host::SessionCapability);
     }
     if registry
-        .get(everruns_core::host::SESSION_STORAGE_CAPABILITY_ID)
+        .get(agentskit_core::host::SESSION_STORAGE_CAPABILITY_ID)
         .is_none()
     {
-        registry.register(everruns_core::host::SessionStorageCapability);
+        registry.register(agentskit_core::host::SessionStorageCapability);
     }
 }
 
@@ -132,7 +132,7 @@ pub fn runtime_egress_service() -> Arc<dyn EgressService> {
         feature = "mcp"
     ))]
     {
-        Arc::new(everruns_core::host::DirectEgressService::for_runtime_traffic_from_env())
+        Arc::new(agentskit_core::host::DirectEgressService::for_runtime_traffic_from_env())
     }
     #[cfg(not(any(
         feature = "channels",
@@ -144,28 +144,28 @@ pub fn runtime_egress_service() -> Arc<dyn EgressService> {
         feature = "mcp"
     )))]
     {
-        Arc::new(everruns_core::DisabledEgressService)
+        Arc::new(agentskit_core::DisabledEgressService)
     }
 }
 
 fn register_selected_integrations(_registry: &mut CapabilityRegistry) {
     #[cfg(feature = "filesystem")]
-    _registry.register(everruns_integrations::filesystem::FileSystemCapability);
+    _registry.register(agentskit_integrations::filesystem::FileSystemCapability);
     #[cfg(feature = "bashkit")]
-    _registry.register(everruns_integrations::bashkit::BashkitShellCapability);
+    _registry.register(agentskit_integrations::bashkit::BashkitShellCapability);
     #[cfg(feature = "bashkit")]
-    _registry.register(everruns_integrations::bashkit::shell_code_mode::ShellCodeModeCapability);
+    _registry.register(agentskit_integrations::bashkit::shell_code_mode::ShellCodeModeCapability);
     // Both contribute a tool named `bash`, so an embedder selects one. Nothing
     // stops both features being on at once; the capability an agent enables is
     // what decides which shell it gets.
     #[cfg(feature = "host-shell")]
-    _registry.register(everruns_core::host::capabilities::shell::HostShellCapability);
+    _registry.register(agentskit_core::host::capabilities::shell::HostShellCapability);
     #[cfg(feature = "web-fetch")]
-    _registry.register(everruns_integrations::web_fetch::WebFetchCapability::new());
+    _registry.register(agentskit_integrations::web_fetch::WebFetchCapability::new());
     #[cfg(feature = "duckduckgo")]
-    _registry.register(everruns_integrations::duckduckgo::DuckDuckGoCapability);
+    _registry.register(agentskit_integrations::duckduckgo::DuckDuckGoCapability);
     #[cfg(feature = "web-search")]
-    _registry.register(everruns_integrations::web_search::WebSearchCapability::from_env());
+    _registry.register(agentskit_integrations::web_search::WebSearchCapability::from_env());
     #[cfg(feature = "images")]
     _registry.register(crate::images::ImageGeneration::with_credentials(
         std::sync::Arc::new(crate::images::EnvImageCredentials),
@@ -179,14 +179,14 @@ fn register_selected_integrations(_registry: &mut CapabilityRegistry) {
 /// Apply facade-selected services to an explicit embedded backend bundle.
 /// Caller-supplied hook dispatchers retain priority over the default battery.
 pub fn runtime_backends(
-    backends: everruns_core::host::HostBackends,
-) -> everruns_core::host::HostBackends {
+    backends: agentskit_core::host::HostBackends,
+) -> agentskit_core::host::HostBackends {
     #[cfg(feature = "bashkit")]
     {
         if backends.bash_hook_dispatcher_factory.is_none() {
             return backends.with_bash_hook_dispatcher_factory(std::sync::Arc::new(|files| {
                 std::sync::Arc::new(
-                    everruns_integrations::bashkit::BashkitShellHookDispatcher::new(files),
+                    agentskit_integrations::bashkit::BashkitShellHookDispatcher::new(files),
                 )
             }));
         }
@@ -195,19 +195,19 @@ pub fn runtime_backends(
 }
 
 /// Build the facade-selected runtime over explicit registries and host services.
-pub fn runtime_builder() -> everruns_core::host::InProcessRuntimeBuilder {
-    everruns_core::host::InProcessRuntimeBuilder::new()
+pub fn runtime_builder() -> agentskit_core::host::InProcessRuntimeBuilder {
+    agentskit_core::host::InProcessRuntimeBuilder::new()
         .host_composition(
-            everruns_core::host::HostComposition::builder()
+            agentskit_core::host::HostComposition::builder()
                 .capability_registry(runtime_capability_registry())
                 .egress_service(runtime_egress_service())
                 .session_file_system_factory(std::sync::Arc::new(
-                    everruns_core::host::InMemorySessionFileSystemFactory,
+                    agentskit_core::host::InMemorySessionFileSystemFactory,
                 ))
                 .build(),
         )
         .backends(runtime_backends(
-            everruns_core::host::HostBackends::in_memory(),
+            agentskit_core::host::HostBackends::in_memory(),
         ))
 }
 
@@ -221,7 +221,7 @@ mod tests {
         #[cfg(feature = "builtins")]
         let selected = {
             let mut selected = selected;
-            everruns_core::builtins::register_runtime_capabilities(&mut selected).unwrap();
+            agentskit_core::builtins::register_runtime_capabilities(&mut selected).unwrap();
             selected
         };
         let registry = compose_runtime_capability_registry(selected);

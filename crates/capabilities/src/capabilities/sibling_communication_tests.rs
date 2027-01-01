@@ -1,10 +1,10 @@
 use super::*;
 use crate::PlatformStoreSubagentDelegate;
 use crate::platform_store::tests::MockPlatformStore;
-use everruns_contracts::typed_id::{HarnessId, WorkspaceId};
-use everruns_core::ExecutionSession;
-use everruns_core::host::InMemorySessionFileStore;
-use everruns_core::session_files::SessionFileSystem;
+use agentskit_contracts::typed_id::{HarnessId, WorkspaceId};
+use agentskit_core::ExecutionSession;
+use agentskit_core::host::InMemorySessionFileStore;
+use agentskit_core::session_files::SessionFileSystem;
 use std::sync::Arc;
 
 /// A run: the mock's own session is the first one, `child` was handed work.

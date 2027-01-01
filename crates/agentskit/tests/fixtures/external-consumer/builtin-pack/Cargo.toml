@@ -5,5 +5,5 @@ edition = "2024"
 publish = false
 
 [dependencies]
-everruns-contracts = { path = "../../../../../../crates/contracts", default-features = false }
-everruns-core = { path = "../../../../../../crates/core", default-features = false, features = ["builtins"] }
+agentskit-contracts = { path = "../../../../../../crates/contracts", default-features = false }
+agentskit-core = { path = "../../../../../../crates/core", default-features = false, features = ["builtins"] }

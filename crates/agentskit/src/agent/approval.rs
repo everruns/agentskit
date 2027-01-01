@@ -7,7 +7,7 @@ impl AgentBuilder {
     /// Use recorded approval decisions and durable waits instead of holding a
     /// frontend callback open. Supported by Engine session hosting profiles.
     pub fn durable_approvals(self) -> Self {
-        self.approver(everruns_core::builtins::DurableToolApprover)
+        self.approver(agentskit_core::builtins::DurableToolApprover)
     }
     /// Answer approval requests for tools marked with
     /// [`FunctionTool::needs_approval`](crate::FunctionTool::needs_approval).
@@ -23,8 +23,8 @@ impl AgentBuilder {
     /// # Example
     ///
     /// ```
-    /// use everruns::approval::{ApprovalDecision, ToolApprover, async_trait};
-    /// use everruns::{Agent, FunctionTool, Model, SessionId, ToolCall, ToolDefinition};
+    /// use agentskit::approval::{ApprovalDecision, ToolApprover, async_trait};
+    /// use agentskit::{Agent, FunctionTool, Model, SessionId, ToolCall, ToolDefinition};
     /// use serde_json::{Value, json};
     ///
     /// struct DenyDeletes;
@@ -60,7 +60,7 @@ impl AgentBuilder {
     ///     .approver(DenyDeletes)
     ///     .build()?;
     /// # let _ = agent;
-    /// # Ok::<(), everruns::BuildError>(())
+    /// # Ok::<(), agentskit::BuildError>(())
     /// ```
     pub fn approver(mut self, approver: impl crate::approval::ToolApprover + 'static) -> Self {
         self.approver = Some(Arc::new(approver));
@@ -73,17 +73,17 @@ impl AgentBuilder {
 /// The policy consults only the tools in `predicates`, by name, so built-in and
 /// capability tools are never gated by it.
 pub(super) fn approval_capability(
-    approver: Arc<dyn everruns_core::builtins::ToolApprover>,
+    approver: Arc<dyn agentskit_core::builtins::ToolApprover>,
     predicates: HashMap<String, crate::tool::ApprovalPredicate>,
-) -> everruns_core::builtins::ToolApprovalCapability {
-    let policy: everruns_core::builtins::ToolApprovalPolicy = Arc::new(
+) -> agentskit_core::builtins::ToolApprovalCapability {
+    let policy: agentskit_core::builtins::ToolApprovalPolicy = Arc::new(
         move |call: &crate::ToolCall, _definition: &crate::ToolDefinition| {
             predicates
                 .get(&call.name)
                 .is_some_and(|predicate| predicate(&call.arguments))
         },
     );
-    everruns_core::builtins::ToolApprovalCapability::new(approver).with_policy(policy)
+    agentskit_core::builtins::ToolApprovalCapability::new(approver).with_policy(policy)
 }
 
 /// The rule resume uses to tell which calls waited on a person: a call an

@@ -6,8 +6,8 @@
 mod fixture;
 #[path = "../tests/integration/reason_atom/setup.rs"]
 mod setup;
-use everruns_contracts::runtime::conversation::Communication;
-use everruns_core::EventData;
+use agentskit_contracts::runtime::conversation::Communication;
+use agentskit_core::EventData;
 use fixture::{MeasuredEmitter, run};
 use serde_json::json;
 use std::sync::atomic::Ordering;

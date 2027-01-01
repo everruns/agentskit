@@ -12,13 +12,13 @@
 
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use everruns_contracts::CapabilityRef;
-use everruns_contracts::runtime::sandbox_workspace::{
+use agentskit_contracts::CapabilityRef;
+use agentskit_contracts::runtime::sandbox_workspace::{
     CodeRoot, SECRET_FILE_ENV, SandboxWorkspace, SandboxWorkspaceExt,
 };
-use everruns_core::tool_context::{ToolContext, ToolContextExtensions};
-use everruns_core::tools::ToolExecutionResult;
+use agentskit_core::tool_context::{ToolContext, ToolContextExtensions};
+use agentskit_core::tools::ToolExecutionResult;
+use async_trait::async_trait;
 
 use super::environment_tools::{
     canonicalize_output, repos_root, resolve_workspace_path, shell_escape, translate_command,
@@ -256,7 +256,7 @@ impl SandboxWorkspace for ManagedSandboxWorkspace {
         let response = provider
             .read_file(context, config, &state.instance, path)
             .await?;
-        everruns_contracts::runtime::SessionFile::decode_content(
+        agentskit_contracts::runtime::SessionFile::decode_content(
             &response.content,
             &response.encoding,
         )

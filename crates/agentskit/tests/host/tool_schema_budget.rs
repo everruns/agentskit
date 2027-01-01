@@ -1,11 +1,11 @@
 //! Exercise the complete embedded turn path with a recording provider boundary.
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, LlmCallConfig, LlmResponseStream, LlmStreamEvent, Message,
 };
-use everruns_contracts::{error::Result, message::MessageRole, tool_types::ToolDefinition};
-use everruns_core::host::{AgentBuilder, HarnessBuilder, HostComposition, SessionBuilder};
-use everruns_core::{CapabilityRegistry, builtins::CompactionCapability};
+use agentskit_contracts::{error::Result, message::MessageRole, tool_types::ToolDefinition};
+use agentskit_core::host::{AgentBuilder, HarnessBuilder, HostComposition, SessionBuilder};
+use agentskit_core::{CapabilityRegistry, builtins::CompactionCapability};
+use async_trait::async_trait;
 use std::sync::{Arc, Mutex};
 
 struct BudgetDriver(Arc<Mutex<Vec<Vec<Message>>>>);
@@ -16,7 +16,7 @@ impl ChatDriver for BudgetDriver {
     }
     async fn chat_completion_stream(
         &self,
-        _: &everruns_contracts::ProviderEndpoint,
+        _: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponseStream> {
@@ -34,17 +34,17 @@ async fn embedded_turn_reserves_tools_before_sending_history_to_provider() {
     let requests = Arc::new(Mutex::new(Vec::new()));
     let mut capabilities = CapabilityRegistry::new();
     capabilities.register(CompactionCapability);
-    let harness_id = everruns_contracts::typed_id::HarnessId::from_seed(3481);
-    let agent_id = everruns_contracts::typed_id::AgentId::from_seed(3481);
-    let session_id = everruns_contracts::typed_id::SessionId::from_seed(3481);
-    let runtime = everruns::batteries::runtime_builder()
+    let harness_id = agentskit_contracts::typed_id::HarnessId::from_seed(3481);
+    let agent_id = agentskit_contracts::typed_id::AgentId::from_seed(3481);
+    let session_id = agentskit_contracts::typed_id::SessionId::from_seed(3481);
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(
             HostComposition::builder()
                 .capability_registry(capabilities)
                 .build(),
         )
         .provider_with_default_model(
-            everruns_contracts::runtime_provider::Provider::new(
+            agentskit_contracts::runtime_provider::Provider::new(
                 "budget",
                 BudgetDriver(requests.clone()),
             ),
@@ -71,7 +71,7 @@ async fn embedded_turn_reserves_tools_before_sending_history_to_provider() {
                 .agent(agent_id)
                 // Exercise request-budget trimming independently of paid
                 // summary generation, which cannot fit this tiny window.
-                .capability(everruns_contracts::CapabilityRef::with_config(
+                .capability(agentskit_contracts::CapabilityRef::with_config(
                     "compaction",
                     serde_json::json!({"strategy":"observation_masking"}),
                 ))
@@ -93,7 +93,7 @@ async fn embedded_turn_reserves_tools_before_sending_history_to_provider() {
             .await
             .unwrap()
             .iter()
-            .filter(|message| message.role == everruns_core::RuntimeMessageRole::User)
+            .filter(|message| message.role == agentskit_core::RuntimeMessageRole::User)
             .count(),
         10,
         "all original user turns remain in the journal"

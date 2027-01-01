@@ -9,7 +9,7 @@ use crate::engine::error::{AgentLoopError, Result};
 use crate::engine::events::CreditShortfallAction;
 use crate::engine::runtime_context::AssembledTurnContext;
 use crate::engine::{ExecutionContext, UserFacingErrorContext, user_facing_error_codes};
-use everruns_contracts::provider_limit::CreditStatus;
+use agentskit_contracts::provider_limit::CreditStatus;
 
 use super::{ReasonAtom, ReasonResult, default_max_iterations};
 

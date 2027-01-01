@@ -3,7 +3,7 @@
 use super::*;
 use crate::local::{SqliteDb, process_identity, process_ownership};
 use crate::sqlite::{self as sql, OptionalExtension, params};
-use everruns_core::session_task::TaskOwnership;
+use agentskit_core::session_task::TaskOwnership;
 
 pub(crate) struct ThreadWork {
     pub(super) db: SqliteDb,
@@ -63,7 +63,7 @@ impl ThreadWork {
                     token,
                 });
             }
-            everruns_contracts::rt::sleep(std::time::Duration::from_millis(10)).await;
+            agentskit_contracts::rt::sleep(std::time::Duration::from_millis(10)).await;
         }
     }
     pub fn pending_assignment_ids(
@@ -138,7 +138,7 @@ impl ThreadWork {
                     d.parent.to_string(),
                     d.content,
                     causes,
-                    everruns_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(&uuid::Uuid::NAMESPACE_OID,d.id.as_bytes())).to_string()
+                    agentskit_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(&uuid::Uuid::NAMESPACE_OID,d.id.as_bytes())).to_string()
                 ],
             )
         })?;
@@ -222,7 +222,7 @@ impl ThreadWork {
     pub fn input_for_message(
         &self,
         thread: SessionId,
-        message: everruns_contracts::typed_id::MessageId,
+        message: agentskit_contracts::typed_id::MessageId,
     ) -> Result<Option<(String, String)>> {
         Ok(self.db.with_conn(|conn| {
             conn.query_row(

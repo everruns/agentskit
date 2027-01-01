@@ -1,12 +1,12 @@
 #![allow(clippy::unwrap_used)]
 
-use everruns_contracts::model_profile_data::{
+use agentskit_contracts::model_profile_data::{
     all_profiles, profiles_for_provider, selected_profiles_for_provider,
 };
 
 #[test]
 fn entries_round_trip_without_conflating_families_or_aliases() {
-    use everruns_contracts::model_profile_data::{
+    use agentskit_contracts::model_profile_data::{
         ServiceKind, all_profile_entries, get_model_profile_by_key,
     };
     let entries = all_profile_entries();
@@ -58,7 +58,7 @@ fn entries_round_trip_without_conflating_families_or_aliases() {
 
 #[test]
 fn provider_entries_match_lookup_and_selection_is_a_subset() {
-    use everruns_contracts::model_profile_data::{
+    use agentskit_contracts::model_profile_data::{
         all_profile_entries, get_model_profile, get_model_profile_key, get_model_service_kind,
         get_model_vendor, profile_entries_for_provider,
     };
@@ -103,7 +103,8 @@ fn provider_entries_match_lookup_and_selection_is_a_subset() {
                 // Cross-region routing keeps one model identity and capability
                 // profile, but the US wire alias has its own published rates.
                 if provider == "bedrock" && id == "us.amazon.ergo-1.0" {
-                    let mut cost = everruns_contracts::model_profile_data::ModelCost::new(1.1, 3.3);
+                    let mut cost =
+                        agentskit_contracts::model_profile_data::ModelCost::new(1.1, 3.3);
                     cost.cache_read = Some(0.033);
                     cost.cache_write = Some(1.375);
                     expected.cost = Some(cost);
@@ -123,7 +124,7 @@ fn provider_entries_match_lookup_and_selection_is_a_subset() {
 
 #[test]
 fn provider_masks_and_curated_models_survive_enumeration() {
-    use everruns_contracts::model_profile_data::profile_entries_for_provider;
+    use agentskit_contracts::model_profile_data::profile_entries_for_provider;
     let openai = profile_entries_for_provider("openai");
     let astra = openai
         .iter()

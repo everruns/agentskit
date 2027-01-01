@@ -5,8 +5,8 @@
 
 use std::collections::HashMap;
 
-use everruns_contracts::driver_registry::{HostedToolCall, HostedToolCallStatus};
-use everruns_contracts::openai_hosted_tools::{
+use agentskit_contracts::driver_registry::{HostedToolCall, HostedToolCallStatus};
+use agentskit_contracts::openai_hosted_tools::{
     HOSTED_TOOLS_DRIVER_IDS, OPENAI_HOSTED_TOOLS_OPTION,
 };
 use serde_json::Value;
@@ -75,7 +75,7 @@ pub(super) fn ensure_hosted_tools_supported(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::{DriverId, driver_registry::LlmCompletionMetadata};
+    use agentskit_contracts::{DriverId, driver_registry::LlmCompletionMetadata};
     use serde_json::json;
 
     fn hosted() -> HashMap<String, Value> {

@@ -8,19 +8,19 @@
 //! and parameter validation), these tests verify actual HTTP interactions with the
 //! E2B API through the tool layer and client.
 
-use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_contracts::runtime::leased_resource::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_contracts::runtime::leased_resource::{
     LeasedResource, LeasedResourceStatus, UpsertLeasedResource,
 };
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::{
     connection_services::UserConnectionResolver, session_services::KeyInfo,
     session_services::LeasedResourceStore, session_services::SecretInfo,
     session_services::SessionStorageStore, tool_context::ToolContext,
 };
-use everruns_contracts::typed_id::{LeasedResourceId, SessionId};
+use agentskit_contracts::typed_id::{LeasedResourceId, SessionId};
+use async_trait::async_trait;
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -30,12 +30,12 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 // Force linker to include the integration crate.
 #[allow(unused_imports)]
-use everruns_integrations::e2b as _;
+use agentskit_integrations::e2b as _;
 
-use everruns_integrations::e2b::E2B_SANDBOX_SECRET_PREFIX;
-use everruns_integrations::e2b::E2BCapability;
-use everruns_integrations::e2b::client::E2BClient;
-use everruns_integrations::e2b::state::SandboxState;
+use agentskit_integrations::e2b::E2B_SANDBOX_SECRET_PREFIX;
+use agentskit_integrations::e2b::E2BCapability;
+use agentskit_integrations::e2b::client::E2BClient;
+use agentskit_integrations::e2b::state::SandboxState;
 
 // ============================================================================
 // Mock SessionStorageStore

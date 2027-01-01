@@ -2,9 +2,9 @@
 use crate::capability_types::VirtualFileTree;
 use crate::session_file::{FileInfo, FileStat, GrepMatch, SessionFile};
 use crate::session_files::SessionFileSystem;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::SessionId;
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::SessionId;
 use std::sync::Arc;
 const GREP_FILE_MAX: usize = 512 * 1024;
 const PATTERN_MAX: usize = 1000;

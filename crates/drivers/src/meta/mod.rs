@@ -10,13 +10,13 @@
 //! # Example
 //!
 //! ```
-//! let provider = everruns_drivers::meta::provider("meta", "model-api-key");
+//! let provider = agentskit_drivers::meta::provider("meta", "model-api-key");
 //! assert_eq!(provider.id().as_str(), "meta");
 //! ```
 
 mod driver;
 
+pub use agentskit_contracts::driver_registry::{ChatDriver, DriverRegistry};
 pub use driver::{
     META_DEFAULT_API_URL, MetaChatDriver, descriptor, from_env, provider, register_driver,
 };
-pub use everruns_contracts::driver_registry::{ChatDriver, DriverRegistry};

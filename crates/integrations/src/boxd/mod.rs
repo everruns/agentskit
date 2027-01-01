@@ -21,8 +21,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::capabilities::Capability;
-//! use everruns_integrations::boxd::{BoxdCapability, MachineRef};
+//! use agentskit_contracts::runtime::capabilities::Capability;
+//! use agentskit_integrations::boxd::{BoxdCapability, MachineRef};
 //!
 //! assert_eq!(BoxdCapability.id(), "boxd");
 //! let machine = MachineRef::parse("nyc/vm_123").unwrap();
@@ -40,12 +40,12 @@ mod tools;
 
 use std::sync::LazyLock;
 
-use everruns_contracts::connector::ConnectorPlugin;
-use everruns_contracts::runtime::LEASED_RESOURCES_FEATURE;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::connector::ConnectorPlugin;
+use agentskit_contracts::runtime::LEASED_RESOURCES_FEATURE;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, IntegrationPlugin, RiskLevel,
 };
-use everruns_contracts::runtime::tools::Tool;
+use agentskit_contracts::runtime::tools::Tool;
 
 pub use client::BoxdClient;
 pub use connection::BoxdConnector;
@@ -95,7 +95,7 @@ const BOXD_MAX_EXEC_TIMEOUT_SECS: u32 = 60 * 60;
 const BOXD_MAX_READ_FILE_BYTES: usize = 5 * 1024 * 1024;
 
 /// Feature flags this module's plugins name: none, the provider is opt-in.
-pub const FEATURE_FLAGS: &[everruns_contracts::runtime::FeatureFlagDefinition] = &[];
+pub const FEATURE_FLAGS: &[agentskit_contracts::runtime::FeatureFlagDefinition] = &[];
 
 /// Capability plugins this module contributes to a hosted catalog.
 pub const CAPABILITY_PLUGINS: &[IntegrationPlugin] = &[IntegrationPlugin {
@@ -110,7 +110,7 @@ pub const CONNECTOR_PLUGINS: &[ConnectorPlugin] = &[ConnectorPlugin {
 }];
 
 inventory::submit! {
-    everruns_contracts::session_sandbox::SessionSandboxProviderPlugin {
+    agentskit_contracts::session_sandbox::SessionSandboxProviderPlugin {
         factory: || Box::new(BoxdSessionSandboxProvider),
     }
 }
@@ -169,7 +169,7 @@ static SYSTEM_PROMPT: LazyLock<String> = LazyLock::new(|| {
     let mut prompt = String::from(
         "boxd machines are Linux VMs (Ubuntu 24.04, own kernel, Docker preinstalled). Create one with boxd_create_sandbox (region fra or nyc), then pass its sandbox_id. Commands run in /home/boxd/workspace. boxd_manage_sandbox hibernate keeps running processes at disk-only cost; wake resumes them. Delete machines when done.",
     );
-    prompt.push_str(everruns_contracts::runtime::tool_output_sanitizer::EXEC_OUTPUT_HINT);
+    prompt.push_str(agentskit_contracts::runtime::tool_output_sanitizer::EXEC_OUTPUT_HINT);
     prompt
 });
 
@@ -277,7 +277,7 @@ mod tests {
     #[test]
     fn the_sandbox_secret_prefix_is_reserved_from_session_storage() {
         assert!(
-            everruns_core::host::session_services::capabilities::is_internal_session_secret_name(
+            agentskit_core::host::session_services::capabilities::is_internal_session_secret_name(
                 &format!("{BOXD_SANDBOX_SECRET_PREFIX}fra/vm_1")
             )
         );
@@ -317,8 +317,8 @@ mod tests {
     #[tokio::test]
     async fn system_prompt_within_budget() {
         let ctx =
-            everruns_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
-                everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
+                agentskit_contracts::typed_id::SessionId::new(),
             );
         let prompt = BoxdCapability
             .system_prompt_contribution(&ctx, &serde_json::Value::Null)

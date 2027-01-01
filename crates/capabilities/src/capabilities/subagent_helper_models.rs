@@ -2,12 +2,12 @@
 //! spawning model sees, and how one spawn's key is chosen.
 
 use super::subagents::SpawnSubagentAsAgentTool;
-use everruns_core::ToolContext;
-use everruns_core::helper_models::{
+use agentskit_core::ToolContext;
+use agentskit_core::helper_models::{
     HelperModelPick, HelperModelPickedBy, HelperModelSettings, HelperModelTarget, SAME_HELPER_KEY,
     SpawnHelperModel,
 };
-use everruns_core::tools::ToolExecutionResult;
+use agentskit_core::tools::ToolExecutionResult;
 use serde_json::{Value, json};
 
 impl SpawnSubagentAsAgentTool {
@@ -55,7 +55,7 @@ pub(crate) fn fixed_blueprint_refuses_model(
         .is_some_and(|(_, blueprint)| {
             matches!(
                 blueprint.model,
-                everruns_core::capabilities::BlueprintModel::Fixed(_)
+                agentskit_core::capabilities::BlueprintModel::Fixed(_)
             )
         });
     (named && fixed).then(|| {
@@ -111,13 +111,13 @@ pub(crate) async fn choose_helper_model(
     let Some(decisions) = context.decisions.as_ref().filter(|d| d.is_configured()) else {
         return Ok(same());
     };
-    let request = everruns_core::decisions::DecisionRequest::new(json!({
+    let request = agentskit_core::decisions::DecisionRequest::new(json!({
         "subagent": name,
         "instructions": instructions.chars().take(4000).collect::<String>(),
     }))
     .ask(
         "helper_model",
-        everruns_core::decisions::DecisionQuestion::Choice {
+        agentskit_core::decisions::DecisionQuestion::Choice {
             instructions:
                 "Which model should this subagent run on? Pick the cheapest one that fits the work."
                     .to_string(),
@@ -131,7 +131,7 @@ pub(crate) async fn choose_helper_model(
     .with_metadata("purpose", "helper_model_pick");
     let picked = match decisions.evaluate(request).await {
         Ok(outcome) => match outcome.get("helper_model") {
-            Some(everruns_core::decisions::DecisionAnswer::Choice {
+            Some(agentskit_core::decisions::DecisionAnswer::Choice {
                 selected,
                 confidence,
                 ..
@@ -163,9 +163,9 @@ pub(crate) async fn choose_helper_model(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::Tool;
-    use everruns_core::helper_models::{HelperModel, HelperModelSettings};
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::Tool;
+    use agentskit_core::helper_models::{HelperModel, HelperModelSettings};
 
     fn only_same() -> HelperModelSettings {
         HelperModelSettings {

@@ -3,33 +3,33 @@
 // Moved from `everruns-core` (EVE-875): core no longer ships the simulator,
 // so these tests live with the test-support crate that does.
 
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::error::AgentLoopError;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::typed_id::SessionId;
-use everruns_contracts::user_facing_error::UserFacingErrorContext;
-use everruns_core::host::StoreCommandHost;
-use everruns_core::{CapabilityRegistry, DisabledCommandHost};
-use everruns_core::{
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::error::AgentLoopError;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_contracts::user_facing_error::UserFacingErrorContext;
+use agentskit_core::host::StoreCommandHost;
+use agentskit_core::{CapabilityRegistry, DisabledCommandHost};
+use agentskit_core::{
     CommandHost, ExecutionSession, SessionCompletionError, SessionCompletionRequest,
 };
-use everruns_test_support::TestMathCapability;
+use agentskit_test_support::TestMathCapability;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use everruns_core::AgentDefinition;
+use agentskit_core::AgentDefinition;
 
-use everruns_contracts::driver_registry::LlmStreamEvent;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::typed_id::{AgentId, HarnessId};
-use everruns_core::harness_definition::HarnessDefinition;
-use everruns_core::host::{
+use agentskit_contracts::driver_registry::LlmStreamEvent;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::typed_id::{AgentId, HarnessId};
+use agentskit_core::harness_definition::HarnessDefinition;
+use agentskit_core::host::{
     InMemoryAgentStore, InMemoryHarnessStore, InMemoryProviderStore, InMemorySessionStore,
 };
-use everruns_core::message_retriever::InputMessage;
-use everruns_core::session::SessionExecutionState;
-use everruns_llmsim::{LlmSimConfig, LlmSimDriver};
-use everruns_test_support::InMemoryMessageRetriever;
+use agentskit_core::message_retriever::InputMessage;
+use agentskit_core::session::SessionExecutionState;
+use agentskit_llmsim::{LlmSimConfig, LlmSimDriver};
+use agentskit_test_support::InMemoryMessageRetriever;
 use futures::StreamExt;
 
 #[tokio::test]
@@ -60,7 +60,7 @@ async fn disabled_host_errors_clearly() {
 
 fn test_harness() -> HarnessDefinition {
     HarnessDefinition {
-        capabilities: vec![everruns_contracts::CapabilityRef::new("test_math")],
+        capabilities: vec![agentskit_contracts::CapabilityRef::new("test_math")],
         ..HarnessDefinition::new("h", "You are a test harness.")
     }
 }
@@ -80,8 +80,8 @@ fn test_session(
     ExecutionSession {
         unattended: Default::default(),
         id: session_id,
-        workspace_id: everruns_contracts::typed_id::WorkspaceId::from_uuid((session_id).uuid()),
-        organization_id: everruns_core::DEFAULT_ORG_PUBLIC_ID.to_string(),
+        workspace_id: agentskit_contracts::typed_id::WorkspaceId::from_uuid((session_id).uuid()),
+        organization_id: agentskit_core::DEFAULT_ORG_PUBLIC_ID.to_string(),
         harness_id,
         agent_id: Some(agent_id),
         title: None,
@@ -134,7 +134,7 @@ async fn llmsim_host(response: &str) -> StoreCommandHost {
         .await;
     provider_store
         .add_model(
-            everruns_contracts::typed_id::ModelId::from_seed(905),
+            agentskit_contracts::typed_id::ModelId::from_seed(905),
             ModelSpec::on((DriverId::LlmSim).as_str(), "override-model"),
         )
         .await;
@@ -178,14 +178,15 @@ async fn selected_but_unconfigured_host() -> StoreCommandHost {
 
     struct NetworkSentinel;
     #[async_trait::async_trait]
-    impl everruns_contracts::driver_registry::ChatDriver for NetworkSentinel {
+    impl agentskit_contracts::driver_registry::ChatDriver for NetworkSentinel {
         async fn chat_completion_stream(
             &self,
-            _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-            _messages: Vec<everruns_contracts::driver_registry::Message>,
-            _config: &everruns_contracts::driver_registry::LlmCallConfig,
-        ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
-        {
+            _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+            _messages: Vec<agentskit_contracts::driver_registry::Message>,
+            _config: &agentskit_contracts::driver_registry::LlmCallConfig,
+        ) -> agentskit_contracts::error::Result<
+            agentskit_contracts::driver_registry::LlmResponseStream,
+        > {
             panic!("missing credentials must be rejected before provider I/O")
         }
     }
@@ -240,8 +241,8 @@ async fn store_host_resolves_per_completion_model_override() {
         .completion_stream(SessionCompletionRequest {
             system_prompts: vec![turn.system_prompt],
             messages: turn.messages,
-            controls: Some(everruns_core::Controls {
-                model_id: Some(everruns_contracts::typed_id::ModelId::from_seed(905)),
+            controls: Some(agentskit_core::Controls {
+                model_id: Some(agentskit_contracts::typed_id::ModelId::from_seed(905)),
                 ..Default::default()
             }),
             metadata: HashMap::new(),
@@ -277,7 +278,7 @@ async fn store_host_completion_runs_against_session_model() {
 
 #[tokio::test]
 async fn store_host_completion_stream_emits_progressive_deltas() {
-    let ledger = Arc::new(everruns_test_support::InMemoryEventEmitter::new());
+    let ledger = Arc::new(agentskit_test_support::InMemoryEventEmitter::new());
     let host = llmsim_host("streamed side answer with several tokens")
         .await
         .with_usage_emitter(ledger.clone(), Default::default());
@@ -308,7 +309,7 @@ async fn store_host_completion_stream_emits_progressive_deltas() {
                 // A caller may stop polling at Done. Usage must already be durable.
                 let recorded = ledger.events().await;
                 assert_eq!(recorded.len(), 1);
-                let everruns_core::EventData::LlmGeneration(data) = &recorded[0].data else {
+                let agentskit_core::EventData::LlmGeneration(data) = &recorded[0].data else {
                     panic!("expected usage observation")
                 };
                 assert_eq!(

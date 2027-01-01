@@ -25,8 +25,8 @@
 
 use std::collections::BTreeMap;
 
-use everruns_contracts::runtime::SandboxProxyCredential;
-use everruns_contracts::runtime::sandbox_egress::{SandboxEgressMode, SandboxEgressRules};
+use agentskit_contracts::runtime::SandboxProxyCredential;
+use agentskit_contracts::runtime::sandbox_egress::{SandboxEgressMode, SandboxEgressRules};
 use k8s_openapi::api::core::v1::{PersistentVolumeClaim, Pod, Secret};
 use k8s_openapi::api::networking::v1::NetworkPolicy;
 use serde_json::{Value, json};
@@ -290,7 +290,7 @@ impl SandboxObjects<'_> {
                     "limits": {"cpu": cpu, "memory": memory},
                 },
                 "readinessProbe": {
-                    "httpGet": {"path": everruns_contracts::sandbox_guest::paths::HEALTH, "port": self.settings.guest_port},
+                    "httpGet": {"path": agentskit_contracts::sandbox_guest::paths::HEALTH, "port": self.settings.guest_port},
                     "periodSeconds": 2,
                     "failureThreshold": 3,
                 },

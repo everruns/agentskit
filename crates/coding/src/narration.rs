@@ -1,6 +1,6 @@
 //! Transcript lines for the navigation tools.
 
-use everruns_contracts::runtime::tool_narration::{ToolNarrationPhase, labeled_phrase};
+use agentskit_contracts::runtime::tool_narration::{ToolNarrationPhase, labeled_phrase};
 
 /// Present-tense label for started and completed; explicit failure wording.
 pub(crate) fn stable_labeled(

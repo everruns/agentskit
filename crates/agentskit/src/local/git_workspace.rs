@@ -6,14 +6,14 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use everruns_contracts::typed_id::WorkspaceId;
-use everruns_core::host::{
+use agentskit_contracts::typed_id::WorkspaceId;
+use agentskit_core::host::{
     RealDiskFileStore, WorkspaceBackend, WorkspaceBackendId, WorkspaceBinding, WorkspaceCheckpoint,
     WorkspaceDescriptor, WorkspaceDiff, WorkspaceError, WorkspaceHeadAccess,
     WorkspaceHeadDescriptor, WorkspaceHeadId, WorkspaceHeadRequest, WorkspaceHeadResource,
     WorkspaceHeadStatus,
 };
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use tokio::process::Command;
 use uuid::Uuid;
@@ -24,7 +24,7 @@ const PAYLOAD: &[u8] = b"local-git-worktree-v1";
 /// A Git backend whose writable heads are explicit local worktrees.
 ///
 /// Dropping this value, a Workspace, a head, a Session, or an Agent performs no
-/// cleanup. [`WorkspaceHead::destroy`](everruns_core::host::WorkspaceHead::destroy)
+/// cleanup. [`WorkspaceHead::destroy`](agentskit_core::host::WorkspaceHead::destroy)
 /// explicitly removes only the worktree; its Git branch remains durable.
 /// Archive prevents subsequent reopen but does not revoke filesystem handles
 /// already held by a running session.
@@ -459,9 +459,9 @@ fn io_error(error: impl std::fmt::Display) -> WorkspaceError {
 mod tests {
     use std::process::Command as StdCommand;
 
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::host::{Workspace, WorkspaceError, WorkspaceHeadAccess};
-    use everruns_core::session_files::SessionFileSystem;
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::host::{Workspace, WorkspaceError, WorkspaceHeadAccess};
+    use agentskit_core::session_files::SessionFileSystem;
 
     use super::*;
 

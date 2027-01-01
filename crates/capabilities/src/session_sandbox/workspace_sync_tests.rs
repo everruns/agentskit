@@ -1,8 +1,8 @@
 use std::sync::{Arc, Mutex};
 
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::ToolExecutionResult;
 use async_trait::async_trait;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::ToolExecutionResult;
 
 use super::tests::{MemorySecrets, test_config_with_init};
 use super::{
@@ -43,7 +43,7 @@ impl SandboxWorkspaceSync for Recording {
 async fn a_pushing_host_pushes_before_calls_and_never_copies_back() {
     let sync = Arc::new(Recording::default());
     let context = ToolContext::with_storage_store(
-        everruns_contracts::typed_id::SessionId::new(),
+        agentskit_contracts::typed_id::SessionId::new(),
         Arc::new(MemorySecrets::default()),
     )
     .with_extension(Arc::new(SandboxWorkspaceSyncExt(sync.clone())));

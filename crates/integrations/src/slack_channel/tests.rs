@@ -1,4 +1,4 @@
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use wiremock::matchers::{body_partial_json, header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

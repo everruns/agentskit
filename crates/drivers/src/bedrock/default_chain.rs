@@ -18,10 +18,10 @@
 
 use std::time::{Duration, SystemTime};
 
+use agentskit_contracts::error::{AgentLoopError, Result};
 use aws_config::default_provider::credentials::DefaultCredentialsChain;
 use aws_credential_types::Credentials;
 use aws_credential_types::provider::ProvideCredentials;
-use everruns_contracts::error::{AgentLoopError, Result};
 use tokio::sync::{Mutex, OnceCell};
 
 use crate::bedrock::credential::DEFAULT_REGION;

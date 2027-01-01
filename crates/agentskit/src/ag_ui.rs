@@ -29,8 +29,8 @@
 //! ```
 //! # #[tokio::main]
 //! # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! use everruns::ag_ui::{AgUiOptions, Event, InterruptGate, Message, RunAgentInput};
-//! use everruns::{Agent, Engine, Model};
+//! use agentskit::ag_ui::{AgUiOptions, Event, InterruptGate, Message, RunAgentInput};
+//! use agentskit::{Agent, Engine, Model};
 //! use futures::StreamExt;
 //!
 //! let gate = InterruptGate::new();
@@ -91,9 +91,9 @@
 //! ```
 //! # #[tokio::main]
 //! # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! use everruns::ag_ui::wire::RunFinishedOutcome;
-//! use everruns::ag_ui::{Event, Message, RunAgentInput};
-//! use everruns::{Agent, Engine, LlmSimConfig, Model, ToolCall};
+//! use agentskit::ag_ui::wire::RunFinishedOutcome;
+//! use agentskit::ag_ui::{Event, Message, RunAgentInput};
+//! use agentskit::{Agent, Engine, LlmSimConfig, Model, ToolCall};
 //! use futures::StreamExt;
 //!
 //! let model = Model::simulated_with_config(
@@ -154,8 +154,8 @@
 //! ```
 //! # #[tokio::main]
 //! # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! use everruns::ag_ui::{AgUiOptions, Message, RunAgentInput, wire};
-//! use everruns::{Agent, Engine, Model};
+//! use agentskit::ag_ui::{AgUiOptions, Message, RunAgentInput, wire};
+//! use agentskit::{Agent, Engine, Model};
 //! use futures::StreamExt;
 //!
 //! let agent = Agent::builder()
@@ -212,12 +212,12 @@ use std::pin::Pin;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::task::{Context, Poll};
 
+use agentskit_contracts::tool_types::ClientSideTool;
+use agentskit_core::ag_ui::{Tool as WireTool, ToolCall as WireToolCall};
+use agentskit_core::events::{ToolCallRequestedData, ToolCompletedData};
+use agentskit_core::host::ParkedToolCalls;
+use agentskit_core::message::ContentPart;
 use async_trait::async_trait;
-use everruns_contracts::tool_types::ClientSideTool;
-use everruns_core::ag_ui::{Tool as WireTool, ToolCall as WireToolCall};
-use everruns_core::events::{ToolCallRequestedData, ToolCompletedData};
-use everruns_core::host::ParkedToolCalls;
-use everruns_core::message::ContentPart;
 use futures::{Stream, StreamExt};
 use serde_json::{Value, json};
 use tokio::sync::{broadcast, oneshot, watch};
@@ -253,9 +253,9 @@ pub use threads::{
     AgUiThreads, InMemoryThreadStore, ThreadError, ThreadSession, ThreadStore, ThreadStoreError,
 };
 
-use everruns_core::ag_ui::projection::TodoHistory;
-pub use everruns_core::ag_ui::projection::{ProjectionPolicy, Projector, TurnFailure};
-pub use everruns_core::ag_ui::{
+use agentskit_core::ag_ui::projection::TodoHistory;
+pub use agentskit_core::ag_ui::projection::{ProjectionPolicy, Projector, TurnFailure};
+pub use agentskit_core::ag_ui::{
     Event, Interrupt, Message, PROTOCOL_VERSION, ResumeEntry, ResumeStatus, RunAgentInput,
     RunErrorEvent, RunStartedEvent,
 };
@@ -263,13 +263,13 @@ pub use everruns_core::ag_ui::{
 /// The complete AG-UI 1.0 wire-type crate, for types not re-exported here.
 ///
 /// ```
-/// use everruns::ag_ui::wire::RunFinishedOutcome;
+/// use agentskit::ag_ui::wire::RunFinishedOutcome;
 ///
 /// let outcome = RunFinishedOutcome::Cancelled;
 /// assert_eq!(serde_json::to_value(&outcome)?["type"], "cancelled");
 /// # Ok::<(), serde_json::Error>(())
 /// ```
-pub use everruns_core::ag_ui as wire;
+pub use agentskit_core::ag_ui as wire;
 
 /// `Interrupt.reason` for an `ask_user` question set.
 ///
@@ -277,7 +277,7 @@ pub use everruns_core::ag_ui as wire;
 /// Everruns question-answers request, `{ "status", "answers": [...] }`.
 ///
 /// ```
-/// assert_eq!(everruns::ag_ui::ASK_USER_REASON, "everruns.ask_user");
+/// assert_eq!(agentskit::ag_ui::ASK_USER_REASON, "everruns.ask_user");
 /// ```
 pub const ASK_USER_REASON: &str = "everruns.ask_user";
 
@@ -287,7 +287,7 @@ pub const ASK_USER_REASON: &str = "everruns.ask_user";
 /// can only be abandoned (`status: "cancelled"`), which declines it.
 ///
 /// ```
-/// assert_eq!(everruns::ag_ui::SECRET_REASON, "everruns.secret_required");
+/// assert_eq!(agentskit::ag_ui::SECRET_REASON, "everruns.secret_required");
 /// ```
 pub const SECRET_REASON: &str = "everruns.secret_required";
 
@@ -297,14 +297,14 @@ pub const SECRET_REASON: &str = "everruns.secret_required";
 /// "reject_always" }`; abandoning the interrupt rejects the call.
 ///
 /// ```
-/// assert_eq!(everruns::ag_ui::TOOL_APPROVAL_REASON, "tool_approval");
+/// assert_eq!(agentskit::ag_ui::TOOL_APPROVAL_REASON, "tool_approval");
 /// ```
 pub const TOOL_APPROVAL_REASON: &str = "tool_approval";
 
 /// Why an AG-UI request was refused before its run started.
 ///
 /// ```
-/// use everruns::ag_ui::AgUiError;
+/// use agentskit::ag_ui::AgUiError;
 ///
 /// let error = AgUiError::InvalidInput("the final message must be a user message".into());
 /// assert!(error.to_string().contains("user message"));
@@ -353,7 +353,7 @@ fn invalid(why: impl Into<String>) -> AgUiError {
 /// How [`Session::ag_ui_with`] runs.
 ///
 /// ```
-/// use everruns::ag_ui::{AgUiOptions, InterruptGate, ProjectionPolicy};
+/// use agentskit::ag_ui::{AgUiOptions, InterruptGate, ProjectionPolicy};
 ///
 /// let options = AgUiOptions::new()
 ///     .gate(InterruptGate::new())
@@ -386,7 +386,7 @@ impl AgUiOptions {
     /// The trusted policy and no gate, the same as [`Session::ag_ui`].
     ///
     /// ```
-    /// let options = everruns::ag_ui::AgUiOptions::new();
+    /// let options = agentskit::ag_ui::AgUiOptions::new();
     /// # let _ = options;
     /// ```
     pub fn new() -> Self {
@@ -397,7 +397,7 @@ impl AgUiOptions {
     /// visible, runtime errors passed through.
     ///
     /// ```
-    /// use everruns::ag_ui::{AgUiOptions, ProjectionPolicy};
+    /// use agentskit::ag_ui::{AgUiOptions, ProjectionPolicy};
     ///
     /// let quiet = AgUiOptions::new().policy(ProjectionPolicy {
     ///     reasoning_visible: false,
@@ -416,7 +416,7 @@ impl AgUiOptions {
     /// ignored and requests go to whatever responder the agent has.
     ///
     /// ```
-    /// use everruns::ag_ui::{AgUiOptions, InterruptGate};
+    /// use agentskit::ag_ui::{AgUiOptions, InterruptGate};
     ///
     /// let gate = InterruptGate::new();
     /// let options = AgUiOptions::new().gate(gate.clone());
@@ -431,7 +431,7 @@ impl AgUiOptions {
     /// gate set before.
     ///
     /// ```
-    /// use everruns::ag_ui::{AgUiOptions, InterruptGate};
+    /// use agentskit::ag_ui::{AgUiOptions, InterruptGate};
     ///
     /// // An `InterruptGate` is itself a source.
     /// let options = AgUiOptions::new().interrupts(InterruptGate::new());
@@ -459,7 +459,7 @@ impl AgUiOptions {
     /// a message after the user message is refused.
     ///
     /// ```
-    /// let options = everruns::ag_ui::AgUiOptions::new().input_instructions(true);
+    /// let options = agentskit::ag_ui::AgUiOptions::new().input_instructions(true);
     /// # let _ = options;
     /// ```
     pub fn input_instructions(mut self, trusted: bool) -> Self {
@@ -476,7 +476,7 @@ impl AgUiOptions {
     /// text, assistant turns included: no more trusted than the user message.
     ///
     /// ```
-    /// let options = everruns::ag_ui::AgUiOptions::new().seed_history(true);
+    /// let options = agentskit::ag_ui::AgUiOptions::new().seed_history(true);
     /// # let _ = options;
     /// ```
     pub fn seed_history(mut self, seed: bool) -> Self {
@@ -528,8 +528,8 @@ fn input_instructions(input: &RunAgentInput) -> Option<String> {
 /// answers it or its turn ends (cancel, process exit, `ask_user` timeout).
 ///
 /// ```
-/// use everruns::ag_ui::InterruptGate;
-/// use everruns::{Agent, Model};
+/// use agentskit::ag_ui::InterruptGate;
+/// use agentskit::{Agent, Model};
 ///
 /// let gate = InterruptGate::new();
 /// let agent = Agent::builder()
@@ -604,7 +604,7 @@ impl InterruptGate {
     /// A gate with nothing parked.
     ///
     /// ```
-    /// let gate = everruns::ag_ui::InterruptGate::new();
+    /// let gate = agentskit::ag_ui::InterruptGate::new();
     /// # let _ = gate;
     /// ```
     pub fn new() -> Self {
@@ -622,8 +622,8 @@ impl InterruptGate {
     /// session waits on nothing.
     ///
     /// ```
-    /// use everruns::ag_ui::InterruptGate;
-    /// use everruns::{Agent, Engine, Model};
+    /// use agentskit::ag_ui::InterruptGate;
+    /// use agentskit::{Agent, Engine, Model};
     ///
     /// let gate = InterruptGate::new();
     /// let agent = Agent::builder()
@@ -738,7 +738,7 @@ impl InterruptGate {
 /// reports it.
 ///
 /// ```
-/// use everruns::ag_ui::ResumeOutcome;
+/// use agentskit::ag_ui::ResumeOutcome;
 ///
 /// let outcome = ResumeOutcome::StillOpen(Vec::new());
 /// assert!(matches!(outcome, ResumeOutcome::StillOpen(_)));
@@ -773,8 +773,8 @@ pub enum ResumeOutcome {
 /// returned; every entry is validated before any is applied.
 ///
 /// ```
-/// use everruns::SessionId;
-/// use everruns::ag_ui::{
+/// use agentskit::SessionId;
+/// use agentskit::ag_ui::{
 ///     AgUiError, AgUiOptions, Interrupt, InterruptSource, ResumeEntry, ResumeOutcome,
 /// };
 /// use tokio::sync::broadcast;
@@ -927,8 +927,8 @@ impl ToolApprover for InterruptGate {
 /// ```
 /// # #[tokio::main]
 /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// use everruns::ag_ui::{Event, Message, RunAgentInput};
-/// use everruns::{Agent, Engine, Model};
+/// use agentskit::ag_ui::{Event, Message, RunAgentInput};
+/// use agentskit::{Agent, Engine, Model};
 ///
 /// let agent = Agent::builder()
 ///     .instructions("Be brief.")
@@ -970,8 +970,8 @@ impl AgUiStream {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// use everruns::ag_ui::{Event, Message, RunAgentInput};
-    /// use everruns::{Agent, Engine, Model};
+    /// use agentskit::ag_ui::{Event, Message, RunAgentInput};
+    /// use agentskit::{Agent, Engine, Model};
     ///
     /// let agent = Agent::builder().instructions("Hi.").model(Model::simulated("ok")).build()?;
     /// let session = Engine::new().create(agent);
@@ -999,8 +999,8 @@ impl AgUiStream {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// use everruns::ag_ui::{Message, RunAgentInput};
-    /// use everruns::{Agent, Engine, Model, SendDisposition};
+    /// use agentskit::ag_ui::{Message, RunAgentInput};
+    /// use agentskit::{Agent, Engine, Model, SendDisposition};
     ///
     /// let agent = Agent::builder().instructions("Hi.").model(Model::simulated("ok")).build()?;
     /// let session = Engine::new().create(agent);
@@ -1065,8 +1065,8 @@ impl Session {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// use everruns::ag_ui::{Event, Message, RunAgentInput};
-    /// use everruns::{Agent, Engine, Model};
+    /// use agentskit::ag_ui::{Event, Message, RunAgentInput};
+    /// use agentskit::{Agent, Engine, Model};
     /// use futures::StreamExt;
     ///
     /// let agent = Agent::builder()
@@ -1118,8 +1118,8 @@ impl Session {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// use everruns::ag_ui::{AgUiOptions, Event, InterruptGate, Message, RunAgentInput};
-    /// use everruns::{Agent, Engine, Model};
+    /// use agentskit::ag_ui::{AgUiOptions, Event, InterruptGate, Message, RunAgentInput};
+    /// use agentskit::{Agent, Engine, Model};
     /// use futures::StreamExt;
     ///
     /// let gate = InterruptGate::new();

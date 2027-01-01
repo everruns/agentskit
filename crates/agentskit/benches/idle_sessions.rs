@@ -29,8 +29,8 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicIsize, Ordering};
 use std::time::{Duration, Instant};
 
-use everruns::hosting::{AgentBuild, MemoryHosting};
-use everruns::{Agent, Engine, LlmSimConfig, Model, SessionId};
+use agentskit::hosting::{AgentBuild, MemoryHosting};
+use agentskit::{Agent, Engine, LlmSimConfig, Model, SessionId};
 
 /// Engine-held bytes per idle session the gate allows (see the design's
 /// "Step 1 measurements"). funout keeps ~20 KB of metadata per idle session

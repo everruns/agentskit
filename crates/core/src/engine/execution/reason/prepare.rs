@@ -5,13 +5,13 @@ use std::ops::ControlFlow;
 
 pub(super) struct PreparedModel {
     pub wire: request_messages::Prepared,
-    pub llm_config: everruns_contracts::LlmCallConfig,
+    pub llm_config: agentskit_contracts::LlmCallConfig,
     pub context_messages: Vec<RuntimeMessage>,
     pub policy: ModelPolicy,
     pub output_hooks: output_hooks::OutputHooks,
     pub output_streaming: bool,
     pub resumed_message_id: Option<MessageId>,
-    pub reasoning_effort: Option<everruns_contracts::ReasoningEffort>,
+    pub reasoning_effort: Option<agentskit_contracts::ReasoningEffort>,
     pub tool_changes: tool_changes::ToolChangeReplay,
     pub context_updates: context_updates::ContextUpdates,
     pub had_tool_baseline: bool,

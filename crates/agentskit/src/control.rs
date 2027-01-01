@@ -17,8 +17,8 @@
 //! for cancel semantics.
 //!
 //! ```no_run
-//! use everruns::control::{ControlClient, ControlRegistry, ControlServer, default_dir};
-//! use everruns::{Agent, Engine, Model};
+//! use agentskit::control::{ControlClient, ControlRegistry, ControlServer, default_dir};
+//! use agentskit::{Agent, Engine, Model};
 //!
 //! # async fn demo() -> Result<(), Box<dyn std::error::Error>> {
 //! // In the host process.

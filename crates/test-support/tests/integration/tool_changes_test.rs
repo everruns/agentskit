@@ -8,12 +8,12 @@
 use async_trait::async_trait;
 use serde_json::{Value, json};
 
-use everruns_contracts::tool_changes::ToolChanges;
-use everruns_core::builtins::ToolSearchCapability;
-use everruns_core::message::{RuntimeMessage, RuntimeMessageRole};
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
-use everruns_test_support::InMemoryAgenticLoop;
+use agentskit_contracts::tool_changes::ToolChanges;
+use agentskit_core::builtins::ToolSearchCapability;
+use agentskit_core::message::{RuntimeMessage, RuntimeMessageRole};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+use agentskit_test_support::InMemoryAgenticLoop;
 
 struct WeatherTool;
 

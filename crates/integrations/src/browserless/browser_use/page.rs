@@ -26,10 +26,10 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use everruns_contracts::runtime::browser_use::{
+use agentskit_contracts::runtime::browser_use::{
     DEFAULT_READ_DEPTH, MAX_FIND_MATCHES, MAX_PAGE_OUTPUT_CHARS, ReadFilter, clean_state_text,
 };
-use everruns_contracts::runtime::computer_use::DisplaySize;
+use agentskit_contracts::runtime::computer_use::DisplaySize;
 
 use crate::browserless::cdp::CdpSession;
 

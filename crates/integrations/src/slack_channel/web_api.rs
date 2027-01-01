@@ -96,7 +96,7 @@ pub enum SlackApiError {
     /// Network trouble, a 5xx, or an error code we do not recognise.
     Transient(String),
     /// Typed provider outcome; accepted or uncertain writes must never be retried blindly.
-    Delivery(everruns_contracts::runtime::channel::DeliveryResult),
+    Delivery(agentskit_contracts::runtime::channel::DeliveryResult),
 }
 
 impl SlackApiError {
@@ -119,7 +119,7 @@ impl SlackApiError {
             self,
             Self::Permanent(_)
                 | Self::Delivery(
-                    everruns_contracts::runtime::channel::DeliveryResult::PermanentError(_)
+                    agentskit_contracts::runtime::channel::DeliveryResult::PermanentError(_)
                 )
         )
     }
@@ -193,7 +193,7 @@ pub async fn slack_api_call(
 /// Trusted provider escape hatch using the same host scope as native actions.
 pub async fn slack_api_call_scoped(
     base_url: &str,
-    context: &everruns_contracts::runtime::channel::DeliveryContext,
+    context: &agentskit_contracts::runtime::channel::DeliveryContext,
     method: &str,
     payload: serde_json::Value,
 ) -> Result<serde_json::Value, SlackApiError> {
@@ -245,9 +245,9 @@ pub fn tool_context(
     token: &str,
     channel: &str,
     thread: &str,
-) -> everruns_contracts::runtime::channel::DeliveryContext {
+) -> agentskit_contracts::runtime::channel::DeliveryContext {
     let mut context =
-        everruns_contracts::runtime::channel::DeliveryTarget::new(channel, thread).context(token);
+        agentskit_contracts::runtime::channel::DeliveryTarget::new(channel, thread).context(token);
     context.extra.insert(
         super::bridge::INSTALLATION_ID.into(),
         tool_installation(token),
@@ -265,9 +265,9 @@ pub fn provider_error(error: channelkit::Error) -> SlackApiError {
 }
 
 pub fn delivery_error(
-    outcome: everruns_contracts::runtime::channel::DeliveryResult,
+    outcome: agentskit_contracts::runtime::channel::DeliveryResult,
 ) -> SlackApiError {
-    use everruns_contracts::runtime::channel::DeliveryResult;
+    use agentskit_contracts::runtime::channel::DeliveryResult;
     match outcome {
         DeliveryResult::RateLimited { retry_after } => SlackApiError::RateLimited {
             retry_after: Some(retry_after),

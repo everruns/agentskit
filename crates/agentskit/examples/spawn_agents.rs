@@ -8,10 +8,10 @@
 //! example (Threads).
 //!
 //! ```text
-//! OPENAI_API_KEY=... cargo run -p everruns --features openai,local --example spawn_agents
+//! OPENAI_API_KEY=... cargo run -p agentskit --features openai,local --example spawn_agents
 //! ```
 
-use everruns::{Agent, Engine, Model, OpenAI, Provider, SpawnAgents};
+use agentskit::{Agent, Engine, Model, OpenAI, Provider, SpawnAgents};
 
 const LEAD_INSTRUCTIONS: &str = "\
 Answer the question in under 200 words. First spawn two copies of yourself \

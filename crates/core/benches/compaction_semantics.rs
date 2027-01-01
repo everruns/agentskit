@@ -6,9 +6,9 @@
 #![cfg(all(feature = "builtins", feature = "direct-egress"))]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::{Message, MessageRole};
-use everruns_core::builtins::compaction::{
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::{Message, MessageRole};
+use agentskit_core::builtins::compaction::{
     SummarizationConfig, build_summarization_prompt, build_summary_message,
     format_messages_for_summarization,
 };

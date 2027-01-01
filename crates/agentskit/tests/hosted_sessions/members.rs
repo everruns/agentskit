@@ -2,8 +2,8 @@
 //! coherent SQLite authority: a member runs as itself, in its own session,
 //! and its session resumes after a restart with only the lead registered.
 use super::*;
-use everruns::hosting::SqliteHosting;
-use everruns::{ContentPart, LlmSimConfig, SimToolCall, SimTurn};
+use agentskit::hosting::SqliteHosting;
+use agentskit::{ContentPart, LlmSimConfig, SimToolCall, SimTurn};
 use serde_json::{Value, json};
 
 fn reviewer() -> Agent {
@@ -38,7 +38,7 @@ fn lead() -> Agent {
         .unwrap()
 }
 
-async fn handoff_result(session: &everruns::Session) -> Value {
+async fn handoff_result(session: &agentskit::Session) -> Value {
     let history = session.history().page().await.unwrap();
     history
         .messages

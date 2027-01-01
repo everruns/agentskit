@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::host::{InMemorySessionFileStore, RealDiskFileStore};
-use everruns_core::session_files::SessionFileSystem;
-use everruns_core::{GREP_MAX_RETURN_BYTES, GrepOptions};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::host::{InMemorySessionFileStore, RealDiskFileStore};
+use agentskit_core::session_files::SessionFileSystem;
+use agentskit_core::{GREP_MAX_RETURN_BYTES, GrepOptions};
 use tempfile::TempDir;
 
 async fn assert_regex_contract(store: Arc<dyn SessionFileSystem>) {
@@ -183,7 +183,7 @@ async fn mounted_grep_preserves_alias_segment_boundaries_for_real_backends() {
         Arc::new(RealDiskFileStore::new(root.path()).unwrap()),
     ];
     for backend in backends {
-        let store = everruns_core::MountFs::new(backend);
+        let store = agentskit_core::MountFs::new(backend);
         let session = SessionId::from_seed(778);
         for (path, content) in [
             ("/workspacefoo/target.txt", "before\nneedle target\nafter"),
@@ -256,7 +256,7 @@ async fn mounted_real_disk_grep_crosses_old_retained_byte_limit() {
         std::fs::write(root.path().join(format!("{index:02}.txt")), content).unwrap();
     }
     let mounts =
-        everruns_core::MountFs::new(Arc::new(RealDiskFileStore::new(root.path()).unwrap()))
+        agentskit_core::MountFs::new(Arc::new(RealDiskFileStore::new(root.path()).unwrap()))
             .with_mount("/extra", Arc::new(InMemorySessionFileStore::new()), "/");
     let store: Arc<dyn SessionFileSystem> = Arc::new(mounts);
     let session = SessionId::from_seed(779);
@@ -294,8 +294,8 @@ async fn mounted_real_disk_grep_crosses_old_retained_byte_limit() {
     // the backend regression above through the normal mount stack.
     #[cfg(feature = "filesystem")]
     {
-        use everruns_contracts::runtime::{Capability, ToolContext, ToolExecutionResult};
-        use everruns_integrations::filesystem::FileSystemCapability;
+        use agentskit_contracts::runtime::{Capability, ToolContext, ToolExecutionResult};
+        use agentskit_integrations::filesystem::FileSystemCapability;
         use serde_json::json;
         let context = ToolContext::with_file_store(session, store);
         let tool = FileSystemCapability
@@ -327,8 +327,8 @@ async fn mounted_real_disk_grep_crosses_old_retained_byte_limit() {
 #[cfg(feature = "filesystem")]
 #[tokio::test]
 async fn real_disk_grep_reports_resource_refusals_as_actionable_tool_errors() {
-    use everruns_contracts::runtime::{Capability, ToolContext, ToolExecutionResult};
-    use everruns_integrations::filesystem::FileSystemCapability;
+    use agentskit_contracts::runtime::{Capability, ToolContext, ToolExecutionResult};
+    use agentskit_integrations::filesystem::FileSystemCapability;
     use serde_json::json;
 
     let root = TempDir::new().unwrap();

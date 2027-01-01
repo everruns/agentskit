@@ -17,7 +17,7 @@ use super::*;
 /// promise a surface it cannot serve, nor one the harness withheld.
 pub(super) fn install_cli_tree(builder: BashBuilder, context: &ToolContext) -> BashBuilder {
     let builder = if let Some(service) =
-        context.extension::<everruns_contracts::knowledge::KnowledgeRuntimeExt>()
+        context.extension::<agentskit_contracts::knowledge::KnowledgeRuntimeExt>()
     {
         builder.builtin(
             "knowledge",

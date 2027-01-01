@@ -6,10 +6,10 @@ use crate::event_emitter::EventEmitter;
 use crate::events::{
     EventContext, EventRequest, LlmGenerationData, LlmRequestOptions, LlmRetryInfo,
 };
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     LlmCompletionMetadata, LlmResponseStream, LlmStreamEvent,
 };
-use everruns_contracts::{DriverId, error::Result, typed_id::SessionId};
+use agentskit_contracts::{DriverId, error::Result, typed_id::SessionId};
 use futures::StreamExt;
 
 pub(crate) struct CompletionUsage {
@@ -20,7 +20,7 @@ pub(crate) struct CompletionUsage {
     pub provider: DriverId,
     pub provider_id: String,
     pub purpose: String,
-    pub started: everruns_contracts::rt::Instant,
+    pub started: agentskit_contracts::rt::Instant,
     pub operation: uuid::Uuid,
 }
 

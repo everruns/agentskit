@@ -33,16 +33,16 @@ use super::{
     Capability, CapabilityLocalization, CapabilityStatus, RiskLevel, SESSION_TASKS_CAPABILITY_ID,
     SpawnMode, SystemPromptContext,
 };
-use async_trait::async_trait;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_contracts::url_validation::validate_safe_url;
-use everruns_core::ag_ui::Message;
-use everruns_core::deployment::DeploymentGrade;
-use everruns_core::session_task::{
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_contracts::url_validation::validate_safe_url;
+use agentskit_core::ag_ui::Message;
+use agentskit_core::deployment::DeploymentGrade;
+use agentskit_core::session_task::{
     CreateSessionTask, SessionTaskState, TASK_KIND_EXTERNAL_AG_UI, TaskLinks, TaskWakePolicy,
 };
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use async_trait::async_trait;
 use run::{AgUiRunRecord, DriveOutcome, drive_run, first_input, save_run, spawn_background};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -247,7 +247,7 @@ impl Capability for AgUiDelegationCapability {
         let agents = parsed
             .agents
             .iter()
-            .map(|agent| everruns_core::capabilities::DelegationAgent {
+            .map(|agent| agentskit_core::capabilities::DelegationAgent {
                 id: agent.id.clone(),
                 name: agent.name.clone(),
                 description: agent.description.clone(),
@@ -459,12 +459,12 @@ impl SpawnAgUiAgentTool {
 impl Tool for SpawnAgUiAgentTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_subagent_spawn(
+        Some(agentskit_core::tool_narration::narrate_subagent_spawn(
             &tool_call.arguments,
             phase,
             locale,

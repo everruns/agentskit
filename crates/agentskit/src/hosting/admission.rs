@@ -1,7 +1,7 @@
 //! Reconstructible handles contain identities, never completion channels.
 use super::*;
 use crate::{RunError, Turn};
-use everruns_contracts::typed_id::TurnId;
+use agentskit_contracts::typed_id::TurnId;
 
 /// Fallback receipt poll for [`Admission::wait`] when no local hint fires.
 const ADMISSION_POLL: Duration = Duration::from_millis(50);
@@ -92,7 +92,7 @@ impl Admission {
             .map(serde_json::from_value)
             .transpose()
             .map_err(|_| {
-                everruns_contracts::error::AgentLoopError::store("invalid admission assignment")
+                agentskit_contracts::error::AgentLoopError::store("invalid admission assignment")
             })
     }
 
@@ -104,7 +104,7 @@ impl Admission {
             .await?
         {
             let failure = serde_json::from_value(rejected["failure"].clone()).map_err(|_| {
-                everruns_contracts::error::AgentLoopError::store("invalid input rejection receipt")
+                agentskit_contracts::error::AgentLoopError::store("invalid input rejection receipt")
             })?;
             return Ok(AdmissionState::Rejected { failure });
         }
@@ -116,7 +116,7 @@ impl Admission {
             {
                 return Ok(AdmissionState::Complete {
                     turn: serde_json::from_value(outcome).map_err(|_| {
-                        everruns_contracts::error::AgentLoopError::store(
+                        agentskit_contracts::error::AgentLoopError::store(
                             "invalid Framework outcome",
                         )
                     })?,
@@ -160,7 +160,7 @@ impl Admission {
                 AdmissionState::Suspended => return Err(RunError::Suspended),
                 AdmissionState::Rejected { failure } => return Err(RunError::Hook(failure)),
                 _ => {
-                    let poll = everruns_contracts::rt::sleep(ADMISSION_POLL);
+                    let poll = agentskit_contracts::rt::sleep(ADMISSION_POLL);
                     match changed {
                         Some(changed) => {
                             tokio::select! {

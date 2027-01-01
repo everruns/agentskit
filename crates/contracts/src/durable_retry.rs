@@ -304,7 +304,7 @@ pub async fn prepare(operation: &str) -> Result<Option<AgentLoopError>> {
     let mut checkpoint = checkpoint;
     let (late_ms, credit_ms) = credit_stall(&*host, operation, &mut checkpoint, now).await?;
     tracing::debug!(
-        target: "everruns_contracts::durable_retry",
+        target: "agentskit_contracts::durable_retry",
         operation,
         attempts = checkpoint.attempts,
         now_ms = now,
@@ -388,7 +388,7 @@ async fn retain_retry(
     let config = &state.policy;
     if state.attempts >= config.max_retries || remaining == 0 {
         tracing::info!(
-            target: "everruns_contracts::durable_retry",
+            target: "agentskit_contracts::durable_retry",
             operation,
             attempts = state.attempts,
             max_retries = config.max_retries,
@@ -410,7 +410,7 @@ async fn retain_retry(
     let wait_ms = u64::try_from(wait.as_millis()).unwrap_or(u64::MAX).max(1);
     if wait_ms >= remaining {
         tracing::info!(
-            target: "everruns_contracts::durable_retry",
+            target: "agentskit_contracts::durable_retry",
             operation,
             attempts = state.attempts,
             max_retries = config.max_retries,
@@ -429,7 +429,7 @@ async fn retain_retry(
     state.total_wait_ms = state.total_wait_ms.saturating_add(wait_ms);
     state.wake_at_ms = now.saturating_add(i64::try_from(wait_ms).unwrap_or(i64::MAX));
     tracing::debug!(
-        target: "everruns_contracts::durable_retry",
+        target: "agentskit_contracts::durable_retry",
         operation,
         attempts = state.attempts,
         now_ms = now,

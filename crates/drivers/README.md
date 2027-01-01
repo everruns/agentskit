@@ -1,24 +1,17 @@
-# everruns-drivers
+# agentskit-drivers
 
 > Everruns model drivers, one feature per vendor.
 
-[![Crates.io](https://img.shields.io/crates/v/everruns-drivers.svg)](https://crates.io/crates/everruns-drivers)
-[![Documentation](https://docs.rs/everruns-drivers/badge.svg)](https://docs.rs/everruns-drivers)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/everruns/everruns/blob/main/LICENSE)
 
-`everruns-drivers` registers vendor drivers into a `DriverRegistry` from
-[`everruns-contracts`](https://crates.io/crates/everruns-contracts). Vendors whose
+`agentskit-drivers` registers vendor drivers into a `DriverRegistry` from
+`agentskit-contracts`. Vendors whose
 API is OpenAI-compatible wrap one of that crate's shared protocol drivers,
 `OpenAIProtocolChatDriver` (Chat Completions) or
 `OpenResponsesProtocolChatDriver` ([Open Responses](https://openresponses.org)),
 and add only identity, credential schema, authentication, base URL, and model
 discovery. Anthropic, Gemini, and Bedrock carry their own wire types.
 
-Part of the [Everruns](https://everruns.com) ecosystem, the durable agentic
-harness engine for building unstoppable agents. Most applications reach these
-drivers through the [`everruns`](https://crates.io/crates/everruns) facade, whose
-vendor features turn on the matching features here and re-export this crate as
-`everruns::drivers`.
+Select providers through the feature flags on `agentskit`.
 
 | Feature | Module | Driver | Wire protocol |
 | --- | --- | --- | --- |
@@ -44,7 +37,7 @@ it serves. Vendor dependencies such as the AWS SDK are optional and come in
 only with their feature:
 
 ```toml
-everruns-drivers = { version = "0.41", features = ["openai", "anthropic"] }
+agentskit-drivers = { path = "../agentskit/crates/drivers", features = ["openai", "anthropic"] }
 ```
 
 ## Quick start: get a reply
@@ -53,8 +46,8 @@ Add these dependencies to your application's `Cargo.toml`:
 
 ```toml
 [dependencies]
-everruns-drivers = { version = "0.41", features = ["openai"] }
-everruns-contracts = { version = "0.41", default-features = false }
+agentskit-drivers = { path = "../agentskit/crates/drivers", features = ["openai"] }
+agentskit-contracts = { path = "../agentskit/crates/contracts", default-features = false }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -65,8 +58,8 @@ Replace `your-model-id` with a model available to your account.
 # #[cfg(feature = "openai")]
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    use everruns_contracts::{LlmCallConfig, Message, MessageRole};
-    use everruns_drivers::openai;
+    use agentskit_contracts::{LlmCallConfig, Message, MessageRole};
+    use agentskit_drivers::openai;
 
     let provider = openai::from_env("openai")?;
     let config = LlmCallConfig::new("your-model-id");
@@ -100,7 +93,7 @@ For a key supplied by your application's configuration, construct it explicitly:
 ```rust
 # #[cfg(feature = "openai")]
 # {
-use everruns_drivers::openai;
+use agentskit_drivers::openai;
 
 let provider = openai::provider("my-openai", "your-api-key")
     .base_url("https://your-proxy.example/v1");
@@ -123,8 +116,8 @@ Add `futures = "0.3"` to the quick-start dependencies to consume incremental eve
 # #[cfg(feature = "openai")]
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    use everruns_contracts::{LlmCallConfig, LlmStreamEvent, Message, MessageRole};
-    use everruns_drivers::openai;
+    use agentskit_contracts::{LlmCallConfig, LlmStreamEvent, Message, MessageRole};
+    use agentskit_drivers::openai;
     use futures::StreamExt;
     use std::io::{self, Write};
 
@@ -168,7 +161,7 @@ arm; tool calls and other events need handling when building an agent loop.
 ## WASM and host HTTP
 
 OpenAI and OpenRouter chat drivers build for `wasm32-unknown-unknown`. Supply
-`.with_transport(Arc<dyn HttpTransport>)` from `everruns_contracts::http_transport`
+`.with_transport(Arc<dyn HttpTransport>)` from `agentskit_contracts::http_transport`
 to use your host's fetch; request encoding, options, SSE, tools and retries stay
 in the driver. Native builds keep their existing client by default. The adapter
 owns endpoint/DNS policy, redirect refusal, timeouts and cancellation. Non-chat
@@ -184,8 +177,8 @@ once, then create a credential-bearing provider from the registry:
 ```rust
 # #[cfg(feature = "openai")]
 # fn main() -> Result<(), Box<dyn std::error::Error>> {
-use everruns_contracts::{DriverId, ProviderConfig};
-use everruns_drivers::{DriverRegistry, register_drivers};
+use agentskit_contracts::{DriverId, ProviderConfig};
+use agentskit_drivers::{DriverRegistry, register_drivers};
 
 let mut registry = DriverRegistry::new();
 register_drivers(&mut registry);
@@ -213,66 +206,9 @@ argument supplies the prompt.
 
 | Example | Command | Credentials |
 | --- | --- | --- |
-| [OpenAI streaming](https://github.com/everruns/everruns/blob/main/crates/drivers/drivers/examples/openai-chat.rs) | `cargo run -p everruns-drivers --features openai --example openai-chat -- <model-id> "Hello!"` | `OPENAI_API_KEY` |
-| [Anthropic completion](https://github.com/everruns/everruns/blob/main/crates/drivers/drivers/examples/anthropic-chat.rs) | `cargo run -p everruns-drivers --features anthropic --example anthropic-chat -- <model-id> "Hello!"` | `ANTHROPIC_API_KEY` |
-| [Registry selection](https://github.com/everruns/everruns/blob/main/crates/drivers/drivers/examples/registry-chat.rs) | `cargo run -p everruns-drivers --features openai --example registry-chat -- <model-id> "Hello!"` | `OPENAI_API_KEY` |
-
-## Rust API documentation
-
-[docs.rs](https://docs.rs/everruns-drivers) builds with all vendor features enabled,
-so every provider module and its public API appears in the reference. Your
-application still compiles only the features it enables. To generate the same
-reference locally:
-
-```sh
-cargo doc -p everruns-drivers --all-features --no-deps --open
-```
-
-Start with the module for your vendor (for example,
-[`openai`](https://docs.rs/everruns-drivers/latest/everruns_drivers/openai/index.html)
-or [`anthropic`](https://docs.rs/everruns-drivers/latest/everruns_drivers/anthropic/index.html)).
-Shared request, response, and registry types live in
-[`everruns-contracts`](https://docs.rs/everruns-contracts).
-
-## What It Provides
-
-- A `ChatDriver` per chat vendor, each behind its own feature, plus typed services such as TypeSafe decisions
-- Registration into the Everruns `DriverRegistry`, per vendor or all enabled
-  vendors at once via `register_drivers`
-- Credential schemas and `from_env` constructors that read each vendor's own
-  environment variables, for standalone and CLI use
-- Host-gated model discovery and a `base_url` override on every driver, for a
-  proxy in front of the vendor
-
-## Moved Crates
-
-`everruns-anthropic`, `everruns-bedrock`, `everruns-fireworks`,
-`everruns-gemini`, `everruns-mai`, `everruns-meta`, `everruns-openai`, and
-`everruns-openrouter` are now modules of this crate. Their final release, 0.35, is a
-deprecated shim that re-exports the module. The shim packages are retired from
-the workspace and publish set; all vendors remain available here.
-To migrate, replace the dependency with this crate and the vendor's feature:
-
-```toml
-# before
-everruns-openai = "0.34"
-# after
-everruns-drivers = { version = "0.41", features = ["openai"] }
-```
-
-and `everruns_openai::X` with `everruns_drivers::openai::X`. Bedrock's
-`default-credentials` feature is `bedrock-default-credentials` here.
-
-## Documentation
-
-- [API reference (docs.rs)](https://docs.rs/everruns-drivers)
-- [Models and providers](https://everruns.com/docs/framework/models-and-providers/)
-- [Migrate between LLM providers](https://everruns.com/docs/how-to/migrate-providers/)
-- [Everruns documentation](https://everruns.com/docs)
-
-## License
-
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
+| [OpenAI streaming](https://github.com/everruns/agentskit/blob/main/crates/drivers/examples/openai-chat.rs) | `cargo run -p agentskit-drivers --features openai --example openai-chat -- <model-id> "Hello!"` | `OPENAI_API_KEY` |
+| [Anthropic completion](https://github.com/everruns/agentskit/blob/main/crates/drivers/examples/anthropic-chat.rs) | `cargo run -p agentskit-drivers --features anthropic --example anthropic-chat -- <model-id> "Hello!"` | `ANTHROPIC_API_KEY` |
+| [Registry selection](https://github.com/everruns/agentskit/blob/main/crates/drivers/examples/registry-chat.rs) | `cargo run -p agentskit-drivers --features openai --example registry-chat -- <model-id> "Hello!"` | `OPENAI_API_KEY` |
 
 ## Personal ChatGPT authentication
 
@@ -292,10 +228,10 @@ use, malformed URLs, and ephemeral grants that cannot authenticate fail in
 
 ```rust,no_run
 # #[cfg(feature = "codex")]
-# fn grant() -> everruns_drivers::chatgpt::CodexAuth { unimplemented!() }
+# fn grant() -> agentskit_drivers::chatgpt::CodexAuth { unimplemented!() }
 # #[cfg(feature = "codex")]
 # async fn run() -> Result<(), Box<dyn std::error::Error>> {
-use everruns_drivers::codex::{self, MemoryTokenStore, TokenRoute};
+use agentskit_drivers::codex::{self, MemoryTokenStore, TokenRoute};
 use std::sync::Arc;
 
 let store = Arc::new(MemoryTokenStore::new(grant()));

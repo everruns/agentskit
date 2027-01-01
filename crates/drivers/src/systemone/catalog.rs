@@ -12,12 +12,12 @@
 //! with one keeps the registry's decision models only (the same rule as
 //! OpenRouter chat discovery).
 
+use agentskit_contracts::ProviderEndpoint;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::model::{DecisionModelProfile, ModelCost, ModelProfile};
+use agentskit_contracts::model_discovery::DiscoveredModel;
+use agentskit_contracts::openai_protocol::url_host_eq;
 use chrono::{DateTime, TimeZone, Utc};
-use everruns_contracts::ProviderEndpoint;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::model::{DecisionModelProfile, ModelCost, ModelProfile};
-use everruns_contracts::model_discovery::DiscoveredModel;
-use everruns_contracts::openai_protocol::url_host_eq;
 use serde::Deserialize;
 
 const TYPESAFE_HOST: &str = "api.typesafe.ai";
@@ -273,13 +273,13 @@ impl OpenRouterPricing {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::BearerAuth;
+    use agentskit_contracts::BearerAuth;
     use serde_json::json;
     use wiremock::matchers::{header, method, path, query_param};
     use wiremock::{Mock, MockServer, ResponseTemplate};
 
     fn endpoint(base: &str) -> ProviderEndpoint {
-        everruns_contracts::Provider::services("test")
+        agentskit_contracts::Provider::services("test")
             .base_url(base)
             .auth(BearerAuth::new("key"))
             .endpoint()

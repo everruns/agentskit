@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 use crate::daytona::api::management::types::SandboxListItem;
 use crate::daytona::client::DaytonaClient;
-use everruns_contracts::session_sandbox::{OwnedSandbox, ProviderSandboxView, SandboxAdminError};
+use agentskit_contracts::session_sandbox::{OwnedSandbox, ProviderSandboxView, SandboxAdminError};
 
 /// Daytona states that hold no compute. A sandbox in one of these needs no
 /// stop, only the eventual delete.

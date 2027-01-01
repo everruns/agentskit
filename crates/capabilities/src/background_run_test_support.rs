@@ -3,13 +3,13 @@
 //! to keep it under the source size ratchet.
 
 use super::*;
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_contracts::typed_id::HarnessId;
+use agentskit_core::background::BackgroundExecutableTool;
+use agentskit_core::session_file::{FileInfo, FileStat, SessionFile};
+use agentskit_core::subagent_delegation::SubagentSessionDelegate;
+use agentskit_core::{session_services::KeyInfo, session_services::SecretInfo};
 use async_trait::async_trait;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_contracts::typed_id::HarnessId;
-use everruns_core::background::BackgroundExecutableTool;
-use everruns_core::session_file::{FileInfo, FileStat, SessionFile};
-use everruns_core::subagent_delegation::SubagentSessionDelegate;
-use everruns_core::{session_services::KeyInfo, session_services::SecretInfo};
 use std::sync::Mutex;
 
 /// The act phase's chains with no hooks registered: every call passes.
@@ -115,33 +115,33 @@ impl Tool for TestBackgroundTool {
 pub(super) struct NoopStorageStore;
 
 #[async_trait]
-impl everruns_core::session_services::SessionStorageStore for NoopStorageStore {
+impl agentskit_core::session_services::SessionStorageStore for NoopStorageStore {
     async fn set_value(
         &self,
         _session_id: SessionId,
         _key: &str,
         _value: &str,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
     async fn get_value(
         &self,
         _session_id: SessionId,
         _key: &str,
-    ) -> everruns_contracts::error::Result<Option<String>> {
+    ) -> agentskit_contracts::error::Result<Option<String>> {
         Ok(None)
     }
     async fn delete_value(
         &self,
         _session_id: SessionId,
         _key: &str,
-    ) -> everruns_contracts::error::Result<bool> {
+    ) -> agentskit_contracts::error::Result<bool> {
         Ok(false)
     }
     async fn list_keys(
         &self,
         _session_id: SessionId,
-    ) -> everruns_contracts::error::Result<Vec<KeyInfo>> {
+    ) -> agentskit_contracts::error::Result<Vec<KeyInfo>> {
         Ok(Vec::new())
     }
     async fn set_secret(
@@ -149,27 +149,27 @@ impl everruns_core::session_services::SessionStorageStore for NoopStorageStore {
         _session_id: SessionId,
         _name: &str,
         _value: &str,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
     async fn get_secret(
         &self,
         _session_id: SessionId,
         _name: &str,
-    ) -> everruns_contracts::error::Result<Option<String>> {
+    ) -> agentskit_contracts::error::Result<Option<String>> {
         Ok(None)
     }
     async fn delete_secret(
         &self,
         _session_id: SessionId,
         _name: &str,
-    ) -> everruns_contracts::error::Result<bool> {
+    ) -> agentskit_contracts::error::Result<bool> {
         Ok(false)
     }
     async fn list_secrets(
         &self,
         _session_id: SessionId,
-    ) -> everruns_contracts::error::Result<Vec<SecretInfo>> {
+    ) -> agentskit_contracts::error::Result<Vec<SecretInfo>> {
         Ok(Vec::new())
     }
 }
@@ -180,7 +180,7 @@ pub(super) struct TestFileStore {
 }
 
 #[async_trait]
-impl everruns_core::session_files::SessionFileSystem for TestFileStore {
+impl agentskit_core::session_files::SessionFileSystem for TestFileStore {
     fn is_mount_resolver(&self) -> bool {
         false
     }
@@ -189,7 +189,7 @@ impl everruns_core::session_files::SessionFileSystem for TestFileStore {
         &self,
         _session_id: SessionId,
         path: &str,
-    ) -> everruns_contracts::error::Result<Option<SessionFile>> {
+    ) -> agentskit_contracts::error::Result<Option<SessionFile>> {
         Ok(self.files.lock().unwrap().get(path).cloned())
     }
 
@@ -199,7 +199,7 @@ impl everruns_core::session_files::SessionFileSystem for TestFileStore {
         path: &str,
         content: &str,
         encoding: &str,
-    ) -> everruns_contracts::error::Result<SessionFile> {
+    ) -> agentskit_contracts::error::Result<SessionFile> {
         let now = chrono::Utc::now();
         let file = SessionFile {
             id: uuid::Uuid::now_v7(),
@@ -226,7 +226,7 @@ impl everruns_core::session_files::SessionFileSystem for TestFileStore {
         _session_id: SessionId,
         _path: &str,
         _recursive: bool,
-    ) -> everruns_contracts::error::Result<bool> {
+    ) -> agentskit_contracts::error::Result<bool> {
         Ok(false)
     }
 
@@ -234,7 +234,7 @@ impl everruns_core::session_files::SessionFileSystem for TestFileStore {
         &self,
         _session_id: SessionId,
         _path: &str,
-    ) -> everruns_contracts::error::Result<Vec<FileInfo>> {
+    ) -> agentskit_contracts::error::Result<Vec<FileInfo>> {
         Ok(Vec::new())
     }
 
@@ -242,7 +242,7 @@ impl everruns_core::session_files::SessionFileSystem for TestFileStore {
         &self,
         _session_id: SessionId,
         path: &str,
-    ) -> everruns_contracts::error::Result<Option<FileStat>> {
+    ) -> agentskit_contracts::error::Result<Option<FileStat>> {
         let file = self.files.lock().unwrap().get(path).cloned();
         Ok(file.map(|entry| FileStat {
             path: entry.path,
@@ -260,7 +260,7 @@ impl everruns_core::session_files::SessionFileSystem for TestFileStore {
         _session_id: SessionId,
         _pattern: &str,
         _path_pattern: Option<&str>,
-    ) -> everruns_contracts::error::Result<Vec<everruns_core::session_file::GrepMatch>> {
+    ) -> agentskit_contracts::error::Result<Vec<agentskit_core::session_file::GrepMatch>> {
         Ok(Vec::new())
     }
 
@@ -268,7 +268,7 @@ impl everruns_core::session_files::SessionFileSystem for TestFileStore {
         &self,
         session_id: SessionId,
         path: &str,
-    ) -> everruns_contracts::error::Result<FileInfo> {
+    ) -> agentskit_contracts::error::Result<FileInfo> {
         let now = chrono::Utc::now();
         let id = uuid::Uuid::now_v7();
         let dir = SessionFile {
@@ -309,41 +309,42 @@ pub(super) struct TestSubagentDelegate {
 impl SubagentSessionDelegate for TestSubagentDelegate {
     async fn get_agent_by_id(
         &self,
-        _id: everruns_contracts::typed_id::AgentId,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::AgentDefinition>> {
+        _id: agentskit_contracts::typed_id::AgentId,
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::AgentDefinition>> {
         Ok(None)
     }
     async fn add_agent_session_participant(
         &self,
         _session_id: SessionId,
-        _agent_id: everruns_contracts::typed_id::AgentId,
+        _agent_id: agentskit_contracts::typed_id::AgentId,
         _reason: &str,
-    ) -> everruns_contracts::error::Result<everruns_contracts::typed_id::SessionParticipantId> {
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::typed_id::SessionParticipantId>
+    {
         Err(AgentLoopError::tool("test store does not add participants"))
     }
     async fn get_harness(
         &self,
         _id: HarnessId,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::HarnessDefinition>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::HarnessDefinition>> {
         Ok(None)
     }
     async fn create_session_with_options(
         &self,
-        _request: everruns_core::subagent_delegation::PlatformCreateSessionRequest,
-    ) -> everruns_contracts::error::Result<everruns_core::ExecutionSession> {
+        _request: agentskit_core::subagent_delegation::PlatformCreateSessionRequest,
+    ) -> agentskit_contracts::error::Result<agentskit_core::ExecutionSession> {
         Err(AgentLoopError::tool("test store does not create sessions"))
     }
     async fn get_session_by_id(
         &self,
         _id: SessionId,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::ExecutionSession>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::ExecutionSession>> {
         Ok(None)
     }
     async fn send_message(
         &self,
         _session_id: SessionId,
         content: &str,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         self.sent_messages.lock().unwrap().push(content.to_string());
         Ok(())
     }
@@ -351,7 +352,7 @@ impl SubagentSessionDelegate for TestSubagentDelegate {
         &self,
         _session_id: SessionId,
         _limit: Option<usize>,
-    ) -> everruns_contracts::error::Result<Vec<everruns_core::subagent_delegation::PlatformMessage>>
+    ) -> agentskit_contracts::error::Result<Vec<agentskit_core::subagent_delegation::PlatformMessage>>
     {
         Ok(Vec::new())
     }
@@ -359,29 +360,29 @@ impl SubagentSessionDelegate for TestSubagentDelegate {
         &self,
         _session_id: SessionId,
         _timeout_secs: Option<u64>,
-    ) -> everruns_contracts::error::Result<String> {
+    ) -> agentskit_contracts::error::Result<String> {
         Ok("idle".to_string())
     }
 }
 
 #[derive(Default)]
 pub(super) struct InMemoryTaskRegistry {
-    pub(super) tasks: Mutex<HashMap<String, everruns_core::session_task::SessionTask>>,
+    pub(super) tasks: Mutex<HashMap<String, agentskit_core::session_task::SessionTask>>,
 }
 
 #[async_trait]
-impl everruns_core::session_task::SessionTaskRegistry for InMemoryTaskRegistry {
+impl agentskit_core::session_task::SessionTaskRegistry for InMemoryTaskRegistry {
     async fn create(
         &self,
-        input: everruns_core::session_task::CreateSessionTask,
-    ) -> everruns_contracts::error::Result<everruns_core::session_task::SessionTask> {
+        input: agentskit_core::session_task::CreateSessionTask,
+    ) -> agentskit_contracts::error::Result<agentskit_core::session_task::SessionTask> {
         let mut tasks = self.tasks.lock().unwrap();
         if let Some(id) = &input.id
             && let Some(existing) = tasks.get(id)
         {
             return Ok(existing.clone());
         }
-        let task = everruns_core::session_task::new_session_task(input, chrono::Utc::now());
+        let task = agentskit_core::session_task::new_session_task(input, chrono::Utc::now());
         tasks.insert(task.id.clone(), task.clone());
         Ok(task)
     }
@@ -390,13 +391,13 @@ impl everruns_core::session_task::SessionTaskRegistry for InMemoryTaskRegistry {
         &self,
         _session_id: SessionId,
         task_id: &str,
-        update: everruns_core::session_task::SessionTaskUpdate,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::session_task::SessionTask>> {
+        update: agentskit_core::session_task::SessionTaskUpdate,
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::session_task::SessionTask>> {
         let mut tasks = self.tasks.lock().unwrap();
         let Some(task) = tasks.get_mut(task_id) else {
             return Ok(None);
         };
-        everruns_core::session_task::apply_task_update(task, update, chrono::Utc::now());
+        agentskit_core::session_task::apply_task_update(task, update, chrono::Utc::now());
         Ok(Some(task.clone()))
     }
 
@@ -404,15 +405,15 @@ impl everruns_core::session_task::SessionTaskRegistry for InMemoryTaskRegistry {
         &self,
         _session_id: SessionId,
         task_id: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::session_task::SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::session_task::SessionTask>> {
         Ok(self.tasks.lock().unwrap().get(task_id).cloned())
     }
 
     async fn list(
         &self,
         _session_id: SessionId,
-        filter: Option<&everruns_core::session_task::SessionTaskFilter>,
-    ) -> everruns_contracts::error::Result<Vec<everruns_core::session_task::SessionTask>> {
+        filter: Option<&agentskit_core::session_task::SessionTaskFilter>,
+    ) -> agentskit_contracts::error::Result<Vec<agentskit_core::session_task::SessionTask>> {
         let tasks = self.tasks.lock().unwrap();
         Ok(tasks
             .values()
@@ -430,7 +431,7 @@ impl everruns_core::session_task::SessionTaskRegistry for InMemoryTaskRegistry {
         &self,
         _session_id: SessionId,
         task_id: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::session_task::SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::session_task::SessionTask>> {
         let mut tasks = self.tasks.lock().unwrap();
         let Some(task) = tasks.get_mut(task_id) else {
             return Ok(None);
@@ -445,14 +446,14 @@ impl everruns_core::session_task::SessionTaskRegistry for InMemoryTaskRegistry {
         &self,
         _session_id: SessionId,
         task_id: &str,
-        message: everruns_core::session_task::NewTaskMessage,
-    ) -> everruns_contracts::error::Result<everruns_core::session_task::TaskMessage> {
+        message: agentskit_core::session_task::NewTaskMessage,
+    ) -> agentskit_contracts::error::Result<agentskit_core::session_task::TaskMessage> {
         let tasks = self.tasks.lock().unwrap();
         let _task = tasks
             .get(task_id)
             .ok_or_else(|| AgentLoopError::tool(format!("no task {task_id}")))?;
-        Ok(everruns_core::session_task::TaskMessage {
-            id: everruns_core::session_task::generate_task_message_id(),
+        Ok(agentskit_core::session_task::TaskMessage {
+            id: agentskit_core::session_task::generate_task_message_id(),
             task_id: task_id.to_string(),
             direction: message.direction,
             content: message.content,
@@ -467,18 +468,18 @@ impl everruns_core::session_task::SessionTaskRegistry for InMemoryTaskRegistry {
         _task_id: &str,
         _limit: Option<u32>,
         _after_id: Option<&str>,
-    ) -> everruns_contracts::error::Result<Vec<everruns_core::session_task::TaskMessage>> {
+    ) -> agentskit_contracts::error::Result<Vec<agentskit_core::session_task::TaskMessage>> {
         Ok(Vec::new())
     }
 }
 
 #[derive(Default)]
 pub(super) struct TestScheduleStore {
-    pub(super) schedules: Mutex<Vec<everruns_core::session_schedule::SessionSchedule>>,
+    pub(super) schedules: Mutex<Vec<agentskit_core::session_schedule::SessionSchedule>>,
 }
 
 #[async_trait]
-impl everruns_core::session_services::SessionScheduleStore for TestScheduleStore {
+impl agentskit_core::session_services::SessionScheduleStore for TestScheduleStore {
     async fn create_schedule(
         &self,
         session_id: SessionId,
@@ -486,11 +487,11 @@ impl everruns_core::session_services::SessionScheduleStore for TestScheduleStore
         cron_expression: Option<String>,
         scheduled_at: Option<chrono::DateTime<chrono::Utc>>,
         timezone: String,
-    ) -> everruns_contracts::error::Result<everruns_core::session_schedule::SessionSchedule> {
-        let schedule = everruns_core::session_schedule::SessionSchedule {
-            id: everruns_contracts::typed_id::ScheduleId::new(),
+    ) -> agentskit_contracts::error::Result<agentskit_core::session_schedule::SessionSchedule> {
+        let schedule = agentskit_core::session_schedule::SessionSchedule {
+            id: agentskit_contracts::typed_id::ScheduleId::new(),
             session_id,
-            owner_principal_id: everruns_contracts::typed_id::PrincipalId::from_seed(1),
+            owner_principal_id: agentskit_contracts::typed_id::PrincipalId::from_seed(1),
             resolved_owner_user_id: None,
             owner: None,
             effective_owner: None,
@@ -499,7 +500,7 @@ impl everruns_core::session_services::SessionScheduleStore for TestScheduleStore
             scheduled_at,
             timezone,
             enabled: true,
-            schedule_type: everruns_core::session_schedule::SessionSchedule::derive_type(
+            schedule_type: agentskit_core::session_schedule::SessionSchedule::derive_type(
                 &cron_expression,
             ),
             next_trigger_at: Some(chrono::Utc::now() + chrono::Duration::minutes(10)),
@@ -521,8 +522,8 @@ impl everruns_core::session_services::SessionScheduleStore for TestScheduleStore
     async fn cancel_schedule(
         &self,
         _session_id: SessionId,
-        schedule_id: everruns_contracts::typed_id::ScheduleId,
-    ) -> everruns_contracts::error::Result<everruns_core::session_schedule::SessionSchedule> {
+        schedule_id: agentskit_contracts::typed_id::ScheduleId,
+    ) -> agentskit_contracts::error::Result<agentskit_core::session_schedule::SessionSchedule> {
         let mut schedules = self.schedules.lock().unwrap();
         let schedule = schedules
             .iter_mut()
@@ -535,7 +536,7 @@ impl everruns_core::session_services::SessionScheduleStore for TestScheduleStore
     async fn list_schedules(
         &self,
         session_id: SessionId,
-    ) -> everruns_contracts::error::Result<Vec<everruns_core::session_schedule::SessionSchedule>>
+    ) -> agentskit_contracts::error::Result<Vec<agentskit_core::session_schedule::SessionSchedule>>
     {
         Ok(self
             .schedules
@@ -550,7 +551,7 @@ impl everruns_core::session_services::SessionScheduleStore for TestScheduleStore
     async fn count_active_schedules(
         &self,
         session_id: SessionId,
-    ) -> everruns_contracts::error::Result<u32> {
+    ) -> agentskit_contracts::error::Result<u32> {
         Ok(self
             .schedules
             .lock()
@@ -560,7 +561,7 @@ impl everruns_core::session_services::SessionScheduleStore for TestScheduleStore
             .count() as u32)
     }
 
-    async fn count_active_org_schedules(&self) -> everruns_contracts::error::Result<u32> {
+    async fn count_active_org_schedules(&self) -> agentskit_contracts::error::Result<u32> {
         // Test store is single-org; count all enabled schedules.
         Ok(self
             .schedules
@@ -574,13 +575,13 @@ impl everruns_core::session_services::SessionScheduleStore for TestScheduleStore
 
 pub(super) fn make_reattach_task(
     spec: serde_json::Value,
-) -> everruns_core::session_task::SessionTask {
-    use everruns_core::session_task::{SessionTaskState, TaskLinks, TaskWakePolicy};
-    everruns_core::session_task::SessionTask {
+) -> agentskit_core::session_task::SessionTask {
+    use agentskit_core::session_task::{SessionTaskState, TaskLinks, TaskWakePolicy};
+    agentskit_core::session_task::SessionTask {
         id: "t-reattach".to_string(),
         session_id: SessionId::new(),
         root_session_id: None,
-        kind: everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
+        kind: agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
         display_name: "Reattach test".to_string(),
         spec,
         state: SessionTaskState::Running,

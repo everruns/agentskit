@@ -21,13 +21,13 @@ use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use everruns_core::annotation_hook::{
+use agentskit_core::annotation_hook::{
     CitationVerifier, VerificationContext, citation_tokens, span_text, token_overlap_ratio,
 };
-use everruns_core::capabilities::Capability;
-use everruns_core::capability_types::CapabilityStatus;
-use everruns_core::message::{TextAnnotation, VerificationStatus, VerificationVerdict};
-use everruns_core::utility_llm::UtilityLlmRequest;
+use agentskit_core::capabilities::Capability;
+use agentskit_core::capability_types::CapabilityStatus;
+use agentskit_core::message::{TextAnnotation, VerificationStatus, VerificationVerdict};
+use agentskit_core::utility_llm::UtilityLlmRequest;
 
 /// Canonical capability id.
 pub const CITATION_VERIFICATION_CAPABILITY_ID: &str = "citation_verification";
@@ -82,8 +82,8 @@ impl CitationVerificationConfig {
 pub struct CitationVerificationCapability;
 
 impl Capability for CitationVerificationCapability {
-    fn localizations(&self) -> Vec<everruns_core::capabilities::CapabilityLocalization> {
-        vec![everruns_core::capabilities::CapabilityLocalization::text(
+    fn localizations(&self) -> Vec<agentskit_core::capabilities::CapabilityLocalization> {
+        vec![agentskit_core::capabilities::CapabilityLocalization::text(
             "uk",
             "Перевірка посилань",
             "Перевіряє, чи джерело підтверджує відповідне твердження, та додає результат перевірки до кожного посилання.",
@@ -234,7 +234,7 @@ fn heuristic_verdict(text: &str, ann: &TextAnnotation, threshold: f32) -> Verifi
 /// Ask the utility model to judge every claim/source pair in one call. Returns
 /// `None` on any transport/parse failure so the caller can fall back.
 async fn llm_verdicts(
-    svc: &Arc<dyn everruns_core::UtilityLlmService>,
+    svc: &Arc<dyn agentskit_core::UtilityLlmService>,
     text: &str,
     annotations: &[TextAnnotation],
 ) -> Option<Vec<VerificationVerdict>> {
@@ -308,7 +308,7 @@ fn extract_json_array(raw: &str) -> Option<serde_json::Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_core::message::AnnotationSource;
+    use agentskit_core::message::AnnotationSource;
 
     fn annotation(start: usize, end: usize, snippet: &str) -> TextAnnotation {
         TextAnnotation {

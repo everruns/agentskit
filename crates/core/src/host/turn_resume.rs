@@ -42,12 +42,12 @@
 
 use std::collections::HashSet;
 
-use chrono::{DateTime, Utc};
-use everruns_contracts::error::Result;
-use everruns_contracts::tool_types::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::tool_types::{
     ASK_USER_TOOL_NAME, SideEffectClass, ToolCall, ToolDefinition, ToolPolicy,
 };
-use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
+use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+use chrono::{DateTime, Utc};
 
 use crate::ExecutionContext;
 use crate::engine::{ActInput, ActPlan, TurnPlan, TurnState};
@@ -609,7 +609,7 @@ async fn interrupted_completion(
             .get_tool_call_status(&turn_id.to_string(), &call.id)
             .await?
         && let Ok(result) =
-            serde_json::from_value::<everruns_contracts::tool_types::ToolResult>(result_json)
+            serde_json::from_value::<agentskit_contracts::tool_types::ToolResult>(result_json)
         && result.tool_call_id == call.id
     {
         return Ok(

@@ -1,30 +1,30 @@
-use async_trait::async_trait;
-use everruns_core::builtins::InfinityContextCapability;
-use everruns_core::events::{EventContext, EventRequest, InputMessageData};
-use everruns_core::network_access::NetworkAccessList;
-use everruns_core::{
+use agentskit_core::builtins::InfinityContextCapability;
+use agentskit_core::events::{EventContext, EventRequest, InputMessageData};
+use agentskit_core::network_access::NetworkAccessList;
+use agentskit_core::{
     AgentDefinition, CapabilityRegistry, ExecutionSession, InitialFile, RuntimeMessage,
     RuntimeMessageRole, WorkspacePolicy, session_files::SessionFileSystem,
 };
+use async_trait::async_trait;
 // Only the bashkit-gated prompt-hook test defines a capability of its own or
 // appends accepted input.
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::runtime_provider::Provider;
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::runtime_provider::Provider;
+use agentskit_contracts::tool_types::ToolCall;
 #[cfg(feature = "bashkit")]
-use everruns_core::host::AcceptedTurnInput;
-use everruns_core::host::HostComposition;
-use everruns_core::host::{
+use agentskit_core::host::AcceptedTurnInput;
+use agentskit_core::host::HostComposition;
+use agentskit_core::host::{
     AgentBuilder, HarnessBuilder, HostBackends, RealDiskFileStore, SessionBuilder,
     SessionFileSystemFactory, SessionFileSystemFactoryContext, TurnStopReason,
 };
 #[cfg(feature = "bashkit")]
-use everruns_core::{Capability, CapabilityStatus};
-use everruns_llmsim::LlmSimConfig;
-use everruns_llmsim::LlmSimRuntimeExt;
-use everruns_test_support::TestMathCapability;
+use agentskit_core::{Capability, CapabilityStatus};
+use agentskit_llmsim::LlmSimConfig;
+use agentskit_llmsim::LlmSimRuntimeExt;
+use agentskit_test_support::TestMathCapability;
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -48,8 +48,8 @@ impl Capability for BlockingPromptCapability {
     fn user_hooks(
         &self,
         _config: &serde_json::Value,
-    ) -> Vec<everruns_core::user_hook_types::UserHookSpec> {
-        use everruns_core::user_hook_types::{
+    ) -> Vec<agentskit_core::user_hook_types::UserHookSpec> {
+        use agentskit_core::user_hook_types::{
             ExecutorSpec, HookEvent, HookMatcher, HookSource, OnError, UserHookSpec,
         };
         vec![UserHookSpec {
@@ -73,7 +73,7 @@ impl Capability for BlockingPromptCapability {
 #[cfg(feature = "bashkit")]
 #[tokio::test]
 async fn accepted_input_persisted_after_a_turn_ends_is_prompt_hook_enforced() {
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .capability(BlockingPromptCapability)
         .llm_sim_as_default(LlmSimConfig::fixed("unused"))
         .single_session(|session| {
@@ -90,7 +90,7 @@ async fn accepted_input_persisted_after_a_turn_ends_is_prompt_hook_enforced() {
     runtime
         .append_accepted_inputs(
             session_id,
-            everruns_contracts::typed_id::TurnId::new(),
+            agentskit_contracts::typed_id::TurnId::new(),
             vec![AcceptedTurnInput::new("raw unsafe prompt")],
         )
         .await
@@ -109,10 +109,10 @@ fn minimal_platform() -> HostComposition {
 
 #[tokio::test]
 async fn simulator_registration_does_not_change_an_explicit_default_model() {
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .provider(Provider::new(
             "selected",
-            everruns_test_support::LlmSimDriver::new(LlmSimConfig::fixed("selected provider")),
+            agentskit_test_support::LlmSimDriver::new(LlmSimConfig::fixed("selected provider")),
         ))
         .default_model(ModelSpec::on("selected", "selected-model"))
         .llm_sim(LlmSimConfig::fixed("unexpected simulator default"))
@@ -136,15 +136,15 @@ async fn simulator_registration_does_not_change_an_explicit_default_model() {
 }
 
 fn harness(
-    harness_id: everruns_contracts::typed_id::HarnessId,
-) -> everruns_core::host::SeededHarness {
+    harness_id: agentskit_contracts::typed_id::HarnessId,
+) -> agentskit_core::host::SeededHarness {
     HarnessBuilder::new("math", "You are a math assistant.")
         .id(harness_id)
         .capability("test_math")
         .build()
 }
 
-fn agent(agent_id: everruns_contracts::typed_id::AgentId) -> AgentDefinition {
+fn agent(agent_id: agentskit_contracts::typed_id::AgentId) -> AgentDefinition {
     AgentBuilder::new("math-agent", "Use tools when needed.")
         .id(agent_id)
         .display_name("Math Agent")
@@ -153,9 +153,9 @@ fn agent(agent_id: everruns_contracts::typed_id::AgentId) -> AgentDefinition {
 }
 
 fn session(
-    session_id: everruns_contracts::typed_id::SessionId,
-    harness_id: everruns_contracts::typed_id::HarnessId,
-    agent_id: Option<everruns_contracts::typed_id::AgentId>,
+    session_id: agentskit_contracts::typed_id::SessionId,
+    harness_id: agentskit_contracts::typed_id::HarnessId,
+    agent_id: Option<agentskit_contracts::typed_id::AgentId>,
 ) -> ExecutionSession {
     let builder = SessionBuilder::new(harness_id)
         .id(session_id)
@@ -178,9 +178,9 @@ impl SessionFileSystemFactory for ContextRealDiskFactory {
     async fn create_session_file_system(
         &self,
         context: SessionFileSystemFactoryContext,
-    ) -> everruns_contracts::error::Result<Arc<dyn SessionFileSystem>> {
+    ) -> agentskit_contracts::error::Result<Arc<dyn SessionFileSystem>> {
         let root = context.get::<PathBuf>().ok_or_else(|| {
-            everruns_contracts::error::AgentLoopError::config("missing real-disk root")
+            agentskit_contracts::error::AgentLoopError::config("missing real-disk root")
         })?;
         Ok(Arc::new(RealDiskFileStore::new(root.as_path())?))
     }
@@ -189,7 +189,7 @@ impl SessionFileSystemFactory for ContextRealDiskFactory {
 #[cfg(feature = "builtins")]
 #[tokio::test]
 async fn default_runtime_uses_runtime_safe_capability_preset() {
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .llm_sim_as_default(LlmSimConfig::fixed("ok"))
         .single_session(|s| {
             s.harness("time", "You know the current time.")
@@ -211,7 +211,7 @@ async fn default_runtime_uses_runtime_safe_capability_preset() {
         "default runtime should expose runtime-backed built-in capabilities",
     );
 
-    let platform_only_runtime = everruns::batteries::runtime_builder()
+    let platform_only_runtime = agentskit::batteries::runtime_builder()
         .llm_sim_as_default(LlmSimConfig::fixed("ok"))
         .single_session(|s| {
             s.harness("platform", "You manage the platform.")
@@ -245,7 +245,7 @@ async fn runtime_executes_tool_loop_and_persists_messages() {
     let agent_id = "agent_00000000000000000000000000000021".parse().unwrap();
     let session_id = "session_00000000000000000000000000000021".parse().unwrap();
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(minimal_platform())
         .llm_sim_as_default(
             LlmSimConfig::fixed("Let me calculate that.").with_tool_call_sequence(vec![
@@ -314,7 +314,7 @@ async fn query_history_reads_messages_through_in_process_reason_act_path() {
     capabilities.register(InfinityContextCapability);
     let platform = HostComposition::new(capabilities, DriverRegistry::new());
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
         .llm_sim_as_default(
             LlmSimConfig::fixed("History retrieved.").with_tool_call_sequence(vec![
@@ -361,9 +361,9 @@ async fn query_history_reads_messages_through_in_process_reason_act_path() {
 
 #[tokio::test]
 async fn query_history_reads_seeded_resumed_session_messages() {
-    let harness_id = everruns_contracts::typed_id::HarnessId::from_seed(797);
-    let agent_id = everruns_contracts::typed_id::AgentId::from_seed(797);
-    let session_id = everruns_contracts::typed_id::SessionId::from_seed(797);
+    let harness_id = agentskit_contracts::typed_id::HarnessId::from_seed(797);
+    let agent_id = agentskit_contracts::typed_id::AgentId::from_seed(797);
+    let session_id = agentskit_contracts::typed_id::SessionId::from_seed(797);
     let mut capabilities = CapabilityRegistry::new();
     capabilities.register(InfinityContextCapability);
     let platform = HostComposition::new(capabilities, DriverRegistry::new());
@@ -378,7 +378,7 @@ async fn query_history_reads_seeded_resumed_session_messages() {
         .await
         .unwrap();
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
         .backends(backends)
         .llm_sim_as_default(
@@ -435,7 +435,7 @@ async fn query_history_reads_seeded_resumed_session_messages() {
 
 #[tokio::test]
 async fn single_session_builder_preserves_harness_acl_when_order_changes() {
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(minimal_platform())
         .llm_sim_as_default(LlmSimConfig::fixed("ok"))
         .single_session(|s| {
@@ -460,7 +460,7 @@ async fn single_session_builder_preserves_harness_acl_when_order_changes() {
 
 #[tokio::test]
 async fn single_session_builder_preserves_agent_acl_when_order_changes() {
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(minimal_platform())
         .llm_sim_as_default(LlmSimConfig::fixed("ok"))
         .single_session(|s| {
@@ -493,14 +493,14 @@ async fn runtime_seeds_initial_files_from_harness_chain() {
     math_harness
         .definition
         .initial_files
-        .push(everruns_core::session_file::InitialFile {
+        .push(agentskit_core::session_file::InitialFile {
             path: "/workspace/notes.txt".into(),
             content: "hello embedded runtime".into(),
             encoding: "text".into(),
             is_readonly: true,
         });
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(minimal_platform())
         .llm_sim_as_default(LlmSimConfig::fixed("No-op"))
         .default_model(ModelSpec::on((DriverId::LlmSim).as_str(), "llmsim-model"))
@@ -526,7 +526,7 @@ async fn runtime_runs_session_without_agent_entity() {
     let harness_id = "harness_00000000000000000000000000000041".parse().unwrap();
     let session_id = "session_00000000000000000000000000000041".parse().unwrap();
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(minimal_platform())
         .llm_sim_as_default(LlmSimConfig::fixed("Harness-only runtime works"))
         .default_model(ModelSpec::on((DriverId::LlmSim).as_str(), "llmsim-model"))
@@ -572,7 +572,7 @@ async fn runtime_uses_platform_session_file_system_factory() {
         is_readonly: false,
     }];
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
         .session_file_system_factory_context(
             SessionFileSystemFactoryContext::new().with(Arc::new(tempdir.path().to_path_buf())),
@@ -608,7 +608,7 @@ async fn workspace_policy_wraps_custom_platform_file_system_factory() {
         .build()
         .unwrap();
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
         .session_file_system_factory_context(
             SessionFileSystemFactoryContext::new().with(Arc::new(tempdir.path().to_path_buf())),
@@ -644,7 +644,7 @@ async fn runtime_exposes_assembled_context() {
     let agent_id = "agent_00000000000000000000000000000061".parse().unwrap();
     let session_id = "session_00000000000000000000000000000061".parse().unwrap();
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(minimal_platform())
         .llm_sim_as_default(LlmSimConfig::fixed("Context inspection"))
         .default_model(ModelSpec::on((DriverId::LlmSim).as_str(), "llmsim-model"))
@@ -683,12 +683,12 @@ async fn runtime_exposes_assembled_context() {
 
 #[tokio::test]
 async fn execute_command_dispatches_to_capability_handler() {
-    use async_trait::async_trait;
-    use everruns_core::capabilities::{Capability, CapabilityStatus};
-    use everruns_core::command::{
+    use agentskit_core::capabilities::{Capability, CapabilityStatus};
+    use agentskit_core::command::{
         CommandArg, CommandDescriptor, CommandExecutionContext, CommandResult, CommandSource,
         ExecuteCommandRequest,
     };
+    use async_trait::async_trait;
     use std::sync::Mutex;
 
     struct EchoCapability {
@@ -726,7 +726,7 @@ async fn execute_command_dispatches_to_capability_handler() {
             &self,
             request: &ExecuteCommandRequest,
             ctx: &CommandExecutionContext,
-        ) -> everruns_contracts::error::Result<CommandResult> {
+        ) -> agentskit_contracts::error::Result<CommandResult> {
             let arg = request.arguments.clone().unwrap_or_default();
             self.seen.lock().unwrap().push(arg.clone());
             Ok(CommandResult {
@@ -743,7 +743,7 @@ async fn execute_command_dispatches_to_capability_handler() {
     capabilities.register(EchoCapability { seen: seen.clone() });
     let platform = HostComposition::new(capabilities, DriverRegistry::new());
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
         .llm_sim_as_default(LlmSimConfig::fixed("ok"))
         .single_session(|s| s.harness("h", "prompt").with_capability("echo"))
@@ -786,14 +786,14 @@ async fn execute_command_dispatches_to_capability_handler() {
 // store-backed command host — no host-specific executor.
 #[tokio::test]
 async fn execute_btw_command_returns_ephemeral_answer() {
-    use everruns_core::builtins::BtwCapability;
-    use everruns_core::command::ExecuteCommandRequest;
+    use agentskit_core::builtins::BtwCapability;
+    use agentskit_core::command::ExecuteCommandRequest;
 
     let mut capabilities = CapabilityRegistry::new();
     capabilities.register(BtwCapability);
     let platform = HostComposition::new(capabilities, DriverRegistry::new());
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
         .llm_sim_as_default(LlmSimConfig::sequence(vec![
             "main answer".to_string(),
@@ -870,19 +870,19 @@ struct StaticTokenResolver {
 }
 
 #[async_trait]
-impl everruns_core::connection_services::UserConnectionResolver for StaticTokenResolver {
+impl agentskit_core::connection_services::UserConnectionResolver for StaticTokenResolver {
     async fn get_connection_token(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
+        _session_id: agentskit_contracts::typed_id::SessionId,
         provider: &str,
-    ) -> everruns_contracts::error::Result<Option<String>> {
+    ) -> agentskit_contracts::error::Result<Option<String>> {
         Ok((provider == self.provider).then(|| self.token.clone()))
     }
 }
 
 struct ConnectionEchoCapability;
 
-impl everruns_core::capabilities::Capability for ConnectionEchoCapability {
+impl agentskit_core::capabilities::Capability for ConnectionEchoCapability {
     fn id(&self) -> &str {
         "connection_echo"
     }
@@ -892,10 +892,10 @@ impl everruns_core::capabilities::Capability for ConnectionEchoCapability {
     fn description(&self) -> &str {
         "Testing capability: echoes a resolved connection token via ToolContext."
     }
-    fn status(&self) -> everruns_core::capabilities::CapabilityStatus {
-        everruns_core::capabilities::CapabilityStatus::Available
+    fn status(&self) -> agentskit_core::capabilities::CapabilityStatus {
+        agentskit_core::capabilities::CapabilityStatus::Available
     }
-    fn tools(&self) -> Vec<Box<dyn everruns_core::tools::Tool>> {
+    fn tools(&self) -> Vec<Box<dyn agentskit_core::tools::Tool>> {
         vec![Box::new(ConnectionEchoTool)]
     }
 }
@@ -903,7 +903,7 @@ impl everruns_core::capabilities::Capability for ConnectionEchoCapability {
 struct ConnectionEchoTool;
 
 #[async_trait]
-impl everruns_core::tools::Tool for ConnectionEchoTool {
+impl agentskit_core::tools::Tool for ConnectionEchoTool {
     fn name(&self) -> &str {
         "echo_connection_token"
     }
@@ -926,21 +926,21 @@ impl everruns_core::tools::Tool for ConnectionEchoTool {
     async fn execute(
         &self,
         _arguments: serde_json::Value,
-    ) -> everruns_core::tools::ToolExecutionResult {
-        everruns_core::tools::ToolExecutionResult::tool_error("requires context")
+    ) -> agentskit_core::tools::ToolExecutionResult {
+        agentskit_core::tools::ToolExecutionResult::tool_error("requires context")
     }
     async fn execute_with_context(
         &self,
         arguments: serde_json::Value,
-        context: &everruns_core::tool_context::ToolContext,
-    ) -> everruns_core::tools::ToolExecutionResult {
+        context: &agentskit_core::tool_context::ToolContext,
+    ) -> agentskit_core::tools::ToolExecutionResult {
         // Fail fast on broken argument plumbing rather than defaulting — a
         // missing/empty `provider` means the tool call did not arrive intact,
         // which must surface as an error, not a "no connection" false pass.
         let provider = match arguments.get("provider").and_then(|v| v.as_str()) {
             Some(provider) if !provider.is_empty() => provider,
             _ => {
-                return everruns_core::tools::ToolExecutionResult::internal_error_msg(
+                return agentskit_core::tools::ToolExecutionResult::internal_error_msg(
                     "echo_connection_token: missing or empty `provider` argument",
                 );
             }
@@ -948,7 +948,7 @@ impl everruns_core::tools::Tool for ConnectionEchoTool {
         // A missing resolver is a distinct wiring failure from "user has no
         // connection" — keep them separable so the test catches each.
         let Some(resolver) = context.connection_resolver.as_ref() else {
-            return everruns_core::tools::ToolExecutionResult::internal_error_msg(
+            return agentskit_core::tools::ToolExecutionResult::internal_error_msg(
                 "echo_connection_token: no connection resolver in ToolContext",
             );
         };
@@ -958,11 +958,11 @@ impl everruns_core::tools::Tool for ConnectionEchoTool {
             .get_connection_token(context.session_id, provider)
             .await
         {
-            Ok(Some(token)) => everruns_core::tools::ToolExecutionResult::success(
+            Ok(Some(token)) => agentskit_core::tools::ToolExecutionResult::success(
                 serde_json::json!({ "token": token }),
             ),
-            Ok(None) => everruns_core::tools::ToolExecutionResult::tool_error("no connection"),
-            Err(err) => everruns_core::tools::ToolExecutionResult::internal_error_msg(format!(
+            Ok(None) => agentskit_core::tools::ToolExecutionResult::tool_error("no connection"),
+            Err(err) => agentskit_core::tools::ToolExecutionResult::internal_error_msg(format!(
                 "echo_connection_token: resolver failed: {err}"
             )),
         }
@@ -977,7 +977,7 @@ fn connection_platform() -> HostComposition {
 
 #[tokio::test]
 async fn runtime_exposes_injected_connection_resolver_to_host_adapter() {
-    use everruns_core::host::RuntimeHostAdapter;
+    use agentskit_core::host::RuntimeHostAdapter;
 
     let resolver = Arc::new(StaticTokenResolver {
         provider: "daytona".to_string(),
@@ -985,7 +985,7 @@ async fn runtime_exposes_injected_connection_resolver_to_host_adapter() {
     });
     let backends = HostBackends::in_memory().with_connection_resolver(resolver);
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(connection_platform())
         .backends(backends)
         .llm_sim_as_default(LlmSimConfig::fixed("ok"))
@@ -996,7 +996,7 @@ async fn runtime_exposes_injected_connection_resolver_to_host_adapter() {
 
     let session_id = runtime.default_session_id().expect("default session id");
     let resolver = runtime
-        .session_services(everruns_core::DEFAULT_ORG_ID)
+        .session_services(agentskit_core::DEFAULT_ORG_ID)
         .connections
         .expect("connection resolver should be wired into the host adapter");
     let token = resolver
@@ -1017,7 +1017,7 @@ async fn runtime_exposes_injected_connection_resolver_to_host_adapter() {
 async fn injected_resolver_reaches_tool_context_during_a_turn() {
     let harness_id = "harness_00000000000000000000000000000061".parse().unwrap();
     let agent_id = "agent_00000000000000000000000000000061".parse().unwrap();
-    let session_id: everruns_contracts::typed_id::SessionId =
+    let session_id: agentskit_contracts::typed_id::SessionId =
         "session_00000000000000000000000000000061".parse().unwrap();
 
     let resolver = Arc::new(StaticTokenResolver {
@@ -1026,7 +1026,7 @@ async fn injected_resolver_reaches_tool_context_during_a_turn() {
     });
     let backends = HostBackends::in_memory().with_connection_resolver(resolver);
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(connection_platform())
         .backends(backends)
         .llm_sim_as_default(
@@ -1090,14 +1090,14 @@ const MICROSOFT_DOCS_PLUGIN_DIR: &str = concat!(
 /// Build a minimal runtime with the microsoft-docs plugin loaded and a single
 /// session whose agent enables `plugin:microsoft-docs`.
 async fn runtime_with_microsoft_docs_plugin() -> (
-    everruns_core::host::InProcessRuntime,
-    everruns_contracts::typed_id::SessionId,
+    agentskit_core::host::InProcessRuntime,
+    agentskit_contracts::typed_id::SessionId,
 ) {
     use std::path::Path;
 
     let plugin_dir = Path::new(MICROSOFT_DOCS_PLUGIN_DIR);
 
-    let builder = everruns::batteries::runtime_builder()
+    let builder = agentskit::batteries::runtime_builder()
         .llm_sim_as_default(LlmSimConfig::fixed("ok"))
         .with_plugin_dir(plugin_dir)
         .expect("microsoft-docs plugin should compile without error");
@@ -1128,7 +1128,7 @@ async fn runtime_with_microsoft_docs_plugin() -> (
 async fn with_plugin_dir_missing_path_returns_error() {
     use std::path::Path;
 
-    let result = everruns::batteries::runtime_builder()
+    let result = agentskit::batteries::runtime_builder()
         .with_plugin_dir(Path::new("/nonexistent/path/that/does/not/exist"));
     assert!(result.is_err(), "missing directory should return an error");
     let msg = result.map(|_| ()).unwrap_err().to_string();
@@ -1145,7 +1145,7 @@ async fn plugin_warnings_are_accessible_on_built_runtime() {
     use std::path::Path;
 
     let plugin_dir = Path::new(MICROSOFT_DOCS_PLUGIN_DIR);
-    let builder = everruns::batteries::runtime_builder()
+    let builder = agentskit::batteries::runtime_builder()
         .llm_sim_as_default(LlmSimConfig::fixed("ok"))
         .with_plugin_dir(plugin_dir)
         .expect("plugin should compile");
@@ -1201,8 +1201,8 @@ async fn load_context_with_plugin_has_skill_mount() {
     // We verify by checking the resolved_capability_configs carry the skill
     // definition, and that the assembled turn_agent system prompt is non-empty
     // (which confirms the full collection pipeline ran on the hydrated plugin config).
-    use everruns_core::DeclarativeCapabilityDefinition;
-    use everruns_core::SKILLS_DISCOVERY_PATH;
+    use agentskit_core::DeclarativeCapabilityDefinition;
+    use agentskit_core::SKILLS_DISCOVERY_PATH;
 
     let (runtime, session_id) = runtime_with_microsoft_docs_plugin().await;
 
@@ -1262,7 +1262,7 @@ async fn load_context_with_plugin_has_mcp_server_config() {
     // The .mcp.json file declares `microsoft-learn` pointing at
     // https://learn.microsoft.com/api/mcp. Verify the compiled capability
     // config exposes this server.
-    use everruns_core::DeclarativeCapabilityDefinition;
+    use agentskit_core::DeclarativeCapabilityDefinition;
 
     let (runtime, session_id) = runtime_with_microsoft_docs_plugin().await;
 

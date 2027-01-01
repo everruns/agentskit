@@ -19,8 +19,8 @@
 use super::{Capability, CapabilityLocalization, CapabilityStatus};
 use crate::openrouter::egress::{EgressError, EgressRequest, EgressRequestKind};
 use crate::openrouter::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::tool_context::ToolContext;
 use async_trait::async_trait;
-use everruns_contracts::runtime::tool_context::ToolContext;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -238,13 +238,13 @@ struct InspectOpenRouterWorkspaceTool;
 impl Tool for InspectOpenRouterWorkspaceTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -325,13 +325,13 @@ struct CheckOpenRouterPolicyCompatibilityTool;
 impl Tool for CheckOpenRouterPolicyCompatibilityTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -511,8 +511,8 @@ mod tests {
     use crate::openrouter::egress::{EgressResponse, EgressService, EgressStreamResponse};
     use crate::openrouter::error::Result as CoreResult;
     use crate::openrouter::network_access::NetworkAccessList;
-    use everruns_contracts::runtime::connection_services::ProviderCredentialStore;
-    use everruns_contracts::runtime::connection_services::ProviderCredentials;
+    use agentskit_contracts::runtime::connection_services::ProviderCredentialStore;
+    use agentskit_contracts::runtime::connection_services::ProviderCredentials;
     use std::sync::{Arc, Mutex};
 
     struct StaticCredentialStore;

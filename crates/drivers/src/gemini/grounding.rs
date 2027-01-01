@@ -1,5 +1,5 @@
 //! Grounding with Google Search citations as [`WebCitation`]s for the
-//! `citation_web` feed (see `everruns_contracts::web_citation`).
+//! `citation_web` feed (see `agentskit_contracts::web_citation`).
 //!
 //! A grounded answer's `groundingMetadata` lists the sources
 //! (`groundingChunks[].web`) and which parts of the answer they support
@@ -10,7 +10,7 @@
 //! streamed answer, or else at that text's single occurrence in it. A segment
 //! that matches neither is dropped, never attached to a guess.
 
-use everruns_contracts::web_citation::{CitedSpan, WebCitation};
+use agentskit_contracts::web_citation::{CitedSpan, WebCitation};
 use serde::Deserialize;
 
 #[derive(Debug, Clone, Default, Deserialize)]

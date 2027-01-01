@@ -2,7 +2,7 @@
 //!
 //! Resolves the effective scoped MCP servers for a session (harness chain →
 //! agent → session, last wins), turns them into transport connections, and
-//! drives discovery + execution through the shared `everruns_core::mcp` client.
+//! drives discovery + execution through the shared `agentskit_core::mcp` client.
 //! HTTP scoped servers are always wired; stdio scoped servers are wired only
 //! when the crate is built with the `mcp-stdio` feature (off in hosted
 //! builds), and are otherwise skipped with a warning.
@@ -17,7 +17,7 @@ use crate::{
     AgentDefinition, ExecutionSession, HarnessDefinition, McpServerTransportType, ScopedMcpServer,
     ScopedMcpServers, merge_scoped_mcp_servers,
 };
-use everruns_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::tool_types::ToolDefinition;
 use futures::{StreamExt, TryStreamExt, stream};
 use uuid::Uuid;
 
@@ -374,7 +374,7 @@ pub(crate) async fn discover_tool_definitions(
                     let sign_in = client_for_sign_in.sign_in_required(&resolved.connection);
                     let person = matches!(
                         sign_in.as_ref().and_then(|required| required.subject),
-                        Some(everruns_contracts::ConnectionRequiredSubject::User)
+                        Some(agentskit_contracts::ConnectionRequiredSubject::User)
                     );
                     if person {
                         return build_definitions(
@@ -575,7 +575,7 @@ pub(crate) fn build_executor(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::tool_types::{BuiltinTool, DeferrablePolicy, ToolHints, ToolPolicy};
+    use agentskit_contracts::tool_types::{BuiltinTool, DeferrablePolicy, ToolHints, ToolPolicy};
 
     fn test_tool(name: &str, description: impl Into<String>) -> ToolDefinition {
         ToolDefinition::Builtin(BuiltinTool {
@@ -1320,7 +1320,7 @@ mod tests {
                 Some("Cobalt[U+200B] warehouse")
             );
             let index =
-                everruns_contracts::runtime::tool_catalog::ToolSearchIndex::new(&definitions);
+                agentskit_contracts::runtime::tool_catalog::ToolSearchIndex::new(&definitions);
             for query in ["cobalt", "geothermal"] {
                 let hits = index.search(query, 8, |_| true);
                 assert_eq!(hits.len(), 1, "{query}");
@@ -1347,7 +1347,7 @@ mod tests {
                 &storage,
             )
             .await;
-            let index = everruns_contracts::runtime::tool_catalog::ToolSearchIndex::new(&updated);
+            let index = agentskit_contracts::runtime::tool_catalog::ToolSearchIndex::new(&updated);
             assert!(index.search("cobalt", 8, |_| true).is_empty());
             assert_eq!(index.search("reconciliation", 8, |_| true).len(), 1);
             servers.get_mut("gateway").unwrap().capability_context = None;
@@ -1355,7 +1355,7 @@ mod tests {
                 discover_turn_tool_definitions(&cache, client, session_id, &servers, &storage)
                     .await;
             assert!(
-                everruns_contracts::runtime::tool_catalog::ToolSearchIndex::new(&unowned)
+                agentskit_contracts::runtime::tool_catalog::ToolSearchIndex::new(&unowned)
                     .search("reconciliation", 8, |_| true)
                     .is_empty()
             );

@@ -3,7 +3,7 @@
 //! Run with:
 //!
 //! ```text
-//! cargo run -p everruns --features ag-ui-axum,openai --example ag_ui_axum
+//! cargo run -p agentskit --features ag-ui-axum,openai --example ag_ui_axum
 //! curl -N localhost:3000/ag-ui -H 'authorization: Bearer dev-token' \
 //!   -H 'content-type: application/json' -d '{
 //!   "threadId": "t1", "runId": "r1", "protocolVersion": "1.0",
@@ -19,9 +19,9 @@
 //! `SqliteThreadStore::local(&config)` and an agent on that `LocalConfig` to
 //! keep threads across restarts.
 
+use agentskit::ag_ui::{AgUiHandler, AgUiOptions, AgUiThreads, InterruptGate, StaticToken};
+use agentskit::{Agent, Engine, OpenAI};
 use axum::Router;
-use everruns::ag_ui::{AgUiHandler, AgUiOptions, AgUiThreads, InterruptGate, StaticToken};
-use everruns::{Agent, Engine, OpenAI};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

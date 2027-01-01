@@ -13,8 +13,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_drivers::gemini::register_driver;
-//! use everruns_contracts::DriverRegistry;
+//! use agentskit_drivers::gemini::register_driver;
+//! use agentskit_contracts::DriverRegistry;
 //!
 //! let mut registry = DriverRegistry::new();
 //! register_driver(&mut registry);
@@ -36,4 +36,4 @@ pub use decisions::GeminiDecisionDriver;
 pub use driver::{GeminiChatDriver, descriptor, from_env, provider, register_driver};
 
 // Re-export core types for convenience
-pub use everruns_contracts::driver_registry::{ChatDriver, DriverRegistry};
+pub use agentskit_contracts::driver_registry::{ChatDriver, DriverRegistry};

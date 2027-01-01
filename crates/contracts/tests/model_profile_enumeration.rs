@@ -1,5 +1,5 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use everruns_contracts::{
+use agentskit_contracts::{
     DriverId, ServiceKind, all_profile_entries, all_profiles, profile_entries_for_provider,
     profiles_for_provider, selected_profiles, selected_profiles_for_provider,
 };
@@ -8,15 +8,15 @@ use everruns_contracts::{
 fn public_reexports_support_an_offline_chat_menu() {
     assert_eq!(
         all_profiles(),
-        everruns_contracts::model_profile_data::all_profiles()
+        agentskit_contracts::model_profile_data::all_profiles()
     );
     assert_eq!(
         selected_profiles(),
-        everruns_contracts::model_profile_data::selected_profiles()
+        agentskit_contracts::model_profile_data::selected_profiles()
     );
     assert_eq!(
         all_profile_entries(),
-        everruns_contracts::model_profile_data::all_profile_entries()
+        agentskit_contracts::model_profile_data::all_profile_entries()
     );
     for provider in [
         DriverId::OpenAI,
@@ -27,7 +27,7 @@ fn public_reexports_support_an_offline_chat_menu() {
     ] {
         assert_eq!(
             profiles_for_provider(&provider),
-            everruns_contracts::model_profile_data::profiles_for_provider(provider.as_str())
+            agentskit_contracts::model_profile_data::profiles_for_provider(provider.as_str())
         );
         assert_eq!(
             selected_profiles_for_provider(&provider),
@@ -36,7 +36,9 @@ fn public_reexports_support_an_offline_chat_menu() {
         let entries = profile_entries_for_provider(&provider);
         assert_eq!(
             entries,
-            everruns_contracts::model_profile_data::profile_entries_for_provider(provider.as_str())
+            agentskit_contracts::model_profile_data::profile_entries_for_provider(
+                provider.as_str()
+            )
         );
         let menu: Vec<_> = entries
             .iter()

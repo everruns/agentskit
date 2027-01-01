@@ -3,7 +3,7 @@
 //! Run with:
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example ask_user
+//! cargo run -p agentskit --features openai --example ask_user
 //! ```
 //!
 //! `ask_user` lets a model collect one small batch of decisions without ending
@@ -16,11 +16,11 @@
 //! destructive or outward-facing action needs `request_approval`, whose wait
 //! does not auto-resolve.
 
-use everruns::ask_user::{
+use agentskit::ask_user::{
     Answer, AnsweredBy, AskUser, DefaultsResponder, Outcome, Question, QuestionKind, Status,
     async_trait,
 };
-use everruns::{Agent, InMemoryEngine, OpenAI};
+use agentskit::{Agent, InMemoryEngine, OpenAI};
 use serde_json::json;
 
 /// A responder that answers from what the host already knows.

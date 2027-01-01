@@ -1,5 +1,5 @@
 //! Host side of the Everruns MCP extensions
-//! ([`everruns_contracts::runtime::mcp_extensions`]): reading an injected
+//! ([`agentskit_contracts::runtime::mcp_extensions`]): reading an injected
 //! capability server's extensions and facts, and running its tool hooks.
 //!
 //! Decisions:
@@ -16,15 +16,15 @@ use crate::mcp::http::McpRpcError;
 use crate::mcp::transport::McpConnection;
 use crate::tool_context::ToolContext;
 use crate::tool_hooks::{AfterToolHook, BeforeToolDecision, BeforeToolHook};
-use anyhow::{Result, anyhow};
-use async_trait::async_trait;
-use everruns_contracts::runtime::capabilities::Fact;
-use everruns_contracts::runtime::mcp_extensions::{
+use agentskit_contracts::runtime::capabilities::Fact;
+use agentskit_contracts::runtime::mcp_extensions::{
     AfterToolParams, AfterToolResult, BeforeToolParams, BeforeToolResult, EXTENSIONS_RESOURCE_URI,
     FACTS_EXTENSION, FACTS_RESOURCE_URI, FactsDocument, HOOKS_AFTER_TOOL_METHOD,
     HOOKS_BEFORE_TOOL_METHOD, HooksDeclaration, ServerExtensions,
 };
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
+use anyhow::{Result, anyhow};
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -95,9 +95,9 @@ impl McpClient {
     pub async fn saved_scripts(
         &self,
         connection: &McpConnection,
-        request: &everruns_contracts::runtime::mcp_saved_scripts::SavedScriptsRequest,
-    ) -> Result<everruns_contracts::runtime::mcp_saved_scripts::SavedScriptsResponse> {
-        use everruns_contracts::runtime::mcp_saved_scripts::*;
+        request: &agentskit_contracts::runtime::mcp_saved_scripts::SavedScriptsRequest,
+    ) -> Result<agentskit_contracts::runtime::mcp_saved_scripts::SavedScriptsResponse> {
+        use agentskit_contracts::runtime::mcp_saved_scripts::*;
         let result = self
             .request_raw(
                 connection,

@@ -1,13 +1,13 @@
 //! Tool implementations for E2B sandboxes.
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::exec_tool_result::ExecToolResultPayload;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tool_output_sanitizer::{
+use agentskit_contracts::runtime::exec_tool_result::ExecToolResultPayload;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tool_output_sanitizer::{
     READ_FILE_DEFAULT_LIMIT, build_text_read_file_result, parse_read_file_window_args,
 };
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolHints;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use tracing::warn;
 
@@ -60,13 +60,13 @@ pub struct E2BCreateSandboxTool;
 impl Tool for E2BCreateSandboxTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -182,7 +182,7 @@ impl Tool for E2BCreateSandboxTool {
         // A data plane cell's session records name its own default org.
         if let Some(owner) = context
             .extensions
-            .get::<everruns_contracts::runtime::sandbox_context::ResourceOwnerOrg>(
+            .get::<agentskit_contracts::runtime::sandbox_context::ResourceOwnerOrg>(
         ) {
             metadata.insert("everruns.org_id".to_string(), json!(owner.0));
         }
@@ -283,14 +283,14 @@ pub struct E2BExecTool;
 impl Tool for E2BExecTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         let fallback = self.display_name().unwrap_or("E2B");
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_shell_exec(
+            agentskit_contracts::runtime::tool_narration::narrate_shell_exec(
                 &tool_call.arguments,
                 fallback,
                 phase,
@@ -316,7 +316,7 @@ impl Tool for E2BExecTool {
                 "command": {"type": "string"},
                 "cwd": {"type": "string", "description": "Working directory inside the sandbox"},
                 "timeout_ms": {"type": "integer", "minimum": 1, "description": "Command timeout in milliseconds"},
-                "output": everruns_contracts::runtime::tool_output_sanitizer::output_verbosity_schema()
+                "output": agentskit_contracts::runtime::tool_output_sanitizer::output_verbosity_schema()
             },
             "required": ["sandbox_id", "command"],
             "additionalProperties": false
@@ -423,13 +423,13 @@ pub struct E2BReadFileTool;
 impl Tool for E2BReadFileTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -547,13 +547,13 @@ pub struct E2BWriteFileTool;
 impl Tool for E2BWriteFileTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -652,13 +652,13 @@ pub struct E2BListSandboxesTool;
 impl Tool for E2BListSandboxesTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -738,10 +738,10 @@ pub struct E2BManageSandboxTool;
 impl Tool for E2BManageSandboxTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         let (english, ukrainian) = match call.arguments.get("action").and_then(Value::as_str) {
             Some("pause") => (
@@ -794,7 +794,7 @@ impl Tool for E2BManageSandboxTool {
             ),
         };
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,

@@ -7,7 +7,7 @@
 //! The shape to notice: every judgment about one joke goes in a single request,
 //! and the code — not the model — decides what the numbers mean.
 
-use everruns_integrations::typesafe::{Evaluation, Question, TypeSafeAIClient};
+use agentskit_integrations::typesafe::{Evaluation, Question, TypeSafeAIClient};
 
 const JOKES: &[&str] = &[
     "I told my wife she was drawing her eyebrows too high. She looked surprised.",

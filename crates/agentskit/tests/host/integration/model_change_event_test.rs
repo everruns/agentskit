@@ -4,21 +4,21 @@
 
 use std::sync::Arc;
 
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::typed_id::{AgentId, HarnessId, ModelId, SessionId};
-use everruns_core::events::EventData;
-use everruns_core::host::HostComposition;
-use everruns_core::host::{
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, ModelId, SessionId};
+use agentskit_core::events::EventData;
+use agentskit_core::host::HostComposition;
+use agentskit_core::host::{
     AgentBuilder, HarnessBuilder, HostBackends, InMemoryProviderStore, InProcessRuntime,
     SessionBuilder,
 };
-use everruns_core::message::{ContentPart, Controls, RuntimeMessageRole};
-use everruns_core::message_retriever::InputMessage;
-use everruns_core::{AgentDefinition, CapabilityRegistry, ExecutionSession};
-use everruns_llmsim::LlmSimRuntimeExt;
-use everruns_llmsim::{LlmSimConfig, SimTurn};
+use agentskit_core::message::{ContentPart, Controls, RuntimeMessageRole};
+use agentskit_core::message_retriever::InputMessage;
+use agentskit_core::{AgentDefinition, CapabilityRegistry, ExecutionSession};
+use agentskit_llmsim::LlmSimRuntimeExt;
+use agentskit_llmsim::{LlmSimConfig, SimTurn};
 
 fn agent(agent_id: AgentId) -> AgentDefinition {
     AgentBuilder::new("chat-agent", "Answer briefly.")
@@ -68,7 +68,7 @@ async fn runtime_with_two_models(seed: u128) -> (InProcessRuntime, SessionId, Mo
     let mut backends = HostBackends::in_memory();
     backends.provider_store = provider_store;
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(HostComposition::new(
             CapabilityRegistry::new(),
             DriverRegistry::new(),
@@ -94,7 +94,7 @@ async fn runtime_with_two_models(seed: u128) -> (InProcessRuntime, SessionId, Mo
     (runtime, session_id, sol, terra)
 }
 
-async fn model_changes(runtime: &InProcessRuntime) -> Vec<everruns_core::SessionModelChangedData> {
+async fn model_changes(runtime: &InProcessRuntime) -> Vec<agentskit_core::SessionModelChangedData> {
     runtime
         .events()
         .await

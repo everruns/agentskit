@@ -168,7 +168,7 @@ impl ReasonAtom {
                 };
                 let outcome = match remaining_retry_time(&policy, started) {
                     Some(remaining) if remaining.is_zero() => exhausted(),
-                    Some(remaining) => everruns_contracts::rt::timeout(remaining, call)
+                    Some(remaining) => agentskit_contracts::rt::timeout(remaining, call)
                         .await
                         .unwrap_or_else(|_| exhausted()),
                     None if started.is_some() => exhausted(),
@@ -439,12 +439,12 @@ fn failed_reason_event(
 impl ReasonAtom {
     pub(super) fn response_phase(
         &self,
-        completion_metadata: Option<&everruns_contracts::LlmCompletionMetadata>,
+        completion_metadata: Option<&agentskit_contracts::LlmCompletionMetadata>,
         explicit_communication: bool,
         has_tool_calls: bool,
     ) -> (
-        everruns_contracts::ExecutionPhase,
-        everruns_contracts::PhaseSource,
+        agentskit_contracts::ExecutionPhase,
+        agentskit_contracts::PhaseSource,
     ) {
         // Record where the phase came from. A provider-reported phase is a real
         // decision; a derived one is just `has_tool_calls` wearing a
@@ -452,22 +452,22 @@ impl ReasonAtom {
         let provider_phase = completion_metadata
             .as_ref()
             .and_then(|meta| meta.phase.as_deref())
-            .and_then(everruns_contracts::ExecutionPhase::from_provider_str);
+            .and_then(agentskit_contracts::ExecutionPhase::from_provider_str);
         match provider_phase {
             _ if explicit_communication => (
-                everruns_contracts::ExecutionPhase::Commentary,
-                everruns_contracts::PhaseSource::Communication,
+                agentskit_contracts::ExecutionPhase::Commentary,
+                agentskit_contracts::PhaseSource::Communication,
             ),
-            Some(phase) => (phase, everruns_contracts::PhaseSource::Provider),
+            Some(phase) => (phase, agentskit_contracts::PhaseSource::Provider),
             None => (
-                everruns_contracts::ExecutionPhase::from_has_tool_calls(
+                agentskit_contracts::ExecutionPhase::from_has_tool_calls(
                     has_tool_calls
                         || self
                             .async_results
                             .as_ref()
                             .is_some_and(|sink| sink.has_pending()),
                 ),
-                everruns_contracts::PhaseSource::Derived,
+                agentskit_contracts::PhaseSource::Derived,
             ),
         }
     }
@@ -477,7 +477,7 @@ impl ReasonAtom {
     pub(super) fn stamp_async_metadata(
         &self,
         metadata: &mut std::collections::HashMap<String, serde_json::Value>,
-        turn: everruns_contracts::typed_id::TurnId,
+        turn: agentskit_contracts::typed_id::TurnId,
         has_tool_calls: bool,
     ) {
         if self.async_results.is_some() {

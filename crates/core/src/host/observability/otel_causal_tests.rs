@@ -8,7 +8,7 @@ fn prepared_turn(h: &OtelHarness, causes: &CausalContext) -> Event {
     if let Some(carrier) = h.listener.prepare_causal_context(&request) {
         crate::causal::attach_turn_trace(&mut request, &carrier);
     }
-    request.into_event(everruns_contracts::typed_id::EventId::new(), 1)
+    request.into_event(agentskit_contracts::typed_id::EventId::new(), 1)
 }
 
 #[tokio::test]

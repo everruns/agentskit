@@ -6,11 +6,11 @@ use crate::engine::compaction_policy::CompactionPolicy;
 use crate::engine::driver_registry::{LlmCallConfig, Message, MessageRole};
 use crate::engine::error::{AgentLoopError, Result};
 use crate::engine::tool_types::ToolDefinition;
-use everruns_contracts::ToolRequestProjection;
+use agentskit_contracts::ToolRequestProjection;
 
 fn tool_tokens(tool: &ToolDefinition) -> usize {
     let projected = tool.parameters_for_model();
-    let normalized = everruns_contracts::tool_schema_compat::strict_openai_tool_schema(&projected);
+    let normalized = agentskit_contracts::tool_schema_compat::strict_openai_tool_schema(&projected);
     let parameters = normalized
         .as_ref()
         .filter(|schema| schema.to_string().len() > projected.to_string().len())
@@ -43,7 +43,7 @@ pub(super) fn messages_for_request<'a>(
     messages: &'a [Message],
 ) -> std::borrow::Cow<'a, [Message]> {
     if projection == ToolRequestProjection::BaselineWithChanges {
-        everruns_contracts::tool_changes::with_system_prompt(
+        agentskit_contracts::tool_changes::with_system_prompt(
             messages,
             config.system_prompt_baseline.as_deref(),
         )
@@ -270,7 +270,7 @@ mod tests {
             current
         );
         let mut message = Message::text(MessageRole::User, "reveal");
-        message.tool_changes = Some(everruns_contracts::tool_changes::ToolChanges {
+        message.tool_changes = Some(agentskit_contracts::tool_changes::ToolChanges {
             redefined: vec![tool(&"large description ".repeat(100))],
             ..Default::default()
         });
@@ -286,7 +286,7 @@ mod tests {
     fn gateway_history_does_not_create_false_request_pressure() {
         use crate::engine::{execution::reason::tool_changes, message::RuntimeMessage};
         let model = "openai/gpt-6.1-terra";
-        let provider = everruns_contracts::DriverId::OpenRouter;
+        let provider = agentskit_contracts::DriverId::OpenRouter;
         let mut agent = crate::engine::TurnAgent::new("system", model);
         agent.tools = vec![tool(&"historical schema ".repeat(1_000))];
         let first = RuntimeMessage::user("first");
@@ -431,7 +431,7 @@ mod tests {
         config.tool_baseline = Some(config.tools.clone());
         config.system_prompt_baseline = Some(base);
         let mut user = Message::text(MessageRole::User, "hello");
-        user.tool_changes = Some(everruns_contracts::tool_changes::ToolChanges {
+        user.tool_changes = Some(agentskit_contracts::tool_changes::ToolChanges {
             note: Some(note),
             ..Default::default()
         });

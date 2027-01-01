@@ -11,8 +11,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::Capability;
-//! use everruns_integrations::filesystem::FileSystemCapability;
+//! use agentskit_contracts::runtime::Capability;
+//! use agentskit_integrations::filesystem::FileSystemCapability;
 //!
 //! assert_eq!(FileSystemCapability.id(), "session_file_system");
 //! ```
@@ -32,18 +32,18 @@ use self::tool_output_sanitizer::build_binary_read_file_result;
 use self::tool_types::{ToolDefinition, ToolHints};
 use self::tools::{Tool, ToolExecutionResult};
 use self::truncation_info::{TruncationInfo, TruncationReason};
-use async_trait::async_trait;
 #[cfg(test)]
-use everruns_contracts::error::AgentLoopError;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::error::AgentLoopError;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, SystemPromptContext, ToolDefinitionHook,
 };
-use everruns_contracts::runtime::session_files::SessionFileSystem;
-use everruns_contracts::runtime::tool_context::{ToolContext, ToolContextService};
-use everruns_contracts::runtime::*;
+use agentskit_contracts::runtime::session_files::SessionFileSystem;
+use agentskit_contracts::runtime::tool_context::{ToolContext, ToolContextService};
+use agentskit_contracts::runtime::*;
 #[cfg(test)]
-use everruns_contracts::typed_id;
-use everruns_contracts::{ToolResultImage, error, tool_types};
+use agentskit_contracts::typed_id;
+use agentskit_contracts::{ToolResultImage, error, tool_types};
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use similar::TextDiff;
@@ -53,7 +53,7 @@ use std::sync::Arc;
 /// Workspace prefix used in file paths
 const WORKSPACE_PREFIX: &str = "/workspace";
 // Owned by contracts so collection can hand these names to a managed sandbox.
-use everruns_contracts::runtime::capabilities::SESSION_FILE_TOOL_NAMES as SESSION_FILE_SYSTEM_TOOL_NAMES;
+use agentskit_contracts::runtime::capabilities::SESSION_FILE_TOOL_NAMES as SESSION_FILE_SYSTEM_TOOL_NAMES;
 const MAX_EDIT_DIFF_CHARS: usize = 16_000;
 const LIST_DIRECTORY_DEFAULT_LIMIT: usize = 200;
 const LIST_DIRECTORY_MAX_LIMIT: usize = 1_000;
@@ -816,9 +816,9 @@ pub const SESSION_FILE_SYSTEM_CAPABILITY_ID: &str = "session_file_system";
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct FileSystem;
 
-impl everruns_contracts::IntoCapability for FileSystem {
-    fn into_capability(self) -> everruns_contracts::CapabilitySpec {
-        everruns_contracts::CapabilityRef::new(SESSION_FILE_SYSTEM_CAPABILITY_ID).into()
+impl agentskit_contracts::IntoCapability for FileSystem {
+    fn into_capability(self) -> agentskit_contracts::CapabilitySpec {
+        agentskit_contracts::CapabilityRef::new(SESSION_FILE_SYSTEM_CAPABILITY_ID).into()
     }
 }
 

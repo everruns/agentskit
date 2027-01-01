@@ -4,7 +4,7 @@ use super::ownership::{
 };
 use super::test_support::{InMemoryTaskRegistry, make_reattach_task};
 use super::*;
-use everruns_core::session_task::{SessionTaskRegistry, SessionTaskState, TaskExecutor};
+use agentskit_core::session_task::{SessionTaskRegistry, SessionTaskState, TaskExecutor};
 
 fn owned_task() -> SessionTask {
     let mut task = make_reattach_task(
@@ -309,21 +309,21 @@ impl Tool for HeldBackgroundTool {
         ToolExecutionResult::success(json!({"ok": true}))
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
-        everruns_contracts::tool_types::ToolHints::default()
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
+        agentskit_contracts::tool_types::ToolHints::default()
             .with_supports_background(true)
             .with_readonly(true)
     }
 
     fn as_background_executable(
         &self,
-    ) -> Option<&dyn everruns_core::background::BackgroundExecutableTool> {
+    ) -> Option<&dyn agentskit_core::background::BackgroundExecutableTool> {
         Some(self)
     }
 }
 
 #[async_trait]
-impl everruns_core::background::BackgroundExecutableTool for HeldBackgroundTool {
+impl agentskit_core::background::BackgroundExecutableTool for HeldBackgroundTool {
     async fn execute_background(
         &self,
         _arguments: Value,

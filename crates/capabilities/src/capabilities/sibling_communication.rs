@@ -23,16 +23,16 @@
 //! other cannot loop forever; the run's spend pool still applies.
 
 use super::{Capability, CapabilityLocalization, CapabilityStatus};
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::subagent_delegation::SubagentSessionDelegate;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
 use async_trait::async_trait;
 use chrono::Utc;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::subagent_delegation::SubagentSessionDelegate;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
 use serde_json::{Value, json};
 
-pub use everruns_contracts::capability::delegation::SIBLING_COMMUNICATION_CAPABILITY_ID;
+pub use agentskit_contracts::capability::delegation::SIBLING_COMMUNICATION_CAPABILITY_ID;
 
 /// Folder of the conversation inside the run's shared folder.
 pub const CONVERSATION_DIR: &str = "/shared/conversation";

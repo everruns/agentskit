@@ -1,7 +1,7 @@
 //! A terminal Act event survives a lost protocol-checkpoint acknowledgement.
 use super::*;
-use everruns_contracts::native_async::NativeAsyncCheckpoint;
-use everruns_core::native_async_store::{NativeAsyncLease, NativeAsyncStore};
+use agentskit_contracts::native_async::NativeAsyncCheckpoint;
+use agentskit_core::native_async_store::{NativeAsyncLease, NativeAsyncStore};
 
 struct LostCheckpoint {
     inner: RuntimeJournal,
@@ -28,7 +28,7 @@ impl NativeAsyncStore for LostCheckpoint {
             .is_some_and(|state| state["calls"]["slow"]["terminal"] == true)
             && self.fail.swap(false, Ordering::SeqCst)
         {
-            return Err(everruns_contracts::AgentLoopError::store(
+            return Err(agentskit_contracts::AgentLoopError::store(
                 "injected terminal checkpoint failure",
             ));
         }

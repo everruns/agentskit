@@ -5,13 +5,13 @@
 // turn each trait call into one `UserMcpStoreCall` for an invoker the host
 // supplies (in-process, or over gRPC), bound to that input message.
 
-use async_trait::async_trait;
-use everruns_core::ScopedMcpServer;
-use everruns_core::mcp::{
+use agentskit_core::ScopedMcpServer;
+use agentskit_core::mcp::{
     McpLogin, McpLoginPrompter, UserMcpCatalogPage, UserMcpServerEntry, UserMcpServerSummary,
     UserMcpStore, UserMcpStoreCall, UserMcpStoreError, UserMcpStoreReply, UserMcpStoreResult,
 };
-use everruns_core::tool_context::ToolContextExtensions;
+use agentskit_core::tool_context::ToolContextExtensions;
+use async_trait::async_trait;
 use std::sync::Arc;
 use uuid::Uuid;
 

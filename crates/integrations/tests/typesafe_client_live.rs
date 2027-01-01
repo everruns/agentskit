@@ -9,7 +9,7 @@
 
 #![cfg(feature = "typesafe-integration")]
 
-use everruns_integrations::typesafe::{Evaluation, Question, TypeSafeAIClient};
+use agentskit_integrations::typesafe::{Evaluation, Question, TypeSafeAIClient};
 
 macro_rules! require_api_key {
     () => {

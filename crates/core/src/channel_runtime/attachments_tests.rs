@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::egress::{
+use agentskit_contracts::runtime::egress::{
     EgressError, EgressResponse, EgressResult, EgressStreamResponse,
 };
+use async_trait::async_trait;
 
 use super::*;
 

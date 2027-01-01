@@ -18,7 +18,7 @@ use chrono::{DateTime, Duration, Utc};
 use serde_json::Value;
 use uuid::Uuid;
 
-use everruns_contracts::trace::{TraceStepRow, TraceTurnRow};
+use agentskit_contracts::trace::{TraceStepRow, TraceTurnRow};
 
 /// Event types the projection reads. Everything else leaves the trace as it is.
 pub const TRACE_EVENT_TYPES: &[&str] = &[

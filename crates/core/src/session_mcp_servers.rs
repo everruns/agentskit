@@ -65,9 +65,9 @@ pub async fn put_session_mcp_server(
     storage: &dyn SessionStorageStore,
     session_id: SessionId,
     record: &SessionMcpServer,
-) -> everruns_contracts::error::Result<()> {
+) -> agentskit_contracts::error::Result<()> {
     let serialized = serde_json::to_string(record)
-        .map_err(|e| everruns_contracts::error::AgentLoopError::Internal(e.into()))?;
+        .map_err(|e| agentskit_contracts::error::AgentLoopError::Internal(e.into()))?;
     storage
         .set_value(
             session_id,
@@ -95,7 +95,7 @@ pub async fn remove_session_mcp_server(
     storage: &dyn SessionStorageStore,
     session_id: SessionId,
     name: &str,
-) -> everruns_contracts::error::Result<bool> {
+) -> agentskit_contracts::error::Result<bool> {
     storage
         .delete_value(session_id, &session_mcp_server_kv_key(name))
         .await

@@ -118,7 +118,7 @@ impl LocalScheduleRunner {
         })
     }
 
-    async fn poll_once(&self, runner_id: &str) -> everruns_contracts::error::Result<()> {
+    async fn poll_once(&self, runner_id: &str) -> agentskit_contracts::error::Result<()> {
         let routable_session_ids = self.session_runner.routable_session_ids().await?;
         let claimed = self.store.claim_due(
             runner_id,
@@ -200,7 +200,7 @@ impl LocalScheduleRunner {
         &self,
         claim: &super::schedule_store::ClaimedSchedule,
         runner_id: &str,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let schedule = &claim.schedule;
         let origin = fire_origin(schedule);
         let delivery = self.session_runner.deliver_occurrence(
@@ -219,7 +219,7 @@ impl LocalScheduleRunner {
                 result = &mut delivery => return result,
                 _ = heartbeat.tick() => {
                     if !self.store.renew_claim(claim, runner_id, Utc::now())? {
-                        return Err(everruns_contracts::error::AgentLoopError::store(format!(
+                        return Err(agentskit_contracts::error::AgentLoopError::store(format!(
                             "local schedule claim {} was lost during delivery",
                             claim.claim_id
                         )));
@@ -235,8 +235,8 @@ impl LocalScheduleRunner {
 /// (`complete_delivery` advances it after the turn), so the run number counts
 /// this fire here, as it does on the server.
 pub(crate) fn fire_origin(
-    schedule: &everruns_core::session_schedule::SessionSchedule,
-) -> everruns_contracts::message_origin::MessageOrigin {
+    schedule: &agentskit_core::session_schedule::SessionSchedule,
+) -> agentskit_contracts::message_origin::MessageOrigin {
     let mut fired = schedule.clone();
     fired.trigger_count = fired.trigger_count.saturating_add(1);
     fired.fire_origin()
@@ -254,8 +254,8 @@ const SCHEDULE_OCCURRENCE_NAMESPACE: uuid::Uuid =
 /// `trigger_count` and `next_trigger_at`, so the next occurrence gets a new id
 /// even when its description is identical.
 pub(crate) fn occurrence_message_id(
-    schedule: &everruns_core::session_schedule::SessionSchedule,
-) -> everruns_contracts::typed_id::MessageId {
+    schedule: &agentskit_core::session_schedule::SessionSchedule,
+) -> agentskit_contracts::typed_id::MessageId {
     let occurrence = format!(
         "{}:{}:{}",
         schedule.id,
@@ -264,7 +264,7 @@ pub(crate) fn occurrence_message_id(
             .next_trigger_at
             .map_or(0, |time| time.timestamp_millis())
     );
-    everruns_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(
+    agentskit_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(
         &SCHEDULE_OCCURRENCE_NAMESPACE,
         occurrence.as_bytes(),
     ))
@@ -317,17 +317,17 @@ impl Drop for LocalScheduleRunnerHandle {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::message_origin::MessageOriginKind;
-    use everruns_contracts::runtime::session_services::SessionScheduleStore;
+    use agentskit_contracts::message_origin::MessageOriginKind;
+    use agentskit_contracts::runtime::session_services::SessionScheduleStore;
 
     /// A recurring schedule's origin numbers the run being delivered, as the
     /// server's does after it marks the row fired.
     #[tokio::test]
     async fn a_recurring_fire_origin_counts_this_run() {
         let db = super::super::SqliteDb::open_in_memory().unwrap();
-        let owner = everruns_contracts::typed_id::PrincipalId::from_seed(1);
+        let owner = agentskit_contracts::typed_id::PrincipalId::from_seed(1);
         let store = LocalScheduleStore::new(db, 1, owner).unwrap();
-        let session = everruns_contracts::typed_id::SessionId::new();
+        let session = agentskit_contracts::typed_id::SessionId::new();
         let schedule = store
             .create_schedule(
                 session,

@@ -29,8 +29,8 @@ use crate::bashkit::hook_executor::{
     BashExecOutput, BashHookDispatcher, ExecutorOpts, HOOK_PAYLOAD_DIR, HOOK_PAYLOAD_WORKSPACE_DIR,
     HookPayload, payload_filename, standard_hook_env,
 };
-use everruns_contracts::runtime::portable_hooks::PortableHookRun;
-use everruns_contracts::runtime::session_files::SessionFileSystem;
+use agentskit_contracts::runtime::portable_hooks::PortableHookRun;
+use agentskit_contracts::runtime::session_files::SessionFileSystem;
 
 /// Trimmed-down ExecutionLimits for hook commands. Hooks are short,
 /// side-effect-y scripts, not agent-authored programs: keep the
@@ -180,7 +180,7 @@ impl BashHookDispatcher for BashkitShellHookDispatcher {
         // invocation (Agent Plugins §9.1). Best-effort: a handler that never
         // writes state must still run if the directory cannot be made.
         for dir in [
-            everruns_contracts::runtime::portable_hooks::PLUGIN_DATA_DIR,
+            agentskit_contracts::runtime::portable_hooks::PLUGIN_DATA_DIR,
             run.data.as_str(),
         ] {
             if matches!(self.store.stat_file(session_id, dir).await, Ok(Some(_))) {
@@ -301,8 +301,8 @@ mod tests {
     use crate::bashkit::session_file::{FileInfo, FileStat, GrepMatch, SessionFile};
     use crate::bashkit::typed_id::SessionId;
     use crate::bashkit::user_hook_types::{HookEvent, HookId, HookOutcome};
+    use agentskit_contracts::runtime::session_files::SessionFileSystem;
     use chrono::Utc;
-    use everruns_contracts::runtime::session_files::SessionFileSystem;
     use serde_json::json;
     use std::collections::HashMap;
     use std::sync::Mutex;
@@ -653,7 +653,7 @@ mod tests {
     // chain (UserHookSpec -> PostToolUseHookAdapter -> BashHookExecutor ->
     // BashkitShellHookDispatcher -> bashkit -> session VFS) and writes an
     // audit log line for the tool call. Mirrors the
-    // examples/hook-bundles/audit-every-tool.json bundle.
+    // tests/fixtures/hook-bundles/audit-every-tool.json bundle.
     // ------------------------------------------------------------------
     #[tokio::test]
     async fn end_to_end_audit_log_hook_writes_workspace_file() {
@@ -661,8 +661,8 @@ mod tests {
         use crate::bashkit::user_hook_types::{
             ExecutorSpec, HookEvent, HookSource, OnError, UserHookSpec,
         };
-        use everruns_contracts::runtime::tool_hooks::AfterToolHook;
-        use everruns_core::hook_adapter::PostToolUseHookAdapter;
+        use agentskit_contracts::runtime::tool_hooks::AfterToolHook;
+        use agentskit_core::hook_adapter::PostToolUseHookAdapter;
 
         let mock = Arc::new(MockFileStore::default());
         let store: Arc<dyn SessionFileSystem> = mock.clone();
@@ -788,7 +788,7 @@ mod tests {
     // chain (UserHookSpec -> PreToolUseHookAdapter -> BashHookExecutor ->
     // BashkitShellHookDispatcher -> bashkit) and blocks execution by
     // emitting a JSON `{"decision":"block",...}` decision when the agent
-    // tries to run `rm -rf /`. Mirrors examples/hook-bundles/block-rm-rf.json
+    // tries to run `rm -rf /`. Mirrors tests/fixtures/hook-bundles/block-rm-rf.json
     // (with a simplified deny check the bashkit interpreter can parse).
     // ------------------------------------------------------------------
     #[tokio::test]
@@ -797,8 +797,8 @@ mod tests {
         use crate::bashkit::user_hook_types::{
             ExecutorSpec, HookEvent, HookMatcher, HookSource, OnError, UserHookSpec,
         };
-        use everruns_contracts::runtime::tool_hooks::{BeforeToolDecision, BeforeToolHook};
-        use everruns_core::hook_adapter::PreToolUseHookAdapter;
+        use agentskit_contracts::runtime::tool_hooks::{BeforeToolDecision, BeforeToolHook};
+        use agentskit_core::hook_adapter::PreToolUseHookAdapter;
 
         let mock = Arc::new(MockFileStore::default());
         let store: Arc<dyn SessionFileSystem> = mock.clone();
@@ -889,11 +889,11 @@ mod tests {
         }
     }
 
-    // Pull the first hook's bash command out of an `examples/hook-bundles/*.json`
+    // Pull the first hook's bash command out of an `tests/fixtures/hook-bundles/*.json`
     // config so the example-bundle tests exercise the exact shipped command.
     fn bundle_command(file_name: &str) -> String {
         let path = format!(
-            "{}/../../examples/hook-bundles/{}",
+            "{}/../../tests/fixtures/hook-bundles/{}",
             env!("CARGO_MANIFEST_DIR"),
             file_name
         );
@@ -1010,8 +1010,8 @@ mod tests {
 
     // ---- Portable Agent Plugins 1.1 handlers ----
 
-    use everruns_contracts::runtime::portable_hooks::PortableHookExecutor;
-    use everruns_contracts::runtime::user_hook_types::{PortableHookFile, PortableHookHandler};
+    use agentskit_contracts::runtime::portable_hooks::PortableHookExecutor;
+    use agentskit_contracts::runtime::user_hook_types::{PortableHookFile, PortableHookHandler};
 
     async fn run_portable(
         command: &str,

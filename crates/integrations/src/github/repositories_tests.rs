@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::{Arc, Mutex};
 
-use everruns_contracts::error::Result as ContractResult;
-use everruns_contracts::runtime::McpResolvedCredential;
-use everruns_contracts::runtime::connection_services::UserConnectionResolver;
-use everruns_contracts::session_sandbox::SessionSandboxExecResponse;
+use agentskit_contracts::error::Result as ContractResult;
+use agentskit_contracts::runtime::McpResolvedCredential;
+use agentskit_contracts::runtime::connection_services::UserConnectionResolver;
+use agentskit_contracts::session_sandbox::SessionSandboxExecResponse;
 
 use super::*;
 
@@ -40,7 +40,7 @@ impl UserConnectionResolver for RecordingResolver {
         if self.refuses_write
             && access.permissions.get("contents").map(String::as_str) == Some("write")
         {
-            return Err(everruns_contracts::error::AgentLoopError::store(
+            return Err(agentskit_contracts::error::AgentLoopError::store(
                 "GitHub API error (422): The permissions requested are not granted to this installation.",
             ));
         }
@@ -48,7 +48,7 @@ impl UserConnectionResolver for RecordingResolver {
             token: TOKEN.to_string(),
             acted_as: access.acts_as,
             github_installation_scope: (!self.unverified).then(|| {
-                everruns_contracts::runtime::GitHubInstallationScope {
+                agentskit_contracts::runtime::GitHubInstallationScope {
                     repositories: access.repositories.clone(),
                     permissions: access.permissions.clone(),
                     expires_at: chrono::Utc::now() + chrono::Duration::minutes(30),
@@ -134,13 +134,14 @@ impl SandboxWorkspace for ShellSandbox {
     async fn code_root(
         &self,
         _context: &ToolContext,
-    ) -> Result<everruns_contracts::runtime::sandbox_workspace::CodeRoot, ToolExecutionResult> {
+    ) -> Result<agentskit_contracts::runtime::sandbox_workspace::CodeRoot, ToolExecutionResult>
+    {
         Ok(match &self.repos {
-            Some(repos) => everruns_contracts::runtime::sandbox_workspace::CodeRoot {
+            Some(repos) => agentskit_contracts::runtime::sandbox_workspace::CodeRoot {
                 display: "/repos".into(),
                 provider: repos.to_string_lossy().into_owned(),
             },
-            None => everruns_contracts::runtime::sandbox_workspace::CodeRoot {
+            None => agentskit_contracts::runtime::sandbox_workspace::CodeRoot {
                 display: "/workspace".into(),
                 provider: self.root.to_string_lossy().into_owned(),
             },

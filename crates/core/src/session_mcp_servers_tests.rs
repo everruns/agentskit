@@ -3,9 +3,9 @@ use crate::ard_attachment::{
     ArdAttachment, ArdAttachmentTarget, apply_session_attachments, attachment_kv_key,
 };
 use crate::mcp_server::McpServerTransportType;
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::session_services::{KeyInfo, SecretInfo};
 use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::session_services::{KeyInfo, SecretInfo};
 use std::collections::HashMap;
 use std::sync::Mutex;
 

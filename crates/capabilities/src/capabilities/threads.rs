@@ -39,29 +39,29 @@
 use super::delegation_result::truncate_summary;
 use super::util::{get_subagent_delegate, require_str_nonblank};
 use super::{Capability, CapabilityLocalization, CapabilityStatus, RiskLevel};
-use async_trait::async_trait;
-use everruns_contracts::tool_types::{ToolDefinition, ToolHints};
-use everruns_contracts::typed_id::{AgentId, SessionId};
-use everruns_core::background::{BackgroundProgress, ProgressStep, ProgressStepStatus};
-use everruns_core::execution_loading::SessionStore;
-use everruns_core::localization::{BackendLocale, resolve_backend_locale};
-use everruns_core::session::SessionSeedMode;
-use everruns_core::session_task::{
+use agentskit_contracts::tool_types::{ToolDefinition, ToolHints};
+use agentskit_contracts::typed_id::{AgentId, SessionId};
+use agentskit_core::background::{BackgroundProgress, ProgressStep, ProgressStepStatus};
+use agentskit_core::execution_loading::SessionStore;
+use agentskit_core::localization::{BackendLocale, resolve_backend_locale};
+use agentskit_core::session::SessionSeedMode;
+use agentskit_core::session_task::{
     CreateSessionTask, NewTaskMessage, SessionTask, SessionTaskFilter, SessionTaskRegistry,
     SessionTaskState, SessionTaskUpdate, TASK_KIND_ASSIGNMENT, TaskArtifact, TaskError,
     TaskExecutor, TaskExecutorPlugin, TaskInputRequest, TaskLinks, TaskMessage,
     TaskMessageDirection, TaskMessagePart, TaskWakePolicy, task_message_text,
 };
-use everruns_core::subagent_delegation::PlatformCreateSessionRequest;
-use everruns_core::tool_context::{ToolContext, ToolContextService};
-use everruns_core::tool_narration::{ToolNarrationPhase, labeled_phrase, safe_arg_str, truncate};
-use everruns_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::subagent_delegation::PlatformCreateSessionRequest;
+use agentskit_core::tool_context::{ToolContext, ToolContextService};
+use agentskit_core::tool_narration::{ToolNarrationPhase, labeled_phrase, safe_arg_str, truncate};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use async_trait::async_trait;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-pub use everruns_contracts::capability::delegation::THREADS_CAPABILITY_ID;
+pub use agentskit_contracts::capability::delegation::THREADS_CAPABILITY_ID;
 
 /// `state_detail` on a thread's latest assignment once the coordinator
 /// resolved the thread. Reopening clears it.
@@ -200,10 +200,10 @@ impl Capability for ThreadsCapability {
     fn narrate(
         &self,
         _tool_def: Option<&ToolDefinition>,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         narrate_coordination(&tool_call.name, &tool_call.arguments, phase, locale)
     }
@@ -314,7 +314,7 @@ impl Capability for ThreadsCapability {
     /// One way to start work per agent: Threads wins over a harness default
     /// of Spawn agents (validation refuses both set on the agent itself).
     fn supersedes(&self, _config: &serde_json::Value) -> Vec<&'static str> {
-        vec![everruns_contracts::capability::delegation::SPAWN_AGENTS_CAPABILITY_ID]
+        vec![agentskit_contracts::capability::delegation::SPAWN_AGENTS_CAPABILITY_ID]
     }
 
     fn tools_with_config(&self, config: &Value) -> Vec<Box<dyn Tool>> {
@@ -339,7 +339,7 @@ pub struct CoordinatorCapability;
 
 impl Capability for CoordinatorCapability {
     fn id(&self) -> &str {
-        everruns_contracts::capability::delegation::COORDINATOR_CAPABILITY_ID
+        agentskit_contracts::capability::delegation::COORDINATOR_CAPABILITY_ID
     }
 
     fn name(&self) -> &str {
@@ -1429,12 +1429,12 @@ impl TaskExecutor for AssignmentTaskExecutor {
         task: &SessionTask,
         message: &TaskMessage,
         context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let (Some(delegate), Some(thread)) = (
             context.subagent_delegate.as_ref(),
             task.links.child_session_id,
         ) else {
-            return Err(everruns_contracts::error::AgentLoopError::tool(
+            return Err(agentskit_contracts::error::AgentLoopError::tool(
                 "assignment delivery requires a thread link and the delegation service",
             ));
         };
@@ -1452,7 +1452,7 @@ impl TaskExecutor for AssignmentTaskExecutor {
         &self,
         task: &SessionTask,
         context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         if let Some(thread) = task.links.child_session_id {
             notify_thread(
                 context,

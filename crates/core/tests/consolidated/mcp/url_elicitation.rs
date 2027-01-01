@@ -10,15 +10,15 @@
 //! never hand a non-https URL to a consent surface, and stop asking after a
 //! bounded number of rounds.
 
-use async_trait::async_trait;
-use everruns_core::mcp::{
+use agentskit_core::mcp::{
     ConsentingUrlElicitations, ElicitationAction, ElicitationConsentStore, GrantedConsent,
     McpClient, McpConnection, McpExecutor, NoAuthProvider, RelayUrlElicitations,
     StaticConnectionResolver, StoredConsent, UrlElicitation, UrlElicitationHandler,
 };
-use everruns_core::{
+use agentskit_core::{
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -217,7 +217,7 @@ async fn a_declined_elicitation_fails_the_call_without_retrying() {
     );
     // Typed, so a host can render the URL rather than parse a string.
     let pending = error
-        .downcast_ref::<everruns_core::mcp::UrlElicitationPending>()
+        .downcast_ref::<agentskit_core::mcp::UrlElicitationPending>()
         .expect("typed pending elicitation");
     assert_eq!(pending.action, ElicitationAction::Decline);
     assert_eq!(pending.url, ELICITATION_URL);
@@ -301,9 +301,9 @@ async fn the_relay_host_hands_the_user_the_url_as_an_actionable_result() {
         ])),
     );
 
-    let result = everruns_core::McpToolInvoker::invoke(
+    let result = agentskit_core::McpToolInvoker::invoke(
         &executor,
-        &everruns_contracts::tool_types::ToolCall {
+        &agentskit_contracts::tool_types::ToolCall {
             id: "call_1".to_string(),
             name: "mcp_docs__search".to_string(),
             arguments: json!({}),
@@ -371,13 +371,13 @@ async fn a_consenting_host_pauses_once_and_then_answers_accept() {
             McpConnection::http("docs", URL),
         ])),
     );
-    let tool_call = everruns_contracts::tool_types::ToolCall {
+    let tool_call = agentskit_contracts::tool_types::ToolCall {
         id: "call_1".to_string(),
         name: "mcp_docs__search".to_string(),
         arguments: json!({}),
     };
 
-    let paused = everruns_core::McpToolInvoker::invoke(&executor, &tool_call)
+    let paused = agentskit_core::McpToolInvoker::invoke(&executor, &tool_call)
         .await
         .expect("a pending elicitation is a result, not a failure");
     let payload = paused.result.expect("structured result");
@@ -396,12 +396,12 @@ async fn a_consenting_host_pauses_once_and_then_answers_accept() {
         chrono::Utc::now(),
     ));
 
-    let completed = everruns_core::McpToolInvoker::invoke(&executor, &tool_call)
+    let completed = agentskit_core::McpToolInvoker::invoke(&executor, &tool_call)
         .await
         .expect("the retry runs the tool");
     assert!(completed.error.is_none());
     assert!(
-        everruns_contracts::tool_types::UrlElicitationRequired::from_tool_result(&completed)
+        agentskit_contracts::tool_types::UrlElicitationRequired::from_tool_result(&completed)
             .is_none(),
         "the second call must not stand down again"
     );
@@ -445,7 +445,7 @@ async fn a_consent_for_another_domain_is_not_reused() {
         .expect_err("a consent for another domain must not answer this elicitation");
     assert!(
         error
-            .downcast_ref::<everruns_core::mcp::UrlElicitationPending>()
+            .downcast_ref::<agentskit_core::mcp::UrlElicitationPending>()
             .is_some(),
         "unexpected: {error}"
     );

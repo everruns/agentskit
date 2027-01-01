@@ -4,8 +4,8 @@
 
 use serde_json::Value;
 
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::ToolExecutionResult;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::ToolExecutionResult;
 
 use super::{
     SessionSandboxConfig, SessionSandboxProvider, SessionSandboxState, now_rfc3339,
@@ -100,7 +100,7 @@ pub(crate) async fn reconcile_session_sandbox_checkpoint(
     state: &mut SessionSandboxState,
 ) -> Result<(), ToolExecutionResult> {
     use crate::sandbox_checkpoint::{DurableToolResultStoreExt, SandboxCheckpointStoreExt};
-    use everruns_core::durability::DurableToolCallStatus;
+    use agentskit_core::durability::DurableToolCallStatus;
 
     // Both halves are needed to decide anything. Portable Framework hosts that
     // install neither keep the pre-EVE-870 behaviour.

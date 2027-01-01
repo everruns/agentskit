@@ -14,13 +14,13 @@
 //! The Slack MCP server stays supported for anything exotic. This removes the
 //! second credential for the common cases; it does not replace MCP.
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::session_file::SessionFile;
-use everruns_core::capabilities::{
+use agentskit_contracts::runtime::session_file::SessionFile;
+use agentskit_core::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, SkillContribution,
 };
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use async_trait::async_trait;
 use serde_json::{Value, json};
 
 mod model_view;
@@ -60,7 +60,7 @@ pub fn slack_skills() -> Vec<SkillContribution> {
         clippy::expect_used,
         reason = "embedded authored skill is validated by tests"
     )]
-    let parsed = everruns_contracts::runtime::skill::parse_skill_md(SLACK_CARDS_SKILL)
+    let parsed = agentskit_contracts::runtime::skill::parse_skill_md(SLACK_CARDS_SKILL)
         .expect("valid slack-cards skill");
     vec![SkillContribution::new(
         parsed.name,
@@ -113,7 +113,7 @@ impl Capability for SlackModelViewCapability {
 
     fn model_input_transform(
         &self,
-    ) -> Option<std::sync::Arc<dyn everruns_core::capabilities::ModelInputTransform>> {
+    ) -> Option<std::sync::Arc<dyn agentskit_core::capabilities::ModelInputTransform>> {
         Some(std::sync::Arc::new(model_view::SlackModelInputTransform))
     }
 }
@@ -200,7 +200,7 @@ impl Capability for SlackCapability {
 
     fn model_input_transform(
         &self,
-    ) -> Option<std::sync::Arc<dyn everruns_core::capabilities::ModelInputTransform>> {
+    ) -> Option<std::sync::Arc<dyn agentskit_core::capabilities::ModelInputTransform>> {
         Some(std::sync::Arc::new(model_view::SlackModelInputTransform))
     }
 }
@@ -312,12 +312,12 @@ pub struct SlackAddReactionTool;
 impl Tool for SlackAddReactionTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_labeled_action(
+        Some(agentskit_core::tool_narration::narrate_labeled_action(
             &call.arguments,
             phase,
             locale,
@@ -424,12 +424,12 @@ pub struct SlackUpdateMessageTool;
 impl Tool for SlackUpdateMessageTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_labeled_action(
+        Some(agentskit_core::tool_narration::narrate_labeled_action(
             &call.arguments,
             phase,
             locale,
@@ -534,12 +534,12 @@ pub struct SlackLookupUserTool;
 impl Tool for SlackLookupUserTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_labeled_action(
+        Some(agentskit_core::tool_narration::narrate_labeled_action(
             &call.arguments,
             phase,
             locale,
@@ -629,12 +629,12 @@ pub struct SlackUploadFileTool;
 impl Tool for SlackUploadFileTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_labeled_action(
+        Some(agentskit_core::tool_narration::narrate_labeled_action(
             &call.arguments,
             phase,
             locale,
@@ -777,7 +777,7 @@ impl Tool for SlackUploadFileTool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
     use std::sync::Arc;
     use std::sync::Mutex;
 
@@ -931,8 +931,8 @@ mod tests {
 
     #[tokio::test]
     async fn upload_file_reads_the_exact_session_bytes() {
-        use everruns_core::host::InMemorySessionFileStore;
-        use everruns_core::session_files::SessionFileSystem;
+        use agentskit_core::host::InMemorySessionFileStore;
+        use agentskit_core::session_files::SessionFileSystem;
 
         let invoker = Arc::new(RecordingInvoker::new(SlackActionOutcome::FileUploaded {
             file_id: "F1".to_string(),

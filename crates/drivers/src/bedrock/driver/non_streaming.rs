@@ -74,7 +74,7 @@ mod tests {
                 "output":{"message":{"role":"assistant","content":[{"text":"answer"},{"toolUse":{"toolUseId":"call-native","name":"lookup","input":{"id":18446744073709551615_u64}}}]}},
                 "stopReason":"tool_use", "usage":{"inputTokens":70,"outputTokens":20,"totalTokens":130,"cacheReadInputTokens":30,"cacheWriteInputTokens":10},"metrics":{"latencyMs":1}
             }))).expect(1).mount(&server).await;
-        let provider = everruns_contracts::Provider::new("test", BedrockChatDriver::new()).auth(
+        let provider = agentskit_contracts::Provider::new("test", BedrockChatDriver::new()).auth(
             BedrockAuth::new(BedrockCredential::new(
                 "synthetic-access",
                 "synthetic-secret",

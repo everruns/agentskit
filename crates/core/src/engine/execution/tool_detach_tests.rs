@@ -6,7 +6,7 @@ use crate::engine::execution::{ActAtom, ActInput, ExecutionContext};
 use crate::engine::test_fixtures::TestEventEmitter;
 use crate::engine::tool_execution::ToolExecutor;
 use crate::engine::tool_types::{ToolCall, ToolHints, ToolResult};
-use everruns_contracts::typed_id::{AgentId, HarnessId};
+use agentskit_contracts::typed_id::{AgentId, HarnessId};
 use serde_json::json;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -58,7 +58,7 @@ impl ToolDetacher for Host {
 }
 
 fn definition(cpu_bound: bool) -> ToolDefinition {
-    ToolDefinition::Builtin(everruns_contracts::BuiltinTool {
+    ToolDefinition::Builtin(agentskit_contracts::BuiltinTool {
         name: "build".into(),
         display_name: None,
         description: "slow fixture".into(),
@@ -123,7 +123,7 @@ async fn a_call_past_the_threshold_detaches_and_the_act_parks() {
     let (result, turn) = act(host.clone(), Duration::from_millis(200), input(false)).await;
 
     let error = result.expect_err("the act parks");
-    assert!(everruns_contracts::durable_retry::is_parked(&error));
+    assert!(agentskit_contracts::durable_retry::is_parked(&error));
     // The act did not finish: no completion of the call or the act from it.
     assert_eq!(types(&turn).await, ["act.started", "tool.started"]);
 
@@ -196,7 +196,7 @@ async fn only_the_act_given_the_detacher_can_park() {
         act(host.clone(), slow, input(false)),
         child.execute(input(false))
     );
-    assert!(everruns_contracts::durable_retry::is_parked(
+    assert!(agentskit_contracts::durable_retry::is_parked(
         &parent.unwrap_err()
     ));
     assert!(child.unwrap().results[0].success);

@@ -10,12 +10,12 @@
 use super::capability::ImageGenerationConfig;
 use super::resolve::{driver_over, resolve_from};
 use super::tools::{Animation, CommonImageArgs, build_request};
-use base64::Engine as _;
-use everruns_contracts::images::ImagesDriver;
-use everruns_contracts::runtime::EgressService;
-use everruns_contracts::runtime::connection_services::{
+use agentskit_contracts::images::ImagesDriver;
+use agentskit_contracts::runtime::EgressService;
+use agentskit_contracts::runtime::connection_services::{
     ImageModelBinding, ProviderCredentialStore,
 };
+use base64::Engine as _;
 use std::sync::Arc;
 
 /// Size asked for when the model lists it or publishes no sizes at all.

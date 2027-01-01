@@ -11,7 +11,7 @@ use crate::engine::capabilities::CapabilityRegistry;
 use crate::engine::output_guardrail::{
     PostGenerationProvider, StreamGuardrail, post_generation_guardrail_text,
 };
-use everruns_contracts::reasoning::ReasoningContentPart;
+use agentskit_contracts::reasoning::ReasoningContentPart;
 
 pub(super) fn client_visible_guardrail_text(
     text: &str,
@@ -43,8 +43,8 @@ pub(super) fn client_visible_guardrail_text(
 /// The provider's own web citations for the `citation_web` feed, if the
 /// stream completed with any.
 pub(super) fn web_citations(
-    metadata: &Option<everruns_contracts::driver_registry::LlmCompletionMetadata>,
-) -> &[everruns_contracts::web_citation::WebCitation] {
+    metadata: &Option<agentskit_contracts::driver_registry::LlmCompletionMetadata>,
+) -> &[agentskit_contracts::web_citation::WebCitation] {
     metadata
         .as_ref()
         .map_or(&[], |m| m.web_citations.as_slice())
@@ -63,7 +63,7 @@ pub(super) struct Candidate<'a> {
     pub messages: &'a [RuntimeMessage],
     pub thinking: &'a str,
     pub reasoning: &'a [ReasoningContentPart],
-    pub web_citations: &'a [everruns_contracts::web_citation::WebCitation],
+    pub web_citations: &'a [agentskit_contracts::web_citation::WebCitation],
     pub has_tools: bool,
 }
 

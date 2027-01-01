@@ -7,7 +7,7 @@
 //! with a stream of [`Event`]s (usually over SSE).
 //!
 //! ```
-//! use everruns_core::ag_ui::{Event, RunFinishedEvent, RunFinishedOutcome, RunStartedEvent};
+//! use agentskit_core::ag_ui::{Event, RunFinishedEvent, RunFinishedOutcome, RunStartedEvent};
 //!
 //! let started = Event::RunStarted(
 //!     RunStartedEvent::new("thread-1", "run-1").with_protocol_version(),

@@ -3,11 +3,11 @@ use std::sync::{Arc, Mutex};
 
 use super::*;
 use crate::browserless::test_chromium::{connect_guarded, launch_chromium};
+use agentskit_contracts::error::Result as StoreResult;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_contracts::runtime::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
+use agentskit_contracts::typed_id::SessionId;
 use base64::Engine;
-use everruns_contracts::error::Result as StoreResult;
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_contracts::runtime::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
-use everruns_contracts::typed_id::SessionId;
 
 #[derive(Default)]
 struct MemoryStore(Mutex<HashMap<String, String>>);
@@ -117,7 +117,7 @@ async fn a_native_batch_stops_at_its_first_failed_call() {
     {
         ToolExecutionResult::ToolError(text) => assert_eq!(
             text,
-            everruns_contracts::native_computer::BROWSER_BATCH_SKIPPED
+            agentskit_contracts::native_computer::BROWSER_BATCH_SKIPPED
         ),
         other => panic!("{other:?}"),
     }

@@ -16,8 +16,8 @@ without coupling provider protocol crates to `everruns-contracts`.
 ## Quick Example
 
 ```rust
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::openrouter::OpenRouterWorkspaceCapability;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::openrouter::OpenRouterWorkspaceCapability;
 
 assert_eq!(OpenRouterWorkspaceCapability.id(), "openrouter_workspace");
 ```

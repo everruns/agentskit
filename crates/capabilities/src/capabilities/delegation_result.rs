@@ -1,13 +1,13 @@
-use async_trait::async_trait;
-use everruns_contracts::typed_id::{SessionId, WorkspaceId};
-use everruns_core::session_task::{
+use agentskit_contracts::typed_id::{SessionId, WorkspaceId};
+use agentskit_core::session_task::{
     NewTaskMessage, SessionTask, SessionTaskUpdate, TaskMessageDirection, TaskMessagePart,
     task_result_path,
 };
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{
     execution_loading::SessionStore, session_files::SessionFileSystem, tool_context::ToolContext,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -91,8 +91,8 @@ pub(crate) fn truncate_summary(text: &str) -> String {
 pub(crate) async fn task_for_child_session(
     child_session_id: SessionId,
     session_store: &dyn SessionStore,
-    task_registry: &dyn everruns_core::session_task::SessionTaskRegistry,
-) -> everruns_contracts::error::Result<Option<(SessionTask, WorkspaceId)>> {
+    task_registry: &dyn agentskit_core::session_task::SessionTaskRegistry,
+) -> agentskit_contracts::error::Result<Option<(SessionTask, WorkspaceId)>> {
     let Some(child) = session_store.get_session(child_session_id).await? else {
         return Ok(None);
     };
@@ -147,21 +147,21 @@ impl ReportResultTool {
 impl Tool for ReportResultTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        everruns_core::tool_narration::narrate_delegation_result(&tool_call.name, phase, locale)
+        agentskit_core::tool_narration::narrate_delegation_result(&tool_call.name, phase, locale)
     }
 
     fn name(&self) -> &str {
         "finish"
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         // Shapes the turn, so it never runs from a shell script.
-        everruns_contracts::tool_types::ToolHints::default().with_stays_direct(true)
+        agentskit_contracts::tool_types::ToolHints::default().with_stays_direct(true)
     }
 
     fn display_name(&self) -> Option<&str> {
@@ -205,7 +205,7 @@ impl Tool for ReportResultTool {
         // this child session's workspace.
         let artifacts = context
             .extensions
-            .get::<everruns_core::session_files::RuntimeArtifactFileSystem>()
+            .get::<agentskit_core::session_files::RuntimeArtifactFileSystem>()
             .map(|artifacts| artifacts.0.clone());
         let Some(file_store) = artifacts
             .as_ref()
@@ -311,21 +311,21 @@ impl ReportTaskProgressTool {
 impl Tool for ReportTaskProgressTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        everruns_core::tool_narration::narrate_delegation_result(&tool_call.name, phase, locale)
+        agentskit_core::tool_narration::narrate_delegation_result(&tool_call.name, phase, locale)
     }
 
     fn name(&self) -> &str {
         "report_progress"
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         // Shapes the turn, so it never runs from a shell script.
-        everruns_contracts::tool_types::ToolHints::default().with_stays_direct(true)
+        agentskit_contracts::tool_types::ToolHints::default().with_stays_direct(true)
     }
 
     fn display_name(&self) -> Option<&str> {
@@ -396,8 +396,8 @@ impl Tool for ReportTaskProgressTool {
 pub async fn finish_tool_for_child_session(
     child_session_id: SessionId,
     session_store: &dyn SessionStore,
-    task_registry: &dyn everruns_core::session_task::SessionTaskRegistry,
-) -> everruns_contracts::error::Result<Option<ReportResultTool>> {
+    task_registry: &dyn agentskit_core::session_task::SessionTaskRegistry,
+) -> agentskit_contracts::error::Result<Option<ReportResultTool>> {
     let Some((task, parent_workspace_id)) =
         task_for_child_session(child_session_id, session_store, task_registry).await?
     else {
@@ -418,8 +418,8 @@ pub async fn finish_tool_for_child_session(
 pub async fn report_progress_tool_for_child_session(
     child_session_id: SessionId,
     session_store: &dyn SessionStore,
-    task_registry: &dyn everruns_core::session_task::SessionTaskRegistry,
-) -> everruns_contracts::error::Result<Option<ReportTaskProgressTool>> {
+    task_registry: &dyn agentskit_core::session_task::SessionTaskRegistry,
+) -> agentskit_contracts::error::Result<Option<ReportTaskProgressTool>> {
     let Some((task, _)) =
         task_for_child_session(child_session_id, session_store, task_registry).await?
     else {
@@ -484,14 +484,14 @@ pub(crate) async fn write_task_result_value(
     context: &ToolContext,
     task_id: &str,
     value: &Value,
-) -> everruns_contracts::error::Result<Option<String>> {
+) -> agentskit_contracts::error::Result<Option<String>> {
     // Runtime-owned record: see `ToolContext::runtime_artifact_file_store`.
     let Some(file_store) = context.runtime_artifact_file_store() else {
         return Ok(None);
     };
     let path = task_result_path(task_id);
     let content = serde_json::to_string_pretty(value).map_err(|error| {
-        everruns_contracts::error::AgentLoopError::store(format!(
+        agentskit_contracts::error::AgentLoopError::store(format!(
             "failed to serialize task result: {error}"
         ))
     })?;
@@ -601,10 +601,10 @@ mod tests {
     #[tokio::test]
     async fn report_result_writes_through_runtime_artifact_store_under_read_only_policy() {
         use crate::capabilities::session_tasks::tests::InMemorySessionTaskRegistry;
-        use everruns_core::WorkspacePolicy;
-        use everruns_core::host::{InMemorySessionFileStore, PolicyFileStore};
-        use everruns_core::session_files::RuntimeArtifactFileSystem;
-        use everruns_core::session_task::{
+        use agentskit_core::WorkspacePolicy;
+        use agentskit_core::host::{InMemorySessionFileStore, PolicyFileStore};
+        use agentskit_core::session_files::RuntimeArtifactFileSystem;
+        use agentskit_core::session_task::{
             CreateSessionTask, SessionTaskRegistry, SessionTaskState, TASK_KIND_SUBAGENT,
             TaskLinks, TaskWakePolicy,
         };

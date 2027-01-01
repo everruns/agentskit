@@ -1,4 +1,4 @@
-//! A second process driving a running session through `everruns::control`
+//! A second process driving a running session through `agentskit::control`
 //! (EVE-1340): list, attach, send, cancel, and the token and permission
 //! rules that decide who may. Imports only the public `everruns` API.
 
@@ -6,10 +6,10 @@ use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use everruns::control::{
+use agentskit::control::{
     ControlClient, ControlClientError, ControlEventKind, ControlRegistry, ControlServer,
 };
-use everruns::{Agent, Engine, LlmSimConfig, Model, Session};
+use agentskit::{Agent, Engine, LlmSimConfig, Model, Session};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::UnixStream;
 
@@ -45,7 +45,7 @@ async fn raw(socket: &Path, line: &str) -> String {
     if let Err(error) = stream.write_all(line.as_bytes()).await {
         // An oversized frame can be rejected before its write finishes.
         // Still require the server's actual protocol response below.
-        assert!(line.len() > everruns::control::MAX_REQUEST_BYTES as usize);
+        assert!(line.len() > agentskit::control::MAX_REQUEST_BYTES as usize);
         assert_eq!(error.kind(), std::io::ErrorKind::BrokenPipe);
     }
     let mut reply = String::new();
@@ -56,7 +56,7 @@ async fn raw(socket: &Path, line: &str) -> String {
 /// What `list` and `cancel` report for a tracked turn: fixed at send time,
 /// the turn id when `send` returned one and otherwise the accepted message's
 /// id. It stays that way after the turn is assigned.
-fn identity(sent: &everruns::SentMessage) -> Vec<String> {
+fn identity(sent: &agentskit::SentMessage) -> Vec<String> {
     vec![sent.turn().identity()]
 }
 
@@ -319,7 +319,7 @@ async fn oversized_requests_and_excess_connections_are_refused() {
         .unwrap();
     let socket = server.attach_info().socket.clone();
 
-    let huge = "x".repeat(everruns::control::MAX_REQUEST_BYTES as usize + 16);
+    let huge = "x".repeat(agentskit::control::MAX_REQUEST_BYTES as usize + 16);
     let reply = raw(&socket, &huge).await;
     assert!(reply.contains("\"bad_request\""), "{reply}");
 
@@ -470,7 +470,7 @@ async fn an_oversized_response_line_is_refused_by_the_client() {
     let listener = tokio::net::UnixListener::bind(dir.join("control.sock")).unwrap();
     tokio::spawn(async move {
         let (mut stream, _) = listener.accept().await.unwrap();
-        let huge = vec![b'x'; everruns::control::MAX_REQUEST_BYTES as usize + 1024];
+        let huge = vec![b'x'; agentskit::control::MAX_REQUEST_BYTES as usize + 1024];
         let _ = stream.write_all(&huge).await;
         tokio::time::sleep(Duration::from_secs(5)).await;
     });

@@ -1,8 +1,8 @@
 //! Explicit redirection affects only calls not yet admitted by the scheduler.
 //! Hosts retain the input until the next reason boundary. This port never
 //! consumes input, interrupts running calls, or resolves approval requests.
+use agentskit_contracts::{error::Result, typed_id::TurnId};
 use async_trait::async_trait;
-use everruns_contracts::{error::Result, typed_id::TurnId};
 
 /// Reserved input metadata. Its value is the exact turn the user redirects.
 pub const REDIRECT_TURN: &str = "everruns.redirect_turn";

@@ -345,7 +345,7 @@ use crate::events::{Event, EventRequest};
 /// # Example
 ///
 /// ```ignore
-/// use everruns_core::test_fixtures::TestEventEmitter;
+/// use agentskit_core::test_fixtures::TestEventEmitter;
 ///
 /// let emitter = TestEventEmitter::new();
 ///

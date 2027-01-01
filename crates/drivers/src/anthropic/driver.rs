@@ -10,28 +10,28 @@ use std::sync::{Arc, Mutex};
 use crate::anthropic::{message_threads, server_compaction};
 #[path = "async_tools.rs"]
 mod async_tools;
-use everruns_contracts::RejectedProviderCapability;
-use everruns_contracts::credential_schema::CredentialFormSchema;
-use everruns_contracts::driver_helpers::{
+use agentskit_contracts::RejectedProviderCapability;
+use agentskit_contracts::credential_schema::CredentialFormSchema;
+use agentskit_contracts::driver_helpers::{
     self, ANTHROPIC_NOT_FOUND_PATTERNS, ANTHROPIC_TOO_LARGE_PATTERNS, AUDIO_CONTENT_PLACEHOLDER,
     parse_data_url,
 };
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, DiscoveredModel, DriverDescriptor, DriverId, DriverRegistry, LlmCallConfig,
     LlmCompletionMetadata, LlmContentPart, LlmResponseStream, LlmStreamEvent, Message,
     MessageContent, MessageRole, ProviderCheckpointCandidate, fold_system_messages,
 };
-use everruns_contracts::error::{AgentLoopError, LlmErrorKind, Result};
-use everruns_contracts::is_provider_quota_message;
-use everruns_contracts::llm_retry::{
+use agentskit_contracts::error::{AgentLoopError, LlmErrorKind, Result};
+use agentskit_contracts::is_provider_quota_message;
+use agentskit_contracts::llm_retry::{
     LlmRetryConfig, RateLimitInfo, RetryDecision, RetryMetadata, SendOutcome, is_rate_limit_status,
     retry_request, send_error_message,
 };
-use everruns_contracts::model::ReasoningEffort;
-use everruns_contracts::reasoning::{ReasoningContentPart, ReasoningText};
-use everruns_contracts::stream_reconnect::connect_sse_with_reconnect;
-use everruns_contracts::tool_types::{DeferrablePolicy, ToolCall, ToolDefinition};
-use everruns_contracts::{ProviderOpaqueContent, ProviderOpaqueContext};
+use agentskit_contracts::model::ReasoningEffort;
+use agentskit_contracts::reasoning::{ReasoningContentPart, ReasoningText};
+use agentskit_contracts::stream_reconnect::connect_sse_with_reconnect;
+use agentskit_contracts::tool_types::{DeferrablePolicy, ToolCall, ToolDefinition};
+use agentskit_contracts::{ProviderOpaqueContent, ProviderOpaqueContext};
 
 const DEFAULT_BASE_URL: &str = "https://api.anthropic.com/v1";
 const ANTHROPIC_VERSION: &str = "2023-06-01";
@@ -46,12 +46,12 @@ const SERVER_COMPACTION_CHECKPOINT_FORMAT: u32 = 2;
 
 /// Ready-to-use Anthropic Messages provider assembly.
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     api_key: impl Into<String>,
-) -> everruns_contracts::Provider {
-    everruns_contracts::Provider::new(id, AnthropicChatDriver::new())
+) -> agentskit_contracts::Provider {
+    agentskit_contracts::Provider::new(id, AnthropicChatDriver::new())
         .base_url(DEFAULT_BASE_URL)
-        .auth(everruns_contracts::StaticHeaderAuth::new(
+        .auth(agentskit_contracts::StaticHeaderAuth::new(
             "x-api-key",
             api_key,
         ))
@@ -191,7 +191,7 @@ const MESSAGE_CACHE_BREAKPOINTS: usize = 2;
 /// # Example
 ///
 /// ```ignore
-/// use everruns_drivers::anthropic::AnthropicChatDriver;
+/// use agentskit_drivers::anthropic::AnthropicChatDriver;
 ///
 /// let driver = AnthropicChatDriver::new();
 /// // Endpoint and auth belong to the runtime Provider.
@@ -227,7 +227,7 @@ impl AnthropicChatDriver {
         // client installs it as well, but that now happens on the first
         // request, and products expect the process-wide choice to be settled
         // while providers are being constructed.
-        everruns_contracts::install_default_crypto_provider();
+        agentskit_contracts::install_default_crypto_provider();
         Self {
             retry_config: LlmRetryConfig::default(),
             async_tools: None,
@@ -653,8 +653,8 @@ impl std::fmt::Debug for AnthropicChatDriver {
 /// # Example
 ///
 /// ```ignore
-/// use everruns_contracts::DriverRegistry;
-/// use everruns_drivers::anthropic::register_driver;
+/// use agentskit_contracts::DriverRegistry;
+/// use agentskit_drivers::anthropic::register_driver;
 ///
 /// let mut registry = DriverRegistry::new();
 /// register_driver(&mut registry);
@@ -678,12 +678,12 @@ pub fn descriptor() -> DriverDescriptor {
         base_url_env: None,
         recommended_models: Some(super::recommended::ANTHROPIC_RECOMMENDED),
         ..DriverDescriptor::chat_only(DriverId::Anthropic, |config| {
-            let provider = everruns_contracts::Provider::new(
+            let provider = agentskit_contracts::Provider::new(
                 config.provider.clone(),
                 AnthropicChatDriver::new(),
             )
             .base_url(config.base_url.as_deref().unwrap_or(DEFAULT_BASE_URL))
-            .auth(everruns_contracts::StaticHeaderAuth::new(
+            .auth(agentskit_contracts::StaticHeaderAuth::new(
                 "x-api-key",
                 config.api_key.as_deref().unwrap_or(""),
             ));
@@ -702,12 +702,12 @@ pub fn register_driver(registry: &mut DriverRegistry) {
 /// Standalone/CLI/dev only: server paths resolve credentials from storage and
 /// must never read the environment.
 pub fn from_env(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
 ) -> std::result::Result<
-    everruns_contracts::Provider,
-    everruns_contracts::credential_provider::EnvCredentialError,
+    agentskit_contracts::Provider,
+    agentskit_contracts::credential_provider::EnvCredentialError,
 > {
-    everruns_contracts::credential_provider::provider_from_env(&descriptor(), id)
+    agentskit_contracts::credential_provider::provider_from_env(&descriptor(), id)
 }
 
 impl Default for AnthropicChatDriver {
@@ -892,7 +892,7 @@ struct AnthropicOutputConfig {
 
 /// Claude families that use adaptive thinking (budget thinking is a 400 on 4.7+,
 /// deprecated on 4.6). Keep in sync with the adaptive-thinking profiles in
-/// `everruns_contracts::model_profiles`. Point releases (`-5-2`) are listed on
+/// `agentskit_contracts::model_profiles`. Point releases (`-5-2`) are listed on
 /// their own: `normalize_anthropic_id` only strips 8-digit date suffixes.
 const ADAPTIVE_THINKING_FAMILIES: &[&str] = &[
     "claude-fable-5-2",
@@ -1064,7 +1064,7 @@ enum AnthropicContentBlock {
         #[serde(skip_serializing_if = "Option::is_none")]
         is_error: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        status: Option<everruns_contracts::native_async::ToolResultStatus>,
+        status: Option<agentskit_contracts::native_async::ToolResultStatus>,
     },
     /// A beta block sent as built (`tool_addition`, see `tool_changes`).
     #[serde(untagged)]

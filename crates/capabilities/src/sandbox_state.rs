@@ -7,11 +7,11 @@
 use async_trait::async_trait;
 use thiserror::Error;
 
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 
 use crate::sandbox_checkpoint::SandboxRef;
 use crate::session_sandbox::{SESSION_SANDBOX_SECRET_NAME, SessionSandboxState};
-use everruns_core::{tool_context::ToolContext, tools::ToolExecutionResult};
+use agentskit_core::{tool_context::ToolContext, tools::ToolExecutionResult};
 
 pub const MAX_SANDBOX_STATE_FIELD_BYTES: usize = 64 * 1024;
 
@@ -134,7 +134,7 @@ pub async fn request_session_sandbox_fork(
         .map_err(ToolExecutionResult::internal_error)
 }
 
-/// Hosted store installed on [`everruns_core::ToolContext`] as a typed
+/// Hosted store installed on [`agentskit_core::ToolContext`] as a typed
 /// extension. Framework/remote hosts that do not install it retain the legacy
 /// session-secret fallback.
 #[derive(Clone)]
@@ -287,9 +287,9 @@ mod tests {
         sync::{Arc, Mutex},
     };
 
+    use agentskit_core::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
     use async_trait::async_trait;
     use chrono::Utc;
-    use everruns_core::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
     use serde_json::json;
 
     use super::*;
@@ -365,7 +365,7 @@ mod tests {
             _session_id: SessionId,
             _key: &str,
             _value: &str,
-        ) -> everruns_contracts::error::Result<()> {
+        ) -> agentskit_contracts::error::Result<()> {
             unreachable!()
         }
 
@@ -373,7 +373,7 @@ mod tests {
             &self,
             _session_id: SessionId,
             _key: &str,
-        ) -> everruns_contracts::error::Result<Option<String>> {
+        ) -> agentskit_contracts::error::Result<Option<String>> {
             unreachable!()
         }
 
@@ -381,14 +381,14 @@ mod tests {
             &self,
             _session_id: SessionId,
             _key: &str,
-        ) -> everruns_contracts::error::Result<bool> {
+        ) -> agentskit_contracts::error::Result<bool> {
             unreachable!()
         }
 
         async fn list_keys(
             &self,
             _session_id: SessionId,
-        ) -> everruns_contracts::error::Result<Vec<KeyInfo>> {
+        ) -> agentskit_contracts::error::Result<Vec<KeyInfo>> {
             unreachable!()
         }
 
@@ -397,7 +397,7 @@ mod tests {
             _session_id: SessionId,
             name: &str,
             value: &str,
-        ) -> everruns_contracts::error::Result<()> {
+        ) -> agentskit_contracts::error::Result<()> {
             self.0
                 .lock()
                 .unwrap()
@@ -409,7 +409,7 @@ mod tests {
             &self,
             _session_id: SessionId,
             name: &str,
-        ) -> everruns_contracts::error::Result<Option<String>> {
+        ) -> agentskit_contracts::error::Result<Option<String>> {
             Ok(self.0.lock().unwrap().get(name).cloned())
         }
 
@@ -417,14 +417,14 @@ mod tests {
             &self,
             _session_id: SessionId,
             name: &str,
-        ) -> everruns_contracts::error::Result<bool> {
+        ) -> agentskit_contracts::error::Result<bool> {
             Ok(self.0.lock().unwrap().remove(name).is_some())
         }
 
         async fn list_secrets(
             &self,
             _session_id: SessionId,
-        ) -> everruns_contracts::error::Result<Vec<SecretInfo>> {
+        ) -> agentskit_contracts::error::Result<Vec<SecretInfo>> {
             Ok(Vec::new())
         }
     }

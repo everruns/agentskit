@@ -27,9 +27,9 @@ use std::collections::HashMap;
 use std::hash::{Hash, Hasher};
 use std::sync::{LazyLock, Mutex};
 
-use everruns_contracts::runtime::decisions::{DecisionQuestion, DecisionRequest};
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::tool_types::{ToolDefinition, ToolHints, ToolPolicy};
+use agentskit_contracts::runtime::decisions::{DecisionQuestion, DecisionRequest};
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::tool_types::{ToolDefinition, ToolHints, ToolPolicy};
 use serde_json::{Value, json};
 
 use super::catalog::Entry;

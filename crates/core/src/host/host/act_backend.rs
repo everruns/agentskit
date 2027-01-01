@@ -4,7 +4,7 @@ use super::*;
 pub async fn execute_act_activity<A: RuntimeHostAdapter>(
     adapter: &A,
     input: ActInput,
-) -> everruns_contracts::error::Result<ActResult> {
+) -> agentskit_contracts::error::Result<ActResult> {
     dispatch_act(adapter, input, None, ActDispatch::default()).await
 }
 
@@ -20,14 +20,14 @@ pub(crate) async fn dispatch_act<A: RuntimeHostAdapter>(
     input: ActInput,
     steering: Option<Arc<dyn crate::engine::tool_steering::ToolBatchSteering>>,
     dispatch: ActDispatch,
-) -> everruns_contracts::error::Result<ActResult> {
+) -> agentskit_contracts::error::Result<ActResult> {
     let ActDispatch {
         scheduler,
         detacher,
         emitter,
     } = dispatch;
     let org_id = input.org_id.ok_or_else(|| {
-        everruns_contracts::error::AgentLoopError::config(
+        agentskit_contracts::error::AgentLoopError::config(
             "ActInput.org_id must be set for runtime host execution",
         )
     })?;
@@ -62,7 +62,7 @@ pub(crate) async fn dispatch_act<A: RuntimeHostAdapter>(
         .get_session(input.context.session_id)
         .await?
         .ok_or_else(|| {
-            everruns_contracts::error::AgentLoopError::session_not_found(input.context.session_id)
+            agentskit_contracts::error::AgentLoopError::session_not_found(input.context.session_id)
         })?;
     let phase = PhaseServices::resolve(adapter, org_id, input.context.session_id, input.agent_id);
     let mut execution_capabilities = load_execution_capabilities(
@@ -113,7 +113,7 @@ pub(crate) async fn dispatch_act<A: RuntimeHostAdapter>(
         ));
         for tool in crate::build_mcp_proxy_tools(&input.tool_definitions, invoker.clone()) {
             if tool_registry.get(tool.name()).is_some() {
-                return Err(everruns_contracts::error::AgentLoopError::config(format!(
+                return Err(agentskit_contracts::error::AgentLoopError::config(format!(
                     "MCP tool name collides with an existing tool: {}",
                     tool.name()
                 )));

@@ -28,8 +28,8 @@
 
 use std::time::{Duration, Instant};
 
-use everruns::hosting::{AgentBuild, AgentDefinition, Hydrated, MemoryHosting};
-use everruns::{Engine, LlmSimConfig, Model, SessionId};
+use agentskit::hosting::{AgentBuild, AgentDefinition, Hydrated, MemoryHosting};
+use agentskit::{Engine, LlmSimConfig, Model, SessionId};
 use serde_json::json;
 
 /// Hydrating one definition, parse and build, mean; the smoke runs
@@ -70,7 +70,7 @@ fn definition(agent: &str, revision: &str) -> AgentDefinition {
         .collect();
     AgentDefinition {
         build: AgentBuild::new(agent, revision),
-        runtime_agent: everruns::hosting::RuntimeAgent::new(json!({
+        runtime_agent: agentskit::hosting::RuntimeAgent::new(json!({
             "name": agent,
             "description": "Customer support",
             "instructions": instructions,
@@ -82,9 +82,9 @@ fn definition(agent: &str, revision: &str) -> AgentDefinition {
 }
 
 /// Offline hydration: the package mapping with a simulated model.
-fn hydrate(definition: &AgentDefinition) -> Result<Hydrated, everruns::AgentLoopError> {
+fn hydrate(definition: &AgentDefinition) -> Result<Hydrated, agentskit::AgentLoopError> {
     let package = definition.agent_package()?;
-    let config = |error: String| everruns::AgentLoopError::config(error);
+    let config = |error: String| agentskit::AgentLoopError::config(error);
     let agent = package
         .builder()
         .map_err(|e| config(e.to_string()))?

@@ -7,7 +7,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         turn_id: TurnId,
         input_message_id: MessageId,
         agent_id: Option<AgentId>,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         // Identity labels come from the driven agent, even if the session changes.
         let input_message = async {
             self.adapter
@@ -18,7 +18,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         let activated = async {
             self.set_session_status(SessionExecutionState::Active, "turn_started")
                 .await?;
-            Ok::<_, everruns_contracts::error::AgentLoopError>(self.agent_identity(agent_id).await)
+            Ok::<_, agentskit_contracts::error::AgentLoopError>(self.agent_identity(agent_id).await)
         };
         let (input, agent) = futures::join!(input_message, activated);
         let input_message = input.as_ref().ok().and_then(Option::as_ref);
@@ -58,7 +58,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         .await?;
         // Preserve lifecycle order on missing input and read failures.
         input?.map(|_| ()).ok_or_else(|| {
-            everruns_contracts::error::AgentLoopError::store(format!(
+            agentskit_contracts::error::AgentLoopError::store(format!(
                 "User message not found: {input_message_id}"
             ))
         })

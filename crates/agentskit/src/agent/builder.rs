@@ -12,8 +12,8 @@ impl AgentBuilder {
     ///
     /// ```
     /// use std::sync::Arc;
-    /// use everruns::threads::ThreadWorkspaceProvider;
-    /// use everruns::{Agent, BuildError, LocalConfig, Model};
+    /// use agentskit::threads::ThreadWorkspaceProvider;
+    /// use agentskit::{Agent, BuildError, LocalConfig, Model};
     ///
     /// fn agent(provider: Arc<dyn ThreadWorkspaceProvider>) -> Result<Agent, BuildError> {
     ///     Agent::builder()
@@ -48,7 +48,7 @@ impl AgentBuilder {
         parameters: serde_json::Value,
     ) -> Self {
         self.client_tools
-            .push(everruns_contracts::tool_types::ClientSideTool::new(
+            .push(agentskit_contracts::tool_types::ClientSideTool::new(
                 name,
                 description,
                 parameters,
@@ -58,7 +58,7 @@ impl AgentBuilder {
     /// Set the network policy applied to this agent and its sessions.
     pub fn network_access(
         mut self,
-        access: everruns_core::network_access::NetworkAccessList,
+        access: agentskit_core::network_access::NetworkAccessList,
     ) -> Self {
         self.network_access = Some(access);
         self
@@ -107,7 +107,7 @@ impl AgentBuilder {
     /// leaves the provider default untouched, including when importing a package
     /// with another default. Unknown custom providers validate their own models.
     pub fn reasoning_effort(mut self, effort: impl Into<Option<crate::ReasoningEffort>>) -> Self {
-        let mut defaults = everruns_contracts::ModelRequestDefaults::default();
+        let mut defaults = agentskit_contracts::ModelRequestDefaults::default();
         if let Some(effort) = effort.into() {
             defaults = defaults.with_reasoning_effort(effort);
         }
@@ -155,7 +155,7 @@ impl AgentBuilder {
     /// # Example
     ///
     /// ```
-    /// use everruns::{Agent, FunctionTool, Model};
+    /// use agentskit::{Agent, FunctionTool, Model};
     /// use serde_json::json;
     ///
     /// let agent = Agent::builder()
@@ -170,7 +170,7 @@ impl AgentBuilder {
     ///     ))
     ///     .build()?;
     /// # let _ = agent;
-    /// # Ok::<(), everruns::BuildError>(())
+    /// # Ok::<(), agentskit::BuildError>(())
     /// ```
     pub fn tool(mut self, tool: impl IntoTool) -> Self {
         self.tools.push(tool.into_tool());
@@ -763,7 +763,7 @@ impl AgentBuilder {
         let mut capabilities = Vec::new();
         let mut capability_implementations = Vec::new();
         // Neutral duplicate/collision rejection shared with product registries.
-        let mut activated_capabilities = everruns_contracts::ActivationSet::new();
+        let mut activated_capabilities = agentskit_contracts::ActivationSet::new();
         if let Some(services) = &self.host_services {
             services.validate(&capability_registry, &mut seen_tool_names)?;
         }
@@ -777,13 +777,13 @@ impl AgentBuilder {
         for input in self.capabilities {
             let parts = input.into_parts();
             let input_id = parts.reference.id().to_string();
-            everruns_contracts::validate_capability_id(&input_id).map_err(|error| {
+            agentskit_contracts::validate_capability_id(&input_id).map_err(|error| {
                 BuildError::InvalidCapability {
                     id: input_id.clone(),
                     reason: error.reason(),
                 }
             })?;
-            everruns_contracts::validate_capability_config(
+            agentskit_contracts::validate_capability_config(
                 &input_id,
                 parts.reference.config_value(),
             )
@@ -852,7 +852,7 @@ impl AgentBuilder {
                 .map_err(|error| BuildError::DuplicateCapability {
                     id: error.id().to_string(),
                 })?;
-            capabilities.push(everruns_contracts::CapabilityRef::with_config(
+            capabilities.push(agentskit_contracts::CapabilityRef::with_config(
                 canonical_id,
                 parts.reference.config_value().clone(),
             ));
@@ -871,7 +871,7 @@ impl AgentBuilder {
                     .map_err(|error| BuildError::DuplicateCapability {
                         id: error.id().to_string(),
                     })?;
-                capabilities.push(everruns_contracts::CapabilityRef::with_config(
+                capabilities.push(agentskit_contracts::CapabilityRef::with_config(
                     id,
                     config.clone(),
                 ));
@@ -907,7 +907,7 @@ impl AgentBuilder {
                         tool: first_gated.clone(),
                     });
                 };
-                let id = everruns_core::builtins::TOOL_APPROVAL_CAPABILITY_ID.to_string();
+                let id = agentskit_core::builtins::TOOL_APPROVAL_CAPABILITY_ID.to_string();
                 // A host's own `tool_approval` would serve this id in place
                 // of the gate and let the marked tools run unasked: refuse.
                 if capability_registry.get(&id).is_some()
@@ -916,7 +916,7 @@ impl AgentBuilder {
                 {
                     return Err(BuildError::DuplicateCapability { id });
                 }
-                capabilities.push(everruns_contracts::CapabilityRef::new(id.as_str()));
+                capabilities.push(agentskit_contracts::CapabilityRef::new(id.as_str()));
                 capability_implementations.push(CapabilityImplementation::Approval(
                     approval::approval_capability(
                         approver,
@@ -932,7 +932,7 @@ impl AgentBuilder {
 
         for function_tool in function_tools {
             let id = function_tool.name().to_string();
-            everruns_contracts::validate_capability_id(&id).map_err(|error| {
+            agentskit_contracts::validate_capability_id(&id).map_err(|error| {
                 BuildError::InvalidCapability {
                     id: id.clone(),
                     reason: error.reason(),
@@ -944,7 +944,7 @@ impl AgentBuilder {
             {
                 return Err(BuildError::DuplicateCapability { id });
             }
-            capabilities.push(everruns_contracts::CapabilityRef::new(id.as_str()));
+            capabilities.push(agentskit_contracts::CapabilityRef::new(id.as_str()));
             capability_implementations.push(CapabilityImplementation::Function(function_tool));
         }
         #[cfg(feature = "builtins")]

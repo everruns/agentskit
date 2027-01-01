@@ -11,8 +11,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_drivers::anthropic::{AnthropicChatDriver, provider, register_driver};
-//! use everruns_contracts::DriverRegistry;
+//! use agentskit_drivers::anthropic::{AnthropicChatDriver, provider, register_driver};
+//! use agentskit_contracts::DriverRegistry;
 //!
 //! let driver = AnthropicChatDriver::new();
 //! let service = provider("anthropic", "your-api-key");
@@ -37,7 +37,7 @@ mod web_search;
 pub use driver::{AnthropicChatDriver, descriptor, from_env, provider, register_driver};
 
 // Re-export core types for convenience
-pub use everruns_contracts::driver_registry::{ChatDriver, DriverRegistry};
+pub use agentskit_contracts::driver_registry::{ChatDriver, DriverRegistry};
 
 pub(crate) fn lock_unpoisoned<T>(mutex: &std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     mutex

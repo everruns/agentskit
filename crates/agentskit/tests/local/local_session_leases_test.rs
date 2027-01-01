@@ -5,9 +5,9 @@
 
 use std::time::Duration;
 
-use everruns::local::{LocalSessionLeases, SqliteDb};
-use everruns::{Agent, Engine, LocalConfig, Model};
-use everruns_core::host::SessionLeases;
+use agentskit::local::{LocalSessionLeases, SqliteDb};
+use agentskit::{Agent, Engine, LocalConfig, Model};
+use agentskit_core::host::SessionLeases;
 
 #[tokio::test]
 async fn a_session_another_process_runs_does_not_start_a_turn_here() {

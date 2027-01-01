@@ -17,8 +17,8 @@ through the Everruns integration plugin system.
 ## Quick Example
 
 ```rust
-use everruns::{Agent, Model};
-use everruns_integrations::brave_search::BraveSearch;
+use agentskit::{Agent, Model};
+use agentskit_integrations::brave_search::BraveSearch;
 
 let agent = Agent::builder()
     .instructions("Search the web and cite source URLs.")

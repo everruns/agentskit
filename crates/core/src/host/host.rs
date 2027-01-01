@@ -1,5 +1,5 @@
 // Shared host orchestration for embedded and durable execution hosts.
-// Decision: everruns_core::host owns worker-facing turn phase execution so
+// Decision: agentskit_core::host owns worker-facing turn phase execution so
 // durable/server-backed hosts reuse the same input/reason/act wiring without
 // depending on the application facade.
 
@@ -35,12 +35,12 @@ use crate::{
     session_services::SessionResourceRegistry, session_services::SessionScheduleStore,
     session_services::SessionStorageStore, tool_execution::BudgetChecker,
 };
+use agentskit_contracts::CapabilityRef;
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, MessageId, ModelId, SessionId, TurnId};
+use agentskit_contracts::user_facing_error::{ErrorDisclosure, UserFacingError};
 use async_trait::async_trait;
-use everruns_contracts::CapabilityRef;
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::tool_types::ToolDefinition;
-use everruns_contracts::typed_id::{AgentId, HarnessId, MessageId, ModelId, SessionId, TurnId};
-use everruns_contracts::user_facing_error::{ErrorDisclosure, UserFacingError};
 use std::sync::Arc;
 use tracing::warn;
 
@@ -77,7 +77,7 @@ pub struct ModelServices {
     pub image_resolver: Option<Arc<dyn ImageResolver>>,
     pub file_resolver: Option<Arc<dyn FileResolver>>,
     pub provider_stall_timeout: Option<std::time::Duration>,
-    pub provider_retry_config: Option<everruns_contracts::llm_retry::LlmRetryConfig>,
+    pub provider_retry_config: Option<agentskit_contracts::llm_retry::LlmRetryConfig>,
 }
 /// Host-provided tool services.
 #[derive(Clone, Default)]
@@ -135,7 +135,7 @@ pub struct TurnCancellation {
 #[derive(Clone, Default)]
 pub struct ReasoningControl {
     pub live: Option<crate::tool_context::ReasoningEffortHandle>,
-    pub initial: Option<everruns_contracts::ReasoningEffort>,
+    pub initial: Option<agentskit_contracts::ReasoningEffort>,
 }
 
 /// Resolve a host listener only for an enabled capability, scoped to its organization.
@@ -151,7 +151,7 @@ pub struct BackgroundServices {
 
 /// Public adapter contract for server-backed or durable runtime hosts.
 ///
-/// `everruns_core::host` owns shared orchestration for embedded and durable execution:
+/// `agentskit_core::host` owns shared orchestration for embedded and durable execution:
 /// phase execution (`input -> reason -> act`), lifecycle emission, and generic turn strategy.
 ///
 /// Host crates implement this trait to provide persistence, session-lifecycle plumbing, event
@@ -169,7 +169,7 @@ pub trait RuntimeHostAdapter: Send + Sync + Clone + 'static {
         org_id: i64,
         session_id: SessionId,
         status: SessionExecutionState,
-    ) -> everruns_contracts::error::Result<()>;
+    ) -> agentskit_contracts::error::Result<()>;
 
     /// Load and resolve the turn's execution inputs.
     ///
@@ -182,14 +182,14 @@ pub trait RuntimeHostAdapter: Send + Sync + Clone + 'static {
         &self,
         org_id: i64,
         session_id: SessionId,
-    ) -> everruns_contracts::error::Result<ResolvedTurnInputs>;
+    ) -> agentskit_contracts::error::Result<ResolvedTurnInputs>;
 
     async fn load_resolved_turn_for_execution(
         &self,
         org_id: i64,
         session_id: SessionId,
         _input_message_id: MessageId,
-    ) -> everruns_contracts::error::Result<ResolvedTurnInputs> {
+    ) -> agentskit_contracts::error::Result<ResolvedTurnInputs> {
         self.load_resolved_turn(org_id, session_id).await
     }
 
@@ -274,7 +274,7 @@ pub trait RuntimeHostAdapter: Send + Sync + Clone + 'static {
         _session_id: SessionId,
         _agent_id: Option<AgentId>,
         _input_message_id: MessageId,
-    ) -> Option<Arc<dyn everruns_contracts::hosted_mcp::HostedMcpResolver>> {
+    ) -> Option<Arc<dyn agentskit_contracts::hosted_mcp::HostedMcpResolver>> {
         None
     }
 }
@@ -303,17 +303,17 @@ struct RuntimeExecutionCapabilities {
     tool_narration_hooks: Vec<Arc<dyn crate::ToolNarrationHook>>,
     subagent_nesting_policy: crate::delegation_services::SubagentNestingPolicy,
     resolved_capabilities: Vec<CapabilityRef>,
-    tool_surface_plan: everruns_contracts::runtime::tool_surface::ToolSurfacePlan,
+    tool_surface_plan: agentskit_contracts::runtime::tool_surface::ToolSurfacePlan,
 }
 
 fn subagent_nesting_policy_from_configs(
-    resolved_capability_configs: &[everruns_contracts::CapabilityRef],
+    resolved_capability_configs: &[agentskit_contracts::CapabilityRef],
 ) -> crate::delegation_services::SubagentNestingPolicy {
     // Limits live on `spawn_agents` (`max_depth`, `max_open`, `max_total`);
     // retired `subagents` configs were rewritten into it on resolve.
     let spawn_config = resolved_capability_configs.iter().find(|config| {
         config.capability_id()
-            == everruns_contracts::capability::delegation::SPAWN_AGENTS_CAPABILITY_ID
+            == agentskit_contracts::capability::delegation::SPAWN_AGENTS_CAPABILITY_ID
     });
     let read = |key: &str| {
         spawn_config
@@ -340,7 +340,7 @@ fn subagent_nesting_policy_from_configs(
 /// `finalize_hook_specs` semantics: `{capability_id}:` namespace stamping,
 /// stable default ids, and `disabled_contributions` muting (TM-HOOK-004).
 fn finalize_specs_from_configs(
-    resolved_capability_configs: &[everruns_contracts::CapabilityRef],
+    resolved_capability_configs: &[agentskit_contracts::CapabilityRef],
     capability_registry: &CapabilityRegistry,
     tool_augmentor: Option<&dyn crate::host::HostToolAugmentor>,
 ) -> Vec<crate::user_hook_types::UserHookSpec> {
@@ -351,7 +351,7 @@ fn finalize_specs_from_configs(
     // hooks included: the same list collection uses.
     let kept = crate::capabilities::without_skipped_plugins(resolved_capability_configs);
     for config in kept.as_deref().unwrap_or(resolved_capability_configs) {
-        let specs = if everruns_contracts::is_plugin_capability(config.capability_id()) {
+        let specs = if agentskit_contracts::is_plugin_capability(config.capability_id()) {
             // Portable `hooks.json` handlers ride in the plugin's carried
             // definition; plugins are never in the registry.
             serde_json::from_value::<crate::capabilities::DeclarativeCapabilityDefinition>(
@@ -383,7 +383,7 @@ async fn lifecycle_configs<A: RuntimeHostAdapter>(
     session_id: SessionId,
     harness_id: HarnessId,
     agent_id: Option<AgentId>,
-) -> everruns_contracts::error::Result<Vec<everruns_contracts::CapabilityRef>> {
+) -> agentskit_contracts::error::Result<Vec<agentskit_contracts::CapabilityRef>> {
     Ok(
         lifecycle_session(adapter, org_id, session_id, harness_id, agent_id)
             .await?
@@ -399,18 +399,18 @@ async fn lifecycle_session<A: RuntimeHostAdapter>(
     session_id: SessionId,
     harness_id: HarnessId,
     agent_id: Option<AgentId>,
-) -> everruns_contracts::error::Result<(Vec<everruns_contracts::CapabilityRef>, bool)> {
+) -> agentskit_contracts::error::Result<(Vec<agentskit_contracts::CapabilityRef>, bool)> {
     let capability_registry = adapter.capability_registry();
     let harness = adapter
         .harness_store(org_id)
         .get_harness(harness_id)
         .await?
-        .ok_or_else(|| everruns_contracts::error::AgentLoopError::harness_not_found(harness_id))?;
+        .ok_or_else(|| agentskit_contracts::error::AgentLoopError::harness_not_found(harness_id))?;
     let session = adapter
         .session_store(org_id)
         .get_session(session_id)
         .await?
-        .ok_or_else(|| everruns_contracts::error::AgentLoopError::session_not_found(session_id))?;
+        .ok_or_else(|| agentskit_contracts::error::AgentLoopError::session_not_found(session_id))?;
     let agent = match agent_id {
         Some(agent_id) => adapter.agent_store(org_id).get_agent(agent_id).await?,
         None => None,
@@ -439,7 +439,7 @@ pub struct RuntimeSessionLifecycle<A: RuntimeHostAdapter> {
     pub(crate) adapter: A,
     pub(super) org_id: i64,
     pub(crate) session_id: SessionId,
-    end_configs: Option<Vec<everruns_contracts::CapabilityRef>>,
+    end_configs: Option<Vec<agentskit_contracts::CapabilityRef>>,
 }
 
 impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
@@ -456,13 +456,13 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         &self,
         status: SessionExecutionState,
         _action: &'static str,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         self.adapter
             .set_session_status(self.org_id, self.session_id, status)
             .await
     }
 
-    async fn emit_event(&self, request: EventRequest) -> everruns_contracts::error::Result<()> {
+    async fn emit_event(&self, request: EventRequest) -> agentskit_contracts::error::Result<()> {
         self.adapter.event_emitter().emit(request).await.map(|_| ())
     }
 
@@ -495,7 +495,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         &self,
         input_message_id: MessageId,
         data: TurnCompletedData,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let turn_id = data.turn_id;
         self.emit_event(EventRequest::new(
             self.session_id,
@@ -511,7 +511,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         input_message_id: MessageId,
         iterations: Option<u32>,
         usage: Option<TokenUsage>,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         self.set_session_status(SessionExecutionState::Idle, "emit_session_idled")
             .await?;
 
@@ -534,7 +534,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         iterations: u32,
         usage: Option<TokenUsage>,
         input_content: Option<String>,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         self.emit_turn_completed(
             input_message_id,
             TurnCompletedData {
@@ -566,7 +566,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         reason: &str,
         iterations: u32,
         usage: Option<TokenUsage>,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let context = EventContext::turn(turn_id, input_message_id);
 
         self.emit_event(EventRequest::new(
@@ -591,7 +591,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         drive: &super::TurnDrive,
         state: &crate::engine::TurnState,
         result: &ReasonResult,
-    ) -> everruns_contracts::error::Result<Option<MessageId>> {
+    ) -> agentskit_contracts::error::Result<Option<MessageId>> {
         super::turn_completion_check::check_finishing_turn(&self.adapter, drive, state, result)
             .await
     }
@@ -606,9 +606,9 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         input_message_id: MessageId,
         reason: &str,
         user_message: Option<&str>,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let user_error =
-            UserFacingError::new(everruns_contracts::user_facing_error::codes::BLOCKED_BY_HOOK);
+            UserFacingError::new(agentskit_contracts::user_facing_error::codes::BLOCKED_BY_HOOK);
         let shown = user_message.unwrap_or(reason);
         let mut error_message = RuntimeMessage::assistant(shown);
         let mut metadata = std::collections::HashMap::new();
@@ -632,7 +632,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         input_message_id: MessageId,
         error: &str,
         user_error: Option<&UserFacingError>,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         self.turn_failed_with_disclosure(turn_id, input_message_id, error, user_error, None)
             .await
     }
@@ -647,7 +647,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         error: &str,
         user_error: Option<&UserFacingError>,
         disclosure: Option<ErrorDisclosure>,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         self.set_session_status(SessionExecutionState::Idle, "turn_failed")
             .await?;
 
@@ -682,7 +682,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         .await
     }
 
-    pub async fn waiting_for_tool_results(&self) -> everruns_contracts::error::Result<()> {
+    pub async fn waiting_for_tool_results(&self) -> agentskit_contracts::error::Result<()> {
         self.set_session_status(
             SessionExecutionState::WaitingForToolResults,
             "waiting_for_tool_results",
@@ -695,7 +695,7 @@ impl<A: RuntimeHostAdapter> RuntimeSessionLifecycle<A> {
         turn_id: TurnId,
         input_message_id: MessageId,
         blocker: DependencyBlocker,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let user_error = UserFacingError::new(blocker.error_code())
             .with_field(
                 "dependency",
@@ -744,7 +744,7 @@ pub async fn detect_dependency_blocker<A: RuntimeHostAdapter>(
     org_id: i64,
     harness_id: HarnessId,
     agent_id: Option<AgentId>,
-) -> everruns_contracts::error::Result<Option<DependencyBlocker>> {
+) -> agentskit_contracts::error::Result<Option<DependencyBlocker>> {
     let harness_store = adapter.harness_store(org_id);
     let agent_store = adapter.agent_store(org_id);
     if let Some(blocker) = harness_store.get_harness_blocker(harness_id).await? {
@@ -796,7 +796,7 @@ impl PromptHooks {
         session_id: SessionId,
         turn_id: TurnId,
         agent_id: Option<AgentId>,
-        configs: &[everruns_contracts::CapabilityRef],
+        configs: &[agentskit_contracts::CapabilityRef],
         session: &SessionServices,
         with_session_start: bool,
     ) -> Option<Self> {
@@ -884,7 +884,7 @@ pub(super) async fn portable_stop_hooks<A: RuntimeHostAdapter>(
     if !root
         || !configs
             .iter()
-            .any(|config| everruns_contracts::is_plugin_capability(config.capability_id()))
+            .any(|config| agentskit_contracts::is_plugin_capability(config.capability_id()))
     {
         return None;
     }
@@ -916,7 +916,7 @@ pub async fn execute_reason_activity<A: RuntimeHostAdapter>(
     adapter: &A,
     org_id: i64,
     input: ReasonInput,
-) -> everruns_contracts::error::Result<ReasonResult> {
+) -> agentskit_contracts::error::Result<ReasonResult> {
     let prompt_message_ids = (input.iteration <= 1)
         .then_some(input.context.input_message_id)
         .into_iter()
@@ -943,7 +943,7 @@ pub async fn execute_reason_activity_with_prompt_messages<A: RuntimeHostAdapter>
     org_id: i64,
     input: ReasonInput,
     prompt_message_ids: Vec<MessageId>,
-) -> everruns_contracts::error::Result<ReasonResult> {
+) -> agentskit_contracts::error::Result<ReasonResult> {
     run_reason(
         &mut RuntimeSessionLifecycle::new(adapter.clone(), org_id, input.context.session_id),
         input,
@@ -959,7 +959,7 @@ pub(super) async fn run_reason<A: RuntimeHostAdapter>(
     input: ReasonInput,
     prompt_message_ids: Vec<MessageId>,
     #[cfg(not(target_arch = "wasm32"))] step: Option<super::async_results::Step<'_>>,
-) -> everruns_contracts::error::Result<ReasonResult> {
+) -> agentskit_contracts::error::Result<ReasonResult> {
     let adapter = &lifecycle.adapter;
     let org_id = lifecycle.org_id;
     if let Some(blocker) =
@@ -1210,7 +1210,7 @@ pub(super) async fn run_reason<A: RuntimeHostAdapter>(
                 .iter_mut()
                 .find(|message| message.id == message_id)
                 .ok_or_else(|| {
-                    everruns_contracts::error::AgentLoopError::config(
+                    agentskit_contracts::error::AgentLoopError::config(
                         "user_prompt_submit mutation: input message not found in assembled context",
                     )
                 })?;

@@ -1,17 +1,17 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 //! Integration tests for the Daytona session_sandbox provider.
 
-use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::{
     connection_services::UserConnectionResolver, session_services::KeyInfo,
     session_services::SecretInfo, session_services::SessionStorageStore, tool_context::ToolContext,
 };
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::session_sandbox::{
     SessionSandboxConfig, SessionSandboxCredential, SessionSandboxCredentialSource,
     SessionSandboxExecRequest, SessionSandboxInstance, create_session_sandbox_provider,
 };
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
+use async_trait::async_trait;
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -22,7 +22,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 // Force linker to include the integration crate's inventory submissions.
 #[allow(unused_imports)]
-use everruns_integrations::daytona as _;
+use agentskit_integrations::daytona as _;
 
 struct MockStorageStore {
     secrets: Mutex<HashMap<String, String>>,
@@ -359,10 +359,10 @@ async fn assert_lost_instance_is_replaced(lost_response: ResponseTemplate) {
         .status(
             &context,
             &config,
-            &everruns_contracts::session_sandbox::SessionSandboxState {
+            &agentskit_contracts::session_sandbox::SessionSandboxState {
                 sandbox: None,
                 provider: "daytona".to_string(),
-                status: everruns_contracts::session_sandbox::SessionSandboxStatus::Running,
+                status: agentskit_contracts::session_sandbox::SessionSandboxStatus::Running,
                 instance: instance.clone(),
                 init_completed_at: Some(chrono::Utc::now().to_rfc3339()),
                 last_init_error: None,
@@ -374,7 +374,7 @@ async fn assert_lost_instance_is_replaced(lost_response: ResponseTemplate) {
         .unwrap();
     assert_eq!(
         lost_status.session_status,
-        everruns_contracts::session_sandbox::SessionSandboxStatus::Lost
+        agentskit_contracts::session_sandbox::SessionSandboxStatus::Lost
     );
 
     let replacement = provider.resume(&context, &config, &instance).await.unwrap();
@@ -684,7 +684,7 @@ async fn daytona_provider_manages_managed_sandbox_flow() {
             &context,
             &config,
             &instance,
-            &everruns_contracts::session_sandbox::SessionSandboxExecRequest {
+            &agentskit_contracts::session_sandbox::SessionSandboxExecRequest {
                 command: "echo ready".to_string(),
                 cwd: Some("/home/daytona".to_string()),
                 timeout_ms: Some(10_000),
@@ -724,10 +724,10 @@ async fn daytona_provider_manages_managed_sandbox_flow() {
         .status(
             &context,
             &config,
-            &everruns_contracts::session_sandbox::SessionSandboxState {
+            &agentskit_contracts::session_sandbox::SessionSandboxState {
                 sandbox: None,
                 provider: "daytona".to_string(),
-                status: everruns_contracts::session_sandbox::SessionSandboxStatus::Running,
+                status: agentskit_contracts::session_sandbox::SessionSandboxStatus::Running,
                 instance: resumed.clone(),
                 init_completed_at: None,
                 last_init_error: None,
@@ -894,7 +894,7 @@ async fn daytona_provider_pause_reports_not_stoppable_running_sandbox() {
         .pause(&context, &config, &managed_instance("sb_still_started"))
         .await
         .unwrap_err();
-    let everruns_contracts::runtime::tools::ToolExecutionResult::ToolError(message) = err else {
+    let agentskit_contracts::runtime::tools::ToolExecutionResult::ToolError(message) = err else {
         panic!("expected tool error");
     };
     assert!(message.contains("not in a stoppable state"), "{message}");
@@ -931,7 +931,7 @@ async fn daytona_provider_resume_stays_within_single_poll_budget_on_transition_t
         .unwrap_err();
 
     assert_eq!(get_count.load(Ordering::SeqCst), 20);
-    let everruns_contracts::runtime::tools::ToolExecutionResult::ToolError(message) = err else {
+    let agentskit_contracts::runtime::tools::ToolExecutionResult::ToolError(message) = err else {
         panic!("expected tool error");
     };
     assert!(
@@ -1164,7 +1164,7 @@ async fn daytona_provider_exec_timeout_resets_session_and_next_command_succeeds(
         )
         .await
         .unwrap_err();
-    let everruns_contracts::runtime::tools::ToolExecutionResult::ToolError(message) = timeout_err
+    let agentskit_contracts::runtime::tools::ToolExecutionResult::ToolError(message) = timeout_err
     else {
         panic!("Expected ToolError timeout, got {timeout_err:?}");
     };

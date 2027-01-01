@@ -3,12 +3,12 @@ use crate::builtins::tool_types::{BuiltinTool, ToolApprovalRequired};
 use crate::builtins::typed_id::SessionId;
 use crate::connection_services::UserConnectionResolver;
 use crate::host::InMemorySessionStorageStore;
-use chrono::Utc;
-use everruns_contracts::roles::roles_from_risk;
-use everruns_contracts::runtime::session_services::SessionStorageStore;
-use everruns_contracts::tool_approval_types::{
+use agentskit_contracts::roles::roles_from_risk;
+use agentskit_contracts::runtime::session_services::SessionStorageStore;
+use agentskit_contracts::tool_approval_types::{
     StoredToolApproval, always_decision_storage_key, one_off_decision_storage_key,
 };
+use chrono::Utc;
 use std::sync::Mutex;
 
 /// A control plane that answers with fixed roles and records what it was asked.

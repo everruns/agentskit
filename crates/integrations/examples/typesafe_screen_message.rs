@@ -8,7 +8,7 @@
 //! stage becomes one question, they all ride one round trip, and the block
 //! threshold is a number your code owns.
 
-use everruns_integrations::typesafe::{Evaluation, Question, TypeSafeAIClient};
+use agentskit_integrations::typesafe::{Evaluation, Question, TypeSafeAIClient};
 
 /// Categories scored on every message, with the level that trips a block.
 const HAZARDS: &[(&str, &str)] = &[

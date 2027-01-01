@@ -12,7 +12,7 @@
 // the capability from catalogs; management surfaces report it as removed so the
 // reference can be dropped. See `knowledge/execution/capabilities.md`.
 
-use everruns_core::capabilities::{Capability, CapabilityLocalization, CapabilityStatus};
+use agentskit_core::capabilities::{Capability, CapabilityLocalization, CapabilityStatus};
 
 pub const PLATFORM_MANAGEMENT_CAPABILITY_ID: &str = "platform_management";
 

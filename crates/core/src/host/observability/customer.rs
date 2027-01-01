@@ -123,7 +123,7 @@ mod tests {
     use crate::{
         EgressResponse, EgressResult, EgressStreamResponse, Event, EventContext, EventListener,
     };
-    use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
+    use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
     use std::sync::Mutex;
     #[derive(Default)]
     struct Collector {

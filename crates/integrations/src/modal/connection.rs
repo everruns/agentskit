@@ -11,10 +11,10 @@
 //! Decision: validation mints a control-plane auth token (`AuthTokenGet`). It
 //! is cheap, has no side effects, and fails exactly when the pair is wrong.
 
-use async_trait::async_trait;
-use everruns_contracts::connector::{
+use agentskit_contracts::connector::{
     Connector, ConnectorFormSchema, ConnectorType, ConnectorValidation, FormField,
 };
+use async_trait::async_trait;
 
 use super::MODAL_PROVIDER;
 use super::client::{ModalClient, ModalCredentials};

@@ -27,11 +27,11 @@
     feature = "mistral"
 ))]
 mod support {
-    use everruns_contracts::Provider;
-    use everruns_contracts::driver_registry::{
+    use agentskit_contracts::Provider;
+    use agentskit_contracts::driver_registry::{
         LlmCallConfig, Message, MessageRole, PromptCacheConfig,
     };
-    use everruns_contracts::tool_types::{ToolCall, ToolDefinition};
+    use agentskit_contracts::tool_types::{ToolCall, ToolDefinition};
     use serde_json::Value;
     use wiremock::matchers::method;
     use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -177,8 +177,8 @@ mod support {
 #[cfg(feature = "anthropic")]
 #[tokio::test]
 async fn anthropic_requests_grow_only_at_the_end() {
-    use everruns_contracts::{Provider, StaticHeaderAuth};
-    use everruns_drivers::anthropic::AnthropicChatDriver;
+    use agentskit_contracts::{Provider, StaticHeaderAuth};
+    use agentskit_drivers::anthropic::AnthropicChatDriver;
 
     support::assert_append_only(
         "anthropic",
@@ -196,8 +196,8 @@ async fn anthropic_requests_grow_only_at_the_end() {
 #[cfg(feature = "openai")]
 #[tokio::test]
 async fn openai_responses_requests_grow_only_at_the_end() {
-    use everruns_contracts::{BearerAuth, Provider};
-    use everruns_drivers::openai::OpenAIChatDriver;
+    use agentskit_contracts::{BearerAuth, Provider};
+    use agentskit_drivers::openai::OpenAIChatDriver;
 
     support::assert_append_only(
         "openai responses",
@@ -215,8 +215,8 @@ async fn openai_responses_requests_grow_only_at_the_end() {
 #[cfg(feature = "openai")]
 #[tokio::test]
 async fn openai_chat_completions_requests_grow_only_at_the_end() {
-    use everruns_contracts::{BearerAuth, Provider};
-    use everruns_drivers::openai::OpenAICompletionsChatDriver;
+    use agentskit_contracts::{BearerAuth, Provider};
+    use agentskit_drivers::openai::OpenAICompletionsChatDriver;
 
     support::assert_append_only(
         "openai chat completions",
@@ -240,7 +240,7 @@ async fn mistral_requests_grow_only_at_the_end() {
     support::assert_append_only(
         "mistral",
         |server| {
-            everruns_drivers::mistral::provider("mistral-test", "test-key")
+            agentskit_drivers::mistral::provider("mistral-test", "test-key")
                 .base_url(format!("{}/v1", server.uri()))
         },
         &support::cached_config("mistral-large-4"),
@@ -252,8 +252,8 @@ async fn mistral_requests_grow_only_at_the_end() {
 #[cfg(feature = "gemini")]
 #[tokio::test]
 async fn gemini_requests_grow_only_at_the_end() {
-    use everruns_contracts::{Provider, StaticHeaderAuth};
-    use everruns_drivers::gemini::GeminiChatDriver;
+    use agentskit_contracts::{Provider, StaticHeaderAuth};
+    use agentskit_drivers::gemini::GeminiChatDriver;
 
     support::assert_append_only(
         "gemini",
@@ -271,8 +271,8 @@ async fn gemini_requests_grow_only_at_the_end() {
 #[cfg(feature = "openrouter")]
 #[tokio::test]
 async fn openrouter_requests_grow_only_at_the_end() {
-    use everruns_contracts::{BearerAuth, Provider};
-    use everruns_drivers::openrouter::OpenRouterChatDriver;
+    use agentskit_contracts::{BearerAuth, Provider};
+    use agentskit_drivers::openrouter::OpenRouterChatDriver;
 
     for model in ["anthropic/claude-sonnet-5.5", "openai/gpt-6.1-sol"] {
         support::assert_append_only(

@@ -18,8 +18,8 @@ through the Everruns integration plugin system.
 ## Quick Example
 
 ```rust
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::cursor::CursorCapability;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::cursor::CursorCapability;
 
 let capability = CursorCapability;
 

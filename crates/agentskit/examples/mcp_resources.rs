@@ -4,10 +4,10 @@
 //! with `npx`, so Node.js is required) and `gpt-6.2-sol`.
 //!
 //! ```text
-//! cargo run -p everruns --features openai,mcp-stdio --example mcp_resources
+//! cargo run -p agentskit --features openai,mcp-stdio --example mcp_resources
 //! ```
 
-use everruns::{Agent, Engine, McpServer, OpenAI};
+use agentskit::{Agent, Engine, McpServer, OpenAI};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

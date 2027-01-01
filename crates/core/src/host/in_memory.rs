@@ -18,16 +18,16 @@ use crate::{
     provider_resolution::ProviderStore, session_files::SessionFileSystem,
     session_services::KeyInfo, session_services::SecretInfo, session_services::SessionStorageStore,
 };
+use agentskit_contracts::CapabilityRef;
+use agentskit_contracts::credential_provider::CredentialProvider;
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::runtime_provider::ProviderKey;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, ModelId, SessionId};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
-use everruns_contracts::CapabilityRef;
-use everruns_contracts::credential_provider::CredentialProvider;
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::runtime_provider::ProviderKey;
-use everruns_contracts::typed_id::{AgentId, HarnessId, ModelId, SessionId};
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 use tokio::sync::RwLock;
@@ -206,9 +206,9 @@ impl HarnessStore for InMemoryHarnessStore {
 #[derive(Debug, Default, Clone)]
 pub struct InMemoryProviderStore {
     models: Arc<RwLock<HashMap<ModelId, ModelSpec>>>,
-    default_model: Arc<RwLock<Option<everruns_contracts::ModelBinding>>>,
+    default_model: Arc<RwLock<Option<agentskit_contracts::ModelBinding>>>,
     provider_configs:
-        Arc<RwLock<HashMap<ProviderKey, everruns_contracts::driver_registry::ProviderConfig>>>,
+        Arc<RwLock<HashMap<ProviderKey, agentskit_contracts::driver_registry::ProviderConfig>>>,
 }
 
 impl InMemoryProviderStore {
@@ -245,7 +245,7 @@ impl InMemoryProviderStore {
             let Some(document) = resolved.document() else {
                 continue;
             };
-            let config = everruns_contracts::driver_registry::ProviderConfig::new(driver.clone())
+            let config = agentskit_contracts::driver_registry::ProviderConfig::new(driver.clone())
                 .with_api_key(document);
             let config = match resolved.base_url() {
                 Some(base_url) => config.with_base_url(base_url.to_string()),
@@ -278,14 +278,14 @@ impl InMemoryProviderStore {
     }
 
     /// Store identity and its request defaults atomically.
-    pub async fn set_default_model_binding(&self, binding: everruns_contracts::ModelBinding) {
+    pub async fn set_default_model_binding(&self, binding: agentskit_contracts::ModelBinding) {
         *self.default_model.write().await = Some(binding);
     }
 
     /// Set credential-bearing construction material independently from model identity.
     pub async fn set_provider_config(
         &self,
-        config: everruns_contracts::driver_registry::ProviderConfig,
+        config: agentskit_contracts::driver_registry::ProviderConfig,
     ) {
         self.provider_configs
             .write()
@@ -316,14 +316,14 @@ impl ProviderStore for InMemoryProviderStore {
             .map(|binding| binding.spec.clone()))
     }
 
-    async fn get_default_model_binding(&self) -> Result<Option<everruns_contracts::ModelBinding>> {
+    async fn get_default_model_binding(&self) -> Result<Option<agentskit_contracts::ModelBinding>> {
         Ok(self.default_model.read().await.clone())
     }
 
     async fn get_provider_config(
         &self,
         provider: &ProviderKey,
-    ) -> Result<Option<everruns_contracts::driver_registry::ProviderConfig>> {
+    ) -> Result<Option<agentskit_contracts::driver_registry::ProviderConfig>> {
         Ok(self.provider_configs.read().await.get(provider).cloned())
     }
 }

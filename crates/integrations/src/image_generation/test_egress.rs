@@ -1,10 +1,10 @@
 //! Test egress transports for image requests (EVE-1174).
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::{
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
 };
-use everruns_core::host::DirectEgressService;
+use agentskit_core::host::DirectEgressService;
+use async_trait::async_trait;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
 

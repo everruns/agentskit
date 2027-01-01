@@ -7,16 +7,16 @@
 //! header, answer `input_required` once through `tasks/update`, read the
 //! result or the failure, and cancel a task it stops waiting for.
 
-use async_trait::async_trait;
-use everruns_core::mcp::form_elicitation::FormElicitationPending;
-use everruns_core::mcp::{
+use agentskit_core::mcp::form_elicitation::FormElicitationPending;
+use agentskit_core::mcp::{
     FormAnswer, FormAnswerAction, FormAnswerStore, HttpTransport, McpConnection, McpTransport,
     StoredFormAnswer, StoredFormAnswers,
 };
-use everruns_core::{
+use agentskit_core::{
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse, McpContent,
     McpElicitationPolicy,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -405,35 +405,35 @@ struct ProgressEmitter {
 }
 
 #[async_trait]
-impl everruns_contracts::runtime::event_emitter::EventEmitter for ProgressEmitter {
+impl agentskit_contracts::runtime::event_emitter::EventEmitter for ProgressEmitter {
     async fn emit(
         &self,
-        request: everruns_contracts::runtime::events::EventRequest,
-    ) -> everruns_contracts::error::Result<everruns_contracts::runtime::events::Event> {
-        if let everruns_contracts::runtime::events::EventData::ToolProgress(data) = &request.data {
+        request: agentskit_contracts::runtime::events::EventRequest,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::runtime::events::Event> {
+        if let agentskit_contracts::runtime::events::EventData::ToolProgress(data) = &request.data {
             assert_eq!(data.tool_call_id, "call-1");
             assert_eq!(data.tool_name, "mcp_ci__build");
             self.messages.lock().unwrap().push(data.message.clone());
         }
-        Ok(request.into_event(everruns_contracts::typed_id::EventId::new(), 1))
+        Ok(request.into_event(agentskit_contracts::typed_id::EventId::new(), 1))
     }
 }
 
 #[tokio::test]
 async fn a_tasks_status_message_is_the_tool_calls_progress() {
-    use everruns_contracts::runtime::tools::Tool;
-    use everruns_contracts::tool_types::{BuiltinTool, DeferrablePolicy, ToolHints, ToolPolicy};
+    use agentskit_contracts::runtime::tools::Tool;
+    use agentskit_contracts::tool_types::{BuiltinTool, DeferrablePolicy, ToolHints, ToolPolicy};
 
     let server = TaskServer::new(Script::Reports);
-    let client = Arc::new(everruns_core::mcp::McpClient::new(
+    let client = Arc::new(agentskit_core::mcp::McpClient::new(
         server.clone(),
-        Arc::new(everruns_core::mcp::NoAuthProvider),
+        Arc::new(agentskit_core::mcp::NoAuthProvider),
     ));
-    let executor = everruns_core::mcp::McpExecutor::new(
+    let executor = agentskit_core::mcp::McpExecutor::new(
         client,
-        Arc::new(everruns_core::mcp::StaticConnectionResolver::new().with(connection())),
+        Arc::new(agentskit_core::mcp::StaticConnectionResolver::new().with(connection())),
     );
-    let tool = everruns_core::McpProxyTool::new(
+    let tool = agentskit_core::McpProxyTool::new(
         BuiltinTool {
             name: "mcp_ci__build".to_string(),
             display_name: None,
@@ -448,11 +448,11 @@ async fn a_tasks_status_message_is_the_tool_calls_progress() {
         Arc::new(executor),
     );
     let emitter = Arc::new(ProgressEmitter::default());
-    let mut context = everruns_contracts::runtime::tool_context::ToolContext::new(
-        everruns_contracts::typed_id::SessionId::from_seed(1),
+    let mut context = agentskit_contracts::runtime::tool_context::ToolContext::new(
+        agentskit_contracts::typed_id::SessionId::from_seed(1),
     );
     context.tool_call_id = Some("call-1".into());
-    context.event_context = Some(everruns_contracts::runtime::events::EventContext::empty());
+    context.event_context = Some(agentskit_contracts::runtime::events::EventContext::empty());
     context.event_emitter = Some(emitter.clone());
 
     let result = tool.execute_with_context(json!({}), &context).await;

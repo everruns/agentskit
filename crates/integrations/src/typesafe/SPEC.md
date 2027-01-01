@@ -14,7 +14,7 @@ all, because the platform composes the decisions from above.
 - This crate owns `capability` (the hosted capability and its tool), `evaluate`
   (the tool protocol), `framework` (the embedder adapter), and `connection`
   (the connector-catalog entry). It also owns `system_judgment`, the deployment
-  adapter from the vendor client to `everruns_core::JudgmentService`.
+  adapter from the vendor client to `agentskit_core::JudgmentService`.
 
 ## Capability
 

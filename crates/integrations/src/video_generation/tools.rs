@@ -15,22 +15,22 @@ use crate::image_generation::outputs::{
     add_workspace_prefix, background_outcome, normalize_workspace_path,
 };
 use crate::image_generation::resolve::EgressImagesTransport;
-use async_trait::async_trait;
-use base64::Engine;
-use everruns_contracts::runtime::background::{
+use agentskit_contracts::runtime::background::{
     BackgroundEventSink, BackgroundExecutableTool, BackgroundOutcome, BackgroundProgress,
 };
-use everruns_contracts::runtime::connection_services::ProviderCredentialStore;
-use everruns_contracts::runtime::session_file::SessionFile;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tool_narration::{
+use agentskit_contracts::runtime::connection_services::ProviderCredentialStore;
+use agentskit_contracts::runtime::session_file::SessionFile;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tool_narration::{
     ToolNarrationContext, ToolNarrationPhase, narrate_labeled_action,
 };
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::{ToolCall, ToolHints};
-use everruns_contracts::typed_id::ImageId;
-use everruns_contracts::videos::{MediaInput, VideoJob, VideoRequest, VideoStatus, VideosDriver};
-use everruns_drivers::openai::videos::VideosApiDriver;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::{ToolCall, ToolHints};
+use agentskit_contracts::typed_id::ImageId;
+use agentskit_contracts::videos::{MediaInput, VideoJob, VideoRequest, VideoStatus, VideosDriver};
+use agentskit_drivers::openai::videos::VideosApiDriver;
+use async_trait::async_trait;
+use base64::Engine;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::sync::Arc;

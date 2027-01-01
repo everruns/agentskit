@@ -1,4 +1,4 @@
-use everruns::tool;
+use agentskit::tool;
 
 /// Not async.
 #[tool]

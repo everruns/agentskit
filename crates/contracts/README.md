@@ -1,4 +1,4 @@
-# everruns-contracts
+# agentskit-contracts
 
 > Shared contracts for the Everruns framework and hosts.
 
@@ -18,7 +18,7 @@ The `session-sandbox` feature enables inventory registration for sandbox provide
 sandbox types and the neutral context interface remain available without it.
 
 ```rust
-use everruns_contracts::{CapabilityRef, ModelSpec};
+use agentskit_contracts::{CapabilityRef, ModelSpec};
 
 let model = ModelSpec::on("company-gateway", "assistant-v2");
 let capability = CapabilityRef::new("vendor.search");
@@ -37,13 +37,3 @@ The `http` protocols also build for `wasm32-unknown-unknown`: inject an
 supply host fetch, network policy and cancellation; the shared protocols keep
 encoding, SSE, tools and errors. See the
 [host fetch guide](https://everruns.com/docs/framework/models-and-providers/#wasm-and-host-fetch).
-
-## Documentation
-
-- [API reference (docs.rs)](https://docs.rs/everruns-contracts)
-- [Everruns Framework](https://everruns.com/docs/framework/)
-- [Everruns documentation](https://everruns.com/docs)
-
-## License
-
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).

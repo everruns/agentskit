@@ -2,7 +2,7 @@
 //! the approval gate ask before it.
 
 use super::*;
-use everruns_contracts::runtime::decisions::{
+use agentskit_contracts::runtime::decisions::{
     DecisionAnswer, DecisionOutcome, DecisionRequest, DecisionUsage, DecisionsService,
 };
 use std::collections::BTreeMap;
@@ -23,7 +23,7 @@ impl DecisionsService for Ratings {
     async fn evaluate(
         &self,
         request: DecisionRequest,
-    ) -> everruns_contracts::error::Result<DecisionOutcome> {
+    ) -> agentskit_contracts::error::Result<DecisionOutcome> {
         self.asked.fetch_add(1, Ordering::SeqCst);
         assert_eq!(request.questions.len(), 1);
         Ok(DecisionOutcome {

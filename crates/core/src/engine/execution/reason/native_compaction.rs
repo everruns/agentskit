@@ -78,7 +78,7 @@ pub(super) async fn try_apply_native_compaction(
         && let Some(effort) = reasoning_state.as_ref().and_then(|state| state.effective)
     {
         standalone_input.push(crate::engine::CompactInputItem::ConfigurationUpdate {
-            reasoning: everruns_contracts::compact::ConfigurationReasoning { effort },
+            reasoning: agentskit_contracts::compact::ConfigurationReasoning { effort },
         });
     }
     let prefix_len = standalone_input.len();
@@ -98,7 +98,7 @@ pub(super) async fn try_apply_native_compaction(
         standalone_input.insert(
             boundary,
             crate::engine::CompactInputItem::ConfigurationUpdate {
-                reasoning: everruns_contracts::compact::ConfigurationReasoning { effort },
+                reasoning: agentskit_contracts::compact::ConfigurationReasoning { effort },
             },
         );
     }
@@ -150,11 +150,11 @@ pub(super) async fn try_apply_native_compaction(
         Ok(Some(response)) => response,
         Ok(None) => return Ok(None),
         Err(error) => {
-            if everruns_contracts::durable_retry::single_attempt()
+            if agentskit_contracts::durable_retry::single_attempt()
                 && (error.is_transient_llm_error()
-                    || everruns_contracts::durable_retry::is_retryable_start(&error))
+                    || agentskit_contracts::durable_retry::is_retryable_start(&error))
             {
-                return Err(everruns_contracts::durable_retry::retryable_start(error));
+                return Err(agentskit_contracts::durable_retry::retryable_start(error));
             }
             tracing::warn!(
                 session_id = %session_id,
@@ -185,7 +185,7 @@ pub(super) async fn try_apply_native_compaction(
             (Some(input), Some(output)) => Some(TokenUsage::new(input, output).with_cost(
                 usage.cost,
                 crate::engine::model_profiles::estimate_cost_usd_for_speed(
-                    &everruns_contracts::DriverId::external(provider_type),
+                    &agentskit_contracts::DriverId::external(provider_type),
                     model,
                     input,
                     output,

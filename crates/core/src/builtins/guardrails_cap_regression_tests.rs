@@ -98,4 +98,3 @@
         assert_eq!(result.result, Some(json!(DEFAULT_TOOL_OUTPUT_REPLACEMENT)));
         assert!(result.raw_output.is_none());
     }
-

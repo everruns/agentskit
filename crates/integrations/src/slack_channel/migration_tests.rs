@@ -1,5 +1,5 @@
 use super::*;
-use everruns_contracts::runtime::channel::{
+use agentskit_contracts::runtime::channel::{
     ApprovalPrompt, ChannelApprovalPrompt, ChannelAttachmentResolver, ChannelProgressSurface,
     ChannelStreamDelivery,
 };
@@ -67,7 +67,7 @@ async fn sdk_signing_secret_and_original_installation_are_mandatory() {
     let result = slack
         .deliver(
             &OutboundChannelMessage {
-                session_id: everruns_contracts::typed_id::SessionId::new(),
+                session_id: agentskit_contracts::typed_id::SessionId::new(),
                 text: "fixture".into(),
                 thread_ref: "1.0".into(),
                 correlation_id: None,
@@ -124,20 +124,20 @@ impl channelkit::http::Transport for FileTransport {
 }
 struct FileEgress(Arc<FileTransport>);
 #[async_trait]
-impl everruns_contracts::runtime::egress::EgressService for FileEgress {
+impl agentskit_contracts::runtime::egress::EgressService for FileEgress {
     async fn send(
         &self,
-        _: everruns_contracts::runtime::egress::EgressRequest,
-    ) -> everruns_contracts::runtime::egress::EgressResult<
-        everruns_contracts::runtime::egress::EgressResponse,
+        _: agentskit_contracts::runtime::egress::EgressRequest,
+    ) -> agentskit_contracts::runtime::egress::EgressResult<
+        agentskit_contracts::runtime::egress::EgressResponse,
     > {
         unreachable!()
     }
     async fn send_stream(
         &self,
-        request: everruns_contracts::runtime::egress::EgressRequest,
-    ) -> everruns_contracts::runtime::egress::EgressResult<
-        everruns_contracts::runtime::egress::EgressStreamResponse,
+        request: agentskit_contracts::runtime::egress::EgressRequest,
+    ) -> agentskit_contracts::runtime::egress::EgressResult<
+        agentskit_contracts::runtime::egress::EgressStreamResponse,
     > {
         use channelkit::http::Transport;
         assert!(request.dns_pinning_required);
@@ -152,11 +152,11 @@ impl everruns_contracts::runtime::egress::EgressService for FileEgress {
             })
             .await
             .map_err(|_| {
-                everruns_contracts::runtime::egress::EgressError::Transport(
+                agentskit_contracts::runtime::egress::EgressError::Transport(
                     "fixture failure".into(),
                 )
             })?;
-        Ok(everruns_contracts::runtime::egress::EgressStreamResponse {
+        Ok(agentskit_contracts::runtime::egress::EgressStreamResponse {
             status: result.status,
             headers: result.headers,
             body: Box::pin(futures::stream::iter([Ok(result.body)])),
@@ -261,7 +261,7 @@ async fn native_sdk_card_values_remain_requester_thread_and_one_use_bound() {
     assert_eq!(
         slack
             .prompt(
-                everruns_contracts::typed_id::SessionId::new(),
+                agentskit_contracts::typed_id::SessionId::new(),
                 &ApprovalPrompt {
                     action: "fixture action".into(),
                     question: None,
@@ -352,7 +352,7 @@ async fn token_only_installation_scope_is_verified_before_accepting_input() {
 
 struct LostCardReceipt;
 #[async_trait]
-impl everruns_contracts::runtime::channel::DeliveryReceiptSink for LostCardReceipt {
+impl agentskit_contracts::runtime::channel::DeliveryReceiptSink for LostCardReceipt {
     async fn confirmed(&self, key: &str) -> Result<(), ChannelError> {
         assert_eq!(key, "C1:2.0");
         Err(ChannelError::Session("sensitive-store-diagnostic".into()))
@@ -376,7 +376,7 @@ async fn accepted_sdk_card_keeps_its_binding_after_a_receipt_commit_failure() {
     context.receipts = Some(Arc::new(LostCardReceipt));
     let result = slack
         .prompt(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             &ApprovalPrompt {
                 action: "fixture action".into(),
                 question: None,
@@ -526,7 +526,7 @@ async fn sdk_history_accepts_its_full_hundred_message_configuration() {
 
 #[tokio::test]
 async fn progress_formatting_fallback_cannot_create_uneditable_extra_messages() {
-    use everruns_contracts::runtime::channel::ChannelProgressSurface;
+    use agentskit_contracts::runtime::channel::ChannelProgressSurface;
     let server = MockServer::start().await;
     super::tests::bot_identity(&server).await;
     Mock::given(path("/chat.postMessage"))

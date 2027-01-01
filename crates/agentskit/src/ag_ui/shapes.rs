@@ -14,8 +14,8 @@ use super::*;
 /// `metadata.everruns.questions`, and a `responseSchema` for the answer.
 ///
 /// ```
-/// use everruns::ag_ui::{ASK_USER_REASON, question_interrupt};
-/// use everruns::ask_user::Question;
+/// use agentskit::ag_ui::{ASK_USER_REASON, question_interrupt};
+/// use agentskit::ask_user::Question;
 ///
 /// let questions: Vec<Question> = serde_json::from_value(serde_json::json!([{
 ///     "id": "target",
@@ -65,8 +65,8 @@ pub fn question_interrupt(tool_call_id: &str, questions: &[Question]) -> Interru
 /// tool name and arguments so the client can show what it approves.
 ///
 /// ```
-/// use everruns::ToolCall;
-/// use everruns::ag_ui::{TOOL_APPROVAL_REASON, approval_interrupt};
+/// use agentskit::ToolCall;
+/// use agentskit::ag_ui::{TOOL_APPROVAL_REASON, approval_interrupt};
 ///
 /// let call = ToolCall {
 ///     id: "call_1".into(),
@@ -129,8 +129,8 @@ struct SubmittedAnswer {
 /// accepted.
 ///
 /// ```
-/// use everruns::ag_ui::{ResumeEntry, ResumeStatus, question_outcome};
-/// use everruns::ask_user::{Question, Status};
+/// use agentskit::ag_ui::{ResumeEntry, ResumeStatus, question_outcome};
+/// use agentskit::ask_user::{Question, Status};
 ///
 /// let questions: Vec<Question> = serde_json::from_value(serde_json::json!([{
 ///     "id": "target",
@@ -222,8 +222,8 @@ pub fn question_outcome(
 /// `payload.decision`.
 ///
 /// ```
-/// use everruns::ag_ui::{ResumeEntry, ResumeStatus, approval_decision};
-/// use everruns::approval::ApprovalDecision;
+/// use agentskit::ag_ui::{ResumeEntry, ResumeStatus, approval_decision};
+/// use agentskit::approval::ApprovalDecision;
 ///
 /// let entry = ResumeEntry {
 ///     interrupt_id: "call_1".into(),
@@ -232,7 +232,7 @@ pub fn question_outcome(
 ///     metadata: None,
 /// };
 /// assert_eq!(approval_decision(&entry)?, ApprovalDecision::Allow);
-/// # Ok::<(), everruns::ag_ui::AgUiError>(())
+/// # Ok::<(), agentskit::ag_ui::AgUiError>(())
 /// ```
 ///
 /// # Errors
@@ -346,8 +346,8 @@ fn as_object(value: Value) -> Option<serde_json::Map<String, Value>> {
 }
 
 /// Our keys go under `everruns`; `ag-ui` is reserved for the protocol.
-fn everruns_metadata(value: Value) -> everruns_core::ag_ui::Metadata {
-    let mut metadata = everruns_core::ag_ui::Metadata::new();
+fn everruns_metadata(value: Value) -> agentskit_core::ag_ui::Metadata {
+    let mut metadata = agentskit_core::ag_ui::Metadata::new();
     metadata.insert("everruns".to_string(), value);
     metadata
 }

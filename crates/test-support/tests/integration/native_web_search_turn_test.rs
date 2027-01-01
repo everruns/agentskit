@@ -3,26 +3,26 @@
 //! driver option only while native comes first in the agent's plan, and adds
 //! the organization's blocked domains to it.
 
-use async_trait::async_trait;
-use everruns_contracts::CapabilityRef;
-use everruns_contracts::driver_registry::{DriverId, DriverRegistry, ProviderConfig};
-use everruns_contracts::error::Result;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::native_web_search::{NATIVE_WEB_SEARCH_OPTION, NativeWebSearch};
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_contracts::runtime::connection_services::UserConnectionResolver;
-use everruns_contracts::runtime::web_search::WebSearchOrgSettings;
-use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId};
-use everruns_core::capabilities::CapabilityRegistry;
-use everruns_core::harness_definition::HarnessDefinition;
-use everruns_core::host::{
+use agentskit_contracts::CapabilityRef;
+use agentskit_contracts::driver_registry::{DriverId, DriverRegistry, ProviderConfig};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::native_web_search::{NATIVE_WEB_SEARCH_OPTION, NativeWebSearch};
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_contracts::runtime::connection_services::UserConnectionResolver;
+use agentskit_contracts::runtime::web_search::WebSearchOrgSettings;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId};
+use agentskit_core::capabilities::CapabilityRegistry;
+use agentskit_core::harness_definition::HarnessDefinition;
+use agentskit_core::host::{
     InMemoryAgentStore, InMemoryHarnessStore, InMemoryProviderStore, InMemorySessionStore,
     StoreTurnContextResolver,
 };
-use everruns_core::session::{ExecutionSession, SessionExecutionState};
-use everruns_core::{AgentDefinition, RuntimeMessage, TurnContextRequest, TurnContextResolver};
-use everruns_llmsim::register_driver;
-use everruns_test_support::InMemoryMessageRetriever;
+use agentskit_core::session::{ExecutionSession, SessionExecutionState};
+use agentskit_core::{AgentDefinition, RuntimeMessage, TurnContextRequest, TurnContextResolver};
+use agentskit_llmsim::register_driver;
+use agentskit_test_support::InMemoryMessageRetriever;
+use async_trait::async_trait;
 use std::sync::Arc;
 use uuid::Uuid;
 
@@ -95,7 +95,7 @@ async fn turn_options(
         .add_session(ExecutionSession {
             unattended: Default::default(),
             id: session_id.into(),
-            workspace_id: everruns_contracts::typed_id::WorkspaceId::from_uuid(session_id),
+            workspace_id: agentskit_contracts::typed_id::WorkspaceId::from_uuid(session_id),
             organization_id: "default".to_string(),
             harness_id,
             agent_id: Some(agent_id),

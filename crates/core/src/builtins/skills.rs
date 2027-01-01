@@ -35,9 +35,9 @@ pub const SKILLS_CAPABILITY_ID: &str = "skills";
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Skills;
 
-impl everruns_contracts::IntoCapability for Skills {
-    fn into_capability(self) -> everruns_contracts::CapabilitySpec {
-        everruns_contracts::CapabilityRef::new(SKILLS_CAPABILITY_ID).into()
+impl agentskit_contracts::IntoCapability for Skills {
+    fn into_capability(self) -> agentskit_contracts::CapabilitySpec {
+        agentskit_contracts::CapabilityRef::new(SKILLS_CAPABILITY_ID).into()
     }
 }
 

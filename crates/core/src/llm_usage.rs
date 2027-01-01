@@ -1,8 +1,8 @@
 //! Shared conversion of provider usage into canonical, priced generation usage.
 
 use crate::events::TokenUsage;
-use everruns_contracts::openai_hosted_tools::hosted_calls_cost_usd;
-use everruns_contracts::{DriverId, driver_registry::LlmCompletionMetadata};
+use agentskit_contracts::openai_hosted_tools::hosted_calls_cost_usd;
+use agentskit_contracts::{DriverId, driver_registry::LlmCompletionMetadata};
 
 /// Usage for one generation. Cost is tracked as two values: the provider's
 /// authoritative inline cost when present (OpenRouter `usage.cost`), and a
@@ -26,7 +26,7 @@ pub(crate) fn completion_usage(
         });
     };
     // Priced at the tier that served the call, not the one requested.
-    let tokens = everruns_contracts::model_profiles::estimate_cost_usd_for_speed(
+    let tokens = agentskit_contracts::model_profiles::estimate_cost_usd_for_speed(
         provider_type,
         model,
         input,
@@ -38,7 +38,7 @@ pub(crate) fn completion_usage(
     let prompt = input
         .saturating_add(meta.cache_read_tokens.unwrap_or(0))
         .saturating_add(meta.cache_creation_tokens.unwrap_or(0));
-    let tokens = match everruns_contracts::model_profiles::cache_write_1h_surcharge_usd(
+    let tokens = match agentskit_contracts::model_profiles::cache_write_1h_surcharge_usd(
         provider_type,
         model,
         prompt,
@@ -47,7 +47,7 @@ pub(crate) fn completion_usage(
         Some(surcharge) => tokens.map(|tokens| tokens + surcharge),
         None => tokens,
     };
-    let tokens = match everruns_contracts::model_profiles::cache_write_12h_surcharge_usd(
+    let tokens = match agentskit_contracts::model_profiles::cache_write_12h_surcharge_usd(
         provider_type,
         model,
         prompt,

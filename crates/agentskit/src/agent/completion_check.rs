@@ -15,9 +15,9 @@ impl AgentBuilder {
     /// turn checked sets [`CompletionCheck::Always`].
     ///
     /// ```
-    /// use everruns::completion_check::{CompletionCheck, ContinuationLimits};
+    /// use agentskit::completion_check::{CompletionCheck, ContinuationLimits};
     ///
-    /// let builder = everruns::Agent::builder()
+    /// let builder = agentskit::Agent::builder()
     ///     .name("coder")
     ///     .instructions("Fix the failing test.")
     ///     .completion_check(CompletionCheck::Always)

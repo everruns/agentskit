@@ -1,7 +1,7 @@
 //! Framework builder for the `web_search` capability.
 
-use everruns_contracts::capability::{CapabilityRef, CapabilitySpec, IntoCapability};
-use everruns_contracts::runtime::web_search::{SearchFreshness, WEB_SEARCH_CAPABILITY_ID};
+use agentskit_contracts::capability::{CapabilityRef, CapabilitySpec, IntoCapability};
+use agentskit_contracts::runtime::web_search::{SearchFreshness, WEB_SEARCH_CAPABILITY_ID};
 
 use super::config::{FallbackMode, ProviderSetting, WebSearchConfig};
 
@@ -15,8 +15,8 @@ use super::config::{FallbackMode, ProviderSetting, WebSearchConfig};
 /// or store the key as the session secret of the same name.
 ///
 /// ```
-/// use everruns_contracts::capability::IntoCapability;
-/// use everruns_integrations::web_search::WebSearch;
+/// use agentskit_contracts::capability::IntoCapability;
+/// use agentskit_integrations::web_search::WebSearch;
 ///
 /// // Brave when a key is configured, otherwise free search.
 /// let automatic = WebSearch::auto().into_capability();

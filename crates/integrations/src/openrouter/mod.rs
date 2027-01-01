@@ -13,18 +13,18 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::Capability;
-//! use everruns_integrations::openrouter::OpenRouterWorkspaceCapability;
+//! use agentskit_contracts::runtime::Capability;
+//! use agentskit_integrations::openrouter::OpenRouterWorkspaceCapability;
 //!
 //! assert_eq!(OpenRouterWorkspaceCapability.id(), "openrouter_workspace");
 //! ```
 
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::runtime::capabilities::{
     AgentBlueprint, BlueprintModel, Capability, CapabilityLocalization, CapabilityStatus, RiskLevel,
 };
-use everruns_contracts::runtime::*;
+use agentskit_contracts::runtime::*;
 #[cfg(test)]
-use everruns_contracts::{error, typed_id::SessionId};
+use agentskit_contracts::{error, typed_id::SessionId};
 
 mod model_scout;
 mod server_tools;

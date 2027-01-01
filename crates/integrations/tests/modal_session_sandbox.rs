@@ -2,14 +2,14 @@
 //! The Modal managed Sandboxes provider end to end against the in-process
 //! gRPC mock (`mock_modal`): create, exec, files, pause, resume, delete.
 
-use everruns_contracts::runtime::leased_resource::LeasedResourceStatus;
-use everruns_contracts::runtime::tools::ToolExecutionResult;
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::runtime::leased_resource::LeasedResourceStatus;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
+use agentskit_contracts::session_sandbox::{
     SessionSandboxConfig, SessionSandboxCredential, SessionSandboxCredentialSource,
     SessionSandboxExecRequest, SessionSandboxInstance, SessionSandboxProvider, SessionSandboxState,
     SessionSandboxStatus,
 };
-use everruns_integrations::modal::ModalSessionSandboxProvider;
+use agentskit_integrations::modal::ModalSessionSandboxProvider;
 use serde_json::{Value, json};
 
 mod common;
@@ -307,7 +307,7 @@ async fn invalid_options_are_rejected_before_any_sandbox_exists() {
 
 #[tokio::test]
 async fn egress_rules_reach_modal_and_the_token_stays_in_a_secret() {
-    use everruns_integrations::modal::proto::client::network_access::NetworkAccessType;
+    use agentskit_integrations::modal::proto::client::network_access::NetworkAccessType;
 
     let (mock, url) = start_mock().await;
     let (ctx, leases) = context_with_connections(&[("modal", &token()), ("github", "ghp_secret")]);
@@ -381,7 +381,7 @@ async fn egress_rules_reach_modal_and_the_token_stays_in_a_secret() {
 
 #[tokio::test]
 async fn blocked_network_reaches_modal_without_a_secret() {
-    use everruns_integrations::modal::proto::client::network_access::NetworkAccessType;
+    use agentskit_integrations::modal::proto::client::network_access::NetworkAccessType;
 
     let (mock, url) = start_mock().await;
     let (ctx, _, _) = context(Some(&token()));
@@ -425,8 +425,8 @@ async fn a_missing_injected_connection_asks_for_it_and_creates_nothing() {
 
 #[tokio::test]
 async fn managed_sandboxes_are_tagged_and_listable_without_a_session() {
-    use everruns_integrations::modal::client::{ModalClient, ModalCredentials};
-    use everruns_integrations::modal::owned;
+    use agentskit_integrations::modal::client::{ModalClient, ModalCredentials};
+    use agentskit_integrations::modal::owned;
     use std::collections::BTreeMap;
 
     let (mock, url) = start_mock().await;

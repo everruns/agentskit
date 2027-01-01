@@ -1,5 +1,5 @@
 use super::*;
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::tool_types::ToolCall;
 use wiremock::matchers::{body_partial_json, header, method, path};
 use wiremock::{Mock, MockServer, Request, ResponseTemplate};
 
@@ -10,10 +10,10 @@ fn driver() -> GeminiChatDriver {
     }
 }
 
-fn endpoint(server: &MockServer) -> everruns_contracts::ProviderEndpoint {
-    everruns_contracts::ProviderEndpoint::from_parts(
+fn endpoint(server: &MockServer) -> agentskit_contracts::ProviderEndpoint {
+    agentskit_contracts::ProviderEndpoint::from_parts(
         format!("{}/v1beta", server.uri()),
-        everruns_contracts::StaticHeaderAuth::new("x-goog-api-key", "synthetic-key"),
+        agentskit_contracts::StaticHeaderAuth::new("x-goog-api-key", "synthetic-key"),
     )
 }
 
@@ -90,7 +90,7 @@ async fn a_streamed_interaction_yields_reasoning_text_calls_and_its_id() {
 
     let mut config = LlmCallConfig::new("gemini-4-hydrogen");
     config.tools = vec![weather_tool()];
-    config.reasoning_effort = Some(everruns_contracts::ReasoningEffort::Low);
+    config.reasoning_effort = Some(agentskit_contracts::ReasoningEffort::Low);
     let response = driver()
         .chat_completion(
             &endpoint(&server),
@@ -265,12 +265,12 @@ async fn a_grounded_answer_reports_searches_and_citations() {
 
     let mut config = LlmCallConfig::new("gemini-3.8-flash");
     config.tools = vec![ToolDefinition::function(
-        everruns_contracts::native_web_search::WEB_SEARCH_FUNCTION_TOOL,
+        agentskit_contracts::native_web_search::WEB_SEARCH_FUNCTION_TOOL,
         "Search the web",
         json!({"type": "object"}),
     )];
     let (key, value) =
-        everruns_contracts::native_web_search::NativeWebSearch::default().to_driver_option();
+        agentskit_contracts::native_web_search::NativeWebSearch::default().to_driver_option();
     config.driver_options.insert(key, value);
     config.prefer_non_streaming = true;
     let response = driver()
@@ -297,13 +297,13 @@ async fn a_grounded_answer_reports_searches_and_citations() {
 #[test]
 fn custom_base_urls_and_long_decodes_stay_on_generate_content() {
     let auto = GeminiChatDriver::new();
-    let google = everruns_contracts::ProviderEndpoint::from_parts(
+    let google = agentskit_contracts::ProviderEndpoint::from_parts(
         DEFAULT_BASE_URL,
-        everruns_contracts::StaticHeaderAuth::new("x-goog-api-key", "k"),
+        agentskit_contracts::StaticHeaderAuth::new("x-goog-api-key", "k"),
     );
-    let proxy = everruns_contracts::ProviderEndpoint::from_parts(
+    let proxy = agentskit_contracts::ProviderEndpoint::from_parts(
         "https://proxy.example.com/v1beta",
-        everruns_contracts::StaticHeaderAuth::new("x-goog-api-key", "k"),
+        agentskit_contracts::StaticHeaderAuth::new("x-goog-api-key", "k"),
     );
     let config = LlmCallConfig::new("gemini-4-hydrogen");
     assert!(auto.uses_interactions(&google, &config));
@@ -323,7 +323,7 @@ fn computer_config(model: &str) -> LlmCallConfig {
         ),
         weather_tool(),
     ];
-    let (key, value) = everruns_contracts::native_computer::NativeComputerUse {
+    let (key, value) = agentskit_contracts::native_computer::NativeComputerUse {
         display_width: 1280,
         display_height: 800,
     }
@@ -379,9 +379,9 @@ async fn gemini_computer_actions_run_as_computer_calls_and_replay_natively() {
     let mut answer = Message::text(MessageRole::Assistant, "");
     answer.tool_calls = Some(calls);
     let mut result = Message::text(MessageRole::Tool, "");
-    result.content = everruns_contracts::message::MessageContent::Parts(vec![
-        everruns_contracts::message::LlmContentPart::text("{\"status\":\"ok\"}"),
-        everruns_contracts::message::LlmContentPart::image(format!(
+    result.content = agentskit_contracts::message::MessageContent::Parts(vec![
+        agentskit_contracts::message::LlmContentPart::text("{\"status\":\"ok\"}"),
+        agentskit_contracts::message::LlmContentPart::image(format!(
             "data:image/png;base64,{PIXEL}"
         )),
     ]);

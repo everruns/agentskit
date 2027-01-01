@@ -1,10 +1,10 @@
 //! Tenant model execution reuses host credential, egress and usage boundaries.
 use crate::typesafe::evaluate::{EvaluateInput, build_evaluation};
-use everruns_contracts::runtime::connection_services::{
+use agentskit_contracts::runtime::connection_services::{
     DecisionModelBinding, DecisionModelExecutor,
 };
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::{
     DecisionAnswer, DecisionOutcome, DecisionQuestion, DecisionRequest, EgressRequest,
     EgressRequestKind, EgressService, EventRequest, LlmGenerationData, TokenUsage,
 };
@@ -23,10 +23,10 @@ enum Wire {
 }
 
 impl Wire {
-    fn url(self, endpoint: &everruns_contracts::ProviderEndpoint) -> Option<String> {
+    fn url(self, endpoint: &agentskit_contracts::ProviderEndpoint) -> Option<String> {
         match self {
             Self::SystemOne => endpoint.url("systemone"),
-            Self::Foundry => everruns_drivers::mai::decisions_url(endpoint),
+            Self::Foundry => agentskit_drivers::mai::decisions_url(endpoint),
             Self::OpenAi | Self::Gemini => endpoint.url("decisions"),
         }
     }
@@ -61,14 +61,14 @@ impl DecisionModelExecutor for BoundDecisionExecutor {
         binding: DecisionModelBinding,
         mut request: DecisionRequest,
         context: &ToolContext,
-    ) -> everruns_contracts::error::Result<DecisionOutcome> {
+    ) -> agentskit_contracts::error::Result<DecisionOutcome> {
         // The binding is the org's trusted selection; a model the caller
         // named never picks the account (THREAT[TM-LLM-047]).
         request.model = Some(binding.model.clone());
         request.provider = None;
         evaluate_request(&binding, request, context)
             .await
-            .map_err(everruns_contracts::error::AgentLoopError::tool)
+            .map_err(agentskit_contracts::error::AgentLoopError::tool)
     }
 }
 
@@ -170,7 +170,7 @@ async fn attempt(
     binding: &DecisionModelBinding,
     mut request: DecisionRequest,
     egress: &dyn EgressService,
-    network_access: Option<everruns_contracts::runtime::network_access::NetworkAccessList>,
+    network_access: Option<agentskit_contracts::runtime::network_access::NetworkAccessList>,
 ) -> Result<Attempt, String> {
     // TypeSafe, OpenRouter and Microsoft Foundry speak System One; OpenAI and
     // Gemini have their own Decisions APIs. All go through the same egress, budget, and usage
@@ -178,36 +178,36 @@ async fn attempt(
     // providers have no key here and fail closed in the resolver.
     let (provider, wire) = match binding.provider_type.as_str() {
         "typesafe" => (
-            everruns_drivers::typesafe::provider(
+            agentskit_drivers::typesafe::provider(
                 binding.provider_id.clone(),
                 binding.api_key.clone(),
             ),
             Wire::SystemOne,
         ),
         "openrouter" => (
-            everruns_drivers::openrouter::provider(
+            agentskit_drivers::openrouter::provider(
                 binding.provider_id.clone(),
                 binding.api_key.clone(),
             ),
             Wire::SystemOne,
         ),
         "mai" => (
-            everruns_drivers::mai::provider(
+            agentskit_drivers::mai::provider(
                 binding.provider_id.clone(),
                 binding.base_url.clone().unwrap_or_default(),
-                everruns_drivers::mai::MaiAuth::ApiKey(binding.api_key.clone()),
+                agentskit_drivers::mai::MaiAuth::ApiKey(binding.api_key.clone()),
             ),
             Wire::Foundry,
         ),
         "openai" => (
-            everruns_drivers::openai::provider(
+            agentskit_drivers::openai::provider(
                 binding.provider_id.clone(),
                 binding.api_key.clone(),
             ),
             Wire::OpenAi,
         ),
         "gemini" => (
-            everruns_drivers::gemini::provider(
+            agentskit_drivers::gemini::provider(
                 binding.provider_id.clone(),
                 binding.api_key.clone(),
             ),
@@ -226,12 +226,12 @@ async fn attempt(
     let requested_model = request.model.clone().unwrap_or_default();
     if binding.provider_type == "openrouter" {
         request.model =
-            Some(everruns_drivers::systemone::openrouter_model(&requested_model).into());
+            Some(agentskit_drivers::systemone::openrouter_model(&requested_model).into());
     }
     let body = match wire {
-        Wire::SystemOne | Wire::Foundry => everruns_drivers::systemone::encode(&request),
-        Wire::OpenAi => everruns_drivers::openai::decisions::encode(&request),
-        Wire::Gemini => everruns_drivers::gemini::decisions::encode(&request),
+        Wire::SystemOne | Wire::Foundry => agentskit_drivers::systemone::encode(&request),
+        Wire::OpenAi => agentskit_drivers::openai::decisions::encode(&request),
+        Wire::Gemini => agentskit_drivers::gemini::decisions::encode(&request),
     }
     .map_err(|e| e.to_string())?;
     let bytes = serde_json::to_vec(&body).map_err(|_| "Invalid decision input")?;
@@ -286,7 +286,7 @@ async fn attempt(
                 ),
             ));
         }
-        Err(everruns_contracts::runtime::EgressError::NetworkAccessDenied { .. }) => {
+        Err(agentskit_contracts::runtime::EgressError::NetworkAccessDenied { .. }) => {
             return Ok(Attempt::failed(
                 requested_model,
                 "Decision provider request was blocked by network access policy",
@@ -313,10 +313,10 @@ async fn attempt(
     }
     let outcome = match wire {
         Wire::SystemOne | Wire::Foundry => {
-            everruns_drivers::systemone::decode(&request, value.clone())
+            agentskit_drivers::systemone::decode(&request, value.clone())
         }
-        Wire::OpenAi => everruns_drivers::openai::decisions::decode(&request, &value),
-        Wire::Gemini => everruns_drivers::gemini::decisions::decode(&request, &value),
+        Wire::OpenAi => agentskit_drivers::openai::decisions::decode(&request, &value),
+        Wire::Gemini => agentskit_drivers::gemini::decisions::decode(&request, &value),
     };
     // Provider-reported usage is recorded even if answer validation rejects
     // the outcome.
@@ -373,7 +373,7 @@ pub(crate) fn decision_request(
     Ok(request)
 }
 pub(crate) fn render_outcome(
-    outcome: everruns_contracts::runtime::DecisionOutcome,
+    outcome: agentskit_contracts::runtime::DecisionOutcome,
     request: &DecisionRequest,
 ) -> Result<Value, String> {
     let mut answers = serde_json::Map::new();
@@ -420,9 +420,9 @@ async fn record_usage(
     binding: &DecisionModelBinding,
     attempt: &Attempt,
     duration_ms: u64,
-    emitter: &std::sync::Arc<dyn everruns_contracts::runtime::EventEmitter>,
-    session_id: everruns_contracts::typed_id::SessionId,
-    event_context: everruns_contracts::runtime::EventContext,
+    emitter: &std::sync::Arc<dyn agentskit_contracts::runtime::EventEmitter>,
+    session_id: agentskit_contracts::typed_id::SessionId,
+    event_context: agentskit_contracts::runtime::EventContext,
 ) -> Result<(), String> {
     let requested = attempt.requested_model.as_str();
     let success = attempt.outcome.is_ok();
@@ -437,7 +437,7 @@ async fn record_usage(
         .as_f64()
         .filter(|v| v.is_finite() && *v >= 0.0);
     let estimated = input.zip(output).and_then(|(input, output)| {
-        everruns_contracts::model_profile_data::get_model_profile_by_key(&binding.profile_key)
+        agentskit_contracts::model_profile_data::get_model_profile_by_key(&binding.profile_key)
             .and_then(|p| p.cost)
             .map(|c| (input as f64 * c.input + output as f64 * c.output) / 1_000_000.0)
     });
@@ -475,7 +475,7 @@ async fn record_usage(
         generation
             .metadata
             .cost_components
-            .push(everruns_contracts::runtime::LlmCostComponent {
+            .push(agentskit_contracts::runtime::LlmCostComponent {
                 kind: "model_tokens".into(),
                 name: requested.into(),
                 quantity: None,

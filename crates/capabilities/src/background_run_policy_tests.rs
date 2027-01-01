@@ -7,15 +7,15 @@ use super::test_support::{
     InMemoryTaskRegistry, NoopStorageStore, TestFileStore, TestScheduleStore, TestSubagentDelegate,
 };
 use super::*;
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition, ToolHints, ToolResult};
-use everruns_contracts::typed_id::{AgentId, EventId, HarnessId, MessageId, TurnId};
-use everruns_core::background::BackgroundExecutableTool;
-use everruns_core::engine::{ActAtom, ActInput, ActResult, ExecutionContext};
-use everruns_core::event_emitter::EventEmitter;
-use everruns_core::events::{Event, EventRequest};
-use everruns_core::session_task::{SessionTaskRegistry, SessionTaskState};
-use everruns_core::tool_context::ToolContextServices;
-use everruns_core::tool_hooks::{AfterToolHook, BeforeToolDecision, BeforeToolHook};
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition, ToolHints, ToolResult};
+use agentskit_contracts::typed_id::{AgentId, EventId, HarnessId, MessageId, TurnId};
+use agentskit_core::background::BackgroundExecutableTool;
+use agentskit_core::engine::{ActAtom, ActInput, ActResult, ExecutionContext};
+use agentskit_core::event_emitter::EventEmitter;
+use agentskit_core::events::{Event, EventRequest};
+use agentskit_core::session_task::{SessionTaskRegistry, SessionTaskState};
+use agentskit_core::tool_context::ToolContextServices;
+use agentskit_core::tool_hooks::{AfterToolHook, BeforeToolDecision, BeforeToolHook};
 use std::sync::Mutex;
 
 /// Stand-in for the sandbox `bash` tool: background-capable, with a schema
@@ -115,7 +115,7 @@ struct NullEmitter;
 
 #[async_trait]
 impl EventEmitter for NullEmitter {
-    async fn emit(&self, request: EventRequest) -> everruns_contracts::error::Result<Event> {
+    async fn emit(&self, request: EventRequest) -> agentskit_contracts::error::Result<Event> {
         Ok(request.into_event(EventId::new(), 0))
     }
 }
@@ -196,11 +196,11 @@ impl Fixture {
         .expect("act phase runs")
     }
 
-    async fn background_tasks(&self) -> Vec<everruns_core::session_task::SessionTask> {
+    async fn background_tasks(&self) -> Vec<agentskit_core::session_task::SessionTask> {
         self.tasks.list(self.session_id, None).await.unwrap()
     }
 
-    async fn wait_for_task(&self, task_id: &str) -> everruns_core::session_task::SessionTask {
+    async fn wait_for_task(&self, task_id: &str) -> agentskit_core::session_task::SessionTask {
         tokio::time::timeout(std::time::Duration::from_secs(5), async {
             loop {
                 if let Ok(Some(task)) = self.tasks.get(self.session_id, task_id).await
@@ -377,7 +377,7 @@ impl BeforeToolHook for DeferBash {
             return BeforeToolDecision::Continue(tool_call);
         }
         let payload = json!({
-            "code": everruns_contracts::tool_types::TOOL_APPROVAL_REQUIRED_CODE,
+            "code": agentskit_contracts::tool_types::TOOL_APPROVAL_REQUIRED_CODE,
             "error": "`bash` needs a person's approval",
             "tool_call_id": tool_call.id,
             "tool": tool_call.name,
@@ -418,7 +418,7 @@ async fn a_target_needing_approval_parks_the_turn_instead_of_running() {
 
     // The approval request names the target call, under the outer call's id,
     // so the engine parks the turn on it exactly as for a direct bash call.
-    let request = everruns_contracts::tool_types::ToolApprovalRequired::from_tool_result(
+    let request = agentskit_contracts::tool_types::ToolApprovalRequired::from_tool_result(
         only_result(&result),
     )
     .expect("structured approval request");
@@ -429,7 +429,7 @@ async fn a_target_needing_approval_parks_the_turn_instead_of_running() {
         result
             .client_tool_calls
             .iter()
-            .any(|call| call.name == everruns_contracts::tool_types::APPROVE_TOOL_CALL_TOOL),
+            .any(|call| call.name == agentskit_contracts::tool_types::APPROVE_TOOL_CALL_TOOL),
         "the turn parks on an approval request"
     );
     assert!(fixture.background_tasks().await.is_empty());
@@ -507,7 +507,7 @@ async fn post_tool_hooks_see_the_background_result_before_anyone_else() {
         let files = fixture.files.clone();
         let session_id = fixture.session_id;
         async move {
-            use everruns_core::session_files::SessionFileSystem;
+            use agentskit_core::session_files::SessionFileSystem;
             files
                 .read_file(session_id, &path)
                 .await

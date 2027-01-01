@@ -1,5 +1,5 @@
 //! Controlled DNS fixture for the canonical protocol client.
-use everruns_core::a2a::DnsResolver;
+use agentskit_core::a2a::DnsResolver;
 use std::{future::Future, net::SocketAddr, sync::Arc};
 
 pub(super) fn controlled_dns_resolver<F, Fut>(resolve: F) -> DnsResolver

@@ -2,7 +2,7 @@
 //!
 //! Hosted delegation capabilities drive child sessions — create, message,
 //! wait, read — through this narrow `everruns-core`-owned trait instead of the
-//! full hosted [`PlatformStore`](https://docs.rs/everruns-capabilities/latest/everruns_capabilities/trait.PlatformStore.html) seam. The
+//! full hosted [`PlatformStore`](https://docs.rs/everruns-capabilities/latest/agentskit_capabilities/trait.PlatformStore.html) seam. The
 //! capabilities crate implements it by forwarding runtime views from `PlatformStore`,
 //! so core owns only the execution contract while server/worker keep identical behavior.
 //!

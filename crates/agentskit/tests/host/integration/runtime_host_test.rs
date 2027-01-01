@@ -1,42 +1,42 @@
-use async_trait::async_trait;
-use chrono::Utc;
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::tool_types::{ToolCall, ToolResult};
-use everruns_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
-use everruns_contracts::user_facing_error::codes as user_facing_error_codes;
-use everruns_core::ExecutionContext;
-use everruns_core::MessageRetriever;
-use everruns_core::capabilities::{
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::tool_types::{ToolCall, ToolResult};
+use agentskit_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
+use agentskit_contracts::user_facing_error::codes as user_facing_error_codes;
+use agentskit_core::ExecutionContext;
+use agentskit_core::MessageRetriever;
+use agentskit_core::capabilities::{
     Capability, CapabilityStatus, SystemPromptContext, collect_capabilities_with_configs,
 };
-use everruns_core::engine::{ActInput, ReasonResult, TurnExecution};
-use everruns_core::engine::{TurnPlan, TurnState};
-use everruns_core::host::SessionMutator;
-use everruns_core::host::{
+use agentskit_core::engine::{ActInput, ReasonResult, TurnExecution};
+use agentskit_core::engine::{TurnPlan, TurnState};
+use agentskit_core::host::SessionMutator;
+use agentskit_core::host::{
     InMemoryAgentStore, InMemoryHarnessStore, InMemoryProviderStore, InMemorySessionFileStore,
     ResolvedTurnInputs, RuntimeHostAdapter, TurnDrive, TurnStopReason, advance_after_act,
     apply_transition, execute_act_activity, inspect_turn_context, turn_entry_plan,
 };
-use everruns_core::session_task::{
+use agentskit_core::session_task::{
     CreateSessionTask, NewTaskMessage, SessionTask, SessionTaskFilter, SessionTaskRegistry,
     SessionTaskUpdate, TaskMessage, apply_task_update, new_session_task,
 };
-use everruns_core::tool_context::ToolContext;
-use everruns_core::{
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::{
     AgentDefinition, CapabilityRegistry, EventData, ExecutionSession, HarnessDefinition,
     InputMessage, SessionExecutionState, TokenUsage, Tool, ToolExecutionResult, ToolRegistry,
 };
-use everruns_core::{
+use agentskit_core::{
     event_emitter::EventEmitter, execution_loading::AgentStore, execution_loading::HarnessStore,
     execution_loading::SessionStore, provider_resolution::ProviderStore,
     session_files::SessionFileSystem,
 };
-use everruns_test_support::{
+use agentskit_test_support::{
     InMemoryEventEmitter, InMemoryMessageRetriever, TestMathCapability,
     llmsim_driver::register_driver,
 };
+use async_trait::async_trait;
+use chrono::Utc;
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -59,7 +59,7 @@ impl SessionTaskRegistry for TestTaskRegistry {
     async fn create(
         &self,
         input: CreateSessionTask,
-    ) -> everruns_contracts::error::Result<SessionTask> {
+    ) -> agentskit_contracts::error::Result<SessionTask> {
         let task = new_session_task(input, Utc::now());
         self.tasks.write().await.push(task.clone());
         Ok(task)
@@ -70,7 +70,7 @@ impl SessionTaskRegistry for TestTaskRegistry {
         session_id: SessionId,
         task_id: &str,
         update: SessionTaskUpdate,
-    ) -> everruns_contracts::error::Result<Option<SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Option<SessionTask>> {
         let mut tasks = self.tasks.write().await;
         let Some(task) = tasks
             .iter_mut()
@@ -86,7 +86,7 @@ impl SessionTaskRegistry for TestTaskRegistry {
         &self,
         session_id: SessionId,
         task_id: &str,
-    ) -> everruns_contracts::error::Result<Option<SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Option<SessionTask>> {
         Ok(self
             .tasks
             .read()
@@ -100,7 +100,7 @@ impl SessionTaskRegistry for TestTaskRegistry {
         &self,
         session_id: SessionId,
         filter: Option<&SessionTaskFilter>,
-    ) -> everruns_contracts::error::Result<Vec<SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Vec<SessionTask>> {
         Ok(self
             .tasks
             .read()
@@ -120,7 +120,7 @@ impl SessionTaskRegistry for TestTaskRegistry {
         &self,
         session_id: SessionId,
         task_id: &str,
-    ) -> everruns_contracts::error::Result<Option<SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Option<SessionTask>> {
         self.get(session_id, task_id).await
     }
 
@@ -129,8 +129,8 @@ impl SessionTaskRegistry for TestTaskRegistry {
         _session_id: SessionId,
         _task_id: &str,
         _message: NewTaskMessage,
-    ) -> everruns_contracts::error::Result<TaskMessage> {
-        Err(everruns_contracts::error::AgentLoopError::tool(
+    ) -> agentskit_contracts::error::Result<TaskMessage> {
+        Err(agentskit_contracts::error::AgentLoopError::tool(
             "not needed",
         ))
     }
@@ -141,7 +141,7 @@ impl SessionTaskRegistry for TestTaskRegistry {
         _task_id: &str,
         _limit: Option<u32>,
         _after_id: Option<&str>,
-    ) -> everruns_contracts::error::Result<Vec<TaskMessage>> {
+    ) -> agentskit_contracts::error::Result<Vec<TaskMessage>> {
         Ok(vec![])
     }
 }
@@ -149,8 +149,8 @@ impl SessionTaskRegistry for TestTaskRegistry {
 async fn build_registry(
     capability_registry: &CapabilityRegistry,
     session_id: SessionId,
-    capabilities: &[everruns_contracts::CapabilityRef],
-) -> everruns_contracts::error::Result<ToolRegistry> {
+    capabilities: &[agentskit_contracts::CapabilityRef],
+) -> agentskit_contracts::error::Result<ToolRegistry> {
     let ctx = SystemPromptContext::without_file_store(session_id);
     let collected =
         collect_capabilities_with_configs(capabilities, capability_registry, &ctx).await;
@@ -181,8 +181,8 @@ impl Tool for PersistedOutputTool {
         json!({ "type": "object", "additionalProperties": false })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
-        everruns_contracts::tool_types::ToolHints::default().with_persist_output(true)
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
+        agentskit_contracts::tool_types::ToolHints::default().with_persist_output(true)
     }
 
     async fn execute(&self, _arguments: serde_json::Value) -> ToolExecutionResult {
@@ -275,7 +275,7 @@ impl Tool for ContextParityTool {
             "file_store": context.file_store.is_some(),
             "message_retriever": context.message_retriever.is_some(),
             "session_store": context.session_store.is_some(),
-            "session_mutator": context.extensions.get::<everruns_core::host::SessionMutatorExt>().is_some(),
+            "session_mutator": context.extensions.get::<agentskit_core::host::SessionMutatorExt>().is_some(),
             "agent_store": context.agent_store.is_some(),
             "session_task_registry": context.session_task_registry.is_some(),
             "capability_registry": context.capability_registry.is_some(),
@@ -311,11 +311,11 @@ impl Capability for ContextParityCapability {
 struct OverlayHook;
 
 #[async_trait]
-impl everruns_core::tool_hooks::AfterToolHook for OverlayHook {
+impl agentskit_core::tool_hooks::AfterToolHook for OverlayHook {
     async fn after_exec(
         &self,
         _tool_call: &ToolCall,
-        _tool_def: &everruns_contracts::tool_types::ToolDefinition,
+        _tool_def: &agentskit_contracts::tool_types::ToolDefinition,
         result: &mut ToolResult,
         _context: &ToolContext,
     ) {
@@ -353,7 +353,7 @@ impl Capability for GateCapability {
     fn before_tool_hooks(
         &self,
         _: &serde_json::Value,
-    ) -> Vec<Arc<dyn everruns_core::tool_hooks::BeforeToolHook>> {
+    ) -> Vec<Arc<dyn agentskit_core::tool_hooks::BeforeToolHook>> {
         vec![Arc::new(BlockEchoHook)]
     }
 }
@@ -383,7 +383,7 @@ impl Capability for ComingSoonGateCapability {
     fn before_tool_hooks(
         &self,
         _: &serde_json::Value,
-    ) -> Vec<Arc<dyn everruns_core::tool_hooks::BeforeToolHook>> {
+    ) -> Vec<Arc<dyn agentskit_core::tool_hooks::BeforeToolHook>> {
         vec![Arc::new(BlockEchoHook)]
     }
 }
@@ -414,7 +414,7 @@ impl Capability for OverlayEchoCapability {
     fn after_tool_hooks(
         &self,
         _: &serde_json::Value,
-    ) -> Vec<Arc<dyn everruns_core::tool_hooks::AfterToolHook>> {
+    ) -> Vec<Arc<dyn agentskit_core::tool_hooks::AfterToolHook>> {
         vec![Arc::new(OverlayHook)]
     }
 }
@@ -475,11 +475,11 @@ impl Tool for NarratingTool {
     fn narrate(
         &self,
         _tool_call: &ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         _locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        use everruns_core::tool_narration::ToolNarrationPhase;
+        use agentskit_core::tool_narration::ToolNarrationPhase;
         match phase {
             ToolNarrationPhase::Started | ToolNarrationPhase::Waiting => {
                 Some("Narrating tool: starting work".to_string())
@@ -528,14 +528,14 @@ impl Capability for NarratingCapability {
 /// as `human_intent` keeps precedence).
 struct ExplicitNarrationHook;
 
-impl everruns_core::capabilities::ToolNarrationHook for ExplicitNarrationHook {
+impl agentskit_core::capabilities::ToolNarrationHook for ExplicitNarrationHook {
     fn narration(
         &self,
-        _tool_def: Option<&everruns_contracts::tool_types::ToolDefinition>,
+        _tool_def: Option<&agentskit_contracts::tool_types::ToolDefinition>,
         tool_call: &ToolCall,
-        _phase: everruns_core::tool_narration::ToolNarrationPhase,
+        _phase: agentskit_core::tool_narration::ToolNarrationPhase,
         _locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         if tool_call.name == "narrating_tool" {
             Some("Explicit hook narration wins".to_string())
@@ -572,21 +572,23 @@ impl Capability for ExplicitNarrationCapability {
         vec![Box::new(NarratingTool)]
     }
 
-    fn tool_narration_hooks(&self) -> Vec<Arc<dyn everruns_core::capabilities::ToolNarrationHook>> {
+    fn tool_narration_hooks(
+        &self,
+    ) -> Vec<Arc<dyn agentskit_core::capabilities::ToolNarrationHook>> {
         vec![Arc::new(ExplicitNarrationHook)]
     }
 }
 
 pub(super) fn harness() -> HarnessDefinition {
     HarnessDefinition {
-        capabilities: vec![everruns_contracts::CapabilityRef::new("test_math")],
+        capabilities: vec![agentskit_contracts::CapabilityRef::new("test_math")],
         ..HarnessDefinition::new("math", "You are a math harness.")
     }
 }
 
 pub(super) fn session(session_id: SessionId, harness_id: HarnessId) -> ExecutionSession {
     ExecutionSession {
-        organization_id: everruns_core::DEFAULT_ORG_PUBLIC_ID.to_string(),
+        organization_id: agentskit_core::DEFAULT_ORG_PUBLIC_ID.to_string(),
         title: Some("Runtime Host".into()),
         ..ExecutionSession::with_own_workspace(session_id, harness_id)
     }
@@ -594,7 +596,7 @@ pub(super) fn session(session_id: SessionId, harness_id: HarnessId) -> Execution
 
 fn agent(
     agent_id: AgentId,
-    capabilities: Vec<everruns_contracts::CapabilityRef>,
+    capabilities: Vec<agentskit_contracts::CapabilityRef>,
 ) -> AgentDefinition {
     AgentDefinition {
         display_name: Some("Test Agent".into()),
@@ -609,7 +611,7 @@ async fn advance_reason(
     state: &TurnState,
     output: ReasonResult,
     pending: usize,
-) -> everruns_contracts::error::Result<TurnPlan> {
+) -> agentskit_contracts::error::Result<TurnPlan> {
     let mut execution = TurnExecution::new(state.clone());
     let transition = execution.after_reason(output, pending, chrono::Utc::now());
     apply_transition(adapter, &execution, transition).await
@@ -619,9 +621,9 @@ pub(super) async fn waiting_act(
     adapter: &MockHostAdapter,
     state: &TurnState,
     calls: Vec<ToolCall>,
-) -> everruns_contracts::error::Result<TurnPlan> {
+) -> agentskit_contracts::error::Result<TurnPlan> {
     let mut execution = TurnExecution::new(state.clone());
-    let result = everruns_core::engine::ActResult {
+    let result = agentskit_core::engine::ActResult {
         waiting_for_tool_results: true,
         client_tool_calls: calls,
         results: vec![],
@@ -647,7 +649,7 @@ pub(super) async fn reason_tool_definitions(
     session_id: SessionId,
     harness_id: HarnessId,
     agent_id: Option<AgentId>,
-) -> Vec<everruns_contracts::tool_types::ToolDefinition> {
+) -> Vec<agentskit_contracts::tool_types::ToolDefinition> {
     inspect_turn_context(
         adapter.harness_store.as_ref(),
         adapter.agent_store.as_ref(),
@@ -748,7 +750,7 @@ async fn act_activity_executes_capability_tools_from_harness_registry() {
     let tool_definitions = build_registry(
         &adapter.capability_registry,
         session_id,
-        &[everruns_contracts::CapabilityRef::new("test_math")],
+        &[agentskit_contracts::CapabilityRef::new("test_math")],
     )
     .await
     .unwrap()
@@ -795,7 +797,7 @@ async fn act_activity_persists_full_output_before_the_hard_limit() {
     let harness_id = HarnessId::from_uuid(Uuid::now_v7());
     let session_id = SessionId::from_uuid(Uuid::now_v7());
     let input_message_id = MessageId::from_uuid(Uuid::now_v7());
-    let capability = everruns_contracts::CapabilityRef::new("persisted_output_fixture");
+    let capability = agentskit_contracts::CapabilityRef::new("persisted_output_fixture");
     let mut test_harness = harness();
     test_harness.capabilities = vec![capability.clone()];
     adapter
@@ -866,7 +868,7 @@ async fn runtime_host_services_reach_final_tool_context_in_parity() {
     let session_id = SessionId::from_uuid(Uuid::now_v7());
     let input_message_id = MessageId::from_uuid(Uuid::now_v7());
     let mut test_harness = harness();
-    test_harness.capabilities = vec![everruns_contracts::CapabilityRef::new("context_parity")];
+    test_harness.capabilities = vec![agentskit_contracts::CapabilityRef::new("context_parity")];
     adapter
         .harness_store
         .add_harness(harness_id, test_harness)
@@ -879,7 +881,7 @@ async fn runtime_host_services_reach_final_tool_context_in_parity() {
     let tool_definitions = build_registry(
         &adapter.capability_registry,
         session_id,
-        &[everruns_contracts::CapabilityRef::new("context_parity")],
+        &[agentskit_contracts::CapabilityRef::new("context_parity")],
     )
     .await
     .unwrap()
@@ -939,7 +941,7 @@ async fn act_activity_uses_capability_tool_narration_on_act_path() {
         .add_harness(
             harness_id,
             HarnessDefinition {
-                capabilities: vec![everruns_contracts::CapabilityRef::new("narrating")],
+                capabilities: vec![agentskit_contracts::CapabilityRef::new("narrating")],
                 ..harness()
             },
         )
@@ -951,7 +953,7 @@ async fn act_activity_uses_capability_tool_narration_on_act_path() {
     let tool_definitions = build_registry(
         &adapter.capability_registry,
         session_id,
-        &[everruns_contracts::CapabilityRef::new("narrating")],
+        &[agentskit_contracts::CapabilityRef::new("narrating")],
     )
     .await
     .unwrap()
@@ -1028,7 +1030,9 @@ async fn act_activity_explicit_tool_call_hook_wins_over_capability_narration() {
         .add_harness(
             harness_id,
             HarnessDefinition {
-                capabilities: vec![everruns_contracts::CapabilityRef::new("explicit_narration")],
+                capabilities: vec![agentskit_contracts::CapabilityRef::new(
+                    "explicit_narration",
+                )],
                 ..harness()
             },
         )
@@ -1040,7 +1044,9 @@ async fn act_activity_explicit_tool_call_hook_wins_over_capability_narration() {
     let tool_definitions = build_registry(
         &adapter.capability_registry,
         session_id,
-        &[everruns_contracts::CapabilityRef::new("explicit_narration")],
+        &[agentskit_contracts::CapabilityRef::new(
+            "explicit_narration",
+        )],
     )
     .await
     .unwrap()
@@ -1105,7 +1111,7 @@ async fn act_activity_agent_session_resolves_transitive_overlay_capabilities() {
         .add_harness(
             harness_id,
             HarnessDefinition {
-                capabilities: vec![everruns_contracts::CapabilityRef::new("overlay_alias")],
+                capabilities: vec![agentskit_contracts::CapabilityRef::new("overlay_alias")],
                 ..harness()
             },
         )
@@ -1175,7 +1181,7 @@ async fn act_activity_agent_session_runs_post_tool_hooks_from_merged_overlay() {
         .add_harness(
             harness_id,
             HarnessDefinition {
-                capabilities: vec![everruns_contracts::CapabilityRef::new("overlay_echo")],
+                capabilities: vec![agentskit_contracts::CapabilityRef::new("overlay_echo")],
                 ..harness()
             },
         )
@@ -1247,8 +1253,8 @@ async fn act_activity_runs_capability_pre_tool_hook_and_blocks() {
             harness_id,
             HarnessDefinition {
                 capabilities: vec![
-                    everruns_contracts::CapabilityRef::new("overlay_echo"),
-                    everruns_contracts::CapabilityRef::new("gate"),
+                    agentskit_contracts::CapabilityRef::new("overlay_echo"),
+                    agentskit_contracts::CapabilityRef::new("gate"),
                 ],
                 ..harness()
             },
@@ -1334,8 +1340,8 @@ async fn act_activity_skips_pre_tool_hooks_from_unavailable_capability() {
             harness_id,
             HarnessDefinition {
                 capabilities: vec![
-                    everruns_contracts::CapabilityRef::new("overlay_echo"),
-                    everruns_contracts::CapabilityRef::new("coming_soon_gate"),
+                    agentskit_contracts::CapabilityRef::new("overlay_echo"),
+                    agentskit_contracts::CapabilityRef::new("coming_soon_gate"),
                 ],
                 ..harness()
             },
@@ -1736,7 +1742,7 @@ async fn execution_emits_turn_completed_summary_fields() {
     assert!(matches!(
         plan,
         TurnPlan::Complete {
-            stop_reason: everruns_core::host::TurnStopReason::MaxTokens,
+            stop_reason: agentskit_core::host::TurnStopReason::MaxTokens,
             error: None,
         }
     ));
@@ -1916,10 +1922,12 @@ async fn execution_prefers_disclosed_user_facing_error_from_reason() {
         tool_definitions: vec![],
         max_iterations: 8,
         error: Some("LLM error: OpenAI API error (429): insufficient_quota".into()),
-        user_facing_error: Some(everruns_contracts::user_facing_error::UserFacingError::new(
-            user_facing_error_codes::PROCESSING_ERROR,
-        )),
-        error_disclosure: Some(everruns_contracts::user_facing_error::ErrorDisclosure::Generic),
+        user_facing_error: Some(
+            agentskit_contracts::user_facing_error::UserFacingError::new(
+                user_facing_error_codes::PROCESSING_ERROR,
+            ),
+        ),
+        error_disclosure: Some(agentskit_contracts::user_facing_error::ErrorDisclosure::Generic),
         usage: None,
         output_message_id: None,
         time_to_first_token_ms: None,
@@ -1997,7 +2005,7 @@ async fn execution_waits_for_tool_results_when_session_hint_requests_it() {
 /// -> decision path, not a mock.
 #[cfg(feature = "bashkit")]
 struct LifecycleHookCapability {
-    event: everruns_core::user_hook_types::HookEvent,
+    event: agentskit_core::user_hook_types::HookEvent,
     command: String,
 }
 
@@ -2018,8 +2026,8 @@ impl Capability for LifecycleHookCapability {
     fn user_hooks(
         &self,
         _: &serde_json::Value,
-    ) -> Vec<everruns_core::user_hook_types::UserHookSpec> {
-        use everruns_core::user_hook_types::{
+    ) -> Vec<agentskit_core::user_hook_types::UserHookSpec> {
+        use agentskit_core::user_hook_types::{
             ExecutorSpec, HookMatcher, HookSource, OnError, UserHookSpec,
         };
         vec![UserHookSpec {
@@ -2046,9 +2054,9 @@ impl Capability for LifecycleHookCapability {
 #[cfg(feature = "bashkit")]
 #[tokio::test]
 async fn user_prompt_submit_hook_blocks_turn_before_reason() {
-    use everruns_core::engine::ReasonInput;
-    use everruns_core::host::execute_reason_activity;
-    use everruns_core::user_hook_types::HookEvent;
+    use agentskit_core::engine::ReasonInput;
+    use agentskit_core::host::execute_reason_activity;
+    use agentskit_core::user_hook_types::HookEvent;
 
     let mut adapter = mock_host();
     adapter.capability_registry.register(LifecycleHookCapability {
@@ -2064,7 +2072,7 @@ async fn user_prompt_submit_hook_blocks_turn_before_reason() {
         .add_harness(
             harness_id,
             HarnessDefinition {
-                capabilities: vec![everruns_contracts::CapabilityRef::new(
+                capabilities: vec![agentskit_contracts::CapabilityRef::new(
                     "lifecycle_hook_test",
                 )],
                 ..harness()
@@ -2117,9 +2125,9 @@ async fn user_prompt_submit_hook_blocks_turn_before_reason() {
 #[cfg(feature = "bashkit")]
 #[tokio::test]
 async fn user_prompt_submit_hook_blocks_injected_mid_turn_message() {
-    use everruns_core::engine::ReasonInput;
-    use everruns_core::host::execute_reason_activity_with_prompt_messages;
-    use everruns_core::user_hook_types::HookEvent;
+    use agentskit_core::engine::ReasonInput;
+    use agentskit_core::host::execute_reason_activity_with_prompt_messages;
+    use agentskit_core::user_hook_types::HookEvent;
 
     let mut adapter = mock_host();
     adapter
@@ -2136,7 +2144,7 @@ async fn user_prompt_submit_hook_blocks_injected_mid_turn_message() {
         .add_harness(
             harness_id,
             HarnessDefinition {
-                capabilities: vec![everruns_contracts::CapabilityRef::new(
+                capabilities: vec![agentskit_contracts::CapabilityRef::new(
                     "lifecycle_hook_test",
                 )],
                 ..harness()
@@ -2192,9 +2200,9 @@ async fn user_prompt_submit_hook_blocks_injected_mid_turn_message() {
 #[cfg(feature = "bashkit")]
 #[tokio::test]
 async fn user_prompt_submit_hook_allow_does_not_block() {
-    use everruns_core::engine::ReasonInput;
-    use everruns_core::host::execute_reason_activity;
-    use everruns_core::user_hook_types::HookEvent;
+    use agentskit_core::engine::ReasonInput;
+    use agentskit_core::host::execute_reason_activity;
+    use agentskit_core::user_hook_types::HookEvent;
 
     let mut adapter = mock_host();
     set_default_model_spec(&adapter).await;
@@ -2212,7 +2220,7 @@ async fn user_prompt_submit_hook_allow_does_not_block() {
         .add_harness(
             harness_id,
             HarnessDefinition {
-                capabilities: vec![everruns_contracts::CapabilityRef::new(
+                capabilities: vec![agentskit_contracts::CapabilityRef::new(
                     "lifecycle_hook_test",
                 )],
                 ..harness()
@@ -2260,11 +2268,11 @@ async fn user_prompt_submit_hook_allow_does_not_block() {
 #[cfg(feature = "bashkit")]
 #[tokio::test]
 async fn user_prompt_submit_hook_mutate_rewrites_reason_context() {
-    use everruns_core::builtins::InfinityContextCapability;
-    use everruns_core::engine::ReasonInput;
-    use everruns_core::host::execute_reason_activity;
-    use everruns_core::user_hook_types::HookEvent;
-    use everruns_llmsim::{LlmSimConfig, register_driver_with_config};
+    use agentskit_core::builtins::InfinityContextCapability;
+    use agentskit_core::engine::ReasonInput;
+    use agentskit_core::host::execute_reason_activity;
+    use agentskit_core::user_hook_types::HookEvent;
+    use agentskit_llmsim::{LlmSimConfig, register_driver_with_config};
 
     let mut adapter = mock_host();
     let provider_messages = Arc::new(std::sync::Mutex::new(Vec::new()));
@@ -2292,8 +2300,8 @@ async fn user_prompt_submit_hook_mutate_rewrites_reason_context() {
             harness_id,
             HarnessDefinition {
                 capabilities: vec![
-                    everruns_contracts::CapabilityRef::new("lifecycle_hook_test"),
-                    everruns_contracts::CapabilityRef::with_config(
+                    agentskit_contracts::CapabilityRef::new("lifecycle_hook_test"),
+                    agentskit_contracts::CapabilityRef::with_config(
                         "infinity_context",
                         json!({ "max_recent_messages": 1 }),
                     ),
@@ -2381,7 +2389,7 @@ async fn user_prompt_submit_hook_mutate_rewrites_reason_context() {
 #[cfg(feature = "bashkit")]
 #[tokio::test]
 async fn turn_end_hook_fires_on_turn_completion() {
-    use everruns_core::user_hook_types::HookEvent;
+    use agentskit_core::user_hook_types::HookEvent;
 
     let mut adapter = mock_host();
     set_default_model_spec(&adapter).await;
@@ -2399,7 +2407,7 @@ async fn turn_end_hook_fires_on_turn_completion() {
         .add_harness(
             harness_id,
             HarnessDefinition {
-                capabilities: vec![everruns_contracts::CapabilityRef::new(
+                capabilities: vec![agentskit_contracts::CapabilityRef::new(
                     "lifecycle_hook_test",
                 )],
                 ..harness()
@@ -2415,7 +2423,7 @@ async fn turn_end_hook_fires_on_turn_completion() {
     // the exact call the in-process loop and durable strategy make at turn
     // completion, so it verifies the wired path without needing a full LLM turn.
     let lifecycle =
-        everruns_core::host::RuntimeSessionLifecycle::new(adapter.clone(), 1, session_id);
+        agentskit_core::host::RuntimeSessionLifecycle::new(adapter.clone(), 1, session_id);
     lifecycle
         .fire_turn_end_hooks(harness_id, None, TurnId::from_uuid(Uuid::now_v7()), true)
         .await;

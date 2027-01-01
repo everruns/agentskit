@@ -1,8 +1,8 @@
 //! Offline responses follow the interactive codec's output and schema contracts.
 #![cfg(feature = "http")]
 #![allow(clippy::unwrap_used)]
-use everruns_contracts::driver_registry::{Message, MessageRole};
-use everruns_contracts::{
+use agentskit_contracts::driver_registry::{Message, MessageRole};
+use agentskit_contracts::{
     LlmCallConfig, OpenAIProtocolChatDriver, OpenResponsesProtocolChatDriver, ToolDefinition,
 };
 use serde_json::{Value, json};

@@ -1,5 +1,5 @@
 //! Pure Gemini request policy, independent of conversation handles.
-use everruns_contracts::{LlmCallConfig, Result};
+use agentskit_contracts::{LlmCallConfig, Result};
 use serde_json::json;
 
 pub(super) fn summary_config(source: &LlmCallConfig, model: &str) -> Result<LlmCallConfig> {

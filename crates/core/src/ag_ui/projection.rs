@@ -6,8 +6,8 @@
 //! through [`ProjectionPolicy`].
 //!
 //! ```
-//! use everruns_core::ag_ui::projection::{ProjectionPolicy, Projector};
-//! use everruns_core::ag_ui::Event;
+//! use agentskit_core::ag_ui::projection::{ProjectionPolicy, Projector};
+//! use agentskit_core::ag_ui::Event;
 //!
 //! let mut projector = Projector::new("thread-1", "run-1", ProjectionPolicy::default());
 //! projector.project("turn.cancelled", &serde_json::json!({}));
@@ -243,8 +243,8 @@ impl Projector {
     /// The terminal event carries it; a caller can put it on `RUN_STARTED`.
     ///
     /// ```
-    /// use everruns_core::ag_ui::projection::{ProjectionPolicy, Projector};
-    /// use everruns_core::ag_ui::Event;
+    /// use agentskit_core::ag_ui::projection::{ProjectionPolicy, Projector};
+    /// use agentskit_core::ag_ui::Event;
     ///
     /// let policy = ProjectionPolicy {
     ///     session_id: Some("session-1".into()),
@@ -284,8 +284,8 @@ impl Projector {
     /// events. An empty list sends nothing: a fresh client already has none.
     ///
     /// ```
-    /// use everruns_core::ag_ui::projection::{ProjectionPolicy, Projector};
-    /// use everruns_core::ag_ui::Event;
+    /// use agentskit_core::ag_ui::projection::{ProjectionPolicy, Projector};
+    /// use agentskit_core::ag_ui::Event;
     ///
     /// let mut projector = Projector::new("thread", "run", ProjectionPolicy::default());
     /// projector.restore_todos(serde_json::json!([
@@ -353,8 +353,8 @@ impl Projector {
     /// their results as `tool` messages. Both empty does nothing.
     ///
     /// ```
-    /// use everruns_core::ag_ui::projection::{ProjectionPolicy, Projector};
-    /// use everruns_core::ag_ui::{Event, RunFinishedOutcome, ToolCall};
+    /// use agentskit_core::ag_ui::projection::{ProjectionPolicy, Projector};
+    /// use agentskit_core::ag_ui::{Event, RunFinishedOutcome, ToolCall};
     ///
     /// let mut projector = Projector::new("thread", "run", ProjectionPolicy::default());
     /// projector.park(vec![ToolCall::function("call-1", "confirm", "{}")], Vec::new());

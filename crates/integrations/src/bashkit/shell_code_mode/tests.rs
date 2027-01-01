@@ -1,8 +1,8 @@
 use super::*;
 use crate::bashkit::BashTool;
-use everruns_contracts::runtime::tool_hooks::NestedToolPolicy;
-use everruns_contracts::runtime::tools::ToolRegistry;
-use everruns_contracts::tool_types::{BuiltinTool, ToolResult};
+use agentskit_contracts::runtime::tool_hooks::NestedToolPolicy;
+use agentskit_contracts::runtime::tools::ToolRegistry;
+use agentskit_contracts::tool_types::{BuiltinTool, ToolResult};
 use std::sync::Mutex;
 
 #[path = "deferred_tests.rs"]
@@ -80,7 +80,7 @@ struct Policy {
 /// The payload the real approval gate holds a call with.
 fn approval_payload(tool_call: &ToolCall) -> Value {
     json!({
-        "code": everruns_contracts::TOOL_APPROVAL_REQUIRED_CODE,
+        "code": agentskit_contracts::TOOL_APPROVAL_REQUIRED_CODE,
         "error": "waiting for a person",
         "tool_call_id": tool_call.id,
         "tool": tool_call.name,
@@ -186,7 +186,7 @@ fn install_cli_surface(context: &mut ToolContext, registry: &ToolRegistry) {
         .collect();
     let routes = ShellCodeModeCapability.tool_surface_routes_with_config(&json!({}), &definitions);
     let mut plan =
-        everruns_contracts::runtime::tool_surface::ToolSurfacePlan::for_mode(ToolSurfaceMode::Cli);
+        agentskit_contracts::runtime::tool_surface::ToolSurfacePlan::for_mode(ToolSurfaceMode::Cli);
     plan.extend(routes);
     context.tool_surface_plan = plan;
 }
@@ -553,11 +553,11 @@ fn resolved_routes_separate_cli_eligibility_from_native_schema_loading() {
 
 #[test]
 fn bounded_native_disclosure_policy_respects_never_defer_and_native_only_tools() {
-    let mut plan = everruns_contracts::runtime::tool_surface::ToolSurfacePlan::for_mode(
+    let mut plan = agentskit_contracts::runtime::tool_surface::ToolSurfacePlan::for_mode(
         ToolSurfaceMode::Native,
     );
     plan.set_native_disclosure_policy(
-        everruns_contracts::runtime::tool_surface::NativeToolDisclosurePolicy {
+        agentskit_contracts::runtime::tool_surface::NativeToolDisclosurePolicy {
             default: NativeToolDisclosure::Deferred,
             overrides: [("pinned_operation".to_string(), NativeToolDisclosure::Eager)].into(),
         },
@@ -602,7 +602,7 @@ fn bounded_native_disclosure_policy_respects_never_defer_and_native_only_tools()
         NativeToolDisclosure::Eager
     );
 
-    let hybrid = everruns_contracts::runtime::tool_surface::ToolSurfacePlan::for_mode(
+    let hybrid = agentskit_contracts::runtime::tool_surface::ToolSurfacePlan::for_mode(
         ToolSurfaceMode::Hybrid,
     );
     let late = definition("late_operation", ToolPolicy::Auto, ToolHints::default());
@@ -614,11 +614,11 @@ fn bounded_native_disclosure_policy_respects_never_defer_and_native_only_tools()
         }
     );
 
-    let mut bounded_hybrid = everruns_contracts::runtime::tool_surface::ToolSurfacePlan::for_mode(
+    let mut bounded_hybrid = agentskit_contracts::runtime::tool_surface::ToolSurfacePlan::for_mode(
         ToolSurfaceMode::Hybrid,
     );
     bounded_hybrid.set_native_disclosure_policy(
-        everruns_contracts::runtime::tool_surface::NativeToolDisclosurePolicy {
+        agentskit_contracts::runtime::tool_surface::NativeToolDisclosurePolicy {
             default: NativeToolDisclosure::Deferred,
             overrides: Default::default(),
         },
@@ -669,7 +669,7 @@ async fn shell_catalog_obeys_the_full_operation_scope_even_when_registry_is_a_su
 
 #[test]
 fn shell_search_loads_at_most_eight_matching_deferred_servers() {
-    use everruns_contracts::runtime::mcp_deferred::{
+    use agentskit_contracts::runtime::mcp_deferred::{
         DeferredMcpServerTool, deferred_mcp_server_definition,
     };
 
@@ -680,7 +680,7 @@ fn shell_search_loads_at_most_eight_matching_deferred_servers() {
             &format!("docs{index}"),
             Some("Product documentation server"),
         );
-        let everruns_contracts::tool_types::ToolDefinition::Builtin(tool) = &mut definition else {
+        let agentskit_contracts::tool_types::ToolDefinition::Builtin(tool) = &mut definition else {
             unreachable!()
         };
         tool.hints.metadata = Some(json!({"mcp_server": {
@@ -788,7 +788,7 @@ fn capability_contract() {
 /// registry must still resolve that ID to Shell Code Mode.
 #[test]
 fn legacy_tools_in_shell_id_resolves_to_shell_code_mode() {
-    let mut registry = everruns_contracts::runtime::capabilities::CapabilityRegistry::new();
+    let mut registry = agentskit_contracts::runtime::capabilities::CapabilityRegistry::new();
     registry.register(ShellCodeModeCapability);
     assert_eq!(
         registry.canonical_id(LEGACY_SHELL_CODE_MODE_CAPABILITY_ID),

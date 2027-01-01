@@ -10,7 +10,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use everruns::{Agent, FunctionTool, LlmSimConfig, Model, ToolCall};
+use agentskit::{Agent, FunctionTool, LlmSimConfig, Model, ToolCall};
 use serde_json::json;
 use tokio::sync::Notify;
 
@@ -80,17 +80,17 @@ fn agent_with_waiting_tool(idempotent: bool) -> (Agent, Probe) {
 
 /// Cut the turn off in its act, resume it, and note what happened.
 async fn cut_off_and_resume(idempotent: bool) -> Outcome {
-    let profile = everruns::hosting::MemoryHosting::default();
-    let build = everruns::hosting::AgentBuild::new("interrupted", "v1");
+    let profile = agentskit::hosting::MemoryHosting::default();
+    let build = agentskit::hosting::AgentBuild::new("interrupted", "v1");
     let (agent, probe) = agent_with_waiting_tool(idempotent);
     let make = || {
-        everruns::Engine::builder()
+        agentskit::Engine::builder()
             .hosting(External(profile.clone()))
             .register(build.clone(), agent.clone())
             .build()
     };
     let engine = make();
-    let session_id = everruns::SessionId::new();
+    let session_id = agentskit::SessionId::new();
     let session = engine.create_registered(session_id, &build).await.unwrap();
     let sent = session.send("Deploy.").await.unwrap();
     let executor = tokio::spawn({

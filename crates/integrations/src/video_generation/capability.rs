@@ -10,12 +10,12 @@
 //!   guided by the skill. The platform does not edit video.
 
 use super::tools::GenerateVideoTool;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, IntegrationPlugin, SkillContribution,
 };
-use everruns_contracts::runtime::connection_services::ProviderCredentialStore;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::{DeferrablePolicy, ToolDefinition};
+use agentskit_contracts::runtime::connection_services::ProviderCredentialStore;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::{DeferrablePolicy, ToolDefinition};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::sync::Arc;

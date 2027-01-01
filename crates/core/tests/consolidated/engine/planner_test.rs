@@ -7,15 +7,15 @@
 //! max-iteration, act pause/continue) plus a serialize → deserialize → plan
 //! round-trip proving determinism.
 
-use chrono::{DateTime, Utc};
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::turn::TurnStopReason;
-use everruns_contracts::typed_id::{HarnessId, MessageId, SessionId, TurnId, WorkspaceId};
-use everruns_core::engine::{
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::turn::TurnStopReason;
+use agentskit_contracts::typed_id::{HarnessId, MessageId, SessionId, TurnId, WorkspaceId};
+use agentskit_core::engine::{
     ActOutcome, InteractionPolicy, ReasonResult, TurnLifecycleEffect, TurnPlan, TurnState,
     plan_after_act, plan_after_reason,
 };
-use everruns_core::events::TokenUsage;
+use agentskit_core::events::TokenUsage;
+use chrono::{DateTime, Utc};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -738,7 +738,7 @@ fn truncation_retry_without_calls_schedules_another_reason() {
     let result = ReasonResult {
         text: "partial".into(),
         finish_reason: Some("length".into()),
-        continuation: everruns_core::engine::StepContinuation::Retry,
+        continuation: agentskit_core::engine::StepContinuation::Retry,
         ..reason_result()
     };
     let (plan, effects) = plan_after_reason(&state, result, 0, fixed_now());
@@ -758,7 +758,7 @@ fn send_reminder_schedules_another_reason() {
     let result = ReasonResult {
         text: "notes the person never saw".into(),
         commentary: true,
-        continuation: everruns_core::engine::StepContinuation::FollowUp,
+        continuation: agentskit_core::engine::StepContinuation::FollowUp,
         ..reason_result()
     };
     let (plan, effects) = plan_after_reason(&state, result, 0, fixed_now());
@@ -776,7 +776,7 @@ fn send_reminder_at_max_iterations_completes_the_turn() {
     let result = ReasonResult {
         max_iterations: 1,
         commentary: true,
-        continuation: everruns_core::engine::StepContinuation::FollowUp,
+        continuation: agentskit_core::engine::StepContinuation::FollowUp,
         ..reason_result()
     };
     let (plan, _) = plan_after_reason(&turn_state(), result, 0, fixed_now());
@@ -797,7 +797,7 @@ fn truncation_retry_with_surviving_calls_schedules_act() {
         tool_calls: vec![tool_call("call_ok", "read_file")],
         has_tool_calls: true,
         finish_reason: Some("length".into()),
-        continuation: everruns_core::engine::StepContinuation::Retry,
+        continuation: agentskit_core::engine::StepContinuation::Retry,
         ..reason_result()
     };
     let (plan, _) = plan_after_reason(&state, result, 0, fixed_now());
@@ -815,7 +815,7 @@ fn truncation_retry_at_max_iterations_surfaces_max_turn_requests() {
     let result = ReasonResult {
         max_iterations: 1,
         finish_reason: Some("length".into()),
-        continuation: everruns_core::engine::StepContinuation::Retry,
+        continuation: agentskit_core::engine::StepContinuation::Retry,
         ..reason_result()
     };
     let (plan, _) = plan_after_reason(&state, result, 0, fixed_now());
@@ -865,7 +865,7 @@ fn reason_past_the_turn_time_limit_surfaces_max_turn_requests() {
     assert!(matches!(plan, TurnPlan::ScheduleAct(_)));
 
     let stale = TurnState {
-        started_at: Some(now - everruns_core::engine::MAX_TURN_DURATION),
+        started_at: Some(now - agentskit_core::engine::MAX_TURN_DURATION),
         ..turn_state()
     };
     let (plan, effects) = plan_after_reason(&stale, result, 0, now);
@@ -885,7 +885,7 @@ fn reason_past_the_turn_time_limit_surfaces_max_turn_requests() {
 fn model_calls_count_against_max_iterations() {
     let state = TurnState {
         iteration: 2,
-        projection: everruns_core::engine::TurnProjection {
+        projection: agentskit_core::engine::TurnProjection {
             llm_call_count: 6,
             ..Default::default()
         },
@@ -895,7 +895,7 @@ fn model_calls_count_against_max_iterations() {
         tool_calls: vec![tool_call("call_x", "multiply")],
         has_tool_calls: true,
         finish_reason: Some("tool_calls".into()),
-        native_counts: Some(everruns_core::engine::NativeExecutionCounts {
+        native_counts: Some(agentskit_core::engine::NativeExecutionCounts {
             llm_calls: 2,
             tool_calls: 1,
         }),
@@ -931,14 +931,14 @@ fn intermediate_reply_with_pending_async_delivery_keeps_reasoning() {
 fn replayed_native_receipt_preserves_the_last_request_for_delivery() {
     let state = TurnState {
         iteration: 4,
-        projection: everruns_core::engine::TurnProjection {
+        projection: agentskit_core::engine::TurnProjection {
             llm_call_count: 3,
             ..Default::default()
         },
         ..turn_state()
     };
     let result = ReasonResult {
-        native_counts: Some(everruns_core::engine::NativeExecutionCounts {
+        native_counts: Some(agentskit_core::engine::NativeExecutionCounts {
             llm_calls: 0,
             tool_calls: 0,
         }),
@@ -982,10 +982,10 @@ fn hard_approval_holds_a_mixed_batch_before_question_defaults() {
 
 #[test]
 fn terminal_checkpoint_counts_native_calls_once_and_matches_completion() {
-    use everruns_core::engine::{NativeExecutionCounts, TurnExecution};
+    use agentskit_core::engine::{NativeExecutionCounts, TurnExecution};
     let mut execution = TurnExecution::new(TurnState {
         iteration: 2,
-        projection: everruns_core::engine::TurnProjection {
+        projection: agentskit_core::engine::TurnProjection {
             llm_call_count: 1,
             ..Default::default()
         },
@@ -997,7 +997,7 @@ fn terminal_checkpoint_counts_native_calls_once_and_matches_completion() {
             tool_calls: 2,
         }),
         max_iterations: 4,
-        continuation: everruns_core::engine::StepContinuation::Retry,
+        continuation: agentskit_core::engine::StepContinuation::Retry,
         ..reason_result()
     };
     let transition = execution.after_reason(reason, 1, fixed_now());
@@ -1028,7 +1028,7 @@ fn terminal_checkpoint_counts_native_calls_once_and_matches_completion() {
 
 #[test]
 fn persisted_receipts_and_turn_checkpoints_keep_their_flat_wire_format() {
-    use everruns_core::engine::StepContinuation;
+    use agentskit_core::engine::StepContinuation;
     let mut receipt = serde_json::to_value(reason_result()).unwrap();
     receipt["has_completion_requirements"] = true.into();
     receipt["review_tool_free_answers"] = true.into();

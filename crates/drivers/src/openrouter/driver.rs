@@ -11,24 +11,24 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use chrono::TimeZone;
 
-use everruns_contracts::OpenResponsesProtocolChatDriver;
-use everruns_contracts::credential_schema::CredentialFormSchema;
-use everruns_contracts::driver_helpers::fetch_models;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::OpenResponsesProtocolChatDriver;
+use agentskit_contracts::credential_schema::CredentialFormSchema;
+use agentskit_contracts::driver_helpers::fetch_models;
+use agentskit_contracts::driver_registry::{
     ChatDriver, DiscoveredModel, DriverDescriptor, DriverId, DriverRegistry, LlmCallConfig,
     LlmResponse, LlmResponseStream, Message,
 };
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::openai_protocol::{models_url_for_api_url, url_host_eq};
-use everruns_contracts::provider_limit::CreditStatus;
-use everruns_contracts::{BearerAuth, Provider, ProviderEndpoint};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::openai_protocol::{models_url_for_api_url, url_host_eq};
+use agentskit_contracts::provider_limit::CreditStatus;
+use agentskit_contracts::{BearerAuth, Provider, ProviderEndpoint};
 
 use crate::openrouter::request_ext::OpenRouterRequestExtension;
 use crate::openrouter::types::OpenRouterModelsResponse;
 
 /// Ready-to-use OpenRouter provider assembly.
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     api_key: impl Into<String>,
 ) -> Provider {
     let provider = Provider::new(id, OpenRouterChatDriver::new());
@@ -63,7 +63,7 @@ impl OpenRouterChatDriver {
     /// Execute HTTP through the application's host (for example a Worker fetch).
     pub fn with_transport(
         mut self,
-        transport: Arc<dyn everruns_contracts::http_transport::HttpTransport>,
+        transport: Arc<dyn agentskit_contracts::http_transport::HttpTransport>,
     ) -> Self {
         self.inner = self.inner.with_transport(transport);
         self
@@ -72,16 +72,16 @@ impl OpenRouterChatDriver {
     /// Configure retries for `429` and transient `5xx` responses.
     ///
     /// Retry time counts against any timeout the caller wraps around the call;
-    /// pass [`everruns_contracts::LlmRetryConfig::no_retry`] to own retries in the host.
+    /// pass [`agentskit_contracts::LlmRetryConfig::no_retry`] to own retries in the host.
     ///
     /// ```
-    /// use everruns_contracts::LlmRetryConfig;
-    /// use everruns_drivers::openrouter::OpenRouterChatDriver;
+    /// use agentskit_contracts::LlmRetryConfig;
+    /// use agentskit_drivers::openrouter::OpenRouterChatDriver;
     ///
     /// let driver = OpenRouterChatDriver::new().with_retry_config(LlmRetryConfig::no_retry());
     /// # let _ = driver;
     /// ```
-    pub fn with_retry_config(mut self, config: everruns_contracts::LlmRetryConfig) -> Self {
+    pub fn with_retry_config(mut self, config: agentskit_contracts::LlmRetryConfig) -> Self {
         self.inner = self.inner.with_retry_config(config);
         self
     }
@@ -104,16 +104,16 @@ impl ChatDriver for OpenRouterChatDriver {
 
     fn supports_response_format(&self, model: &str) -> bool {
         self.inner.supports_response_format(model)
-            && everruns_contracts::model_profile_data::get_model_profile("openrouter", model)
+            && agentskit_contracts::model_profile_data::get_model_profile("openrouter", model)
                 .is_some_and(|profile| profile.structured_output)
     }
 
     fn tool_request_projection(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
+    ) -> agentskit_contracts::ToolRequestProjection {
         self.inner
             .tool_request_projection(endpoint, messages, config)
     }
@@ -139,7 +139,7 @@ impl ChatDriver for OpenRouterChatDriver {
 
     async fn chat_completion_non_streaming(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponse> {
@@ -184,7 +184,7 @@ impl ChatDriver for OpenRouterChatDriver {
 
 /// Read the key's balance from `GET /auth/key`, which spends no tokens.
 async fn fetch_credit_status(
-    client: &everruns_contracts::http_transport::HttpClient,
+    client: &agentskit_contracts::http_transport::HttpClient,
     endpoint: &ProviderEndpoint,
     url: &str,
 ) -> Result<CreditStatus> {
@@ -253,7 +253,7 @@ impl std::fmt::Debug for OpenRouterChatDriver {
 /// Fetch and filter OpenRouter models, building capability profiles from the
 /// `supported_parameters` metadata OpenRouter advertises.
 async fn list_openrouter_models(
-    client: &everruns_contracts::http_transport::HttpClient,
+    client: &agentskit_contracts::http_transport::HttpClient,
     endpoint: &ProviderEndpoint,
     models_url: &str,
 ) -> Result<Option<Vec<DiscoveredModel>>> {
@@ -308,8 +308,8 @@ fn is_openrouter_api_url(api_url: &str) -> bool {
 /// # Example
 ///
 /// ```ignore
-/// use everruns_contracts::DriverRegistry;
-/// use everruns_drivers::openrouter::register_driver;
+/// use agentskit_contracts::DriverRegistry;
+/// use agentskit_drivers::openrouter::register_driver;
 ///
 /// let mut registry = DriverRegistry::new();
 /// register_driver(&mut registry);
@@ -319,8 +319,8 @@ fn is_openrouter_api_url(api_url: &str) -> bool {
 /// Curated model recommendations for this provider. Refresh when the vendor
 /// rotates flagships; keep every role default inside `recommended_models`.
 pub const OPENROUTER_RECOMMENDED:
-    everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+    agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         provider: "openrouter",
         recommended_models: &[
             "muse-spark-1.3-contributor",
@@ -339,14 +339,14 @@ pub const OPENROUTER_RECOMMENDED:
 pub fn descriptor() -> DriverDescriptor {
     DriverDescriptor {
         services: vec![
-            everruns_contracts::ServiceKind::Chat,
+            agentskit_contracts::ServiceKind::Chat,
             #[cfg(not(target_arch = "wasm32"))]
-            everruns_contracts::ServiceKind::Decisions,
+            agentskit_contracts::ServiceKind::Decisions,
             #[cfg(not(target_arch = "wasm32"))]
-            everruns_contracts::ServiceKind::Extractions,
+            agentskit_contracts::ServiceKind::Extractions,
             // `/api/v1/images` (GPT Image, Muse Image, Gemini image models).
             #[cfg(not(target_arch = "wasm32"))]
-            everruns_contracts::ServiceKind::Images,
+            agentskit_contracts::ServiceKind::Images,
         ],
         provider: Some(Arc::new(|config| {
             let account = provider(
@@ -369,7 +369,7 @@ pub fn descriptor() -> DriverDescriptor {
         // OpenRouter supports a one-click PKCE flow that hands back a
         // user-controlled API key, so an admin can connect without minting and
         // pasting a key manually. The key is stored like any other credential.
-        oauth: Some(everruns_contracts::DriverOAuthConfig::openrouter()),
+        oauth: Some(agentskit_contracts::DriverOAuthConfig::openrouter()),
         recommended_models: Some(OPENROUTER_RECOMMENDED),
         ..DriverDescriptor::chat_only(DriverId::OpenRouter, |config| {
             Provider::new(config.provider.clone(), OpenRouterChatDriver::new())
@@ -395,12 +395,12 @@ pub fn register_driver(registry: &mut DriverRegistry) {
 /// Standalone/CLI/dev only: server paths resolve credentials from storage and
 /// must never read the environment.
 pub fn from_env(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
 ) -> std::result::Result<
-    everruns_contracts::Provider,
-    everruns_contracts::credential_provider::EnvCredentialError,
+    agentskit_contracts::Provider,
+    agentskit_contracts::credential_provider::EnvCredentialError,
 > {
-    everruns_contracts::credential_provider::provider_from_env(&descriptor(), id)
+    agentskit_contracts::credential_provider::provider_from_env(&descriptor(), id)
 }
 
 impl Default for OpenRouterChatDriver {
@@ -412,8 +412,8 @@ impl Default for OpenRouterChatDriver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::driver_registry::{DriverId, ProviderConfig, ServiceKind};
-    use everruns_contracts::error::{BillingPressureReason, LlmErrorKind};
+    use agentskit_contracts::driver_registry::{DriverId, ProviderConfig, ServiceKind};
+    use agentskit_contracts::error::{BillingPressureReason, LlmErrorKind};
 
     #[test]
     fn structured_output_requires_a_model_with_a_verified_schema_capability() {
@@ -428,7 +428,7 @@ mod tests {
 
     #[tokio::test]
     async fn direct_and_registered_providers_send_complete_authenticated_requests() {
-        use everruns_contracts::driver_registry::MessageRole;
+        use agentskit_contracts::driver_registry::MessageRole;
         use serde_json::{Value, json};
         use wiremock::matchers::{header, method, path, query_param};
         use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -532,7 +532,7 @@ mod tests {
 
     #[tokio::test]
     async fn billing_pressure_402_reaches_consumers_with_reason_and_retry_after() {
-        use everruns_contracts::driver_registry::MessageRole;
+        use agentskit_contracts::driver_registry::MessageRole;
         use wiremock::matchers::{method, path};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -598,7 +598,7 @@ mod tests {
 
     #[tokio::test]
     async fn discovery_preserves_the_approved_origin_before_resolving_credentials() {
-        use everruns_contracts::runtime_provider::{ProviderAuth, ProviderAuthRequest};
+        use agentskit_contracts::runtime_provider::{ProviderAuth, ProviderAuthRequest};
         struct Probe(&'static str);
         #[async_trait]
         impl ProviderAuth for Probe {
@@ -611,7 +611,7 @@ mod tests {
                     request.url, self.0,
                     "discovery must keep credentials on the approved origin"
                 );
-                Err(everruns_contracts::error::AgentLoopError::config(
+                Err(agentskit_contracts::error::AgentLoopError::config(
                     "probe stops before network",
                 ))
             }
@@ -690,7 +690,7 @@ mod tests {
             .base_url(format!("{}/api/v1?route=custom", server.uri()));
         let url = models_url_for_api_url(&service.endpoint().url("responses").unwrap());
         let models = list_openrouter_models(
-            &everruns_contracts::http_transport::HttpClient::new(Arc::new(reqwest::Client::new())),
+            &agentskit_contracts::http_transport::HttpClient::new(Arc::new(reqwest::Client::new())),
             service.endpoint(),
             &url,
         )
@@ -758,7 +758,7 @@ mod tests {
             provider("credits", "synthetic-key").base_url(format!("{}/api/v1", server.uri()));
         let url = service.endpoint().url("auth/key").unwrap();
         let client =
-            everruns_contracts::http_transport::HttpClient::new(Arc::new(reqwest::Client::new()));
+            agentskit_contracts::http_transport::HttpClient::new(Arc::new(reqwest::Client::new()));
         for _ in 0..2 {
             assert_eq!(
                 fetch_credit_status(&client, service.endpoint(), &url)

@@ -4,20 +4,20 @@
 use super::{AG_UI_TARGET_TYPE, AgUiAgentConfig};
 use crate::capabilities::SpawnMode;
 use crate::capabilities::delegation_result::{schema_validation_errors, write_task_result_value};
-use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::url_validation::validate_url_dns_pinned;
-use everruns_core::ag_ui::client::AgUiClient;
-use everruns_core::ag_ui::consumer::{RunOutcome, RunResult, merge_usage};
-use everruns_core::ag_ui::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::url_validation::validate_url_dns_pinned;
+use agentskit_core::ag_ui::client::AgUiClient;
+use agentskit_core::ag_ui::consumer::{RunOutcome, RunResult, merge_usage};
+use agentskit_core::ag_ui::{
     Interrupt, Message, ResumeBuilder, ResumeEntry, RunAgentInput, TokenUsage,
 };
-use everruns_core::network_access::NetworkAccessList;
-use everruns_core::session_task::{
+use agentskit_core::network_access::NetworkAccessList;
+use agentskit_core::session_task::{
     SessionTask, SessionTaskState, SessionTaskUpdate, TASK_KIND_EXTERNAL_AG_UI, TaskError,
     TaskExecutor, TaskExecutorPlugin, TaskInputRequest, TaskLinks, TaskMessage, task_message_text,
 };
-use everruns_core::tool_context::ToolContext;
+use agentskit_core::tool_context::ToolContext;
+use async_trait::async_trait;
 use futures_util::StreamExt;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

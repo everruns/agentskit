@@ -9,7 +9,7 @@
 
 use crate::engine::ActPlan;
 use crate::host::turn_resume::{self, InterruptedToolCalls, OpenTurn, TurnLogFold};
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::tool_types::ToolCall;
 
 use super::*;
 
@@ -18,8 +18,8 @@ impl InProcessRuntimeBuilder {
     ///
     /// When a process exit cuts a turn off in its act, resume runs a call
     /// again only when that is safe: its tool declares itself
-    /// [`Pure`](everruns_contracts::tool_types::SideEffectClass::Pure) or
-    /// [`Idempotent`](everruns_contracts::tool_types::SideEffectClass::Idempotent),
+    /// [`Pure`](agentskit_contracts::tool_types::SideEffectClass::Pure) or
+    /// [`Idempotent`](agentskit_contracts::tool_types::SideEffectClass::Idempotent),
     /// it is client-side, approval-gated by policy, or `ask_user`, or this
     /// predicate says it waits on a person (an approval rule the host checks
     /// itself). Every other unfinished call is settled as interrupted, and
@@ -198,7 +198,7 @@ impl InProcessRuntime {
             tool_calls_count: turn.tool_call_count() as usize,
             success: true,
             error: None,
-            stop_reason: everruns_contracts::turn::TurnStopReason::EndTurn,
+            stop_reason: agentskit_contracts::turn::TurnStopReason::EndTurn,
             turn_id: turn.turn_id(),
         })
     }

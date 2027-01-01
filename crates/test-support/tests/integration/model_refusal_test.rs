@@ -1,14 +1,14 @@
 //! Model refusal survives runtime classification, tracing and partial output.
 use crate::reason_atom_test::{create_context, setup_test_environment};
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     ChatDriver, DriverId, DriverRegistry, LlmCallConfig, LlmResponseStream, LlmStreamError,
     LlmStreamEvent, Message, ProviderEndpoint,
 };
-use everruns_core::{
+use agentskit_core::{
     EventData, RuntimeMessage, capabilities::CapabilityRegistry, engine::ReasonInput,
 };
-use everruns_test_support::{InMemoryEventEmitter, reason_atom_with_stores};
+use agentskit_test_support::{InMemoryEventEmitter, reason_atom_with_stores};
+use async_trait::async_trait;
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
@@ -28,7 +28,7 @@ impl ChatDriver for RefusingDriver {
         _: &ProviderEndpoint,
         _: Vec<Message>,
         _: &LlmCallConfig,
-    ) -> everruns_contracts::error::Result<LlmResponseStream> {
+    ) -> agentskit_contracts::error::Result<LlmResponseStream> {
         self.attempts.fetch_add(1, Ordering::SeqCst);
         let error = LlmStreamError::provider(
             Some("refusal"),

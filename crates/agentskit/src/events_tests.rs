@@ -4,14 +4,14 @@
 
 use std::sync::Arc;
 
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
-use everruns_core::event_emitter::EventEmitter;
-use everruns_core::events::{
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
+use agentskit_core::event_emitter::EventEmitter;
+use agentskit_core::events::{
     ActStartedData, OutputMessageDeltaData, OutputMessageReplacedData, ReasonThinkingDeltaData,
     ToolStartedData, TurnCancelledData, TurnStartedData,
 };
-use everruns_core::host::{HostEventEmitter, InMemoryEventLog};
+use agentskit_core::host::{HostEventEmitter, InMemoryEventLog};
 use serde_json::json;
 
 use super::{EventStreamError, FacadeEventBus, SessionEvent, SessionEventKind};
@@ -37,11 +37,11 @@ fn bus_with_capacity(session_id: SessionId, capacity: usize) -> Arc<FacadeEventB
     ))
 }
 
-fn turn_started(session_id: SessionId, turn_id: TurnId) -> everruns_core::EventRequest {
+fn turn_started(session_id: SessionId, turn_id: TurnId) -> agentskit_core::EventRequest {
     let input_message_id = MessageId::new();
-    everruns_core::EventRequest::new(
+    agentskit_core::EventRequest::new(
         session_id,
-        everruns_core::EventContext::turn(turn_id, input_message_id),
+        agentskit_core::EventContext::turn(turn_id, input_message_id),
         TurnStartedData {
             turn_id,
             input_message_id,
@@ -282,9 +282,9 @@ async fn live_arrival_interleaves_durable_and_sequence_less_ephemeral_events() {
         .await
         .unwrap();
     emitter
-        .emit(everruns_core::EventRequest::new(
+        .emit(agentskit_core::EventRequest::new(
             session_id,
-            everruns_core::EventContext::turn(turn_id, message_id),
+            agentskit_core::EventContext::turn(turn_id, message_id),
             OutputMessageDeltaData {
                 turn_id,
                 message_id,
@@ -296,9 +296,9 @@ async fn live_arrival_interleaves_durable_and_sequence_less_ephemeral_events() {
         .await
         .unwrap();
     emitter
-        .emit(everruns_core::EventRequest::new(
+        .emit(agentskit_core::EventRequest::new(
             session_id,
-            everruns_core::EventContext::turn(turn_id, message_id),
+            agentskit_core::EventContext::turn(turn_id, message_id),
             TurnCancelledData {
                 turn_id,
                 reason: Some("test".to_string()),
@@ -369,11 +369,11 @@ async fn output_replacement_retains_rebuildable_message_identity_and_text() {
     let emitter = host(bus.clone());
     let mut stream = bus.subscribe();
     emitter
-        .emit(everruns_core::EventRequest::new(
+        .emit(agentskit_core::EventRequest::new(
             session_id,
-            everruns_core::EventContext {
+            agentskit_core::EventContext {
                 turn_id: Some(turn_id),
-                ..everruns_core::EventContext::default()
+                ..agentskit_core::EventContext::default()
             },
             OutputMessageReplacedData {
                 turn_id,
@@ -412,11 +412,11 @@ async fn tool_narration_is_preserved_for_renderers() {
     let mut stream = bus.subscribe();
 
     emitter
-        .emit(everruns_core::EventRequest::new(
+        .emit(agentskit_core::EventRequest::new(
             session_id,
-            everruns_core::EventContext {
+            agentskit_core::EventContext {
                 turn_id: Some(turn_id),
-                ..everruns_core::EventContext::default()
+                ..agentskit_core::EventContext::default()
             },
             ToolStartedData {
                 tool_call: ToolCall {
@@ -446,11 +446,11 @@ async fn unpromoted_event_kind_is_identified_but_not_projected() {
     let emitter = host(bus.clone());
     let mut stream = bus.subscribe();
     let canonical = emitter
-        .emit(everruns_core::EventRequest::new(
+        .emit(agentskit_core::EventRequest::new(
             session_id,
-            everruns_core::EventContext {
+            agentskit_core::EventContext {
                 turn_id: Some(turn_id),
-                ..everruns_core::EventContext::default()
+                ..agentskit_core::EventContext::default()
             },
             ActStartedData {
                 tool_calls: Vec::new(),
@@ -616,9 +616,9 @@ async fn reasoning_delta_omits_the_repeated_accumulated_prefix() {
     let mut stream = bus.subscribe();
 
     emitter
-        .emit(everruns_core::EventRequest::new(
+        .emit(agentskit_core::EventRequest::new(
             session_id,
-            everruns_core::EventContext::turn(turn_id, message_id),
+            agentskit_core::EventContext::turn(turn_id, message_id),
             ReasonThinkingDeltaData {
                 turn_id,
                 delta: "next".to_string(),
@@ -641,10 +641,10 @@ async fn reasoning_delta_omits_the_repeated_accumulated_prefix() {
 
 #[test]
 fn reviewed_envelope_filters_metadata_but_canonical_keeps_replay() {
-    let event = everruns_core::Event::new(
+    let event = agentskit_core::Event::new(
         SessionId::new(),
-        everruns_core::EventContext::empty(),
-        everruns_core::events::InputMessageData::new(everruns_core::RuntimeMessage::user("hi")),
+        agentskit_core::EventContext::empty(),
+        agentskit_core::events::InputMessageData::new(agentskit_core::RuntimeMessage::user("hi")),
     )
     .with_metadata(json!({"initiator":{"type":"user","user_id":"u1"},"authority":"CANARY"}));
     let view = SessionEvent::from_core_event(&event);

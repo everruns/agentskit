@@ -18,16 +18,16 @@ mod common;
 
 use std::time::Duration;
 
-use common::context_with_connections;
-use everruns_contracts::connector::Connector;
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::connector::Connector;
+use agentskit_contracts::session_sandbox::{
     SessionSandboxConfig, SessionSandboxCredential, SessionSandboxCredentialSource,
     SessionSandboxExecRequest, SessionSandboxProvider,
 };
-use everruns_integrations::boxd::client::{BoxdClient, CreateMachineParams};
-use everruns_integrations::boxd::{
+use agentskit_integrations::boxd::client::{BoxdClient, CreateMachineParams};
+use agentskit_integrations::boxd::{
     BoxdConnector, BoxdSessionSandboxProvider, MachineRef, machine_name,
 };
+use common::context_with_connections;
 use serde_json::json;
 
 fn api_key() -> String {
@@ -159,7 +159,7 @@ async fn a_machine_runs_commands_keeps_files_and_processes_across_hibernation() 
         .await
         .unwrap_err();
     assert!(
-        everruns_integrations::boxd::client::is_not_found(&missing),
+        agentskit_integrations::boxd::client::is_not_found(&missing),
         "{missing}"
     );
 

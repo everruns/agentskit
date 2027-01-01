@@ -53,7 +53,7 @@ fn ctx_for(messages: &[RuntimeMessage]) -> SystemPromptContext {
 fn search_turn(call_id: &str, result: Value) -> Vec<RuntimeMessage> {
     let mut call = RuntimeMessage::assistant("");
     call.content = vec![ContentPart::ToolCall(
-        everruns_contracts::runtime::message::ToolCallContentPart::new(
+        agentskit_contracts::runtime::message::ToolCallContentPart::new(
             call_id,
             TOOL_SEARCH_TOOL_NAME,
             json!({ "query": "q" }),
@@ -112,7 +112,7 @@ fn test_deferral_stays_on_when_the_tool_count_drops() {
     let mut answer = RuntimeMessage::assistant("done");
     answer.metadata = Some(
         [(
-            everruns_contracts::tool_changes::METADATA_KEY.to_string(),
+            agentskit_contracts::tool_changes::METADATA_KEY.to_string(),
             json!(ToolChanges::baseline(first)),
         )]
         .into(),
@@ -278,7 +278,7 @@ fn test_disclosure_reads_only_tool_search_results() {
     // Another tool's result that happens to carry `loaded` reveals nothing.
     let mut other = RuntimeMessage::assistant("");
     other.content = vec![ContentPart::ToolCall(
-        everruns_contracts::runtime::message::ToolCallContentPart::new(
+        agentskit_contracts::runtime::message::ToolCallContentPart::new(
             "call_2",
             "read_file",
             json!({}),
@@ -740,7 +740,7 @@ async fn test_execute_filters_registry_to_visible_tools() {
 fn rejected_tool_schema_is_recovered_from_the_durable_transcript() {
     let mut call = RuntimeMessage::assistant("");
     call.content = vec![ContentPart::ToolCall(
-        everruns_contracts::runtime::message::ToolCallContentPart::new(
+        agentskit_contracts::runtime::message::ToolCallContentPart::new(
             "failed-call",
             "tool_0",
             json!({}),

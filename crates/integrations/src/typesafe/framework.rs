@@ -1,12 +1,12 @@
 //! Application-owned TypeSafe credentials and the Framework capability adapter.
 
-use everruns_contracts::capability::{
+use agentskit_contracts::capability::{
     CapabilitySpec, IntoCapability,
     definition::{self, Handler},
 };
 use serde_json::Value;
 
-use everruns_contracts::runtime::Capability;
+use agentskit_contracts::runtime::Capability;
 
 use crate::typesafe::client::TypeSafeAIClient;
 
@@ -17,15 +17,15 @@ use crate::typesafe::{JevCapability, evaluate, evaluate::EvaluateInput};
 /// The client retains the credential privately; it never enters capability
 /// config or metadata. Cloned agents reuse the HTTP connection pool.
 pub struct Jev {
-    service: std::sync::Arc<dyn everruns_contracts::runtime::DecisionsService>,
-    model: everruns_contracts::ModelSpec,
+    service: std::sync::Arc<dyn agentskit_contracts::runtime::DecisionsService>,
+    model: agentskit_contracts::ModelSpec,
 }
 
 impl Jev {
     /// Use the same authenticated account as other model services.
     pub fn with_provider(
-        provider: everruns_contracts::Provider,
-        model: everruns_contracts::ModelSpec,
+        provider: agentskit_contracts::Provider,
+        model: agentskit_contracts::ModelSpec,
     ) -> Self {
         Self {
             service: std::sync::Arc::new(provider),
@@ -47,7 +47,7 @@ impl Jev {
     pub fn with_client(client: TypeSafeAIClient) -> Self {
         Self {
             service: std::sync::Arc::new(crate::typesafe::TypeSafeAI::with_client(client)),
-            model: everruns_contracts::ModelSpec::on(
+            model: agentskit_contracts::ModelSpec::on(
                 "typesafe",
                 crate::typesafe::client::DEFAULT_MODEL,
             ),

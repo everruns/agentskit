@@ -1,19 +1,17 @@
-# everruns-integrations
+# agentskit-integrations
 
 > Vendor integrations for Everruns agents, selected independently by Cargo feature.
 
-[Everruns](https://everruns.com) is an agentic runtime and control plane.
-
-Vendor integrations for Everruns, grouped in one published crate. Enable only the vendor features your host needs. Every module implements `everruns-contracts`; the crate has no production dependency on `everruns-core`.
+Select integrations by feature. Hosts provide credentials and outbound policy.
 
 ```toml
 [dependencies]
-everruns-integrations = { version = "0.53", default-features = false, features = ["filesystem", "bashkit"] }
+agentskit-integrations = { path = "../agentskit/crates/integrations", default-features = false, features = ["filesystem", "bashkit"] }
 ```
 
 ```rust
 #[cfg(feature = "filesystem")]
-use everruns_integrations::filesystem::FileSystemCapability;
+use agentskit_integrations::filesystem::FileSystemCapability;
 
 #[cfg(feature = "filesystem")]
 let _ = std::any::type_name::<FileSystemCapability>();
@@ -49,17 +47,7 @@ let _ = std::any::type_name::<FileSystemCapability>();
 | `web-search` | `web_search` | Unified web search capability |
 | `webhook-channel` | `webhook_channel` | Generic JSON webhook channel driver |
 
-Each module exports capability and connector types for direct registration, plus plugin descriptors for the hosted catalog. Fake/demo capabilities remain in `everruns-test-support`; they are not registered by this crate.
-
-Use `everruns-integrations` for maintained integrations; opt-in AgentID lives in [`everruns-integrations-experimental`](https://docs.rs/everruns-integrations-experimental).
-
-## Documentation
-
-See the [integration guides](https://everruns.com/docs/integrations) and the [API reference](https://docs.rs/everruns-integrations). Each module README documents its vendor configuration.
-
-## License
-
-MIT. See the [repository license](https://github.com/everruns/everruns/blob/main/LICENSE).
+Each module exports capability and connector types for direct registration, plus plugin descriptors for the hosted catalog. Fake/demo capabilities remain in `agentskit-test-support`; they are not registered by this crate.
 
 ## Discord live qualification
 
@@ -69,7 +57,7 @@ checks provider readback and removes only its own message IDs. Set
 `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY` and `DISCORD_TEST_CHANNEL`, then run:
 
 ```sh
-cargo test -p everruns-integrations --no-default-features --features discord-live-tests --test discord_channel_live -- --nocapture
+cargo test -p agentskit-integrations --no-default-features --features discord-live-tests --test discord_channel_live -- --nocapture
 ```
 
 This proves API delivery, separately from native human-origin Gateway admission.

@@ -39,8 +39,8 @@ use crate::hosting::spi::events::{Event, EventData};
 use crate::hosting::spi::session_commands::{SessionCommand, history};
 use crate::hosting::spi::{EventReadLimit, EventReadRequest};
 use crate::hosting::{HistoryLineage, HistorySelection, SequenceRange, SessionHosting};
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -883,7 +883,7 @@ impl CheckpointBuilder {
             turn_id: last.map(|turn| turn.id),
             message_id: last.and_then(|turn| turn.message),
             preview: last.and_then(|turn| fold.input(turn).and_then(|(_, text)| text.clone())),
-            created_at: everruns_contracts::rt::utc_now().to_rfc3339(),
+            created_at: agentskit_contracts::rt::utc_now().to_rfc3339(),
         })
     }
 }
@@ -1016,7 +1016,7 @@ mod tests {
     use super::*;
     use crate::hosting::spi::RuntimeMessage;
     use crate::hosting::spi::events::{EventContext, InputMessageData, OutputMessageCompletedData};
-    use everruns_contracts::runtime::events::TurnCompletedData;
+    use agentskit_contracts::runtime::events::TurnCompletedData;
 
     fn r(first: i32, last: i32) -> SequenceRange {
         SequenceRange::new(first, last)

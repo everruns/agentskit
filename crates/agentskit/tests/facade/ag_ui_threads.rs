@@ -6,12 +6,12 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use everruns::ag_ui::wire::RunFinishedOutcome;
-use everruns::ag_ui::{
+use agentskit::ag_ui::wire::RunFinishedOutcome;
+use agentskit::ag_ui::{
     AgUiError, AgUiOptions, AgUiThreads, Event, InMemoryThreadStore, InterruptGate, Message,
     ResumeEntry, ResumeStatus, RunAgentInput, ThreadStore, wire,
 };
-use everruns::{Agent, Engine, LlmSimConfig, MessageRole, Model, Session, ToolCall};
+use agentskit::{Agent, Engine, LlmSimConfig, MessageRole, Model, Session, ToolCall};
 use futures::StreamExt;
 use serde_json::json;
 
@@ -404,8 +404,8 @@ async fn a_turn_parked_on_an_interrupt_survives_between_runs() {
 #[cfg(feature = "local")]
 mod local {
     use super::*;
-    use everruns::LocalConfig;
-    use everruns::ag_ui::SqliteThreadStore;
+    use agentskit::LocalConfig;
+    use agentskit::ag_ui::SqliteThreadStore;
 
     fn local_agent(config: &LocalConfig) -> Agent {
         Agent::builder()
@@ -472,8 +472,8 @@ mod local {
     async fn the_sqlite_store_rebinds_and_reopens() {
         let data = tempfile::tempdir().unwrap();
         let path = data.path().join("threads.db");
-        let first = everruns::SessionId::new();
-        let second = everruns::SessionId::new();
+        let first = agentskit::SessionId::new();
+        let second = agentskit::SessionId::new();
         {
             let store = SqliteThreadStore::open(&path).unwrap();
             assert_eq!(store.get("t").await.unwrap(), None);
@@ -494,18 +494,18 @@ mod local {
     }
 
     fn hosted_engine(
-        profile: &everruns::hosting::SqliteHosting,
+        profile: &agentskit::hosting::SqliteHosting,
         workspace: &std::path::Path,
     ) -> Engine {
         let engine = Engine::builder().hosting(profile.clone()).build();
         let agent = hosted_agent(workspace);
         engine
             .register_agent_with_environment(
-                everruns::hosting::AgentBuild::new("assistant", "threads-v1"),
+                agentskit::hosting::AgentBuild::new("assistant", "threads-v1"),
                 agent.clone(),
                 None,
                 "imported-workspace",
-                everruns::hosting::ImportedWorkspaceFactory::new(agent, profile.clone()),
+                agentskit::hosting::ImportedWorkspaceFactory::new(agent, profile.clone()),
             )
             .unwrap();
         engine
@@ -519,7 +519,7 @@ mod local {
         let data = tempfile::tempdir().unwrap();
         let config = LocalConfig::new(data.path().join("state"));
         let workspace = config.workspace_root().to_path_buf();
-        let build = everruns::hosting::AgentBuild::new("assistant", "threads-v1");
+        let build = agentskit::hosting::AgentBuild::new("assistant", "threads-v1");
 
         let legacy = AgUiThreads::with_store(
             Engine::new(),
@@ -540,7 +540,7 @@ mod local {
         drop(legacy);
 
         let path = data.path().join("authority.db");
-        let profile = everruns::hosting::SqliteHosting::open(&path).unwrap();
+        let profile = agentskit::hosting::SqliteHosting::open(&path).unwrap();
         let engine = hosted_engine(&profile, &workspace);
         engine
             .cut_over_legacy_session(session_id, &local_agent(&config), &build)
@@ -578,7 +578,7 @@ mod local {
         assert!(engine.session_status(fresh).await.is_ok());
         drop(threads);
         drop(engine);
-        let profile = everruns::hosting::SqliteHosting::open(&path).unwrap();
+        let profile = agentskit::hosting::SqliteHosting::open(&path).unwrap();
         let restarted = AgUiThreads::hosted(
             hosted_engine(&profile, &workspace),
             build,

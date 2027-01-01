@@ -1,6 +1,6 @@
 //! Opaque submission keys reuse the authority's atomic admission receipts.
-use everruns::hosting::{AgentBuild, MemoryHosting, SessionHosting};
-use everruns::{Agent, Engine, IdempotencyKey, Model, SessionId};
+use agentskit::hosting::{AgentBuild, MemoryHosting, SessionHosting};
+use agentskit::{Agent, Engine, IdempotencyKey, Model, SessionId};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
@@ -31,7 +31,7 @@ struct RacingInput {
     ready: Arc<AdmissionGate>,
 }
 
-impl From<RacingInput> for everruns::InputMessage {
+impl From<RacingInput> for agentskit::InputMessage {
     fn from(input: RacingInput) -> Self {
         // Conversion happens after the initial receipt lookup. Force both
         // submitters past that lookup before either can insert its input.
@@ -149,7 +149,7 @@ async fn concurrent_retries_admit_and_execute_once_per_session() {
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn sqlite_reopen_retains_submission_identity_and_outcome() {
-    use everruns::hosting::SqliteHosting;
+    use agentskit::hosting::SqliteHosting;
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("authority.sqlite");
     let id = SessionId::new();

@@ -1,7 +1,7 @@
 use super::lease::Lease;
 use super::store::*;
 use super::*;
-use everruns_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::error::{AgentLoopError, Result};
 use std::sync::atomic::{AtomicU8, Ordering};
 
 struct Deletable(AtomicU8);

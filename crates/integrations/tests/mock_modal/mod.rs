@@ -14,9 +14,9 @@ use std::collections::HashMap;
 use std::pin::Pin;
 use std::sync::{Arc, Mutex as StdMutex};
 
+use agentskit_integrations::modal::proto::client as pb;
+use agentskit_integrations::modal::proto::router as rpb;
 use base64::Engine as _;
-use everruns_integrations::modal::proto::client as pb;
-use everruns_integrations::modal::proto::router as rpb;
 use futures::Stream;
 use tonic::{Request, Response, Status};
 

@@ -14,12 +14,12 @@ pub struct SpawnSubagentAsAgentTool {
 impl Tool for SpawnSubagentAsAgentTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_subagent_spawn(
+        Some(agentskit_core::tool_narration::narrate_subagent_spawn(
             &tool_call.arguments,
             phase,
             locale,
@@ -471,7 +471,7 @@ async fn spawn_agent_subagent_impl(
 /// Immediate tool result for a background spawn: the child is running and the
 /// task record is the surface for progress and the final result.
 pub(super) fn background_running_result(
-    child_id: everruns_contracts::typed_id::SessionId,
+    child_id: agentskit_contracts::typed_id::SessionId,
     name: &str,
     task_id: &Option<String>,
     blueprint_param: &Option<String>,
@@ -502,7 +502,7 @@ pub(super) fn background_running_result(
 async fn spawn_create_and_wait(
     store: &dyn SubagentSessionDelegate,
     context: &ToolContext,
-    parent_session: &everruns_core::session::ExecutionSession,
+    parent_session: &agentskit_core::session::ExecutionSession,
     name: &str,
     goal: Option<&str>,
     instructions: &str,
@@ -517,7 +517,7 @@ async fn spawn_create_and_wait(
     seed: SessionSeedMode,
     fork_sandbox: bool,
     settle_ctx: Option<(
-        &dyn everruns_core::delegation_services::SubagentSpawnStore,
+        &dyn agentskit_core::delegation_services::SubagentSpawnStore,
         &str,
         uuid::Uuid,
         uuid::Uuid,
@@ -760,13 +760,13 @@ async fn spawn_create_and_wait(
 async fn run_subagent_wait_and_settle(
     store: &dyn SubagentSessionDelegate,
     context: &ToolContext,
-    child_id: everruns_contracts::typed_id::SessionId,
+    child_id: agentskit_contracts::typed_id::SessionId,
     name: &str,
     _instructions: &str,
     blueprint_param: &Option<String>,
     task_id: Option<String>,
     settle_ctx: Option<(
-        &dyn everruns_core::delegation_services::SubagentSpawnStore,
+        &dyn agentskit_core::delegation_services::SubagentSpawnStore,
         &str,
         uuid::Uuid,
     )>,
@@ -831,11 +831,11 @@ async fn run_subagent_wait_and_settle(
 pub(super) async fn settle_subagent_outcome(
     store: &dyn SubagentSessionDelegate,
     context: &ToolContext,
-    child_id: everruns_contracts::typed_id::SessionId,
+    child_id: agentskit_contracts::typed_id::SessionId,
     status: &str,
     task_id: Option<&str>,
     settle_ctx: Option<(
-        &dyn everruns_core::delegation_services::SubagentSpawnStore,
+        &dyn agentskit_core::delegation_services::SubagentSpawnStore,
         &str,
         uuid::Uuid,
     )>,
@@ -910,7 +910,7 @@ pub(super) async fn settle_subagent_outcome(
 #[allow(clippy::too_many_arguments)]
 pub(super) fn spawn_background_watcher(
     context: &ToolContext,
-    child_id: everruns_contracts::typed_id::SessionId,
+    child_id: agentskit_contracts::typed_id::SessionId,
     name: &str,
     first_message: Option<String>,
     task_id: Option<String>,
@@ -997,7 +997,7 @@ pub(super) fn spawn_background_watcher(
                     }
                 };
 
-                // Local/embedded hosts (everruns_core::host) run the child's turn
+                // Local/embedded hosts (agentskit_core::host) run the child's turn
                 // synchronously inside send_message and report a bare `idle`;
                 // hosted adapters never return it (they poll until a terminal
                 // turn event lands). Map it to completion so embedder tasks
@@ -1016,7 +1016,7 @@ pub(super) fn spawn_background_watcher(
                     ) {
                         (Some(spawn_store), Some(tool_call_id), Some(token)) => Some((
                             spawn_store.as_ref()
-                                as &dyn everruns_core::delegation_services::SubagentSpawnStore,
+                                as &dyn agentskit_core::delegation_services::SubagentSpawnStore,
                             tool_call_id.as_str(),
                             token,
                         )),

@@ -20,8 +20,8 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use serde_json::json;
 
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::ToolExecutionResult;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::ToolExecutionResult;
 
 use super::{
     SessionSandboxConfig, SessionSandboxProvider, SessionSandboxState, now_rfc3339,

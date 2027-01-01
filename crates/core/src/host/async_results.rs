@@ -10,13 +10,13 @@ use crate::{
     },
     events::{EventContext, EventRequest, OutputMessageCompletedData, ToolCompletedData},
 };
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     error::{AgentLoopError, Result},
     native_async::{ASYNC_RESULT_STATUS, NativeAsyncCheckpoint, ToolResultStatus},
     tool_types::{ToolCall, ToolDefinition, ToolPolicy, ToolResult},
     typed_id::MessageId,
 };
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -93,7 +93,7 @@ struct Call {
 #[derive(Default, Serialize, Deserialize)]
 struct Protocol {
     version: u32,
-    owner_turn: Option<everruns_contracts::typed_id::TurnId>,
+    owner_turn: Option<agentskit_contracts::typed_id::TurnId>,
     sources: HashMap<MessageId, String>,
     route: String,
     definitions: Vec<ToolDefinition>,
@@ -112,7 +112,7 @@ struct Protocol {
 }
 
 pub(crate) struct AsyncTurn {
-    anchor: everruns_contracts::typed_id::TurnId,
+    anchor: agentskit_contracts::typed_id::TurnId,
     journal: SharedNativeAsyncJournal,
     state: Mutex<(NativeAsyncCheckpoint, Protocol)>,
     jobs: Mutex<HashMap<String, OwnedJob<ToolResult>>>,
@@ -578,8 +578,8 @@ impl AsyncTurn {
                     replay_safe: replay_arguments_safe(&call)
                         && matches!(
                             definition.hints().effective_side_effect_class(),
-                            everruns_contracts::tool_types::SideEffectClass::Pure
-                                | everruns_contracts::tool_types::SideEffectClass::Idempotent
+                            agentskit_contracts::tool_types::SideEffectClass::Pure
+                                | agentskit_contracts::tool_types::SideEffectClass::Idempotent
                         ),
                     started: true,
                     terminal: false,
@@ -935,7 +935,7 @@ impl crate::engine::async_results::AsyncToolResponseSink for ResponseSink {
     fn has_pending(&self) -> bool {
         self.turn.pending.load(Ordering::SeqCst)
     }
-    fn journal_turn(&self) -> everruns_contracts::typed_id::TurnId {
+    fn journal_turn(&self) -> agentskit_contracts::typed_id::TurnId {
         self.turn.anchor
     }
     async fn compaction_ready(&self) -> bool {
@@ -1135,8 +1135,8 @@ pub(super) async fn reason<A: RuntimeHostAdapter>(
             .is_some_and(|d| {
                 matches!(
                     d.hints().effective_side_effect_class(),
-                    everruns_contracts::tool_types::SideEffectClass::Pure
-                        | everruns_contracts::tool_types::SideEffectClass::Idempotent
+                    agentskit_contracts::tool_types::SideEffectClass::Pure
+                        | agentskit_contracts::tool_types::SideEffectClass::Idempotent
                 )
             });
         if call.replay_safe && allowed && !redirected {
@@ -1350,7 +1350,7 @@ fn replay_arguments_safe(call: &ToolCall) -> bool {
 }
 
 fn wait_definition() -> ToolDefinition {
-    use everruns_contracts::tool_types::{BuiltinTool, DeferrablePolicy, ToolHints};
+    use agentskit_contracts::tool_types::{BuiltinTool, DeferrablePolicy, ToolHints};
     ToolDefinition::Builtin(BuiltinTool {
         name: "wait".into(),
         display_name: Some("Waiting for tools".into()),
@@ -1389,7 +1389,7 @@ impl crate::event_emitter::EventEmitter for ProgressEmitter {
         }
         self.inner.emit(request).await
     }
-    async fn wait_stored(&self, session: everruns_contracts::typed_id::SessionId) -> Result<()> {
+    async fn wait_stored(&self, session: agentskit_contracts::typed_id::SessionId) -> Result<()> {
         self.inner.wait_stored(session).await
     }
 }

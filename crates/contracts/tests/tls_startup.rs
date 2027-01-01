@@ -14,11 +14,11 @@ fn concurrent_provider_clients_install_crypto_provider_without_panicking() {
         handles.push(std::thread::spawn(move || {
             barrier.wait();
             if index % 2 == 0 {
-                let _ = everruns_contracts::driver_helpers::shared_streaming_http_client();
+                let _ = agentskit_contracts::driver_helpers::shared_streaming_http_client();
             } else {
-                let _ = everruns_contracts::driver_helpers::shared_request_http_client();
+                let _ = agentskit_contracts::driver_helpers::shared_request_http_client();
             }
-            everruns_contracts::install_default_crypto_provider();
+            agentskit_contracts::install_default_crypto_provider();
         }));
     }
 

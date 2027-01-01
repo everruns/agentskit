@@ -14,13 +14,13 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use everruns_contracts::connector::{
+use agentskit_contracts::connector::{
     Connector, ConnectorFormSchema, ConnectorType, ConnectorValidation, FormField,
 };
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::runtime::web_search::{
     SearchContext, SearchDriver, SearchRequest, WEB_SEARCH_CONNECTOR_CAPABILITY,
 };
+use async_trait::async_trait;
 
 use super::CLOUDFLARE_WEB_SEARCH_CONNECTION_PROVIDER;
 use super::cloudflare::{CloudflareSearchDriver, CloudflareSearchOptions};

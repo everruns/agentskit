@@ -3,8 +3,8 @@
 //! Set ANTHROPIC_API_KEY, then run:
 //! cargo run -p everruns-drivers --features anthropic --example anthropic-chat -- <model-id> [prompt]
 
-use everruns_contracts::{LlmCallConfig, Message, MessageRole};
-use everruns_drivers::anthropic;
+use agentskit_contracts::{LlmCallConfig, Message, MessageRole};
+use agentskit_drivers::anthropic;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

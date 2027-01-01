@@ -3,12 +3,12 @@
 //! This module composes the portable [`crate::engine`] algorithms without
 //! selecting vendor drivers or environment integrations. Custom hosts supply
 //! [`HostComposition`](crate::host::HostComposition) and [`HostBackends`](crate::host::HostBackends). Application presets and optional
-//! integration selection live in `everruns::batteries`.
+//! integration selection live in `agentskit::batteries`.
 //!
 //! # Example
 //!
 //! ```
-//! use everruns_core::host::{ResolvedTurnInputs, RuntimeHostAdapter};
+//! use agentskit_core::host::{ResolvedTurnInputs, RuntimeHostAdapter};
 //!
 //! fn accepts_host<A: RuntimeHostAdapter>() {}
 //! fn accepts_inputs(_: ResolvedTurnInputs) {}
@@ -101,6 +101,11 @@ pub use actor::{
     ActorRunner, DEFAULT_SESSION_LEASE_TTL, InMemorySessionLeases, SessionLease, SessionLeases,
     session_held_elsewhere,
 };
+pub use agentskit_contracts::error::{
+    AgentLoopError, BillingPressureReason, LlmError, LlmErrorKind,
+};
+pub use agentskit_contracts::turn::TurnStopReason;
+pub use agentskit_contracts::typed_id::WorkspaceId;
 pub use attachment_files::{SessionAttachmentFiles, stage_attachment};
 pub use backends::{
     HostBackends, RuntimeAgentStore, RuntimeHarnessStore, RuntimeProviderStore,
@@ -139,11 +144,6 @@ pub use events::{
     MAX_EVENT_HISTORY_REPLAY, MAX_EVENT_PAGE_SIZE, MAX_JSONL_RECOVERY_BYTES,
     MAX_JSONL_RECOVERY_EVENTS, NoopEventSink,
 };
-pub use everruns_contracts::error::{
-    AgentLoopError, BillingPressureReason, LlmError, LlmErrorKind,
-};
-pub use everruns_contracts::turn::TurnStopReason;
-pub use everruns_contracts::typed_id::WorkspaceId;
 pub use execution_snapshot::{load_execution_snapshot, load_execution_snapshot_for_session};
 pub use extensions::{
     BashHookDispatcherFactory, DisabledBashHookDispatcher, HostToolAugmentor,

@@ -10,10 +10,10 @@ pub struct DaytonaCreateSandboxTool;
 impl Tool for DaytonaCreateSandboxTool {
     fn narrate(
         &self,
-        _tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        _tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         _locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(generic_phrase(
             "Creating Daytona sandbox",
@@ -132,7 +132,7 @@ impl Tool for DaytonaCreateSandboxTool {
         // A data plane cell's session records name its own default org.
         if let Some(owner) = context
             .extensions
-            .get::<everruns_contracts::runtime::sandbox_context::ResourceOwnerOrg>(
+            .get::<agentskit_contracts::runtime::sandbox_context::ResourceOwnerOrg>(
         ) {
             labels.insert("everruns.org_id".to_string(), json!(owner.0));
         }
@@ -281,10 +281,10 @@ pub struct DaytonaListSnapshotsTool;
 impl Tool for DaytonaListSnapshotsTool {
     fn narrate(
         &self,
-        _tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        _tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         _locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(generic_phrase(
             "Listing snapshots",
@@ -394,10 +394,10 @@ pub struct DaytonaListSandboxesTool;
 impl Tool for DaytonaListSandboxesTool {
     fn narrate(
         &self,
-        _tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        _tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         _locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(generic_phrase(
             "Listing sandboxes",
@@ -480,10 +480,10 @@ pub struct DaytonaManageSandboxTool;
 impl Tool for DaytonaManageSandboxTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         _locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(labeled_phrase(
             "Managing sandbox",

@@ -1,6 +1,6 @@
 //! Microsoft MAI connection configuration (`mai` feature).
 use crate::Provider;
-pub use everruns_drivers::mai::{EntraOAuthConfig, MaiAuth};
+pub use agentskit_drivers::mai::{EntraOAuthConfig, MaiAuth};
 
 /// Microsoft MAI resource and API-key or Entra authentication.
 #[derive(Clone)]
@@ -17,19 +17,19 @@ impl Mai {
         }
     }
     /// Resolve the resource and credentials using the MAI driver's declarations.
-    pub fn from_env() -> everruns_contracts::error::Result<Self> {
-        let credentials = super::resolve_env(&everruns_drivers::mai::descriptor())
-            .map_err(|error| everruns_contracts::AgentLoopError::config(error.to_string()))?;
+    pub fn from_env() -> agentskit_contracts::error::Result<Self> {
+        let credentials = super::resolve_env(&agentskit_drivers::mai::descriptor())
+            .map_err(|error| agentskit_contracts::AgentLoopError::config(error.to_string()))?;
         let base_url = credentials
             .base_url()
             .filter(|url| !url.trim().is_empty())
             .ok_or_else(|| {
-                everruns_contracts::AgentLoopError::config("AZURE_AI_ENDPOINT is required")
+                agentskit_contracts::AgentLoopError::config("AZURE_AI_ENDPOINT is required")
             })?;
-        let mut config = everruns_contracts::ProviderConfig::new(crate::DriverId::Mai);
+        let mut config = agentskit_contracts::ProviderConfig::new(crate::DriverId::Mai);
         config.api_key = credentials.document();
         let driver_config =
-            everruns_contracts::driver_registry::DriverConfig::from_provider_config(&config);
+            agentskit_contracts::driver_registry::DriverConfig::from_provider_config(&config);
         Ok(Self::new(
             base_url,
             MaiAuth::from_driver_config(&driver_config)?,
@@ -51,7 +51,7 @@ impl std::fmt::Debug for Mai {
 }
 impl From<Mai> for Provider {
     fn from(config: Mai) -> Self {
-        everruns_drivers::mai::provider("mai", config.base_url, config.auth)
+        agentskit_drivers::mai::provider("mai", config.base_url, config.auth)
             .with_driver_id(crate::DriverId::Mai)
     }
 }

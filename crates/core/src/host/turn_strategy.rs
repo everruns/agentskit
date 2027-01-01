@@ -6,9 +6,9 @@ use crate::engine::{
     TurnPlan,
 };
 use crate::host::{RuntimeHostAdapter, RuntimeSessionLifecycle};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::typed_id::{MessageId, SessionId};
 use chrono::Utc;
-use everruns_contracts::error::Result;
-use everruns_contracts::typed_id::{MessageId, SessionId};
 
 /// Apply ordered effects before handing the next plan back to the driver.
 pub async fn apply_transition<A: RuntimeHostAdapter>(
@@ -145,11 +145,11 @@ pub(crate) async fn perform_effects<A: RuntimeHostAdapter>(
 /// client declared it renders questions (EVE-1057). Empty unless the act
 /// actually paused on `ask_user`.
 fn pending_ask_user_calls_from_slice(
-    client_tool_calls: &[everruns_contracts::tool_types::ToolCall],
+    client_tool_calls: &[agentskit_contracts::tool_types::ToolCall],
 ) -> Vec<(String, serde_json::Value)> {
     client_tool_calls
         .iter()
-        .filter(|call| call.name == everruns_contracts::ASK_USER_TOOL_NAME)
+        .filter(|call| call.name == agentskit_contracts::ASK_USER_TOOL_NAME)
         .map(|call| (call.id.clone(), call.arguments.clone()))
         .collect()
 }
@@ -216,7 +216,7 @@ fn soft_approval_requested(results: &[crate::engine::ToolCallResult]) -> bool {
 mod tests {
     use super::soft_approval_requested;
     use crate::engine::ToolCallResult;
-    use everruns_contracts::tool_types::{ToolCall, ToolResult};
+    use agentskit_contracts::tool_types::{ToolCall, ToolResult};
 
     fn result(name: &str, success: bool) -> ToolCallResult {
         ToolCallResult {

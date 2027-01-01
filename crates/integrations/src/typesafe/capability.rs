@@ -1,12 +1,12 @@
 //! The hosted `typesafe` capability and its tool.
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus,
 };
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolHints;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
+use async_trait::async_trait;
 use serde_json::Value;
 use tracing::debug;
 
@@ -21,8 +21,8 @@ use crate::typesafe::{
 /// Decision: no feature flag. An agent only reaches Jev after someone adds the
 /// capability and a TypeSafe connection, which is already the opt-in.
 #[cfg(feature = "typesafe-hosted")]
-pub const CAPABILITY_PLUGINS: &[everruns_contracts::runtime::capabilities::IntegrationPlugin] = &[
-    everruns_contracts::runtime::capabilities::IntegrationPlugin {
+pub const CAPABILITY_PLUGINS: &[agentskit_contracts::runtime::capabilities::IntegrationPlugin] = &[
+    agentskit_contracts::runtime::capabilities::IntegrationPlugin {
         feature_flag: None,
         factory: || Box::new(JevCapability),
     },
@@ -30,8 +30,8 @@ pub const CAPABILITY_PLUGINS: &[everruns_contracts::runtime::capabilities::Integ
 
 /// This crate's connector contributions, named by `everruns-capabilities::integrations_catalog`.
 #[cfg(feature = "typesafe-hosted")]
-pub const CONNECTOR_PLUGINS: &[everruns_contracts::connector::ConnectorPlugin] =
-    &[everruns_contracts::connector::ConnectorPlugin {
+pub const CONNECTOR_PLUGINS: &[agentskit_contracts::connector::ConnectorPlugin] =
+    &[agentskit_contracts::connector::ConnectorPlugin {
         feature_flag: None,
         factory: || Box::new(crate::typesafe::TypeSafeAIConnector),
     }];
@@ -157,13 +157,13 @@ pub struct JevDecisionTool {
 impl Tool for JevDecisionTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -267,10 +267,12 @@ impl Tool for JevDecisionTool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::error::{AgentLoopError, Result};
-    use everruns_contracts::runtime::connection_services::UserConnectionResolver;
-    use everruns_contracts::runtime::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::error::{AgentLoopError, Result};
+    use agentskit_contracts::runtime::connection_services::UserConnectionResolver;
+    use agentskit_contracts::runtime::session_services::{
+        KeyInfo, SecretInfo, SessionStorageStore,
+    };
+    use agentskit_contracts::typed_id::SessionId;
     use serde_json::json;
     use std::collections::HashMap;
     use std::sync::Arc;
@@ -378,7 +380,7 @@ mod tests {
 
     #[tokio::test]
     async fn malformed_arguments_never_reach_the_network() {
-        let context = ToolContext::new(everruns_contracts::typed_id::SessionId::new());
+        let context = ToolContext::new(agentskit_contracts::typed_id::SessionId::new());
         let result = JevDecisionTool { model_id: None }
             .execute_with_context(json!({"state": "x"}), &context)
             .await;
@@ -390,7 +392,7 @@ mod tests {
 
     #[tokio::test]
     async fn missing_credentials_explain_how_to_configure_them() {
-        let context = ToolContext::new(everruns_contracts::typed_id::SessionId::new());
+        let context = ToolContext::new(agentskit_contracts::typed_id::SessionId::new());
         let result = JevDecisionTool { model_id: None }
             .execute_with_context(
                 json!({

@@ -1,12 +1,12 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 //! Prompt-size ratchets for portable policy capabilities.
 
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::builtins::{
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::builtins::{
     AskUserCapability, BudgetingCapability, MessageMetadataCapability, SelfBudgetCapability,
     SoftApprovalCapability, StatelessTodoListCapability,
 };
-use everruns_core::{Capability, SystemPromptContext};
+use agentskit_core::{Capability, SystemPromptContext};
 
 async fn assert_contribution_under(cap: &dyn Capability, max_bytes: usize) {
     let ctx = SystemPromptContext::without_file_store(SessionId::new());

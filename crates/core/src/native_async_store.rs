@@ -1,12 +1,12 @@
 //! Shared ownership and checkpoint persistence for native tool conversations.
 //! The lease token fences every read/write; a worker must renew before expiry.
 
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     error::Result,
     native_async::NativeAsyncCheckpoint,
     typed_id::{SessionId, TurnId},
 };
+use async_trait::async_trait;
 use uuid::Uuid;
 
 /// A lease belongs to one turn in one tenant. Tokens are never reused by a new owner.

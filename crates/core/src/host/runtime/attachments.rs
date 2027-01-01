@@ -24,7 +24,7 @@ impl InProcessRuntime {
                 tracing::warn!(%session_id, %error, "attachment: session not found");
                 "the session could not be found".to_string()
             })?;
-        let files = everruns_contracts::runtime::mount_fs::scoped_prompt_file_store(
+        let files = agentskit_contracts::runtime::mount_fs::scoped_prompt_file_store(
             self.file_store.clone(),
             snapshot.workspace_id,
         );

@@ -1,4 +1,4 @@
-use everruns::{Agent, CapabilityRef, CapabilitySpec, IntoCapability, Model};
+use agentskit::{Agent, CapabilityRef, CapabilitySpec, IntoCapability, Model};
 
 struct VendorCapability {
     region: String,
@@ -7,7 +7,7 @@ struct VendorCapability {
 impl IntoCapability for VendorCapability {
     fn into_capability(self) -> CapabilitySpec {
         CapabilityRef::new("vendor.search")
-            .config(everruns::capability::serde_json::json!({ "region": self.region }))
+            .config(agentskit::capability::serde_json::json!({ "region": self.region }))
             .into()
     }
 }

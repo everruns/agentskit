@@ -3,8 +3,8 @@
 //! The registry answers three questions through one handle:
 //!
 //! ```rust
-//! use everruns_contracts::{DriverId, DriverRegistry};
-//! use everruns_contracts::provider_info::ProviderInfo;
+//! use agentskit_contracts::{DriverId, DriverRegistry};
+//! use agentskit_contracts::provider_info::ProviderInfo;
 //!
 //! let registry = DriverRegistry::default();
 //! let openai = ProviderInfo::for_provider(&registry, &DriverId::OpenAI);

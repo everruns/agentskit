@@ -8,9 +8,9 @@
 // starting_after=N` instead of posting (and paying for) the call again, and an
 // abandoned response is cancelled rather than left generating.
 
-use everruns_contracts::driver_registry::{LlmCallConfig, LlmStreamEvent, Message, MessageRole};
-use everruns_contracts::model::ReasoningEffort;
-use everruns_contracts::{
+use agentskit_contracts::driver_registry::{LlmCallConfig, LlmStreamEvent, Message, MessageRole};
+use agentskit_contracts::model::ReasoningEffort;
+use agentskit_contracts::{
     BearerAuth, OPENAI_BACKGROUND_OPTION, OpenResponsesProtocolChatDriver, Provider,
 };
 use futures::StreamExt;
@@ -226,7 +226,7 @@ async fn rejected_background_mode_falls_back_to_the_foreground() {
 // Re-attaching across a worker restart (EVE-1134)
 // ---------------------------------------------------------------------------
 
-use everruns_contracts::background_call::{
+use agentskit_contracts::background_call::{
     BackgroundCallContext, BackgroundResponseJournal, BackgroundResponseRecord,
 };
 use std::sync::{Arc, Mutex};
@@ -241,15 +241,15 @@ struct MemoryJournal {
 
 #[async_trait::async_trait]
 impl BackgroundResponseJournal for MemoryJournal {
-    async fn load(&self) -> everruns_contracts::error::Result<Option<BackgroundResponseRecord>> {
+    async fn load(&self) -> agentskit_contracts::error::Result<Option<BackgroundResponseRecord>> {
         Ok(self.record.lock().unwrap().clone())
     }
     async fn store(
         &self,
         record: Option<&BackgroundResponseRecord>,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         if self.fail_writes {
-            return Err(everruns_contracts::error::AgentLoopError::store(
+            return Err(agentskit_contracts::error::AgentLoopError::store(
                 "journal unavailable",
             ));
         }

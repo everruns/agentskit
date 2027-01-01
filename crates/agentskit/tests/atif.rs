@@ -1,6 +1,6 @@
 //! Framework consumers export their durable event history through facade values.
-use everruns::atif::{AtifOptions, build_trajectory};
-use everruns::{Agent, Engine, Model};
+use agentskit::atif::{AtifOptions, build_trajectory};
+use agentskit::{Agent, Engine, Model};
 
 #[tokio::test]
 async fn framework_exports_real_session_history_without_runtime_types() {

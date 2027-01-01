@@ -15,8 +15,8 @@
 //! an admin's edit or a revoked grant takes effect within that window. Lookup
 //! failures are not cached and count as "no extension" (fail closed).
 
-use everruns_contracts::runtime::org_egress_allowlist::{OrgEgressAllowlist, OrgEgressGrant};
-use everruns_contracts::typed_id::OrgId;
+use agentskit_contracts::runtime::org_egress_allowlist::{OrgEgressAllowlist, OrgEgressGrant};
+use agentskit_contracts::typed_id::OrgId;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
@@ -135,8 +135,8 @@ impl OrgAllowlistSource {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    use agentskit_contracts::runtime::network_access::NetworkAccessList;
     use async_trait::async_trait;
-    use everruns_contracts::runtime::network_access::NetworkAccessList;
 
     pub(crate) fn extension_grant(list: NetworkAccessList) -> OrgEgressGrant {
         OrgEgressGrant {

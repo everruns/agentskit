@@ -4,8 +4,8 @@ use super::{
     SessionSandboxConfig, SessionSandboxInstance, SessionSandboxProvider, SessionSandboxState,
     checkpoint_session_sandbox, now_rfc3339, save_session_sandbox_state,
 };
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::ToolExecutionResult;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::ToolExecutionResult;
 
 pub(super) const STATE_KEY: &str = "everruns_workspace_seed";
 const PENDING: &str = "pending";
@@ -78,7 +78,7 @@ pub(super) async fn seed_if_pending(
             else {
                 continue;
             };
-            let bytes = everruns_core::SessionFile::decode_content(
+            let bytes = agentskit_core::SessionFile::decode_content(
                 file.content.as_deref().unwrap_or_default(),
                 &file.encoding,
             )
@@ -108,9 +108,9 @@ pub(super) async fn seed_if_pending(
 mod tests {
     use std::sync::{Arc, Mutex};
 
+    use agentskit_core::InitialFile;
+    use agentskit_core::host::{InMemorySessionFileStore, InMemorySessionStorageStore};
     use async_trait::async_trait;
-    use everruns_core::InitialFile;
-    use everruns_core::host::{InMemorySessionFileStore, InMemorySessionStorageStore};
 
     use super::*;
     use crate::session_sandbox::{
@@ -129,7 +129,7 @@ mod tests {
 
         async fn create(
             &self,
-            _context: &dyn everruns_contracts::session_sandbox::SessionSandboxContext,
+            _context: &dyn agentskit_contracts::session_sandbox::SessionSandboxContext,
             _config: &SessionSandboxConfig,
         ) -> Result<SessionSandboxInstance, ToolExecutionResult> {
             unreachable!()
@@ -137,7 +137,7 @@ mod tests {
 
         async fn resume(
             &self,
-            _context: &dyn everruns_contracts::session_sandbox::SessionSandboxContext,
+            _context: &dyn agentskit_contracts::session_sandbox::SessionSandboxContext,
             _config: &SessionSandboxConfig,
             _instance: &SessionSandboxInstance,
         ) -> Result<SessionSandboxInstance, ToolExecutionResult> {
@@ -146,7 +146,7 @@ mod tests {
 
         async fn pause(
             &self,
-            _context: &dyn everruns_contracts::session_sandbox::SessionSandboxContext,
+            _context: &dyn agentskit_contracts::session_sandbox::SessionSandboxContext,
             _config: &SessionSandboxConfig,
             _instance: &SessionSandboxInstance,
         ) -> Result<SessionSandboxInstance, ToolExecutionResult> {
@@ -155,7 +155,7 @@ mod tests {
 
         async fn delete(
             &self,
-            _context: &dyn everruns_contracts::session_sandbox::SessionSandboxContext,
+            _context: &dyn agentskit_contracts::session_sandbox::SessionSandboxContext,
             _config: &SessionSandboxConfig,
             _instance: &SessionSandboxInstance,
         ) -> Result<(), ToolExecutionResult> {
@@ -164,7 +164,7 @@ mod tests {
 
         async fn exec(
             &self,
-            _context: &dyn everruns_contracts::session_sandbox::SessionSandboxContext,
+            _context: &dyn agentskit_contracts::session_sandbox::SessionSandboxContext,
             _config: &SessionSandboxConfig,
             _instance: &SessionSandboxInstance,
             _request: &SessionSandboxExecRequest,
@@ -174,7 +174,7 @@ mod tests {
 
         async fn read_file(
             &self,
-            _context: &dyn everruns_contracts::session_sandbox::SessionSandboxContext,
+            _context: &dyn agentskit_contracts::session_sandbox::SessionSandboxContext,
             _config: &SessionSandboxConfig,
             _instance: &SessionSandboxInstance,
             _path: &str,
@@ -184,7 +184,7 @@ mod tests {
 
         async fn write_file(
             &self,
-            _context: &dyn everruns_contracts::session_sandbox::SessionSandboxContext,
+            _context: &dyn agentskit_contracts::session_sandbox::SessionSandboxContext,
             _config: &SessionSandboxConfig,
             _instance: &SessionSandboxInstance,
             path: &str,
@@ -202,7 +202,7 @@ mod tests {
 
         async fn status(
             &self,
-            _context: &dyn everruns_contracts::session_sandbox::SessionSandboxContext,
+            _context: &dyn agentskit_contracts::session_sandbox::SessionSandboxContext,
             _config: &SessionSandboxConfig,
             _state: &SessionSandboxState,
         ) -> Result<SessionSandboxStatusResponse, ToolExecutionResult> {
@@ -212,7 +212,7 @@ mod tests {
 
     #[tokio::test]
     async fn seeds_initial_files_into_the_provider_workspace() {
-        let session_id = everruns_contracts::typed_id::SessionId::new();
+        let session_id = agentskit_contracts::typed_id::SessionId::new();
         let files = Arc::new(InMemorySessionFileStore::new());
         files
             .seed_initial_file(

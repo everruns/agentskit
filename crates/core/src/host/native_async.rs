@@ -3,11 +3,11 @@
 //! another conversation. Distributed hosts need an equivalent fenced store.
 
 use crate::engine::native_async::NativeAsyncJournal;
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     error::{AgentLoopError, Result},
     native_async::NativeAsyncCheckpoint,
 };
+use async_trait::async_trait;
 fn store_error(error: impl std::fmt::Display) -> AgentLoopError {
     AgentLoopError::store(format!("native async journal: {error}"))
 }
@@ -104,8 +104,8 @@ impl SharedNativeAsyncJournal {
     pub async fn acquire(
         store: std::sync::Arc<dyn crate::native_async_store::NativeAsyncStore>,
         org_id: i64,
-        session_id: everruns_contracts::typed_id::SessionId,
-        turn_id: everruns_contracts::typed_id::TurnId,
+        session_id: agentskit_contracts::typed_id::SessionId,
+        turn_id: agentskit_contracts::typed_id::TurnId,
     ) -> Result<Self> {
         let lease = crate::native_async_store::NativeAsyncLease {
             org_id,
@@ -154,9 +154,9 @@ impl<A: crate::host::RuntimeHostAdapter> crate::engine::native_async::NativeAsyn
 {
     async fn authorize(
         &self,
-        call: &everruns_contracts::native_async::NativeToolCall,
+        call: &agentskit_contracts::native_async::NativeToolCall,
     ) -> Result<crate::engine::native_async::NativeCallPolicy> {
-        use everruns_contracts::tool_types::{SideEffectClass, ToolPolicy};
+        use agentskit_contracts::tool_types::{SideEffectClass, ToolPolicy};
         let definition = self
             .template
             .tool_definitions
@@ -173,7 +173,7 @@ impl<A: crate::host::RuntimeHostAdapter> crate::engine::native_async::NativeAsyn
         // web_fetch also supports an optional file-saving mode and raw API
         // requests (POST etc.) despite its read-only hint. Keep both on the
         // ordinary synchronous path.
-        let saves_file = if let everruns_contracts::native_async::NativeToolCall::Function {
+        let saves_file = if let agentskit_contracts::native_async::NativeToolCall::Function {
             name,
             arguments,
             ..
@@ -213,9 +213,9 @@ impl<A: crate::host::RuntimeHostAdapter> crate::engine::native_async::NativeAsyn
     }
     async fn execute(
         &self,
-        call: everruns_contracts::native_async::NativeToolCall,
+        call: agentskit_contracts::native_async::NativeToolCall,
     ) -> Result<String> {
-        use everruns_contracts::native_async::NativeToolCall;
+        use agentskit_contracts::native_async::NativeToolCall;
         let arguments = match &call {
             NativeToolCall::Function { arguments, .. } => serde_json::from_str(arguments)
                 .map_err(|_| AgentLoopError::tool("invalid native tool arguments"))?,
@@ -224,8 +224,8 @@ impl<A: crate::host::RuntimeHostAdapter> crate::engine::native_async::NativeAsyn
             NativeToolCall::Custom { input, .. } => serde_json::Value::String(input.clone()),
         };
         let mut input = self.template.clone();
-        input.context.exec_id = everruns_contracts::typed_id::ExecId::new();
-        input.tool_calls = vec![everruns_contracts::tool_types::ToolCall {
+        input.context.exec_id = agentskit_contracts::typed_id::ExecId::new();
+        input.tool_calls = vec![agentskit_contracts::tool_types::ToolCall {
             id: call.id().to_owned(),
             name: call.name().to_owned(),
             arguments,
@@ -257,7 +257,7 @@ async fn persist_terminal_errors<A: crate::host::RuntimeHostAdapter>(
     checkpoint: &NativeAsyncCheckpoint,
 ) -> Result<()> {
     use crate::events::{EventContext, EventRequest, ToolCompletedData};
-    use everruns_contracts::native_async::PendingCallState;
+    use agentskit_contracts::native_async::PendingCallState;
     let errors: Vec<_> = checkpoint
         .calls
         .values()
@@ -513,7 +513,7 @@ pub(crate) async fn execute_reason<A: crate::host::RuntimeHostAdapter>(
                     .native_async_driver(&context.turn_agent.model, tools.clone(), delivery)
                     .ok_or_else(|| AgentLoopError::config("native driver became unavailable"))?;
                 let mut next_input = input.clone();
-                next_input.context.exec_id = everruns_contracts::typed_id::ExecId::new();
+                next_input.context.exec_id = agentskit_contracts::typed_id::ExecId::new();
                 next_input.previous_response_id = previous_response_id;
                 next_input.iteration = input.iteration + prior_responses + round as u32;
                 let mut result = atom
@@ -569,7 +569,7 @@ pub(crate) async fn execute_reason<A: crate::host::RuntimeHostAdapter>(
                 if let Err(error) = lease_heartbeat.heartbeat().await {
                     break error;
                 }
-                everruns_contracts::rt::sleep(std::time::Duration::from_secs(10)).await;
+                agentskit_contracts::rt::sleep(std::time::Duration::from_secs(10)).await;
             }
         };
         tokio::select! {

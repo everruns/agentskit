@@ -6,12 +6,12 @@
 //! or [`Session::event_page`](crate::Session::event_page). Conversion performs no IO;
 //! the application controls access to the history and its resource limits.
 //! Image and child-session references retain the shared converter's platform routes.
-//! Advanced hosts with raw runtime events use `everruns_core::atif` directly.
+//! Advanced hosts with raw runtime events use `agentskit_core::atif` directly.
 //!
 //! ```
-//! use everruns::atif::{AtifOptions, build_trajectory};
+//! use agentskit::atif::{AtifOptions, build_trajectory};
 //!
-//! async fn export(session: &everruns::Session) -> Result<String, Box<dyn std::error::Error>> {
+//! async fn export(session: &agentskit::Session) -> Result<String, Box<dyn std::error::Error>> {
 //!     let events = session.events_after(0).await?;
 //!     let exported = build_trajectory(
 //!         Some(&session.id()), &events, Default::default(), AtifOptions::default(),
@@ -21,10 +21,10 @@
 //! ```
 
 use crate::SessionEvent;
-use everruns_core::events::Event;
+use agentskit_core::events::Event;
 use serde_json::{Map, Value};
 
-pub use everruns_core::atif::{ATIF_SCHEMA_VERSION, AtifOptions, BuiltTrajectory};
+pub use agentskit_core::atif::{ATIF_SCHEMA_VERSION, AtifOptions, BuiltTrajectory};
 
 /// Convert ordered session history to a scrubbed ATIF trajectory.
 ///
@@ -42,7 +42,7 @@ pub fn build_trajectory(
         .iter()
         .map(|event| serde_json::from_value(event.canonical_json().clone()))
         .collect::<Result<_, _>>()?;
-    Ok(everruns_core::atif::build_trajectory(
+    Ok(agentskit_core::atif::build_trajectory(
         session_id, &events, root_extra, options,
     ))
 }

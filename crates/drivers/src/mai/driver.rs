@@ -9,22 +9,22 @@ use async_trait::async_trait;
 use chrono::TimeZone;
 use serde::Deserialize;
 
-use everruns_contracts::OpenAIProtocolChatDriver;
-use everruns_contracts::credential_schema::{CredentialFormSchema, FormField};
-use everruns_contracts::driver_helpers::fetch_models;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::OpenAIProtocolChatDriver;
+use agentskit_contracts::credential_schema::{CredentialFormSchema, FormField};
+use agentskit_contracts::driver_helpers::fetch_models;
+use agentskit_contracts::driver_registry::{
     ChatDriver, DiscoveredModel, DriverDescriptor, DriverId, DriverRegistry, LlmCallConfig,
     LlmResponse, LlmResponseStream, Message, ServiceKind,
 };
-use everruns_contracts::error::Result;
-use everruns_contracts::openai_protocol::{is_azure_openai_api_url, models_url_for_api_url};
-use everruns_contracts::{Provider, ProviderEndpoint};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::openai_protocol::{is_azure_openai_api_url, models_url_for_api_url};
+use agentskit_contracts::{Provider, ProviderEndpoint};
 
 use crate::mai::auth::{DEFAULT_ENTRA_AUTHORITY, DEFAULT_ENTRA_SCOPE, MaiAuth, failing_provider};
 
 /// Ready-to-use Microsoft MAI provider assembly.
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     base_url: impl Into<String>,
     auth: MaiAuth,
 ) -> Provider {
@@ -58,7 +58,7 @@ fn mai_api_base_url(base_url: String) -> String {
 /// # Example
 ///
 /// ```
-/// use everruns_drivers::mai::{MaiAuth, provider};
+/// use agentskit_drivers::mai::{MaiAuth, provider};
 ///
 /// let service = provider(
 ///     "mai-prod",
@@ -87,10 +87,10 @@ impl MaiChatDriver {
 impl ChatDriver for MaiChatDriver {
     fn tool_request_projection(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
+    ) -> agentskit_contracts::ToolRequestProjection {
         self.inner
             .tool_request_projection(endpoint, messages, config)
     }
@@ -118,7 +118,7 @@ impl ChatDriver for MaiChatDriver {
 
     async fn chat_completion_non_streaming(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponse> {
@@ -313,19 +313,19 @@ fn mai_credential_schema() -> CredentialFormSchema {
 /// # Example
 ///
 /// ```
-/// use everruns_contracts::DriverRegistry;
-/// use everruns_drivers::mai::register_driver;
+/// use agentskit_contracts::DriverRegistry;
+/// use agentskit_drivers::mai::register_driver;
 ///
 /// let mut registry = DriverRegistry::new();
 /// register_driver(&mut registry);
-/// assert!(registry.has_driver(&everruns_contracts::DriverId::Mai));
+/// assert!(registry.has_driver(&agentskit_contracts::DriverId::Mai));
 /// ```
 /// This driver's descriptor: identity, services, and the credential schema
 /// that declares its own environment variables.
 /// Curated model recommendations for this provider. Refresh when the vendor
 /// rotates flagships; keep every role default inside `recommended_models`.
-pub const MAI_RECOMMENDED: everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+pub const MAI_RECOMMENDED: agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         provider: "mai",
         recommended_models: &["mai-2-ultra", "mai-2-flash", "mai-ds-r1"],
         coding_model: "mai-2-ultra",
@@ -356,7 +356,7 @@ pub fn descriptor() -> DriverDescriptor {
 }
 
 /// One authenticated Foundry provider (chat and decisions) from a driver config.
-fn configured_provider(config: &everruns_contracts::driver_registry::DriverConfig) -> Provider {
+fn configured_provider(config: &agentskit_contracts::driver_registry::DriverConfig) -> Provider {
     let provider = Provider::new(config.provider.clone(), MaiChatDriver::new())
         .with_decisions(crate::mai::MaiDecisionDriver::new())
         .base_url(mai_api_base_url(
@@ -378,12 +378,12 @@ pub fn register_driver(registry: &mut DriverRegistry) {
 /// Standalone/CLI/dev only: server paths resolve credentials from storage and
 /// must never read the environment.
 pub fn from_env(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
 ) -> std::result::Result<
-    everruns_contracts::Provider,
-    everruns_contracts::credential_provider::EnvCredentialError,
+    agentskit_contracts::Provider,
+    agentskit_contracts::credential_provider::EnvCredentialError,
 > {
-    everruns_contracts::credential_provider::provider_from_env(&descriptor(), id)
+    agentskit_contracts::credential_provider::provider_from_env(&descriptor(), id)
 }
 
 impl Default for MaiChatDriver {
@@ -395,7 +395,7 @@ impl Default for MaiChatDriver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::driver_registry::{MessageRole, ProviderConfig, ProviderMetadata};
+    use agentskit_contracts::driver_registry::{MessageRole, ProviderConfig, ProviderMetadata};
     use serde_json::{Value, json};
     use wiremock::matchers::{header, method, path, query_param};
     use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -525,7 +525,7 @@ mod tests {
     }
     #[tokio::test]
     async fn discovery_rejects_non_azure_and_lookalike_hosts_before_auth() {
-        use everruns_contracts::runtime_provider::{ProviderAuth, ProviderAuthRequest};
+        use agentskit_contracts::runtime_provider::{ProviderAuth, ProviderAuthRequest};
         struct ForbiddenAuth;
         #[async_trait]
         impl ProviderAuth for ForbiddenAuth {

@@ -21,10 +21,10 @@
 //! # Example
 //!
 //! ```
-//! use everruns::work::{TaskRequest, WakePolicy, WorkQueue};
+//! use agentskit::work::{TaskRequest, WakePolicy, WorkQueue};
 //! use serde_json::json;
 //!
-//! # async fn example() -> Result<(), everruns::work::WorkError> {
+//! # async fn example() -> Result<(), agentskit::work::WorkError> {
 //! let queue = WorkQueue::in_memory();
 //! let session_work = queue.for_session("session_123");
 //! session_work
@@ -1320,6 +1320,6 @@ fn push_wake(state: &mut MemoryState, wake: SessionWake, request: Option<WakeReq
 }
 
 fn new_id(prefix: &str) -> String {
-    let generated = everruns_core::session_task::generate_task_id();
+    let generated = agentskit_core::session_task::generate_task_id();
     format!("{prefix}_{}", generated.trim_start_matches("task_"))
 }

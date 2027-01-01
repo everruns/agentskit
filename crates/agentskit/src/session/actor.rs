@@ -1,6 +1,6 @@
 //! Explicit legacy local/custom-backend facade execution.
 use super::*;
-use everruns_core::event_emitter::EventEmitter;
+use agentskit_core::event_emitter::EventEmitter;
 
 pub(super) struct SessionActor {
     execution: Arc<dyn SessionExecution>,
@@ -9,13 +9,13 @@ pub(super) struct SessionActor {
     event_bus: Arc<FacadeEventBus>,
     pub(super) hook_state: Arc<HookRunState>,
     harness: Option<Harness>,
-    environment: Option<everruns_core::host::Environment>,
+    environment: Option<agentskit_core::host::Environment>,
     pub(super) runtime: Option<InProcessRuntime>,
     /// Runs the turns, built with `runtime`, under the session's lease.
     backend: Option<Arc<dyn TurnBackend>>,
     agent_started: bool,
     deferred: VecDeque<Command>,
-    parked_calls: watch::Sender<Option<everruns_core::host::ParkedToolCalls>>,
+    parked_calls: watch::Sender<Option<agentskit_core::host::ParkedToolCalls>>,
 }
 
 impl SessionActor {
@@ -162,7 +162,7 @@ impl SessionActor {
     #[cfg(feature = "ag-ui")]
     async fn resume_turn(
         &mut self,
-        results: Vec<everruns_core::events::ToolCompletedData>,
+        results: Vec<agentskit_core::events::ToolCompletedData>,
         response: oneshot::Sender<Result<(), RunError>>,
         commands: &mut mpsc::Receiver<Command>,
     ) -> bool {
@@ -198,12 +198,12 @@ impl SessionActor {
     #[cfg(feature = "ag-ui")]
     async fn seed_history(
         &mut self,
-        messages: Vec<everruns_core::RuntimeMessage>,
+        messages: Vec<agentskit_core::RuntimeMessage>,
     ) -> Result<bool, RunError> {
-        use everruns_core::events::{
+        use agentskit_core::events::{
             EventContext, EventRequest, InputMessageData, OutputMessageCompletedData,
         };
-        use everruns_core::message::RuntimeMessageRole;
+        use agentskit_core::message::RuntimeMessageRole;
 
         self.ensure_runtime().await?;
         let backends = self
@@ -211,10 +211,10 @@ impl SessionActor {
             .backends()
             .await
             .map_err(crate::agent::BackendInitError::into_agent_loop)?;
-        let page = everruns_core::host::EventHistory::new(backends.host.event_log.clone())
-            .read_page(everruns_core::host::EventHistoryReadRequest::new(
+        let page = agentskit_core::host::EventHistory::new(backends.host.event_log.clone())
+            .read_page(agentskit_core::host::EventHistoryReadRequest::new(
                 self.session_id,
-                everruns_core::host::EventHistoryReadLimit::new(1)
+                agentskit_core::host::EventHistoryReadLimit::new(1)
                     .map_err(|error| AgentLoopError::store(error.to_string()))?,
             ))
             .await
@@ -264,7 +264,7 @@ impl SessionActor {
             // A plain client-side call parks the turn only when the session
             // declares its client can answer a pause, which the runtime
             // reads from the `setup_connection` hint (see
-            // `everruns_core::engine::InteractionPolicy::pauses`). Declare it while the
+            // `agentskit_core::engine::InteractionPolicy::pauses`). Declare it while the
             // session has client-side tools; without them nothing would
             // answer the pause.
             let hints = record.hints.get_or_insert_with(Default::default);
@@ -556,7 +556,7 @@ impl SessionActor {
                 .ensure_harness_requirement()
                 .await
                 .map_err(|error| {
-                    everruns_contracts::error::AgentLoopError::store(error.to_string())
+                    agentskit_contracts::error::AgentLoopError::store(error.to_string())
                 })?;
             let backends = self
                 .execution

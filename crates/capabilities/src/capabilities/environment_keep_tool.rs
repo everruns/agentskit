@@ -17,9 +17,9 @@
 
 use std::sync::LazyLock;
 
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
 use async_trait::async_trait;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
 use serde_json::{Value, json};
 use tokio::sync::Semaphore;
 
@@ -73,10 +73,10 @@ fn session_path(display_path: &str, to: Option<&str>) -> Result<String, String> 
 /// What the activity feed says about a keep.
 fn narrate_keep(
     path: Option<&str>,
-    phase: everruns_core::tool_narration::ToolNarrationPhase,
+    phase: agentskit_core::tool_narration::ToolNarrationPhase,
     ukrainian: bool,
 ) -> String {
-    use everruns_core::tool_narration::ToolNarrationPhase as Phase;
+    use agentskit_core::tool_narration::ToolNarrationPhase as Phase;
     let path = path.unwrap_or(if ukrainian { "файл" } else { "a file" });
     match (phase, ukrainian) {
         (Phase::Completed, false) => format!("Kept {path}"),
@@ -101,10 +101,10 @@ impl EnvironmentKeepFileTool {
 impl Tool for EnvironmentKeepFileTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(narrate_keep(
             tool_call.arguments.get("path").and_then(Value::as_str),
@@ -139,7 +139,7 @@ impl Tool for EnvironmentKeepFileTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints()
     }
 
@@ -227,7 +227,7 @@ impl Tool for EnvironmentKeepFileTool {
             Ok(file) => file,
             Err(error) => return error,
         };
-        let bytes = match everruns_core::SessionFile::decode_content(&file.content, &file.encoding)
+        let bytes = match agentskit_core::SessionFile::decode_content(&file.content, &file.encoding)
         {
             Ok(bytes) => bytes,
             Err(error) => return ToolExecutionResult::internal_error_msg(error.to_string()),
@@ -239,7 +239,7 @@ impl Tool for EnvironmentKeepFileTool {
                 "{path} grew past {KEEP_FILE_MAX} bytes while it was read; it stays in the sandbox"
             ));
         }
-        let (content, encoding) = everruns_core::SessionFile::encode_content(&bytes);
+        let (content, encoding) = agentskit_core::SessionFile::encode_content(&bytes);
         drop(bytes);
         if let Err(error) = store
             .write_file(context.session_id, &target, &content, &encoding)

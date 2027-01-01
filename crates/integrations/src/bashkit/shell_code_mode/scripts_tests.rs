@@ -1,7 +1,7 @@
 //! Saved scripts run with the caller's tools and the same stop rules.
 
 use super::*;
-use everruns_contracts::runtime::saved_scripts::{SavedScript, SavedScriptStore, SavedScripts};
+use agentskit_contracts::runtime::saved_scripts::{SavedScript, SavedScriptStore, SavedScripts};
 
 #[derive(Default)]
 struct Scripts(Mutex<Vec<SavedScript>>);

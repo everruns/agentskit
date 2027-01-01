@@ -3,12 +3,12 @@ use std::path::Path;
 use std::process::Command;
 use std::sync::Arc;
 
-use everruns::{
+use agentskit::{
     Agent, Engine, Environment, Harness, InMemoryEngine, LlmSimConfig, LocalConfig,
     LocalGitWorkspace, Model, ResumeError, Session, SessionEnvironmentError, ToolCall, Workspace,
     WorkspaceHeadId, WorkspacePolicy,
 };
-use everruns_core::session_files::SessionFileSystem;
+use agentskit_core::session_files::SessionFileSystem;
 use serde_json::json;
 
 struct ComputeFileSystem(Arc<dyn SessionFileSystem>);
@@ -45,29 +45,29 @@ fn duplicate_workspace_backend_keeps_emitting_legacy_build_error() {
 
     assert!(matches!(
         error,
-        everruns::BuildError::DuplicateWorkspaceProvider { .. }
+        agentskit::BuildError::DuplicateWorkspaceProvider { .. }
     ));
 }
 
 #[test]
 #[allow(deprecated)]
 fn deprecated_workspace_names_forward_to_backend_api() {
-    fn implements_backend<T: everruns::WorkspaceProvider>() {}
-    fn implements_prelude_backend<T: everruns::prelude::WorkspaceProvider>() {}
+    fn implements_backend<T: agentskit::WorkspaceProvider>() {}
+    fn implements_prelude_backend<T: agentskit::prelude::WorkspaceProvider>() {}
 
-    implements_backend::<everruns::LocalGitWorkspaceProvider>();
-    implements_prelude_backend::<everruns::prelude::LocalGitWorkspaceProvider>();
+    implements_backend::<agentskit::LocalGitWorkspaceProvider>();
+    implements_prelude_backend::<agentskit::prelude::LocalGitWorkspaceProvider>();
     let state = tempfile::tempdir().unwrap();
-    let backend = Arc::new(everruns::LocalGitWorkspaceProvider::new(state.path()).unwrap());
+    let backend = Arc::new(agentskit::LocalGitWorkspaceProvider::new(state.path()).unwrap());
     let _builder = Agent::builder().workspace_provider(backend);
-    let _id: Option<everruns::WorkspaceProviderId> = None;
-    let _prelude_id: Option<everruns::prelude::WorkspaceProviderId> = None;
+    let _id: Option<agentskit::WorkspaceProviderId> = None;
+    let _prelude_id: Option<agentskit::prelude::WorkspaceProviderId> = None;
     assert_eq!(
-        everruns::WorkspaceError::BackendUnavailable("offline".into()).to_string(),
+        agentskit::WorkspaceError::BackendUnavailable("offline".into()).to_string(),
         "workspace backend is unavailable: offline"
     );
     assert_eq!(
-        everruns::WorkspaceError::Backend("failed".into()).to_string(),
+        agentskit::WorkspaceError::Backend("failed".into()).to_string(),
         "workspace backend failed: failed"
     );
 }
@@ -102,7 +102,7 @@ fn create_session(agent: Agent) -> Session {
     InMemoryEngine::new().create(agent)
 }
 
-async fn restore(agent: Agent, session_id: everruns::SessionId) -> Result<Session, ResumeError> {
+async fn restore(agent: Agent, session_id: agentskit::SessionId) -> Result<Session, ResumeError> {
     let engine = InMemoryEngine::new();
     engine.attach(session_id, agent).await?;
     engine.resume(session_id).await
@@ -168,7 +168,7 @@ async fn reconstructed_harness_is_negotiated_before_attach_returns() {
         session.session_id()
     };
     let incompatible = Harness::builder("durable")
-        .requires_capabilities(everruns::ComputeCapabilities {
+        .requires_capabilities(agentskit::ComputeCapabilities {
             native_processes: true,
             ..Default::default()
         })
@@ -255,7 +255,7 @@ async fn workspace_shorthand_is_one_explicitly_shared_reopenable_head() {
     let second_head = second.workspace_head().unwrap();
     assert_eq!(first_head.id(), second_head.id());
     assert_eq!(first_head.workspace_id(), second_head.workspace_id());
-    assert_eq!(first_head.access(), everruns::WorkspaceHeadAccess::Shared);
+    assert_eq!(first_head.access(), agentskit::WorkspaceHeadAccess::Shared);
 
     let resumed = engine.resume(first.session_id()).await.unwrap();
     assert_eq!(resumed.workspace_head().unwrap().id(), first_head.id());
@@ -340,7 +340,7 @@ async fn typed_resume_reopens_exact_head_and_isolation_is_enforced() {
         .expect("destroyed head must never be substituted");
     assert!(matches!(
         missing,
-        everruns::ResumeError::WorkspaceUnavailable
+        agentskit::ResumeError::WorkspaceUnavailable
     ));
 }
 
@@ -354,7 +354,7 @@ async fn workspace_backend_failures_keep_emitting_legacy_workspace_errors() {
         LocalGitWorkspace::new(file.join("state")).expect_err("invalid state parent must fail");
     assert!(matches!(
         unavailable,
-        everruns::WorkspaceError::ProviderUnavailable(_)
+        agentskit::WorkspaceError::ProviderUnavailable(_)
     ));
 
     let state = tempfile::tempdir().unwrap();
@@ -363,7 +363,7 @@ async fn workspace_backend_failures_keep_emitting_legacy_workspace_errors() {
     let failure = Workspace::open(backend, not_repository.path().to_string_lossy())
         .await
         .expect_err("non-repository locator must fail");
-    assert!(matches!(failure, everruns::WorkspaceError::Provider(_)));
+    assert!(matches!(failure, agentskit::WorkspaceError::Provider(_)));
 }
 
 #[tokio::test]
@@ -639,36 +639,36 @@ async fn concurrent_sessions_write_separate_heads_without_collisions() {
 struct IsolatedCompute;
 
 #[async_trait::async_trait]
-impl everruns::Compute for IsolatedCompute {
+impl agentskit::Compute for IsolatedCompute {
     fn id(&self) -> &str {
         "test-isolated"
     }
 
-    fn kind(&self) -> everruns::ComputeKind {
-        everruns::ComputeKind::Vfs
+    fn kind(&self) -> agentskit::ComputeKind {
+        agentskit::ComputeKind::Vfs
     }
 
-    fn capabilities(&self) -> everruns::ComputeCapabilities {
-        everruns::ComputeCapabilities {
+    fn capabilities(&self) -> agentskit::ComputeCapabilities {
+        agentskit::ComputeCapabilities {
             portable_checkpoint: true,
             network_enforced: true,
             ..Default::default()
         }
     }
 
-    fn enforced_containment(&self) -> everruns::ContainmentLevel {
-        everruns::ContainmentLevel::Isolated
+    fn enforced_containment(&self) -> agentskit::ContainmentLevel {
+        agentskit::ContainmentLevel::Isolated
     }
 
-    fn durability(&self) -> everruns::Durability {
-        everruns::Durability::Checkpointed
+    fn durability(&self) -> agentskit::Durability {
+        agentskit::Durability::Checkpointed
     }
 
     async fn connect(
         &self,
-        _head: &everruns::WorkspaceHead,
-    ) -> Result<Arc<dyn everruns::ComputeSession>, everruns::ComputeError> {
-        Err(everruns::ComputeError::Unsupported("connect"))
+        _head: &agentskit::WorkspaceHead,
+    ) -> Result<Arc<dyn agentskit::ComputeSession>, agentskit::ComputeError> {
+        Err(agentskit::ComputeError::Unsupported("connect"))
     }
 }
 
@@ -676,39 +676,39 @@ impl everruns::Compute for IsolatedCompute {
 struct UncontainedCompute;
 
 #[async_trait::async_trait]
-impl everruns::Compute for UncontainedCompute {
+impl agentskit::Compute for UncontainedCompute {
     fn id(&self) -> &str {
         "test-uncontained"
     }
 
-    fn kind(&self) -> everruns::ComputeKind {
-        everruns::ComputeKind::Host
+    fn kind(&self) -> agentskit::ComputeKind {
+        agentskit::ComputeKind::Host
     }
 
-    fn capabilities(&self) -> everruns::ComputeCapabilities {
-        everruns::ComputeCapabilities::full_machine()
+    fn capabilities(&self) -> agentskit::ComputeCapabilities {
+        agentskit::ComputeCapabilities::full_machine()
     }
 
-    fn enforced_containment(&self) -> everruns::ContainmentLevel {
-        everruns::ContainmentLevel::None
+    fn enforced_containment(&self) -> agentskit::ContainmentLevel {
+        agentskit::ContainmentLevel::None
     }
 
-    fn durability(&self) -> everruns::Durability {
-        everruns::Durability::None
+    fn durability(&self) -> agentskit::Durability {
+        agentskit::Durability::None
     }
 
     async fn connect(
         &self,
-        _head: &everruns::WorkspaceHead,
-    ) -> Result<Arc<dyn everruns::ComputeSession>, everruns::ComputeError> {
-        Err(everruns::ComputeError::Unsupported("connect"))
+        _head: &agentskit::WorkspaceHead,
+    ) -> Result<Arc<dyn agentskit::ComputeSession>, agentskit::ComputeError> {
+        Err(agentskit::ComputeError::Unsupported("connect"))
     }
 }
 
 async fn test_head() -> (
     tempfile::TempDir,
     tempfile::TempDir,
-    everruns::WorkspaceHead,
+    agentskit::WorkspaceHead,
 ) {
     let repository = repository();
     let data = tempfile::tempdir().unwrap();
@@ -730,7 +730,7 @@ async fn an_environment_without_compute_can_do_nothing_and_says_so() {
     assert!(!environment.capabilities().native_processes);
     assert_eq!(
         environment.containment().level,
-        everruns::ContainmentLevel::None
+        agentskit::ContainmentLevel::None
     );
 }
 
@@ -746,9 +746,12 @@ async fn an_omitted_containment_records_what_the_target_enforces() {
 
     assert_eq!(
         environment.containment().level,
-        everruns::ContainmentLevel::Isolated
+        agentskit::ContainmentLevel::Isolated
     );
-    assert_eq!(environment.durability(), everruns::Durability::Checkpointed);
+    assert_eq!(
+        environment.durability(),
+        agentskit::Durability::Checkpointed
+    );
     assert!(environment.capabilities().portable_checkpoint);
 }
 
@@ -759,15 +762,15 @@ async fn containment_weaker_than_the_target_is_refused_rather_than_corrected() {
     let error = Environment::builder()
         .workspace(head)
         .compute(Arc::new(IsolatedCompute))
-        .containment(everruns::Containment::none())
+        .containment(agentskit::Containment::none())
         .build()
         .expect_err("a target's own boundary cannot be opted out of");
 
     assert!(matches!(
         error,
-        everruns::EnvironmentError::ContainmentWeakerThanTarget {
-            requested: everruns::ContainmentLevel::None,
-            enforced: everruns::ContainmentLevel::Isolated,
+        agentskit::EnvironmentError::ContainmentWeakerThanTarget {
+            requested: agentskit::ContainmentLevel::None,
+            enforced: agentskit::ContainmentLevel::Isolated,
         }
     ));
 }
@@ -779,14 +782,14 @@ async fn containment_nothing_implements_yet_is_refused_rather_than_promised() {
     let error = Environment::builder()
         .workspace(head)
         .compute(Arc::new(UncontainedCompute))
-        .containment(everruns::Containment::native())
+        .containment(agentskit::Containment::native())
         .build()
         .expect_err("kernel containment has no provider yet");
 
     assert!(matches!(
         error,
-        everruns::EnvironmentError::ContainmentUnavailable {
-            requested: everruns::ContainmentLevel::Native,
+        agentskit::EnvironmentError::ContainmentUnavailable {
+            requested: agentskit::ContainmentLevel::Native,
         }
     ));
 }
@@ -798,13 +801,13 @@ async fn an_uncontained_target_never_reports_itself_as_recoverable() {
     let environment = Environment::builder()
         .workspace(head)
         .compute(Arc::new(UncontainedCompute))
-        .containment(everruns::Containment::none())
+        .containment(agentskit::Containment::none())
         .build()
         .unwrap();
 
     // Durability is read off the target, so no profile can promise recovery a
     // real machine cannot deliver.
-    assert_eq!(environment.durability(), everruns::Durability::None);
+    assert_eq!(environment.durability(), agentskit::Durability::None);
     assert!(environment.capabilities().native_processes);
     assert!(!environment.capabilities().portable_checkpoint);
 }

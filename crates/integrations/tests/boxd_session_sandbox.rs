@@ -3,14 +3,14 @@
 //! mock (`mock_boxd`): create, exec, files, pause, resume, replace, delete,
 //! and the network policy that reaches boxd.
 
-use everruns_contracts::runtime::leased_resource::LeasedResourceStatus;
-use everruns_contracts::runtime::tools::ToolExecutionResult;
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::runtime::leased_resource::LeasedResourceStatus;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
+use agentskit_contracts::session_sandbox::{
     SessionSandboxConfig, SessionSandboxCredential, SessionSandboxCredentialSource,
     SessionSandboxExecRequest, SessionSandboxInstance, SessionSandboxProvider, SessionSandboxState,
     SessionSandboxStatus,
 };
-use everruns_integrations::boxd::BoxdSessionSandboxProvider;
+use agentskit_integrations::boxd::BoxdSessionSandboxProvider;
 use serde_json::{Value, json};
 
 mod common;

@@ -1,4 +1,4 @@
-use everruns::{Agent, Engine, InMemoryEngine, Model, ResumeError};
+use agentskit::{Agent, Engine, InMemoryEngine, Model, ResumeError};
 
 fn simulated(response: &str) -> Agent {
     Agent::builder()
@@ -80,7 +80,7 @@ async fn dropping_session_closes_live_events_while_engine_retains_resume_state()
 /// it runs as the next turn and its waiter resolves.
 #[tokio::test]
 async fn cancelling_a_running_turn_keeps_a_queued_message_for_the_next_turn() {
-    use everruns::{LlmSimConfig, TurnStopReason};
+    use agentskit::{LlmSimConfig, TurnStopReason};
     use std::time::Duration;
     let calls = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let config = LlmSimConfig::fixed("done")

@@ -1,11 +1,11 @@
 //! Persistent SQL tools for agent sessions. Stability: alpha.
 /// Errors from validation, query execution and storage.
-pub use everruns_contracts::session_sqldb::SessionSqlDbError as DatabaseError;
+pub use agentskit_contracts::session_sqldb::SessionSqlDbError as DatabaseError;
 use std::{fmt, path::Path, sync::Arc};
 /// A directory of session-scoped SQLite databases, outside the agent workspace.
 #[derive(Clone)]
 pub struct SqlDatabase {
-    pub(crate) store: Arc<dyn everruns_contracts::session_sqldb::SessionSqlDbStore>,
+    pub(crate) store: Arc<dyn agentskit_contracts::session_sqldb::SessionSqlDbStore>,
 }
 impl SqlDatabase {
     /// Open private application storage. SQL can never select a filesystem path.

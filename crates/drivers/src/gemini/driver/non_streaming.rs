@@ -4,7 +4,7 @@ use super::*;
 impl GeminiChatDriver {
     pub(super) async fn native_response(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         config: &LlmCallConfig,
         request: &GeminiRequest,
         grounded: bool,
@@ -23,7 +23,7 @@ impl GeminiChatDriver {
             .await?;
         let resource: GeminiStreamResponse = response.json().await.map_err(|error| {
             AgentLoopError::llm_kind(
-                everruns_contracts::llm_error::LlmErrorKind::MalformedResponse,
+                agentskit_contracts::llm_error::LlmErrorKind::MalformedResponse,
                 format!("Invalid Gemini JSON response: {error}"),
             )
         })?;
@@ -33,7 +33,7 @@ impl GeminiChatDriver {
             .is_none_or(|candidates| candidates.is_empty())
         {
             return Err(AgentLoopError::llm_kind(
-                everruns_contracts::llm_error::LlmErrorKind::MalformedResponse,
+                agentskit_contracts::llm_error::LlmErrorKind::MalformedResponse,
                 "Gemini JSON response has no candidates",
             ));
         }
@@ -45,7 +45,7 @@ impl GeminiChatDriver {
         };
         state.response(resource);
         state.finish();
-        Ok(everruns_contracts::driver_helpers::attach_request_body(
+        Ok(agentskit_contracts::driver_helpers::attach_request_body(
             Box::pin(futures::stream::iter(state.pending.into_iter().map(Ok))),
             config
                 .capture_request

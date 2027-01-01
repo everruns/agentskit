@@ -6,12 +6,12 @@ use crate::driver_registry::{LlmCallConfig, LlmResponse};
 /// provider spellings of it, or an empty answer after hidden reasoning.
 pub(super) fn summary_ran_out_of_output(response: &LlmResponse) -> bool {
     let outcome = response.metadata.outcome();
-    let cut = outcome == everruns_contracts::CompletionOutcome::OutputLimit;
+    let cut = outcome == agentskit_contracts::CompletionOutcome::OutputLimit;
     let reasoned_away = response.text.trim().is_empty()
         && response.metadata.reasoning_tokens.is_some_and(|n| n > 0);
     let reasoning_only = reasoned_away
-        && (outcome == everruns_contracts::CompletionOutcome::Complete
-            || (outcome == everruns_contracts::CompletionOutcome::Unknown
+        && (outcome == agentskit_contracts::CompletionOutcome::Complete
+            || (outcome == agentskit_contracts::CompletionOutcome::Unknown
                 && response.metadata.finish_reason.is_none()
                 && response.metadata.provider_finish_reason.is_none()));
     (cut || reasoning_only)
@@ -60,7 +60,7 @@ pub(super) fn summary_retry_config(
     // non-reasoning model never needed is not added.
     if response.metadata.reasoning_tokens.is_some_and(|n| n > 0) || response.text.trim().is_empty()
     {
-        retry.reasoning_effort = Some(everruns_contracts::model::ReasoningEffort::Low);
+        retry.reasoning_effort = Some(agentskit_contracts::model::ReasoningEffort::Low);
     }
     Some(retry)
 }
@@ -93,7 +93,7 @@ impl<'a> ValidatedSummary<'a> {
             && response.tool_calls.as_ref().is_none_or(Vec::is_empty)
             && response.metadata.tool_calls_dropped == 0
             && response.metadata.tool_calls_truncated_executed == 0
-            && response.metadata.outcome() == everruns_contracts::CompletionOutcome::Complete)
+            && response.metadata.outcome() == agentskit_contracts::CompletionOutcome::Complete)
             .then_some(Self(response.text.as_str()))
     }
     pub(super) fn text(&self) -> &'a str {

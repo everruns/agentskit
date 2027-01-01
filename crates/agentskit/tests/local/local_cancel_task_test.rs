@@ -1,15 +1,13 @@
 //! Exercise the capability's public tool with durable task and schedule stores.
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use chrono::{DateTime, Utc};
-use everruns::local::{LocalScheduleStore, LocalSessionTaskRegistry, SqliteDb};
-use everruns_capabilities::capabilities::SessionTasksCapability;
-use everruns_contracts::{
+use agentskit::local::{LocalScheduleStore, LocalSessionTaskRegistry, SqliteDb};
+use agentskit_capabilities::capabilities::SessionTasksCapability;
+use agentskit_contracts::{
     error::{AgentLoopError, Result},
     typed_id::{PrincipalId, ScheduleId, SessionId},
 };
-use everruns_core::{
+use agentskit_core::{
     Capability, ToolContext, ToolExecutionResult,
     session_schedule::SessionSchedule,
     session_services::SessionScheduleStore,
@@ -18,6 +16,8 @@ use everruns_core::{
         TASK_KIND_MONITOR, TaskWakePolicy,
     },
 };
+use async_trait::async_trait;
+use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
 
 struct Fixture {
@@ -77,7 +77,7 @@ impl Fixture {
             .with_schedule_store(self.schedules.clone())
     }
 
-    async fn task(&self) -> everruns_core::session_task::SessionTask {
+    async fn task(&self) -> agentskit_core::session_task::SessionTask {
         self.registry
             .get(self.session, &self.task_id)
             .await

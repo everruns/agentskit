@@ -13,7 +13,7 @@ impl crate::McpToolInvoker for NeverCalled {
     async fn invoke(
         &self,
         call: &crate::builtins::tool_types::ToolCall,
-    ) -> everruns_contracts::error::Result<crate::builtins::tool_types::ToolResult> {
+    ) -> agentskit_contracts::error::Result<crate::builtins::tool_types::ToolResult> {
         panic!("revealing a server must not call it: {}", call.name)
     }
 }
@@ -72,7 +72,7 @@ async fn search_matching_a_deferred_server_reveals_it_and_its_tools() {
     let mut prompt_ctx = SystemPromptContext::without_file_store(session);
     let mut call = RuntimeMessage::assistant("");
     call.content = vec![ContentPart::ToolCall(
-        everruns_contracts::runtime::message::ToolCallContentPart::new(
+        agentskit_contracts::runtime::message::ToolCallContentPart::new(
             "call_1",
             TOOL_SEARCH_TOOL_NAME,
             json!({}),

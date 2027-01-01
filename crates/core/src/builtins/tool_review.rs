@@ -26,9 +26,9 @@
 
 use std::time::Duration;
 
+use agentskit_contracts::runtime::message::RuntimeMessageRole;
+use agentskit_contracts::runtime::message_filter::MessageQuery;
 use async_trait::async_trait;
-use everruns_contracts::runtime::message::RuntimeMessageRole;
-use everruns_contracts::runtime::message_filter::MessageQuery;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -472,24 +472,24 @@ mod tests {
         assert!(matches!(verdict, ReviewVerdict::Unavailable { .. }));
     }
 
-    struct History(Vec<everruns_contracts::runtime::message::RuntimeMessage>);
+    struct History(Vec<agentskit_contracts::runtime::message::RuntimeMessage>);
 
     #[async_trait]
     impl crate::MessageRetriever for History {
         async fn get(
             &self,
             _: crate::builtins::typed_id::SessionId,
-            _: everruns_contracts::typed_id::MessageId,
-        ) -> everruns_contracts::error::Result<
-            Option<everruns_contracts::runtime::message::RuntimeMessage>,
+            _: agentskit_contracts::typed_id::MessageId,
+        ) -> agentskit_contracts::error::Result<
+            Option<agentskit_contracts::runtime::message::RuntimeMessage>,
         > {
             Ok(None)
         }
         async fn load(
             &self,
             _: crate::builtins::typed_id::SessionId,
-        ) -> everruns_contracts::error::Result<
-            Vec<everruns_contracts::runtime::message::RuntimeMessage>,
+        ) -> agentskit_contracts::error::Result<
+            Vec<agentskit_contracts::runtime::message::RuntimeMessage>,
         > {
             Ok(self.0.clone())
         }
@@ -497,7 +497,7 @@ mod tests {
 
     #[tokio::test]
     async fn the_reviewer_reads_people_and_calls_never_prose_or_results() {
-        use everruns_contracts::runtime::message::RuntimeMessage;
+        use agentskit_contracts::runtime::message::RuntimeMessage;
         let earlier = ToolCall {
             id: "call_0".into(),
             name: "web_fetch".into(),

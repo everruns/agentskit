@@ -85,7 +85,7 @@ impl DriverId {
     /// guessed for it.
     ///
     /// ```
-    /// use everruns_contracts::DriverId;
+    /// use agentskit_contracts::DriverId;
     ///
     /// assert_eq!(
     ///     DriverId::for_base_url("https://openrouter.ai/api/v1"),

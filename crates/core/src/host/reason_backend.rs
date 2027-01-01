@@ -7,7 +7,7 @@ pub(crate) async fn execute_reason<A: crate::host::RuntimeHostAdapter>(
     assembled: crate::AssembledTurnContext,
     atom: crate::engine::ReasonAtom,
     #[cfg(not(target_arch = "wasm32"))] step: Option<super::async_results::Step<'_>>,
-) -> everruns_contracts::error::Result<crate::engine::ReasonResult> {
+) -> agentskit_contracts::error::Result<crate::engine::ReasonResult> {
     // Background provider calls re-attach after a restart and stop on an
     // explicit turn cancel (EVE-1134).
     let atom = atom.with_background_call(crate::host::background_call::context(
@@ -24,7 +24,7 @@ pub(crate) async fn execute_reason<A: crate::host::RuntimeHostAdapter>(
                 .is_some_and(|m| m.contains_key("everruns.async_tools_turn"))
         })
     {
-        return Err(everruns_contracts::error::AgentLoopError::config(
+        return Err(agentskit_contracts::error::AgentLoopError::config(
             "retained async history requires its original provider and model",
         ));
     }
@@ -50,7 +50,7 @@ pub(crate) async fn execute_reason<A: crate::host::RuntimeHostAdapter>(
                     .is_some_and(|m| m.contains_key("everruns.async_tools_turn"))
             });
             if requested || retained {
-                return Err(everruns_contracts::error::AgentLoopError::config(
+                return Err(agentskit_contracts::error::AgentLoopError::config(
                     "Messages async tool execution is currently qualified for native hosts only",
                 ));
             }

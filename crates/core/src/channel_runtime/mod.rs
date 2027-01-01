@@ -16,7 +16,7 @@
 //! platforms plug in a [`ChannelDriver`](crate::channel::ChannelDriver).
 
 // Private: children name the contract types through `super::`.
-use everruns_contracts::runtime::channel::*;
+use agentskit_contracts::runtime::channel::*;
 
 mod approval;
 mod attachments;

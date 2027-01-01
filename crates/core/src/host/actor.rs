@@ -34,10 +34,10 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::rt::Instant;
+use agentskit_contracts::typed_id::SessionId;
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::rt::Instant;
-use everruns_contracts::typed_id::SessionId;
 use uuid::Uuid;
 
 use super::runtime::InProcessRuntime;
@@ -211,14 +211,14 @@ pub fn session_held_elsewhere(session_id: SessionId) -> AgentLoopError {
 /// ```no_run
 /// use std::sync::Arc;
 ///
-/// use everruns_contracts::typed_id::TurnId;
-/// use everruns_core::InputMessage;
-/// use everruns_core::host::{
+/// use agentskit_contracts::typed_id::TurnId;
+/// use agentskit_core::InputMessage;
+/// use agentskit_core::host::{
 ///     AcceptedTurnInput, ActorRunner, InMemorySessionLeases, InProcessRuntime, TurnBackend,
 ///     TurnInput, TurnRequest,
 /// };
 ///
-/// # async fn run() -> everruns_contracts::error::Result<()> {
+/// # async fn run() -> agentskit_contracts::error::Result<()> {
 /// let runtime = InProcessRuntime::builder()
 ///     .single_session(|session| session)
 ///     .build()
@@ -277,7 +277,7 @@ impl ActorRunner {
             if now >= deadline {
                 return Err(session_held_elsewhere(session_id));
             }
-            everruns_contracts::rt::sleep(poll.min(deadline - now)).await;
+            agentskit_contracts::rt::sleep(poll.min(deadline - now)).await;
         }
     }
 }
@@ -330,8 +330,8 @@ async fn keep(leases: &dyn SessionLeases, lease: &SessionLease, ttl: Duration) -
     let every = ttl / 3;
     let mut deadline = Instant::now() + ttl;
     loop {
-        let renewal = everruns_contracts::rt::timeout_at(deadline, async {
-            everruns_contracts::rt::sleep(every).await;
+        let renewal = agentskit_contracts::rt::timeout_at(deadline, async {
+            agentskit_contracts::rt::sleep(every).await;
             let started = Instant::now();
             (started, leases.renew(lease, ttl).await)
         })

@@ -1,7 +1,7 @@
 //! Privacy-safe wait facts retained by the journal, independent of exporters.
 use crate::events::{Event, EventData, EventRequest, ToolCompletedData};
+use agentskit_contracts::typed_id::TurnId;
 use chrono::{DateTime, Utc};
-use everruns_contracts::typed_id::TurnId;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -82,7 +82,7 @@ impl HumanWaitState {
                 }
                 for call in data.tool_calls.iter().take(256) {
                     let kind = match call.name.as_str() {
-                        everruns_contracts::tool_types::APPROVE_TOOL_CALL_TOOL => {
+                        agentskit_contracts::tool_types::APPROVE_TOOL_CALL_TOOL => {
                             WaitKind::Approval
                         }
                         "ask_user" => WaitKind::Question,
@@ -157,7 +157,7 @@ impl HumanWaitState {
 pub fn may_resolve(data: &EventData) -> bool {
     terminal_outcome(data).is_some()
         || matches!(data, EventData::ToolCompleted(data)
-        if data.tool_name == "ask_user" || data.tool_name == everruns_contracts::tool_types::APPROVE_TOOL_CALL_TOOL || data.tool_name.is_empty())
+        if data.tool_name == "ask_user" || data.tool_name == agentskit_contracts::tool_types::APPROVE_TOOL_CALL_TOOL || data.tool_name.is_empty())
 }
 
 fn terminal_outcome(data: &EventData) -> Option<WaitOutcome> {
@@ -217,7 +217,7 @@ mod tests {
     use super::*;
     use crate::events::{EventContext, ToolCallRequestedData, TurnCancelledData};
     use crate::message::ContentPart;
-    use everruns_contracts::{
+    use agentskit_contracts::{
         tool_types::ToolCall,
         typed_id::{MessageId, SessionId},
     };
@@ -233,12 +233,12 @@ mod tests {
         request
     }
     fn committed(request: EventRequest) -> Event {
-        request.into_event(everruns_contracts::typed_id::EventId::new(), 1)
+        request.into_event(agentskit_contracts::typed_id::EventId::new(), 1)
     }
     fn fixture() -> (HumanWaitState, SessionId, EventContext) {
         let session = SessionId::new();
         let context = EventContext::turn(TurnId::new(), MessageId::new());
-        let calls = [("a", everruns_contracts::tool_types::APPROVE_TOOL_CALL_TOOL), ("q", "ask_user"), ("c", "client_tool")].map(|(id,name)| ToolCall { id: id.into(), name: name.into(), arguments: json!({"prompt":"PRIVATE_PROMPT", "url":"https://private.example/token", "credential":"PRIVATE_KEY"}) });
+        let calls = [("a", agentskit_contracts::tool_types::APPROVE_TOOL_CALL_TOOL), ("q", "ask_user"), ("c", "client_tool")].map(|(id,name)| ToolCall { id: id.into(), name: name.into(), arguments: json!({"prompt":"PRIVATE_PROMPT", "url":"https://private.example/token", "credential":"PRIVATE_KEY"}) });
         let mut state = HumanWaitState::default();
         state.observe(&committed(request(
             session,

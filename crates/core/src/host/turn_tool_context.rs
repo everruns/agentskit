@@ -4,8 +4,8 @@
 // debt list, and this is the part of it a capability-gated extension touches.
 
 use crate::tool_context::ToolContextServices;
-use everruns_contracts::CapabilityRef;
-use everruns_contracts::typed_id::{AgentId, SessionId};
+use agentskit_contracts::CapabilityRef;
+use agentskit_contracts::typed_id::{AgentId, SessionId};
 use std::sync::Arc;
 
 use crate::ToolRegistry;
@@ -62,7 +62,7 @@ pub(crate) fn runtime_tool_context_services<A: RuntimeHostAdapter>(
         extensions.insert(Arc::new(SessionMutatorExt(adapter.session_mutator(org_id))));
         extensions
     };
-    let public_org_id: everruns_contracts::typed_id::OrgId = org_public_id_from_internal(org_id)
+    let public_org_id: agentskit_contracts::typed_id::OrgId = org_public_id_from_internal(org_id)
         .parse()
         .expect("internal org id converts to valid public org id");
     // Every tenant request leaving through this turn's tools carries its org

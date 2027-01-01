@@ -14,14 +14,14 @@
 // pooled keep-alive connection driven by another test's runtime could otherwise
 // serve this test and fail mid-stream (see anthropic_computer_toolset_wire.rs).
 #[cfg(any(feature = "cloudflare", feature = "vercel"))]
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, DriverRegistry, LlmCallConfig, LlmStreamEvent, Message, MessageRole, ProviderConfig,
 };
 #[cfg(any(feature = "cloudflare", feature = "vercel"))]
 use futures::StreamExt;
 
 #[cfg(any(feature = "cloudflare", feature = "vercel"))]
-async fn drain_text(mut stream: everruns_contracts::driver_registry::LlmResponseStream) -> String {
+async fn drain_text(mut stream: agentskit_contracts::driver_registry::LlmResponseStream) -> String {
     let mut text = String::new();
     while let Some(event) = stream.next().await {
         match event.expect("stream item should not be a transport error") {
@@ -36,8 +36,8 @@ async fn drain_text(mut stream: everruns_contracts::driver_registry::LlmResponse
 #[cfg(feature = "cloudflare")]
 mod cloudflare {
     use super::*;
-    use everruns_contracts::DriverId;
-    use everruns_drivers::cloudflare::{
+    use agentskit_contracts::DriverId;
+    use agentskit_drivers::cloudflare::{
         CLOUDFLARE_API_HOST, CloudflareAuth, CloudflareChatDriver, account_base_url, provider,
         register_driver,
     };
@@ -165,7 +165,7 @@ mod cloudflare {
             .create_chat_driver(
                 &ProviderConfig::new(DriverId::Cloudflare)
                     .with_api_key(
-                        everruns_contracts::credential_schema::assemble_credential_document(
+                        agentskit_contracts::credential_schema::assemble_credential_document(
                             &[
                                 ("api_key".to_string(), "cf-token".to_string()),
                                 ("account_id".to_string(), "acct123".to_string()),
@@ -184,7 +184,7 @@ mod cloudflare {
 
         let stream = driver
             .chat_completion_stream(
-                &everruns_contracts::ProviderEndpoint::default(),
+                &agentskit_contracts::ProviderEndpoint::default(),
                 vec![Message::text(MessageRole::User, "ping")],
                 &LlmCallConfig::new("openai/gpt-6-luna"),
             )
@@ -235,8 +235,8 @@ mod cloudflare {
 #[cfg(feature = "vercel")]
 mod vercel {
     use super::*;
-    use everruns_contracts::DriverId;
-    use everruns_drivers::vercel::{VercelChatDriver, provider, register_driver};
+    use agentskit_contracts::DriverId;
+    use agentskit_drivers::vercel::{VercelChatDriver, provider, register_driver};
     use wiremock::matchers::{header, method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -303,7 +303,7 @@ mod vercel {
 
         let stream = driver
             .chat_completion_stream(
-                &everruns_contracts::ProviderEndpoint::default(),
+                &agentskit_contracts::ProviderEndpoint::default(),
                 vec![Message::text(MessageRole::User, "ping")],
                 &LlmCallConfig::new("anthropic/claude-opus-5"),
             )

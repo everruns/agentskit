@@ -1,8 +1,8 @@
 //! Tool implementations for Brave Search operations.
 
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolHints;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
 
 use async_trait::async_trait;
 use serde_json::Value;
@@ -64,13 +64,13 @@ pub struct BraveWebSearchTool;
 impl Tool for BraveWebSearchTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_search_web(
+            agentskit_contracts::runtime::tool_narration::narrate_search_web(
                 &tool_call.arguments,
                 phase,
                 locale,
@@ -148,12 +148,12 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    use everruns_contracts::error::Result;
-    use everruns_contracts::runtime::{
+    use agentskit_contracts::error::Result;
+    use agentskit_contracts::runtime::{
         connection_services::UserConnectionResolver, session_services::KeyInfo,
         session_services::SecretInfo, session_services::SessionStorageStore,
     };
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
     use std::collections::HashMap;
     use std::sync::Arc;
     use tokio::sync::Mutex;

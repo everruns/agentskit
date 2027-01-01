@@ -1,11 +1,11 @@
 // Synthetic fixtures from the server converter at d08c940196a9a323ee6fa3a098fe82d0a17a837a.
 // The original sample_events log uses fixed event timestamps and turn identity;
 // only the package version is normalized in expected output.
-use everruns_core::atif::{
+use agentskit_core::atif::{
     AtifOptions, build_segment, build_trajectory, build_trajectory_from_messages,
 };
-use everruns_core::events::Event;
-use everruns_core::message::RuntimeMessage;
+use agentskit_core::events::Event;
+use agentskit_core::message::RuntimeMessage;
 use serde_json::{Map, Value, json};
 
 #[test]

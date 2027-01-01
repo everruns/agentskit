@@ -3,16 +3,16 @@
 mod catalog;
 pub mod client;
 
-use async_trait::async_trait;
-use everruns_contracts::ProviderEndpoint;
-use everruns_contracts::decision_driver::{
+use agentskit_contracts::ProviderEndpoint;
+use agentskit_contracts::decision_driver::{
     DecisionDriver, DecisionDriverCapabilities, NativePrimitives,
 };
-use everruns_contracts::decisions::{
+use agentskit_contracts::decisions::{
     DecisionAnswer, DecisionAttribution, DecisionOutcome, DecisionQuestion, DecisionRequest,
     DecisionUsage,
 };
-use everruns_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use async_trait::async_trait;
 use std::collections::BTreeMap;
 
 /// Credential-free System One transport. Authentication is resolved per call.
@@ -58,7 +58,7 @@ impl DecisionDriver for SystemOneDecisionDriver {
     async fn list_models(
         &self,
         endpoint: &ProviderEndpoint,
-    ) -> Result<Option<Vec<everruns_contracts::model_discovery::DiscoveredModel>>> {
+    ) -> Result<Option<Vec<agentskit_contracts::model_discovery::DiscoveredModel>>> {
         match &self.http {
             Some(http) => catalog::typesafe(http, endpoint).await,
             None => Ok(None),
@@ -303,7 +303,7 @@ pub fn decode(request: &DecisionRequest, value: serde_json::Value) -> Result<Dec
 
 /// Explicit OpenRouter aliases, independent from provider selection.
 /// Unrecognized IDs remain opaque, including snapshot IDs.
-pub use everruns_contracts::model_profile_data::openrouter_decision_model_id as openrouter_model;
+pub use agentskit_contracts::model_profile_data::openrouter_decision_model_id as openrouter_model;
 
 #[derive(Clone, Debug, Default)]
 pub struct OpenRouterDecisionDriver(SystemOneDecisionDriver);
@@ -330,7 +330,7 @@ impl DecisionDriver for OpenRouterDecisionDriver {
     async fn list_models(
         &self,
         endpoint: &ProviderEndpoint,
-    ) -> Result<Option<Vec<everruns_contracts::model_discovery::DiscoveredModel>>> {
+    ) -> Result<Option<Vec<agentskit_contracts::model_discovery::DiscoveredModel>>> {
         match &self.0.http {
             Some(http) => catalog::openrouter(http, endpoint).await,
             None => Ok(None),

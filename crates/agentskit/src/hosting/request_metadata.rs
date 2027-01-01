@@ -16,11 +16,11 @@
 use std::collections::BTreeMap;
 use std::fmt;
 
-use everruns_contracts::openresponses_types::{
+use agentskit_contracts::openresponses_types::{
     MAX_METADATA_KEY_LENGTH, MAX_METADATA_KEYS, MAX_METADATA_VALUE_LENGTH,
 };
 // One reserved list for turns, completions and host metadata (EVE-1303).
-use everruns_contracts::runtime::command_host::RESERVED_COMPLETION_METADATA_KEYS as SYSTEM_LLM_METADATA_KEYS;
+use agentskit_contracts::runtime::command_host::RESERVED_COMPLETION_METADATA_KEYS as SYSTEM_LLM_METADATA_KEYS;
 
 /// Metadata key the OpenRouter driver sends as the `HTTP-Referer` header.
 pub const OPENROUTER_HTTP_REFERER_KEY: &str = "openrouter.http_referer";
@@ -42,7 +42,7 @@ pub const MAX_REQUEST_METADATA_ENTRIES: usize = MAX_METADATA_KEYS - SYSTEM_LLM_M
 /// ([`RequestMetadata::RESERVED_KEYS`]), which the runtime stamps itself.
 ///
 /// ```
-/// use everruns::hosting::services::{HostServices, RequestMetadata};
+/// use agentskit::hosting::services::{HostServices, RequestMetadata};
 ///
 /// let services = HostServices::new().request_metadata(
 ///     RequestMetadata::new()

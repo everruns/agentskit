@@ -1,13 +1,13 @@
 use super::*;
-use async_trait::async_trait;
-use everruns_contracts::tool_types::{ConnectionRequiredSubject, ToolPolicy};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::mcp::{
+use agentskit_contracts::tool_types::{ConnectionRequiredSubject, ToolPolicy};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::mcp::{
     McpLogin, McpLoginPrompter, UserMcpLoginStatus, UserMcpServerEntry, UserMcpServerSummary,
     UserMcpStore, UserMcpStoreError, UserMcpStoreResult,
 };
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::ToolExecutionResult;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::ToolExecutionResult;
+use async_trait::async_trait;
 use std::sync::{Arc, Mutex};
 
 /// An in-memory list for one person.
@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex};
 struct MemoryStore {
     entries: Mutex<Vec<(String, UserMcpServerEntry)>>,
     /// Servers added for this chat only.
-    chat: Mutex<Vec<(String, everruns_core::ScopedMcpServer)>>,
+    chat: Mutex<Vec<(String, agentskit_core::ScopedMcpServer)>>,
     /// Names the agent already has; reported as skipped.
     agent_servers: Vec<String>,
     unavailable: bool,
@@ -88,7 +88,7 @@ impl UserMcpStore for MemoryStore {
     async fn add_to_chat(
         &self,
         name: &str,
-        server: everruns_core::ScopedMcpServer,
+        server: agentskit_core::ScopedMcpServer,
     ) -> UserMcpStoreResult<UserMcpServerSummary> {
         self.check()?;
         let mut summary = self.summary(name, &UserMcpServerEntry::enabled(server.clone()));
@@ -135,7 +135,7 @@ impl McpLoginPrompter for PendingPrompter {
                 provider: "mcp_oauth_789".into(),
                 setup_url: "/settings/connections".into(),
                 for_agent: false,
-                connect_in_chat: everruns_core::McpConnectInChat::Never,
+                connect_in_chat: agentskit_core::McpConnectInChat::Never,
             });
         }
         if name == "quiet-agent-github" {
@@ -143,7 +143,7 @@ impl McpLoginPrompter for PendingPrompter {
                 provider: "mcp_oauth_790".into(),
                 setup_url: "/agents/agent_1?tab=mcp".into(),
                 for_agent: true,
-                connect_in_chat: everruns_core::McpConnectInChat::Never,
+                connect_in_chat: agentskit_core::McpConnectInChat::Never,
             });
         }
         Ok(McpLogin::Pending {
@@ -436,12 +436,12 @@ async fn catalog_discovery_is_readonly_and_hosts_without_catalogs_refuse_explici
     let catalog = tool(json!({"manage": true}), "list_mcp_catalog");
     assert_eq!(catalog.hints().readonly, Some(true));
     assert!(!matches!(catalog.policy(), ToolPolicy::RequiresApproval));
-    let call = everruns_contracts::tool_types::ToolCall {
+    let call = agentskit_contracts::tool_types::ToolCall {
         id: "catalog-narration".into(),
         name: catalog.name().into(),
         arguments: json!({}),
     };
-    use everruns_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
+    use agentskit_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
     for phase in [
         ToolNarrationPhase::Started,
         ToolNarrationPhase::Waiting,
@@ -570,9 +570,9 @@ async fn connect_in_chat_never_returns_the_settings_link_instead_of_a_card() {
 
 #[tokio::test]
 async fn add_and_enable_follow_shared_approval_modes() {
-    use everruns_contracts::tool_types::{ToolCall, ToolDefinition};
-    use everruns_core::builtins::{ApprovalDecision, ToolApprovalCapability, ToolApprover};
-    use everruns_core::tool_hooks::BeforeToolDecision;
+    use agentskit_contracts::tool_types::{ToolCall, ToolDefinition};
+    use agentskit_core::builtins::{ApprovalDecision, ToolApprovalCapability, ToolApprover};
+    use agentskit_core::tool_hooks::BeforeToolDecision;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct Approver {

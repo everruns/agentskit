@@ -7,13 +7,13 @@ struct RejectingProviderManagedDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for RejectingProviderManagedDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for RejectingProviderManagedDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
-        messages: Vec<everruns_contracts::Message>,
-        config: &everruns_contracts::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::LlmResponseStream> {
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::Message>,
+        config: &agentskit_contracts::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::LlmResponseStream> {
         self.calls.lock().await.push((messages, config.clone()));
         if config
             .driver_options
@@ -21,8 +21,8 @@ impl everruns_contracts::driver_registry::ChatDriver for RejectingProviderManage
         {
             self.native_available.store(false, Ordering::SeqCst);
             return Err(
-                everruns_contracts::error::AgentLoopError::provider_capability_rejected(
-                    everruns_contracts::RejectedProviderCapability::AnthropicServerCompaction,
+                agentskit_contracts::error::AgentLoopError::provider_capability_rejected(
+                    agentskit_contracts::RejectedProviderCapability::AnthropicServerCompaction,
                     400,
                     r#"{"error":{"type":"invalid_request_error"}}"#,
                     "server compaction beta rejected",
@@ -30,16 +30,16 @@ impl everruns_contracts::driver_registry::ChatDriver for RejectingProviderManage
             );
         }
         Ok(Box::pin(stream::iter(vec![
-            Ok(everruns_contracts::LlmStreamEvent::TextDelta(
+            Ok(agentskit_contracts::LlmStreamEvent::TextDelta(
                 "legacy fallback succeeded".to_string(),
             )),
-            Ok(everruns_contracts::LlmStreamEvent::Done(Box::default())),
+            Ok(agentskit_contracts::LlmStreamEvent::Done(Box::default())),
         ])))
     }
 
     fn provider_managed_reduction_option(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
         _model: &str,
         budget_tokens: usize,
     ) -> Option<(String, serde_json::Value)> {
@@ -54,9 +54,9 @@ impl everruns_contracts::driver_registry::ChatDriver for RejectingProviderManage
 
 #[tokio::test]
 async fn pre_stream_capability_rejection_reassembles_legacy_history_once() {
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
-    use everruns_core::execution_loading::SessionStore;
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
+    use agentskit_core::execution_loading::SessionStore;
 
     let (
         harness_store,
@@ -161,7 +161,9 @@ async fn pre_stream_capability_rejection_reassembles_legacy_history_once() {
     let options = events
         .iter()
         .find_map(|event| match &event.data {
-            everruns_core::EventData::LlmGeneration(data) => data.metadata.request_options.as_ref(),
+            agentskit_core::EventData::LlmGeneration(data) => {
+                data.metadata.request_options.as_ref()
+            }
             _ => None,
         })
         .expect("fallback generation should record request options");
@@ -182,32 +184,32 @@ struct OutputBudgetFallbackDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::ChatDriver for OutputBudgetFallbackDriver {
+impl agentskit_contracts::ChatDriver for OutputBudgetFallbackDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
-        messages: Vec<everruns_contracts::Message>,
-        config: &everruns_contracts::LlmCallConfig,
-    ) -> everruns_contracts::Result<everruns_contracts::LlmResponseStream> {
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::Message>,
+        config: &agentskit_contracts::LlmCallConfig,
+    ) -> agentskit_contracts::Result<agentskit_contracts::LlmResponseStream> {
         if self.hosted
             && let Some(option) = config.driver_options.keys().next()
         {
-            return Err(everruns_contracts::error::AgentLoopError::config(format!(
+            return Err(agentskit_contracts::error::AgentLoopError::config(format!(
                 "option {option} is not supported by Everruns models"
             )));
         }
         self.calls.lock().await.push((messages, config.clone()));
         Ok(Box::pin(stream::iter(vec![
-            Ok(everruns_contracts::LlmStreamEvent::TextDelta(
+            Ok(agentskit_contracts::LlmStreamEvent::TextDelta(
                 "legacy output-budget fallback".to_string(),
             )),
-            Ok(everruns_contracts::LlmStreamEvent::Done(Box::default())),
+            Ok(agentskit_contracts::LlmStreamEvent::Done(Box::default())),
         ])))
     }
 
     fn provider_managed_reduction_option(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
         _model: &str,
         budget_tokens: usize,
     ) -> Option<(String, serde_json::Value)> {
@@ -221,8 +223,8 @@ impl everruns_contracts::ChatDriver for OutputBudgetFallbackDriver {
 
     fn provider_managed_reduction_fallback_reason(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
-        config: &everruns_contracts::LlmCallConfig,
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
+        config: &agentskit_contracts::LlmCallConfig,
     ) -> Option<&'static str> {
         (config.max_tokens == Some(160_000)).then_some("configured_output_budget")
     }
@@ -239,12 +241,12 @@ async fn hosted_provider_accepts_compaction_fallback_and_records_the_reason() {
 }
 
 async fn run_output_budget_fallback(provider_type: DriverId, hosted: bool) {
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
-    use everruns_core::engine::ReasonAtom;
-    use everruns_core::execution_loading::SessionStore;
-    use everruns_core::host::StoreTurnContextResolver;
-    use everruns_core::runtime_context::{TurnContextRequest, TurnContextResolver};
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_core::builtins::{INFINITY_CONTEXT_CAPABILITY_ID, InfinityContextCapability};
+    use agentskit_core::engine::ReasonAtom;
+    use agentskit_core::execution_loading::SessionStore;
+    use agentskit_core::host::StoreTurnContextResolver;
+    use agentskit_core::runtime_context::{TurnContextRequest, TurnContextResolver};
 
     let (
         harness_store,
@@ -362,7 +364,9 @@ async fn run_output_budget_fallback(provider_type: DriverId, hosted: bool) {
         .await
         .iter()
         .find_map(|event| match &event.data {
-            everruns_core::EventData::LlmGeneration(data) => data.metadata.request_options.as_ref(),
+            agentskit_core::EventData::LlmGeneration(data) => {
+                data.metadata.request_options.as_ref()
+            }
             _ => None,
         })
         .cloned()

@@ -2,7 +2,7 @@ use super::*;
 use crate::EventListener;
 use crate::events::{Event, EventContext, LlmGenerationData};
 use crate::host::observability::{OtelEventListener, TraceConventions};
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use wiremock::{
     Mock, MockServer, ResponseTemplate,
     matchers::{method, path},
@@ -10,7 +10,7 @@ use wiremock::{
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn event_spans_reach_an_otlp_http_collector_and_flush() {
-    everruns_contracts::install_default_crypto_provider();
+    agentskit_contracts::install_default_crypto_provider();
     let collector = MockServer::start().await;
     Mock::given(method("POST"))
         .and(path("/v1/traces"))

@@ -1,6 +1,6 @@
 //! Ergo uses cross-region inference and always reasons. Keep these wire
 //! requirements in one place for Converse and ConverseStream.
-use everruns_contracts::{
+use agentskit_contracts::{
     LlmCallConfig,
     error::{AgentLoopError, Result},
     model::ReasoningEffort,
@@ -36,7 +36,7 @@ pub(super) fn inference(config: &LlmCallConfig) -> Result<(Value, Option<Value>)
         };
         let mut output = json!({"effort": effort});
         if let Some(format) = &config.response_format {
-            let everruns_contracts::structured_output::ResponseFormat::JsonSchema(format) = format
+            let agentskit_contracts::structured_output::ResponseFormat::JsonSchema(format) = format
             else {
                 return Err(AgentLoopError::config(
                     "Unsupported Bedrock response format",

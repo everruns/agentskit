@@ -191,7 +191,7 @@ async fn a_failed_batch_fails_each_renewal_and_the_next_one_goes_out() {
 #[test]
 fn ticks_land_on_multiples_of_the_period() {
     let period = Duration::from_millis(3_000);
-    let epoch = everruns_contracts::rt::Instant::now() - Duration::from_millis(7_500);
+    let epoch = agentskit_contracts::rt::Instant::now() - Duration::from_millis(7_500);
     let wait = super::super::lease::until_next_tick(epoch, period);
     // 7.5 s in: the next tick is at 9 s.
     assert!(

@@ -1,10 +1,10 @@
 //! Local summary production and replay through the ordinary async host.
 use super::*;
-use everruns_core::compaction_checkpoint::{
+use agentskit_core::compaction_checkpoint::{
     PORTABLE_COMPACTION_FORMAT_VERSION as FORMAT, PORTABLE_COMPACTION_MODEL as MODEL,
     PORTABLE_COMPACTION_PROVIDER as PROVIDER,
 };
-use everruns_core::host::{HarnessBuilder, HostBackends, HostComposition, SessionBuilder};
+use agentskit_core::host::{HarnessBuilder, HostBackends, HostComposition, SessionBuilder};
 
 async fn runtime(
     fixture: Arc<Fixture>,
@@ -13,21 +13,21 @@ async fn runtime(
     session: SessionId,
     harness: HarnessId,
     proactive: bool,
-) -> everruns_core::host::InProcessRuntime {
+) -> agentskit_core::host::InProcessRuntime {
     let strategy = if fixture.auto_compaction.load(Ordering::SeqCst) {
         "auto"
     } else {
         "summarization"
     };
-    let mut registry = everruns::batteries::runtime_capability_registry();
+    let mut registry = agentskit::batteries::runtime_capability_registry();
     registry.register(Tools(fixture));
-    everruns::batteries::runtime_builder()
+    agentskit::batteries::runtime_builder()
         .host_composition(HostComposition::new(registry, DriverRegistry::new()))
         .backends(backends)
         .provider(
             Provider::new(
                 "claude",
-                everruns_drivers::anthropic::AnthropicChatDriver::new(),
+                agentskit_drivers::anthropic::AnthropicChatDriver::new(),
             )
             .base_url(format!("{}/v1", server.uri()))
             .auth(BearerAuth::new("fixture")),
@@ -53,7 +53,7 @@ async fn runtime(
         .unwrap()
 }
 async fn pressure(backends: &HostBackends, session: SessionId, prefix: &str) {
-    use everruns_core::{
+    use agentskit_core::{
         RuntimeMessage,
         events::{EventContext, EventRequest, InputMessageData},
     };
@@ -275,35 +275,35 @@ struct PauseCheckpoint {
     final_answer: bool,
 }
 #[async_trait]
-impl everruns_core::native_async_store::NativeAsyncStore for PauseCheckpoint {
+impl agentskit_core::native_async_store::NativeAsyncStore for PauseCheckpoint {
     async fn acquire(
         &self,
-        lease: everruns_core::native_async_store::NativeAsyncLease,
-    ) -> Result<everruns_contracts::native_async::NativeAsyncCheckpoint> {
+        lease: agentskit_core::native_async_store::NativeAsyncLease,
+    ) -> Result<agentskit_contracts::native_async::NativeAsyncCheckpoint> {
         self.inner.acquire(lease).await
     }
     async fn load(
         &self,
-        lease: everruns_core::native_async_store::NativeAsyncLease,
-    ) -> Result<everruns_contracts::native_async::NativeAsyncCheckpoint> {
+        lease: agentskit_core::native_async_store::NativeAsyncLease,
+    ) -> Result<agentskit_contracts::native_async::NativeAsyncCheckpoint> {
         self.inner.load(lease).await
     }
     async fn renew(
         &self,
-        lease: everruns_core::native_async_store::NativeAsyncLease,
+        lease: agentskit_core::native_async_store::NativeAsyncLease,
     ) -> Result<()> {
         self.inner.renew(lease).await
     }
     async fn release(
         &self,
-        lease: everruns_core::native_async_store::NativeAsyncLease,
+        lease: agentskit_core::native_async_store::NativeAsyncLease,
     ) -> Result<()> {
         self.inner.release(lease).await
     }
     async fn save(
         &self,
-        lease: everruns_core::native_async_store::NativeAsyncLease,
-        state: &everruns_contracts::native_async::NativeAsyncCheckpoint,
+        lease: agentskit_core::native_async_store::NativeAsyncLease,
+        state: &agentskit_contracts::native_async::NativeAsyncCheckpoint,
     ) -> Result<()> {
         let stop = state.tool_results.as_ref().is_some_and(|p| {
             if self.final_answer {
@@ -715,7 +715,7 @@ async fn rejected_summary_can_retry_without_reexecuting_tools_or_dispatching_the
 
 #[tokio::test]
 async fn a_checkpoint_floor_cannot_hide_the_requirement_to_keep_async_mode_enabled() {
-    use everruns_core::compaction_checkpoint::{
+    use agentskit_core::compaction_checkpoint::{
         CompactionCheckpoint, CompactionCheckpointPayload, PortableContinuity,
     };
     let server = MockServer::start().await;

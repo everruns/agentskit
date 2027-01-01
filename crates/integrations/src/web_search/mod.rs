@@ -12,8 +12,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::capabilities::Capability;
-//! use everruns_integrations::web_search::WebSearchCapability;
+//! use agentskit_contracts::runtime::capabilities::Capability;
+//! use agentskit_integrations::web_search::WebSearchCapability;
 //!
 //! let capability = WebSearchCapability::default();
 //! assert_eq!(capability.id(), "web_search");
@@ -52,12 +52,12 @@ pub use plan::{
     resolve_plan, run_plan,
 };
 
-use everruns_contracts::native_web_search::NativeWebSearch;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::native_web_search::NativeWebSearch;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, RiskLevel,
 };
-use everruns_contracts::runtime::tools::Tool;
-pub use everruns_contracts::runtime::web_search::WEB_SEARCH_CAPABILITY_ID;
+use agentskit_contracts::runtime::tools::Tool;
+pub use agentskit_contracts::runtime::web_search::WEB_SEARCH_CAPABILITY_ID;
 
 /// Session secret and environment variable holding a Brave Search key.
 pub const BRAVE_SEARCH_API_KEY: &str = "BRAVE_SEARCH_API_KEY";
@@ -73,8 +73,8 @@ pub const CLOUDFLARE_WEB_SEARCH_CONNECTION_PROVIDER: &str = "cloudflare_web_sear
 /// Connector plugins web search contributes to a hosted catalog: Cloudflare
 /// Web Search accounts, which exist only as search accounts. Brave and
 /// Parallel accounts come from their own integrations' connectors.
-pub const CONNECTOR_PLUGINS: &[everruns_contracts::connector::ConnectorPlugin] =
-    &[everruns_contracts::connector::ConnectorPlugin {
+pub const CONNECTOR_PLUGINS: &[agentskit_contracts::connector::ConnectorPlugin] =
+    &[agentskit_contracts::connector::ConnectorPlugin {
         feature_flag: None,
         factory: || Box::new(CloudflareWebSearchConnector),
     }];
@@ -205,7 +205,7 @@ impl Capability for WebSearchCapability {
     /// Ask for the model's own search while native can come first in this
     /// agent's plan. The host drops the request for a turn whose organization
     /// settings put something else first, and a driver without native search
-    /// for the model ignores it (see `everruns_contracts::native_web_search`).
+    /// for the model ignores it (see `agentskit_contracts::native_web_search`).
     fn driver_options(&self, config: &serde_json::Value) -> Vec<(String, serde_json::Value)> {
         let config = WebSearchConfig::from_value(config).unwrap_or_default();
         native_request(&config)
@@ -262,11 +262,11 @@ fn native_request(config: &WebSearchConfig) -> Option<NativeWebSearch> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::runtime::system_allowlist::SystemAllowlist;
+    use agentskit_contracts::runtime::system_allowlist::SystemAllowlist;
 
     #[test]
     fn native_capable_settings_request_native_search() {
-        use everruns_contracts::native_web_search::NATIVE_WEB_SEARCH_OPTION;
+        use agentskit_contracts::native_web_search::NATIVE_WEB_SEARCH_OPTION;
         let cap = WebSearchCapability::default();
         for config in [
             serde_json::json!({}),
@@ -293,7 +293,7 @@ mod tests {
             assert!(cap.driver_options(&config).is_empty(), "{config}");
         }
     }
-    use everruns_contracts::runtime::web_search::SearchDriver;
+    use agentskit_contracts::runtime::web_search::SearchDriver;
 
     #[test]
     fn config_validation() {

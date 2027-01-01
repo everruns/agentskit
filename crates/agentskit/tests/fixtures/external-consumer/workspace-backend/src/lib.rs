@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use everruns_core::host::{
+use agentskit_core::host::{
     InMemorySessionFileStore, WorkspaceBackend, WorkspaceBackendId, WorkspaceBinding,
     WorkspaceCheckpoint, WorkspaceDescriptor, WorkspaceDiff, WorkspaceError,
     WorkspaceHeadDescriptor, WorkspaceHeadId, WorkspaceHeadRequest, WorkspaceHeadResource,
@@ -96,7 +96,7 @@ impl WorkspaceBackend for ExternalWorkspaceBackend {
 #[test]
 #[allow(deprecated)]
 fn deprecated_provider_names_remain_compatible() {
-    use everruns_core::host::{WorkspaceProvider, WorkspaceProviderId};
+    use agentskit_core::host::{WorkspaceProvider, WorkspaceProviderId};
 
     let id: WorkspaceProviderId = WorkspaceProvider::id(&ExternalWorkspaceBackend);
     assert_eq!(id.as_str(), "example.external-workspace");

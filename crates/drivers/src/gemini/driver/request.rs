@@ -34,19 +34,19 @@ impl GeminiChatDriver {
         // multi-turn tool use loses its thought continuity.
         let thinking_config = config
             .reasoning_effort
-            .filter(everruns_contracts::ReasoningEffort::requests_reasoning)
+            .filter(agentskit_contracts::ReasoningEffort::requests_reasoning)
             .map(|effort| GeminiThinkingConfig {
                 thinking_budget: (!is_gemini_4(&config.model))
                     .then(|| driver_helpers::thinking_budget::from_effort(effort))
                     .flatten(),
                 thinking_level: is_gemini_4(&config.model).then_some(match effort {
-                    everruns_contracts::ReasoningEffort::Minimal
-                    | everruns_contracts::ReasoningEffort::Low => "low",
-                    everruns_contracts::ReasoningEffort::Medium => "medium",
+                    agentskit_contracts::ReasoningEffort::Minimal
+                    | agentskit_contracts::ReasoningEffort::Low => "low",
+                    agentskit_contracts::ReasoningEffort::Medium => "medium",
                     // Hydrogen and Neon take `xhigh`; Argon and Carbon answer
                     // it with HTTP 400 (probed 2026-11-19), so they cap at high.
-                    everruns_contracts::ReasoningEffort::Xhigh
-                    | everruns_contracts::ReasoningEffort::Max
+                    agentskit_contracts::ReasoningEffort::Xhigh
+                    | agentskit_contracts::ReasoningEffort::Max
                         if has_xhigh_thinking(&config.model) =>
                     {
                         "xhigh"
@@ -67,8 +67,8 @@ impl GeminiChatDriver {
             generation_config.max_output_tokens = Some(if is_gemini_4(&config.model) {
                 65_536
             } else {
-                everruns_contracts::get_model_profile(
-                    &everruns_contracts::DriverId::Gemini,
+                agentskit_contracts::get_model_profile(
+                    &agentskit_contracts::DriverId::Gemini,
                     &config.model,
                 )
                 .and_then(|p| {

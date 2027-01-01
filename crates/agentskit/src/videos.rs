@@ -15,7 +15,7 @@
 //! and out.
 //!
 //! ```rust
-//! use everruns::{Agent, CapabilityRef, Model};
+//! use agentskit::{Agent, CapabilityRef, Model};
 //!
 //! let agent = Agent::builder()
 //!     .name("director")
@@ -42,6 +42,6 @@
 //! `/workspace/.outputs/videos`, which the workspace policy keeps read-only,
 //! so name a visible folder).
 
-pub use everruns_integrations::video_generation::{
+pub use agentskit_integrations::video_generation::{
     DEFAULT_VIDEO_MODEL, VideoGenerationCapability as VideoGeneration,
 };

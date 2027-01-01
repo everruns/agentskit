@@ -11,7 +11,7 @@ mod non_streaming;
 // exponential backoff. Retry metadata is included in the response for observability.
 //
 // Native web search (`everruns/web_search`, see
-// `everruns_contracts::native_web_search`): Grounding with Google Search, the
+// `agentskit_contracts::native_web_search`): Grounding with Google Search, the
 // `google_search` tool, stands in for the `web_search` function tool when the
 // model has it and the agent sets no domain filters (grounding takes none).
 // The searches run inside the generation; their queries arrive in the
@@ -49,25 +49,25 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use everruns_contracts::credential_schema::CredentialFormSchema;
-use everruns_contracts::driver_helpers::{
+use agentskit_contracts::credential_schema::CredentialFormSchema;
+use agentskit_contracts::driver_helpers::{
     self, AUDIO_CONTENT_PLACEHOLDER, GEMINI_NOT_FOUND_PATTERNS, GEMINI_TOO_LARGE_PATTERNS,
     parse_data_url,
 };
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, DiscoveredModel, DriverDescriptor, DriverId, DriverRegistry, LlmCallConfig,
     LlmCompletionMetadata, LlmContentPart, LlmResponseStream, LlmStreamEvent, Message,
     MessageContent, MessageRole, disjoint_prompt_tokens, fold_system_messages,
 };
-use everruns_contracts::error::{AgentLoopError, LlmErrorKind, Result};
-use everruns_contracts::is_provider_quota_message;
-use everruns_contracts::llm_retry::{
+use agentskit_contracts::error::{AgentLoopError, LlmErrorKind, Result};
+use agentskit_contracts::is_provider_quota_message;
+use agentskit_contracts::llm_retry::{
     LlmRetryConfig, RetryDecision, RetryMetadata, SendOutcome, retry_request, send_error_message,
 };
-use everruns_contracts::reasoning::{ReasoningContentPart, ReasoningText};
-use everruns_contracts::stream_accumulator::StreamToolCallAccumulator;
-use everruns_contracts::stream_reconnect::{ByteStream, connect_bytes_with_reconnect};
-use everruns_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::reasoning::{ReasoningContentPart, ReasoningText};
+use agentskit_contracts::stream_accumulator::StreamToolCallAccumulator;
+use agentskit_contracts::stream_reconnect::{ByteStream, connect_bytes_with_reconnect};
+use agentskit_contracts::tool_types::ToolDefinition;
 
 use super::grounding::{self, GroundingChunk, GroundingSupport};
 
@@ -75,25 +75,25 @@ const DEFAULT_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta
 
 /// Ready-to-use Gemini provider assembly.
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     api_key: impl Into<String>,
-) -> everruns_contracts::Provider {
+) -> agentskit_contracts::Provider {
     configured_provider(id.into(), DEFAULT_BASE_URL, &api_key.into())
 }
 
 /// One authenticated Gemini provider: chat, and on native targets the
 /// Decisions API on the same key and base URL.
 fn configured_provider(
-    id: everruns_contracts::ProviderKey,
+    id: agentskit_contracts::ProviderKey,
     base_url: &str,
     api_key: &str,
-) -> everruns_contracts::Provider {
-    let provider = everruns_contracts::Provider::new(id, GeminiChatDriver::new());
+) -> agentskit_contracts::Provider {
+    let provider = agentskit_contracts::Provider::new(id, GeminiChatDriver::new());
     #[cfg(not(target_arch = "wasm32"))]
     let provider = provider.with_decisions(super::decisions::GeminiDecisionDriver::new());
     provider
         .base_url(base_url)
-        .auth(everruns_contracts::StaticHeaderAuth::new(
+        .auth(agentskit_contracts::StaticHeaderAuth::new(
             "x-goog-api-key",
             api_key,
         ))
@@ -117,7 +117,7 @@ impl GeminiChatDriver {
         // client installs it as well, but that now happens on the first
         // request, and products expect the process-wide choice to be settled
         // while providers are being constructed.
-        everruns_contracts::install_default_crypto_provider();
+        agentskit_contracts::install_default_crypto_provider();
         Self {
             retry_config: LlmRetryConfig::default(),
             interactions: None,
@@ -130,8 +130,8 @@ impl GeminiChatDriver {
     /// pass [`LlmRetryConfig::no_retry`] to own retries in the host.
     ///
     /// ```
-    /// use everruns_contracts::LlmRetryConfig;
-    /// use everruns_drivers::gemini::GeminiChatDriver;
+    /// use agentskit_contracts::LlmRetryConfig;
+    /// use agentskit_drivers::gemini::GeminiChatDriver;
     ///
     /// let driver = GeminiChatDriver::new().with_retry_config(LlmRetryConfig::no_retry());
     /// # let _ = driver;
@@ -146,7 +146,7 @@ impl GeminiChatDriver {
     /// which would otherwise land on the agent startup path; after the first
     /// request this is a `OnceLock` read and an `Arc` clone.
     fn client(&self) -> Client {
-        everruns_contracts::driver_helpers::shared_streaming_http_client()
+        agentskit_contracts::driver_helpers::shared_streaming_http_client()
     }
 
     fn convert_role(role: &MessageRole) -> &'static str {
@@ -442,7 +442,7 @@ impl GeminiChatDriver {
     /// grounding can apply the agent's filters, and no other function tool is
     /// on the call (see the decision at the top of this file).
     fn native_web_search_tool(config: &LlmCallConfig) -> Option<GeminiTool> {
-        use everruns_contracts::native_web_search::{
+        use agentskit_contracts::native_web_search::{
             NativeWebSearch, WEB_SEARCH_FUNCTION_TOOL, gemini_has_native_web_search,
         };
         if !gemini_has_native_web_search(&config.model)
@@ -476,7 +476,7 @@ impl GeminiChatDriver {
     /// exactly.
     async fn send_generate_content_request(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         request: &(impl Serialize + Sync),
         url: &str,
         model: &str,
@@ -505,7 +505,7 @@ impl GeminiChatDriver {
                 let mut builder = client.post(&resolved.url);
                 let mut headers = resolved.headers;
                 headers.push(("Content-Type".to_string(), "application/json".to_string()));
-                for (name, value) in everruns_contracts::driver_helpers::merge_request_headers(
+                for (name, value) in agentskit_contracts::driver_helpers::merge_request_headers(
                     headers,
                     extra_headers,
                 ) {
@@ -518,7 +518,7 @@ impl GeminiChatDriver {
                 let last_error = Arc::clone(&last_error);
                 async move {
                     let status = response.status();
-                    let error_text = everruns_contracts::http_body::error_text(response).await;
+                    let error_text = agentskit_contracts::http_body::error_text(response).await;
 
                     // Don't retry if this is a request-too-large error.
                     if is_gemini_request_too_large(status, &error_text) {
@@ -590,7 +590,7 @@ impl GeminiChatDriver {
 impl ChatDriver for GeminiChatDriver {
     fn history_summary_config(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
         source: &LlmCallConfig,
         model: &str,
     ) -> Result<LlmCallConfig> {
@@ -599,15 +599,15 @@ impl ChatDriver for GeminiChatDriver {
 
     fn tool_request_projection(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
         _messages: &[Message],
         _config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
-        everruns_contracts::ToolRequestProjection::Current
+    ) -> agentskit_contracts::ToolRequestProjection {
+        agentskit_contracts::ToolRequestProjection::Current
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn batch_driver(&self) -> Option<&dyn everruns_contracts::batch::BatchDriver> {
+    fn batch_driver(&self) -> Option<&dyn agentskit_contracts::batch::BatchDriver> {
         Some(self)
     }
 
@@ -623,10 +623,10 @@ impl ChatDriver for GeminiChatDriver {
 
     async fn chat_completion_non_streaming(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
-    ) -> Result<everruns_contracts::driver_registry::LlmResponse> {
+    ) -> Result<agentskit_contracts::driver_registry::LlmResponse> {
         let mut config = config.clone();
         config.prefer_non_streaming = true;
         self.chat_completion(endpoint, messages, &config).await
@@ -639,7 +639,7 @@ impl ChatDriver for GeminiChatDriver {
 
     async fn chat_completion_stream(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponseStream> {
@@ -689,7 +689,7 @@ impl ChatDriver for GeminiChatDriver {
             .capture_request
             .then(|| serde_json::to_value(&request).ok())
             .flatten();
-        Ok(everruns_contracts::driver_helpers::attach_request_body(
+        Ok(agentskit_contracts::driver_helpers::attach_request_body(
             convert_gemini_stream(
                 byte_stream,
                 state,
@@ -712,7 +712,7 @@ impl ChatDriver for GeminiChatDriver {
 
     async fn list_models(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
     ) -> Result<Option<Vec<DiscoveredModel>>> {
         if endpoint.base_url() != Some(DEFAULT_BASE_URL) {
             return Ok(None);
@@ -733,7 +733,7 @@ impl ChatDriver for GeminiChatDriver {
 
         if !response.status().is_success() {
             let status = response.status();
-            let body = everruns_contracts::http_body::error_text(response).await;
+            let body = agentskit_contracts::http_body::error_text(response).await;
             return Err(AgentLoopError::llm(format!(
                 "Models API returned {}: {}",
                 status, body
@@ -792,8 +792,8 @@ impl std::fmt::Debug for GeminiChatDriver {
 /// that declares its own environment variables.
 /// Curated model recommendations for this provider. Refresh when the vendor
 /// rotates flagships; keep every role default inside `recommended_models`.
-pub const GEMINI_RECOMMENDED: everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+pub const GEMINI_RECOMMENDED: agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         provider: "gemini",
         // Google: start with Hydrogen; Neon for complex software engineering;
         // Carbon, the strongest reasoner, for research.
@@ -831,8 +831,8 @@ pub fn descriptor() -> DriverDescriptor {
         // `gemini::decisions`.
         #[cfg(not(target_arch = "wasm32"))]
         services: vec![
-            everruns_contracts::driver_registry::ServiceKind::Chat,
-            everruns_contracts::driver_registry::ServiceKind::Decisions,
+            agentskit_contracts::driver_registry::ServiceKind::Chat,
+            agentskit_contracts::driver_registry::ServiceKind::Decisions,
         ],
         #[cfg(not(target_arch = "wasm32"))]
         provider: Some(std::sync::Arc::new(|config| {
@@ -845,8 +845,8 @@ pub fn descriptor() -> DriverDescriptor {
 }
 
 fn descriptor_provider(
-    config: &everruns_contracts::driver_registry::DriverConfig,
-) -> everruns_contracts::Provider {
+    config: &agentskit_contracts::driver_registry::DriverConfig,
+) -> agentskit_contracts::Provider {
     configured_provider(
         config.provider.clone(),
         config.base_url.as_deref().unwrap_or(DEFAULT_BASE_URL),
@@ -864,12 +864,12 @@ pub fn register_driver(registry: &mut DriverRegistry) {
 /// Standalone/CLI/dev only: server paths resolve credentials from storage and
 /// must never read the environment.
 pub fn from_env(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
 ) -> std::result::Result<
-    everruns_contracts::Provider,
-    everruns_contracts::credential_provider::EnvCredentialError,
+    agentskit_contracts::Provider,
+    agentskit_contracts::credential_provider::EnvCredentialError,
 > {
-    everruns_contracts::credential_provider::provider_from_env(&descriptor(), id)
+    agentskit_contracts::credential_provider::provider_from_env(&descriptor(), id)
 }
 
 impl Default for GeminiChatDriver {
@@ -1068,11 +1068,11 @@ impl GeminiStreamState {
             self.grounding.search_queries.push(query.clone());
             self.search_calls = self.search_calls.saturating_add(1);
             self.pending.push_back(LlmStreamEvent::HostedToolCall(
-                everruns_contracts::driver_registry::HostedToolCall {
+                agentskit_contracts::driver_registry::HostedToolCall {
                     id: format!("google_search_{}", self.search_calls),
-                    tool: everruns_contracts::native_web_search::WEB_SEARCH_FUNCTION_TOOL
+                    tool: agentskit_contracts::native_web_search::WEB_SEARCH_FUNCTION_TOOL
                         .to_string(),
-                    status: everruns_contracts::driver_registry::HostedToolCallStatus::Completed,
+                    status: agentskit_contracts::driver_registry::HostedToolCallStatus::Completed,
                     summary: Some(query.chars().take(200).collect()),
                 },
             ));
@@ -1127,7 +1127,7 @@ impl GeminiStreamState {
             let raw = self.provider_finish_reason.take();
             let dropped = self.tool_calls_dropped;
             let stop = raw.as_deref().unwrap_or("none");
-            everruns_contracts::llm_telemetry::warn_tool_calls_dropped(
+            agentskit_contracts::llm_telemetry::warn_tool_calls_dropped(
                 "gemini",
                 &self.model,
                 dropped,
@@ -1200,7 +1200,7 @@ impl GeminiStreamState {
 
     fn fail(&mut self, error: AgentLoopError) {
         self.pending.push_back(LlmStreamEvent::Error(
-            everruns_contracts::driver_registry::LlmStreamError::provider(
+            agentskit_contracts::driver_registry::LlmStreamError::provider(
                 None::<String>,
                 error.http_status(),
                 error.to_string(),

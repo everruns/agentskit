@@ -1,16 +1,16 @@
 //! Per-agent web search settings (the capability config).
 
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::runtime::web_search::{
     SearchFreshness, WEB_SEARCH_MAX_RESULTS, normalize_domains,
 };
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 /// What happens when the chosen provider cannot answer.
-pub use everruns_contracts::runtime::web_search::SearchFallbackMode as FallbackMode;
+pub use agentskit_contracts::runtime::web_search::SearchFallbackMode as FallbackMode;
 /// Which provider an agent searches with (`org_default` follows the
 /// organization's `web_search_defaults`).
-pub use everruns_contracts::runtime::web_search::SearchProviderSetting as ProviderSetting;
+pub use agentskit_contracts::runtime::web_search::SearchProviderSetting as ProviderSetting;
 
 /// The `web_search` capability config.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

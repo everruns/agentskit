@@ -5,19 +5,19 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use super::client::{Api, KubeClient, KubeError};
-use everruns_contracts::runtime::exec_tool_result::ExecToolResultPayload;
-use everruns_contracts::runtime::sandbox_egress::{
+use agentskit_contracts::runtime::exec_tool_result::ExecToolResultPayload;
+use agentskit_contracts::runtime::sandbox_egress::{
     SandboxEgressMode, SandboxEgressRules, sandbox_egress_rules,
 };
-use everruns_contracts::sandbox_guest::GuestExecRequest;
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::sandbox_guest::GuestExecRequest;
+use agentskit_contracts::session_sandbox::{
     LABEL_ORG_ID, LABEL_SESSION_ID, OwnedSandbox, SandboxAdminError, SessionSandboxConfig,
     SessionSandboxContext, SessionSandboxExecRequest, SessionSandboxExecResponse,
     SessionSandboxInstance, SessionSandboxLease, SessionSandboxProvider,
     SessionSandboxReadFileResponse, SessionSandboxState, SessionSandboxStatus,
     SessionSandboxStatusResponse, SessionSandboxWriteFileResponse,
 };
-use everruns_contracts::tools::ToolExecutionResult;
+use agentskit_contracts::tools::ToolExecutionResult;
 use k8s_openapi::api::core::v1::{PersistentVolumeClaim, Pod, Secret};
 use k8s_openapi::api::networking::v1::NetworkPolicy;
 use serde::{Deserialize, Serialize};
@@ -525,7 +525,7 @@ async fn start_desktop(
         return Ok(());
     };
     let display =
-        everruns_contracts::runtime::computer_use::ComputerUseConfig::from_value_or_default(
+        agentskit_contracts::runtime::computer_use::ComputerUseConfig::from_value_or_default(
             &settings,
         )
         .display();
@@ -642,7 +642,7 @@ impl KubernetesSandboxProvider {
                 .pods()
                 .list(&format!(
                     "{LABEL_ORG_ID}={org},{}=true",
-                    everruns_contracts::session_sandbox::LABEL_MANAGED
+                    agentskit_contracts::session_sandbox::LABEL_MANAGED
                 ))
                 .await
                 .map_err(tool_error)?
@@ -830,8 +830,8 @@ impl SessionSandboxProvider for KubernetesSandboxProvider {
         &self,
         token: &str,
         external_id: &str,
-    ) -> Result<everruns_contracts::session_sandbox::ProviderSandboxView, SandboxAdminError> {
-        use everruns_contracts::session_sandbox::ProviderSandboxView;
+    ) -> Result<agentskit_contracts::session_sandbox::ProviderSandboxView, SandboxAdminError> {
+        use agentskit_contracts::session_sandbox::ProviderSandboxView;
         let selector = BTreeMap::from([(LABEL_SANDBOX.to_string(), external_id.to_string())]);
         let Some(found) = self
             .list_owned(token, &selector)
@@ -1117,7 +1117,7 @@ impl SessionSandboxProvider for KubernetesSandboxProvider {
             .await
             .map_err(|err| tool_error(format!("Failed to read {full_path}: {err}")))?;
         refresh_lease(context, config, instance, &state).await?;
-        let (content, encoding) = everruns_contracts::runtime::SessionFile::encode_content(&bytes);
+        let (content, encoding) = agentskit_contracts::runtime::SessionFile::encode_content(&bytes);
         Ok(SessionSandboxReadFileResponse {
             path: full_path,
             content,
@@ -1155,9 +1155,9 @@ impl SessionSandboxProvider for KubernetesSandboxProvider {
         context: &dyn SessionSandboxContext,
         config: &SessionSandboxConfig,
         instance: &SessionSandboxInstance,
-        display: everruns_contracts::runtime::computer_use::DisplaySize,
+        display: agentskit_contracts::runtime::computer_use::DisplaySize,
     ) -> Result<
-        Box<dyn everruns_contracts::runtime::computer_use::ComputerSession>,
+        Box<dyn agentskit_contracts::runtime::computer_use::ComputerSession>,
         ToolExecutionResult,
     > {
         if config.desktop().is_none() {

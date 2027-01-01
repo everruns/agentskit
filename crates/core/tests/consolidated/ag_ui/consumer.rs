@@ -3,8 +3,8 @@
 //! resume coverage rule. The sequencing rules themselves are held by the
 //! upstream corpus in `tests/conformance.rs`.
 
-use everruns_core::ag_ui::consumer::{RunConsumer, RunOutcome, RunResult};
-use everruns_core::ag_ui::{
+use agentskit_core::ag_ui::consumer::{RunConsumer, RunOutcome, RunResult};
+use agentskit_core::ag_ui::{
     Interrupt, Message, ResumeBuilder, ResumeError, ResumeStatus, RunAgentInput,
 };
 use serde_json::{Value, json};

@@ -2,12 +2,12 @@
 //! answers `list_models`, and the selection converts straight back into a model
 //! an agent runs.
 
-use async_trait::async_trait;
-use everruns::llm::Message;
-use everruns::{
+use agentskit::llm::Message;
+use agentskit::{
     Agent, AgentLoopError, ChatDriver, DiscoveredModel, DriverId, InMemoryEngine, LlmCallConfig,
     LlmResponseStream, LlmStreamEvent, Provider, ProviderEndpoint, models,
 };
+use async_trait::async_trait;
 
 #[derive(Clone)]
 struct CatalogProtocol;
@@ -125,7 +125,7 @@ async fn a_provider_without_a_catalog_says_so() {
     let error = models::list(Provider::new("bare", NoCatalog))
         .await
         .expect_err("no catalog");
-    assert!(matches!(error, everruns::CatalogError::NoCatalog));
+    assert!(matches!(error, agentskit::CatalogError::NoCatalog));
 }
 
 #[test]

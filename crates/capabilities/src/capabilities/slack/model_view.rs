@@ -1,10 +1,10 @@
 //! Slack message references in the prompt-facing view, never in stored text.
 
-use everruns_contracts::runtime::channel_conversation::{
+use agentskit_contracts::runtime::channel_conversation::{
     CONVERSATION_CONTEXT_KEY, render_conversation_context,
 };
-use everruns_core::capabilities::{ModelInputContext, ModelInputTransform};
-use everruns_core::message::{ContentPart, RuntimeMessage, RuntimeMessageRole};
+use agentskit_core::capabilities::{ModelInputContext, ModelInputTransform};
+use agentskit_core::message::{ContentPart, RuntimeMessage, RuntimeMessageRole};
 use serde_json::Value;
 
 pub(super) struct SlackModelInputTransform;
@@ -102,9 +102,9 @@ fn valid_timestamp(timestamp: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::super::SlackCapability;
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::capabilities::{Capability, ModelInputContext};
-    use everruns_core::message::{ContentPart, ExternalActor, RuntimeMessage};
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::capabilities::{Capability, ModelInputContext};
+    use agentskit_core::message::{ContentPart, ExternalActor, RuntimeMessage};
     use serde_json::json;
 
     fn slack_message() -> RuntimeMessage {

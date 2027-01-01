@@ -1,10 +1,10 @@
 //! Messages async tools are a transcript protocol; the application owns jobs.
 use super::*;
-use everruns_contracts::native_async::ToolResultStatus;
+use agentskit_contracts::native_async::ToolResultStatus;
 
 pub(super) fn supported(model: &str) -> bool {
     let (model, _) = split_million_context(model);
-    everruns_contracts::get_model_profile(&DriverId::Anthropic, model)
+    agentskit_contracts::get_model_profile(&DriverId::Anthropic, model)
         .is_some_and(|profile| profile.supports_parameter("async_tools"))
 }
 
@@ -299,7 +299,7 @@ mod tests {
             "Read fixture",
             json!({"type":"object","properties":{}}),
         ));
-        let endpoint = everruns_contracts::ProviderEndpoint::default();
+        let endpoint = agentskit_contracts::ProviderEndpoint::default();
         let messages = || vec![Message::text(MessageRole::User, "Look up the fixture")];
         let mut driver = AnthropicChatDriver::new();
         driver.async_tools = Some(BTreeMap::from([("lookup".into(), None)]));
@@ -342,7 +342,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[tokio::test]
     async fn batches_reject_async_selection_and_retained_running_results_before_http() {
-        use everruns_contracts::batch::{BatchDriver, BatchError, BatchRequest};
+        use agentskit_contracts::batch::{BatchDriver, BatchError, BatchRequest};
         for configured in [true, false] {
             let mut driver = AnthropicChatDriver::new();
             if configured {
@@ -354,7 +354,7 @@ mod tests {
             }
             let error = driver
                 .submit(
-                    &everruns_contracts::ProviderEndpoint::default(),
+                    &agentskit_contracts::ProviderEndpoint::default(),
                     vec![BatchRequest {
                         id: "fixture".into(),
                         messages: vec![message],

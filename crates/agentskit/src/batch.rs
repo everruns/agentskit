@@ -15,8 +15,8 @@ use std::{collections::HashSet, time::Duration};
 use serde::{Deserialize, Serialize};
 
 use crate::{Provider, llm::Completion};
-use everruns_contracts::batch::endpoint_identity;
-pub use everruns_contracts::batch::{
+use agentskit_contracts::batch::endpoint_identity;
+pub use agentskit_contracts::batch::{
     BatchDriver, BatchError, BatchItemError, BatchRequest, BatchResult, BatchStatus,
 };
 

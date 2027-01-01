@@ -16,8 +16,8 @@ may register it directly.
 ## Quick Example
 
 ```rust
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::filesystem::FileSystemCapability;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::filesystem::FileSystemCapability;
 
 assert_eq!(FileSystemCapability.id(), "session_file_system");
 ```

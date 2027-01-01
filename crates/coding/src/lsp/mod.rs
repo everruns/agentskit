@@ -19,19 +19,19 @@ mod settings;
 use crate::failure::into_tool_result;
 use crate::host::CodeHost;
 use crate::narration::stable_labeled;
-use anyhow::{Context, Result, bail};
-use async_trait::async_trait;
-use everruns_contracts::narration::ToolNarrationPhase;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::narration::ToolNarrationPhase;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityStatus, SystemPromptContext,
 };
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tool_narration::{
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tool_narration::{
     ToolNarrationContext, arg_str, basename, truncate,
 };
-use everruns_contracts::runtime::tools::Tool;
-use everruns_contracts::tool_types::{ToolCall, ToolHints};
-use everruns_contracts::tools::ToolExecutionResult;
+use agentskit_contracts::runtime::tools::Tool;
+use agentskit_contracts::tool_types::{ToolCall, ToolHints};
+use agentskit_contracts::tools::ToolExecutionResult;
+use anyhow::{Context, Result, bail};
+use async_trait::async_trait;
 use manager::{
     LspManager, MAX_DIAGNOSTICS_WAIT_MS, MAX_REQUEST_TIMEOUT_MS, OpenedDocument, PositionEncoding,
     apply_workspace_edit, from_lsp_position, line_text, to_lsp_position, uri_to_path,
@@ -253,7 +253,7 @@ impl Capability for LspCapability {
         let config = match self.validate_config(config) {
             Ok(()) => config.clone(),
             Err(err) => {
-                tracing::warn!(target: "everruns::lsp", "invalid lsp config, using defaults: {err}");
+                tracing::warn!(target: "agentskit::lsp", "invalid lsp config, using defaults: {err}");
                 Value::Null
             }
         };

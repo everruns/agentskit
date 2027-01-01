@@ -20,7 +20,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::ScopedMcpServer;
 
-pub use everruns_contracts::runtime::mcp_server::{
+pub use agentskit_contracts::runtime::mcp_server::{
     USER_MCP_CAPABILITY_ID, USER_MCP_CONNECT_SETTING,
 };
 

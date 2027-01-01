@@ -7,10 +7,10 @@
 //! green: `doppler run -- cargo test -p everruns-integrations --features openai-decisions-live-tests`.
 #![cfg(feature = "openai-decisions-live-tests")]
 
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::{
     DecisionAnswer, DecisionQuestion, DecisionRequest, DecisionsService,
 };
-use everruns_integrations::openai_decisions::OpenAIDecisions;
+use agentskit_integrations::openai_decisions::OpenAIDecisions;
 
 #[tokio::test]
 async fn answers_each_primitive_calibrated() {

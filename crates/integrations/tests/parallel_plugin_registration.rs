@@ -1,9 +1,9 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 //! Integration test: verify Parallel plugin is published by the crate catalog.
 
-use everruns_contracts::runtime::capabilities::CapabilityRegistry;
+use agentskit_contracts::runtime::capabilities::CapabilityRegistry;
 
-use everruns_integrations::parallel::{CAPABILITY_PLUGINS, PARALLEL_CAPABILITY_ID};
+use agentskit_integrations::parallel::{CAPABILITY_PLUGINS, PARALLEL_CAPABILITY_ID};
 
 #[test]
 fn only_the_free_search_capability_is_published() {

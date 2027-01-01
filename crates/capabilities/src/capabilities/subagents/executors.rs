@@ -21,14 +21,14 @@ impl TaskExecutor for SubagentTaskExecutor {
         task: &SessionTask,
         message: &TaskMessage,
         context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let Some(store) = context.subagent_delegate.as_ref() else {
-            return Err(everruns_contracts::error::AgentLoopError::tool(
+            return Err(agentskit_contracts::error::AgentLoopError::tool(
                 "subagent task delivery requires platform_store context",
             ));
         };
         let Some(child_id) = task.links.child_session_id else {
-            return Err(everruns_contracts::error::AgentLoopError::tool(format!(
+            return Err(agentskit_contracts::error::AgentLoopError::tool(format!(
                 "subagent task {} has no child session link",
                 task.id
             )));
@@ -41,14 +41,14 @@ impl TaskExecutor for SubagentTaskExecutor {
         &self,
         task: &SessionTask,
         context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let Some(store) = context.subagent_delegate.as_ref() else {
-            return Err(everruns_contracts::error::AgentLoopError::tool(
+            return Err(agentskit_contracts::error::AgentLoopError::tool(
                 "subagent task cancellation requires platform_store context",
             ));
         };
         let Some(child_id) = task.links.child_session_id else {
-            return Err(everruns_contracts::error::AgentLoopError::tool(format!(
+            return Err(agentskit_contracts::error::AgentLoopError::tool(format!(
                 "subagent task {} has no child session link",
                 task.id
             )));
@@ -70,7 +70,7 @@ impl TaskExecutor for SubagentTaskExecutor {
         &self,
         task: &SessionTask,
         context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         if task.state.is_terminal() {
             return Ok(());
         }
@@ -97,7 +97,7 @@ impl TaskExecutor for SubagentTaskExecutor {
         .await
         .map(|_| ())
         .map_err(|_| {
-            everruns_contracts::error::AgentLoopError::tool(
+            agentskit_contracts::error::AgentLoopError::tool(
                 "Failed to read subagent result during reconcile",
             )
         })
@@ -128,7 +128,7 @@ impl TaskExecutor for DetachedSessionTaskExecutor {
         &self,
         task: &SessionTask,
         context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let Some(registry) = context.session_task_registry.as_ref() else {
             return Ok(());
         };
@@ -150,7 +150,7 @@ impl TaskExecutor for DetachedSessionTaskExecutor {
                 "Peer session cancellation requested; tracking settled canceled.".to_string()
             }
             (None, Some(_)) => {
-                return Err(everruns_contracts::error::AgentLoopError::tool(
+                return Err(agentskit_contracts::error::AgentLoopError::tool(
                     "detached session task cancellation requires platform_store context",
                 ));
             }

@@ -1,9 +1,9 @@
 //! Cursor Cloud Agents tool implementations.
 
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
 use async_trait::async_trait;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolHints;
 use serde_json::{Value, json};
 use tracing::error;
 
@@ -731,7 +731,7 @@ impl Tool for CursorKeyInfoTool {
 #[cfg(test)]
 mod auth_tests {
     use super::*;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
 
     /// Regression: ensure tool auth no longer falls back to the process-wide
     /// `CURSOR_API_KEY` env var. When no session-scoped credential is

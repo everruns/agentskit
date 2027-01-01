@@ -5,8 +5,8 @@
 
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 
-use everruns_contracts::{DriverId, DriverRegistry};
-use everruns_drivers::register_drivers;
+use agentskit_contracts::{DriverId, DriverRegistry};
+use agentskit_drivers::register_drivers;
 
 // Note: LlmSim lives in the separate `everruns-llmsim` crate (the drivers crate
 // cannot depend on it without a dependency cycle); its descriptor coverage is

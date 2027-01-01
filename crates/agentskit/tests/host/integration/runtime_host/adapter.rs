@@ -15,9 +15,9 @@ impl TestSessionStore {
         &self,
         session_id: SessionId,
         status: SessionExecutionState,
-    ) -> everruns_contracts::error::Result<ExecutionSession> {
+    ) -> agentskit_contracts::error::Result<ExecutionSession> {
         if self.fail_status_writes.load(Ordering::SeqCst) {
-            return Err(everruns_contracts::error::AgentLoopError::config(
+            return Err(agentskit_contracts::error::AgentLoopError::config(
                 "injected session status failure",
             ));
         }
@@ -33,7 +33,7 @@ impl SessionStore for TestSessionStore {
     async fn get_session(
         &self,
         session_id: SessionId,
-    ) -> everruns_contracts::error::Result<Option<ExecutionSession>> {
+    ) -> agentskit_contracts::error::Result<Option<ExecutionSession>> {
         Ok(self.sessions.read().await.get(&session_id).cloned())
     }
 }
@@ -44,7 +44,7 @@ impl SessionMutator for TestSessionStore {
         &self,
         session_id: SessionId,
         title: String,
-    ) -> everruns_contracts::error::Result<ExecutionSession> {
+    ) -> agentskit_contracts::error::Result<ExecutionSession> {
         let mut sessions = self.sessions.write().await;
         let session = sessions.get_mut(&session_id).expect("session exists");
         session.title = Some(title);
@@ -64,7 +64,7 @@ pub(in crate::integration) struct MockHostAdapter {
     pub(in crate::integration) event_emitter: Arc<InMemoryEventEmitter>,
     pub(in crate::integration) file_store: Arc<InMemorySessionFileStore>,
     pub(in crate::integration) session_task_registry: Option<Arc<dyn SessionTaskRegistry>>,
-    pub(in crate::integration) session_gate: Option<everruns_core::host::SessionGate>,
+    pub(in crate::integration) session_gate: Option<agentskit_core::host::SessionGate>,
 }
 
 #[async_trait]
@@ -74,7 +74,7 @@ impl RuntimeHostAdapter for MockHostAdapter {
         _org_id: i64,
         session_id: SessionId,
         status: SessionExecutionState,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         self.session_store.set_status(session_id, status).await?;
         Ok(())
     }
@@ -83,7 +83,7 @@ impl RuntimeHostAdapter for MockHostAdapter {
         &self,
         _org_id: i64,
         session_id: SessionId,
-    ) -> everruns_contracts::error::Result<ResolvedTurnInputs> {
+    ) -> agentskit_contracts::error::Result<ResolvedTurnInputs> {
         let session = self
             .session_store
             .get_session(session_id)
@@ -99,7 +99,7 @@ impl RuntimeHostAdapter for MockHostAdapter {
             .await?
             .expect("harness exists");
         let snapshot =
-            everruns_core::ResolvedExecutionSnapshot::project(&harness, agent.as_ref(), &session)?;
+            agentskit_core::ResolvedExecutionSnapshot::project(&harness, agent.as_ref(), &session)?;
         Ok(ResolvedTurnInputs {
             snapshot,
             messages: self.message_store.load(session_id).await?,
@@ -135,7 +135,7 @@ impl RuntimeHostAdapter for MockHostAdapter {
         self.provider_store.clone()
     }
 
-    fn message_store(&self) -> Arc<dyn everruns_core::MessageRetriever> {
+    fn message_store(&self) -> Arc<dyn agentskit_core::MessageRetriever> {
         self.message_store.clone()
     }
 
@@ -147,9 +147,9 @@ impl RuntimeHostAdapter for MockHostAdapter {
     fn bash_hook_dispatcher(
         &self,
         org_id: i64,
-    ) -> Arc<dyn everruns_core::hook_executor::BashHookDispatcher> {
+    ) -> Arc<dyn agentskit_core::hook_executor::BashHookDispatcher> {
         Arc::new(
-            everruns_integrations::bashkit::BashkitShellHookDispatcher::new(
+            agentskit_integrations::bashkit::BashkitShellHookDispatcher::new(
                 self.file_store(org_id),
             ),
         )
@@ -159,8 +159,8 @@ impl RuntimeHostAdapter for MockHostAdapter {
         self.file_store.clone()
     }
 
-    fn session_services(&self, _org_id: i64) -> everruns_core::host::SessionServices {
-        everruns_core::host::SessionServices {
+    fn session_services(&self, _org_id: i64) -> agentskit_core::host::SessionServices {
+        agentskit_core::host::SessionServices {
             tasks: self.session_task_registry.clone(),
             ..Default::default()
         }
@@ -169,9 +169,9 @@ impl RuntimeHostAdapter for MockHostAdapter {
     fn turn_policies(
         &self,
         _org_id: i64,
-        _agent_id: Option<everruns_contracts::typed_id::AgentId>,
-    ) -> everruns_core::host::TurnPolicies {
-        everruns_core::host::TurnPolicies {
+        _agent_id: Option<agentskit_contracts::typed_id::AgentId>,
+    ) -> agentskit_core::host::TurnPolicies {
+        agentskit_core::host::TurnPolicies {
             session_gate: self.session_gate.clone(),
             ..Default::default()
         }
@@ -224,21 +224,21 @@ pub(in crate::integration) fn mock_host() -> MockHostAdapter {
 pub(super) struct BlockEchoHook;
 
 #[async_trait]
-impl everruns_core::tool_hooks::BeforeToolHook for BlockEchoHook {
+impl agentskit_core::tool_hooks::BeforeToolHook for BlockEchoHook {
     async fn before_exec(
         &self,
         tool_call: ToolCall,
-        _tool_def: &everruns_contracts::tool_types::ToolDefinition,
+        _tool_def: &agentskit_contracts::tool_types::ToolDefinition,
         _context: &ToolContext,
-    ) -> everruns_core::tool_hooks::BeforeToolDecision {
+    ) -> agentskit_core::tool_hooks::BeforeToolDecision {
         if tool_call.name == "overlay_echo" {
-            everruns_core::tool_hooks::BeforeToolDecision::Block {
+            agentskit_core::tool_hooks::BeforeToolDecision::Block {
                 tool_call,
                 reason: "denied by test policy".into(),
                 user_message: None,
             }
         } else {
-            everruns_core::tool_hooks::BeforeToolDecision::Continue(tool_call)
+            agentskit_core::tool_hooks::BeforeToolDecision::Continue(tool_call)
         }
     }
 }

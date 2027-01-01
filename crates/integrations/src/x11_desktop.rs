@@ -20,7 +20,7 @@ use std::time::Duration;
 
 use async_trait::async_trait;
 
-use everruns_contracts::runtime::computer_use::{
+use agentskit_contracts::runtime::computer_use::{
     ComputerAction, ComputerSession, DisplaySize, Modifier, MouseButton, Screenshot,
     ScrollDirection, parse_key_combo, parse_modifiers, png_image, zoom_factor,
 };
@@ -398,7 +398,7 @@ fn xdotool_keysym(name: &str) -> Result<String, String> {
 // Screenshot decoding
 // ============================================================================
 
-pub use everruns_contracts::runtime::computer_use::{
+pub use agentskit_contracts::runtime::computer_use::{
     png_dimensions, png_screenshot as decode_screenshot,
 };
 

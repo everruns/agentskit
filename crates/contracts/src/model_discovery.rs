@@ -381,11 +381,11 @@ fn openai_compatible_profile(
 /// credential is resolved.
 ///
 /// ```no_run
-/// use everruns_contracts::{
+/// use agentskit_contracts::{
 ///     BearerAuth, OpenAIProtocolChatDriver, Provider, list_openai_compatible_models,
 /// };
 ///
-/// # async fn run() -> everruns_contracts::Result<()> {
+/// # async fn run() -> agentskit_contracts::Result<()> {
 /// // A local vLLM or LM Studio server: no vendor driver lists it, this does.
 /// let provider = Provider::new("local", OpenAIProtocolChatDriver::new())
 ///     .base_url("http://gpu-box.internal:8000/v1")

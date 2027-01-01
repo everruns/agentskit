@@ -21,10 +21,10 @@
 //!
 //! ```no_run
 //! # #[cfg(feature = "openai")]
-//! # async fn demo(engine: everruns::Engine, agent: everruns::Agent, offer_sdp: String)
+//! # async fn demo(engine: agentskit::Engine, agent: agentskit::Agent, offer_sdp: String)
 //! # -> Result<(), Box<dyn std::error::Error>> {
-//! use everruns::providers::openai::OpenAI;
-//! use everruns::voice::{Interruption, VoiceChannel};
+//! use agentskit::providers::openai::OpenAI;
+//! use agentskit::voice::{Interruption, VoiceChannel};
 //!
 //! let voice = VoiceChannel::delegated(OpenAI::from_env()?.realtime())
 //!     .voice("marin")
@@ -46,9 +46,9 @@
 //! promises.
 //!
 //! Decisions:
-//! - The loop is `everruns_core::voice::VoiceLoop`, the one the everruns
+//! - The loop is `agentskit_core::voice::VoiceLoop`, the one the everruns
 //!   server and serve run, so a call behaves the same everywhere. Cascaded
-//!   calls reach it through `everruns_core::voice::cascaded`, which presents
+//!   calls reach it through `agentskit_core::voice::cascaded`, which presents
 //!   the two speech services as one provider connection.
 //! - A caller utterance is an ordinary [`Session::send`]: it starts a turn when
 //!   the session is idle and steers the running turn otherwise. It carries
@@ -60,29 +60,29 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::voice::BoxedRealtimeConnection;
+use agentskit_core::voice::{AgentOutputMapper, VoiceLoop, VoiceLoopError, VoiceSessionPort};
 use async_trait::async_trait;
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_contracts::voice::BoxedRealtimeConnection;
-use everruns_core::voice::{AgentOutputMapper, VoiceLoop, VoiceLoopError, VoiceSessionPort};
 use serde_json::{Value, json};
 use tokio::sync::{broadcast, mpsc};
 use tokio_util::sync::CancellationToken;
 
 use crate::{InputMessage, Session, TurnHandle};
 
-pub use everruns_contracts::voice::{
+pub use agentskit_contracts::voice::{
     AUDIO_SAMPLE_RATE, Interruption, RealtimeDriver, RealtimeDriverError, SharedRealtimeDriver,
     SharedSpeechDriver, SpeechDriver, TurnDetection, VoiceChannelConfig, VoiceMode,
 };
 /// Speech for the caller of a cascaded call: PCM audio, or a request to drop
 /// what has not played yet.
-pub use everruns_core::voice::cascaded::AudioOut;
-pub use everruns_core::voice::{
+pub use agentskit_core::voice::cascaded::AudioOut;
+pub use agentskit_core::voice::{
     VoiceLoopEvent as VoiceCallEvent, VoiceLoopSummary as VoiceCallSummary,
 };
 /// The caller's side of a call placed on [`Realtime::simulated`]: say
 /// utterances, hang up, and read back what was spoken. For tests and demos.
-pub use everruns_llmsim::realtime::SimulatedCall;
+pub use agentskit_llmsim::realtime::SimulatedCall;
 
 /// How many call events a slow [`VoiceCall::events`] reader may fall behind
 /// before it sees a lag.
@@ -112,7 +112,7 @@ impl Realtime {
     /// caller through [`SimulatedCall`], found by [`VoiceCall::call_id`].
     pub fn simulated() -> Self {
         Self::new(
-            everruns_llmsim::realtime::LlmSimRealtimeDriver,
+            agentskit_llmsim::realtime::LlmSimRealtimeDriver,
             ProviderEndpoint::default(),
         )
     }
@@ -150,7 +150,7 @@ impl Speech {
     /// [`AudioOut::Audio`] frame is the UTF-8 text that was spoken.
     pub fn simulated() -> Self {
         Self::new(
-            everruns_llmsim::speech::LlmSimSpeechDriver,
+            agentskit_llmsim::speech::LlmSimSpeechDriver,
             ProviderEndpoint::default(),
         )
     }
@@ -376,7 +376,7 @@ impl VoiceChannel {
         }
         self.validate()?;
         let mut speech =
-            everruns_contracts::voice::RealtimeSessionConfig::from_channel(&self.config);
+            agentskit_contracts::voice::RealtimeSessionConfig::from_channel(&self.config);
         if let Some(id) = safety_identifier {
             speech = speech.with_safety_identifier(id);
         }
@@ -418,7 +418,7 @@ impl VoiceChannel {
             ));
         };
         self.validate()?;
-        let cascaded = everruns_core::voice::cascaded::connect(
+        let cascaded = agentskit_core::voice::cascaded::connect(
             driver.clone(),
             endpoint.clone(),
             &self.config,

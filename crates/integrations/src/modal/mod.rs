@@ -9,8 +9,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::capabilities::Capability;
-//! use everruns_integrations::modal::{CAPABILITY_PLUGINS, ModalCapability};
+//! use agentskit_contracts::runtime::capabilities::Capability;
+//! use agentskit_integrations::modal::{CAPABILITY_PLUGINS, ModalCapability};
 //!
 //! assert_eq!(ModalCapability.id(), "modal");
 //! // Available when compiled into the host.
@@ -27,12 +27,12 @@ mod tools;
 
 use std::sync::LazyLock;
 
-use everruns_contracts::connector::ConnectorPlugin;
-use everruns_contracts::runtime::LEASED_RESOURCES_FEATURE;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::connector::ConnectorPlugin;
+use agentskit_contracts::runtime::LEASED_RESOURCES_FEATURE;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, IntegrationPlugin, RiskLevel,
 };
-use everruns_contracts::runtime::tools::Tool;
+use agentskit_contracts::runtime::tools::Tool;
 
 pub use client::{ModalClient, ModalCredentials};
 pub use connection::ModalConnector;
@@ -94,7 +94,7 @@ pub const CONNECTOR_PLUGINS: &[ConnectorPlugin] = &[ConnectorPlugin {
 // `modal`). The server offers it only at development grade while the
 // integration is experimental (`sandbox_templates::resolution`).
 inventory::submit! {
-    everruns_contracts::session_sandbox::SessionSandboxProviderPlugin {
+    agentskit_contracts::session_sandbox::SessionSandboxProviderPlugin {
         factory: || Box::new(ModalSessionSandboxProvider),
     }
 }
@@ -103,7 +103,7 @@ static SYSTEM_PROMPT: LazyLock<String> = LazyLock::new(|| {
     let mut prompt = String::from(
         "Modal sandboxes are cloud Linux machines. Create one with modal_create_sandbox (runtime \"vm\": full VM, Docker works; \"gvisor\": lighter), then pass its sandbox_id. Commands run via sh -c in `/workspace`. modal_snapshot_sandbox saves state; expose_ports plus modal_tunnel_urls give public URLs. Terminate sandboxes when done.",
     );
-    prompt.push_str(everruns_contracts::runtime::tool_output_sanitizer::EXEC_OUTPUT_HINT);
+    prompt.push_str(agentskit_contracts::runtime::tool_output_sanitizer::EXEC_OUTPUT_HINT);
     prompt
 });
 
@@ -188,7 +188,7 @@ mod tests {
     #[test]
     fn the_sandbox_secret_prefix_is_reserved_from_session_storage() {
         assert!(
-            everruns_core::host::session_services::capabilities::is_internal_session_secret_name(
+            agentskit_core::host::session_services::capabilities::is_internal_session_secret_name(
                 &format!("{MODAL_SANDBOX_SECRET_PREFIX}sb-example")
             )
         );
@@ -197,8 +197,8 @@ mod tests {
     #[tokio::test]
     async fn system_prompt_within_budget() {
         let ctx =
-            everruns_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
-                everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
+                agentskit_contracts::typed_id::SessionId::new(),
             );
         let prompt = ModalCapability
             .system_prompt_contribution(&ctx, &serde_json::Value::Null)

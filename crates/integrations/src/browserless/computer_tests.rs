@@ -1,10 +1,10 @@
 use super::*;
 use crate::browserless::test_chromium::{connect_guarded, launch_chromium};
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_contracts::runtime::computer_use::png_dimensions;
+use agentskit_contracts::runtime::network_access::NetworkAccessList;
+use agentskit_contracts::typed_id::SessionId;
 use base64::Engine;
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_contracts::runtime::computer_use::png_dimensions;
-use everruns_contracts::runtime::network_access::NetworkAccessList;
-use everruns_contracts::typed_id::SessionId;
 
 // ---------------------------------------------------------------------------
 // Pure mapping

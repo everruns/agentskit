@@ -6,9 +6,9 @@ impl AgentBuilder {
     /// [`Session::resolve_tools`](crate::Session::resolve_tools).
     pub fn client_questions(mut self) -> Self {
         self.capabilities.push(
-            crate::CapabilityRef::new(everruns_core::builtins::ASK_USER_CAPABILITY_ID).into(),
+            crate::CapabilityRef::new(agentskit_core::builtins::ASK_USER_CAPABILITY_ID).into(),
         );
-        self.ask_user = Some(everruns_core::builtins::AskUserCapability::client_side());
+        self.ask_user = Some(agentskit_core::builtins::AskUserCapability::client_side());
         self.client_questions = true;
         self
     }
@@ -22,8 +22,8 @@ impl AgentBuilder {
     /// # Example
     ///
     /// ```
-    /// use everruns::ask_user::{AskUser, Outcome, Question, async_trait};
-    /// use everruns::{Agent, Model};
+    /// use agentskit::ask_user::{AskUser, Outcome, Question, async_trait};
+    /// use agentskit::{Agent, Model};
     ///
     /// struct Terminal;
     ///
@@ -41,13 +41,13 @@ impl AgentBuilder {
     ///     .ask_user(Terminal)
     ///     .build()?;
     /// # let _ = agent;
-    /// # Ok::<(), everruns::BuildError>(())
+    /// # Ok::<(), agentskit::BuildError>(())
     /// ```
     pub fn ask_user(mut self, responder: impl crate::ask_user::AskUser + 'static) -> Self {
         self.capabilities.push(
-            crate::CapabilityRef::new(everruns_core::builtins::ASK_USER_CAPABILITY_ID).into(),
+            crate::CapabilityRef::new(agentskit_core::builtins::ASK_USER_CAPABILITY_ID).into(),
         );
-        self.ask_user = Some(everruns_core::builtins::AskUserCapability::new(responder));
+        self.ask_user = Some(agentskit_core::builtins::AskUserCapability::new(responder));
         self
     }
 }

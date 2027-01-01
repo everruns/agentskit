@@ -1,8 +1,8 @@
 //! Local HTTP transport/parsing cost: fixed 256 KiB answer, no model generation.
 //! NATIVE_BENCH_OUTPUT=/tmp/native.jsonl cargo bench -p everruns-drivers --features openai --bench native_transport
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
-use everruns_contracts::{BearerAuth, LlmCallConfig, Provider};
-use everruns_drivers::openai::OpenAIChatDriver;
+use agentskit_contracts::{BearerAuth, LlmCallConfig, Provider};
+use agentskit_drivers::openai::OpenAIChatDriver;
 use serde_json::{Value, json};
 use wiremock::{Mock, MockServer, ResponseTemplate, matchers::method};
 #[path = "../tests/support/native_response.rs"]

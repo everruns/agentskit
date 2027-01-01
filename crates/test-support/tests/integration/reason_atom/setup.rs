@@ -1,14 +1,14 @@
 //! Shared reason-phase fixture construction for regression tests and benchmarks.
-use everruns_contracts::driver_registry::{DriverId, ProviderConfig};
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::typed_id::{AgentId, HarnessId};
-use everruns_core::AgentDefinition;
-use everruns_core::harness_definition::HarnessDefinition;
-use everruns_core::host::{
+use agentskit_contracts::driver_registry::{DriverId, ProviderConfig};
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::typed_id::{AgentId, HarnessId};
+use agentskit_core::AgentDefinition;
+use agentskit_core::harness_definition::HarnessDefinition;
+use agentskit_core::host::{
     InMemoryAgentStore, InMemoryHarnessStore, InMemoryProviderStore, InMemorySessionStore,
 };
-use everruns_core::session::{ExecutionSession, SessionExecutionState};
-use everruns_test_support::InMemoryMessageRetriever;
+use agentskit_core::session::{ExecutionSession, SessionExecutionState};
+use agentskit_test_support::InMemoryMessageRetriever;
 use uuid::Uuid;
 
 pub(crate) type TestEnvironment = (
@@ -68,7 +68,7 @@ pub(crate) async fn setup_test_environment() -> TestEnvironment {
     let session = ExecutionSession {
         unattended: Default::default(),
         id: session_id.into(),
-        workspace_id: everruns_contracts::typed_id::WorkspaceId::from_uuid(session_id),
+        workspace_id: agentskit_contracts::typed_id::WorkspaceId::from_uuid(session_id),
         organization_id: "default".to_string(),
         harness_id,
         agent_id: Some(agent_id.into()),

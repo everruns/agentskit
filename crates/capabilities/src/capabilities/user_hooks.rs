@@ -14,7 +14,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::{Capability, CapabilityLocalization, CapabilityStatus, RiskLevel};
-use everruns_core::user_hook_types::{HookSource, UserHookSpec};
+use agentskit_core::user_hook_types::{HookSource, UserHookSpec};
 
 /// Config shape parsed from `AgentCapabilityConfig.config` for the
 /// `user_hooks` capability. Both fields default to empty so an
@@ -389,7 +389,7 @@ pub fn disabled_contributions(config: &serde_json::Value) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_core::user_hook_types::HookEvent;
+    use agentskit_core::user_hook_types::HookEvent;
 
     // Metadata constants covered by builtin_capabilities_satisfy_registry_invariants.
 
@@ -551,7 +551,10 @@ mod tests {
 
     #[test]
     fn all_example_bundles_validate_against_user_hooks_schema() {
-        let dir = format!("{}/../../examples/hook-bundles", env!("CARGO_MANIFEST_DIR"));
+        let dir = format!(
+            "{}/../../tests/fixtures/hook-bundles",
+            env!("CARGO_MANIFEST_DIR")
+        );
         let cap = UserHooksCapability;
         let mut checked = 0;
         for entry in std::fs::read_dir(&dir).unwrap() {

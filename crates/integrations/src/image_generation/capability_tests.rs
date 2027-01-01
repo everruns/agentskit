@@ -3,20 +3,20 @@ use super::outputs::{gif_preview, normalize_workspace_path, output_filename};
 use super::resolve::{ResolvedImageModel, api_model_id, resolve_image_model};
 use super::tools::{Animation, CommonImageArgs, EditImageArgs, GenerateImageTool, build_request};
 use super::*;
-use async_trait::async_trait;
-use base64::Engine;
-use everruns_contracts::error::Result;
-use everruns_contracts::model_profile_data::get_model_profile;
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_contracts::runtime::connection_services::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::model_profile_data::get_model_profile;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_contracts::runtime::connection_services::{
     ImageModelBinding, ProviderCredentialStore, ProviderCredentials,
 };
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::{
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
 };
-use everruns_contracts::typed_id::{ImageId, SessionId};
+use agentskit_contracts::typed_id::{ImageId, SessionId};
+use async_trait::async_trait;
+use base64::Engine;
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
 
@@ -551,7 +551,7 @@ async fn generated_gif_reaches_the_model_as_a_png_frame() {
 
 #[tokio::test]
 async fn system_prompt_within_budget() {
-    let ctx = everruns_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
+    let ctx = agentskit_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
         SessionId::new(),
     );
     let prompt = ImageGenerationCapability::new()

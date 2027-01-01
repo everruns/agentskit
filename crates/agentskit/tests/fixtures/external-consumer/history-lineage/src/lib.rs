@@ -6,7 +6,7 @@
 //! into [`ConversationLineage`] and hands it to the cutover, so the authority
 //! owns branch selection from then on.
 
-use everruns::hosting::{ConversationLineage, HistoryBranch, SequenceRange};
+use agentskit::hosting::{ConversationLineage, HistoryBranch, SequenceRange};
 
 /// Parse a product timeline: `branch <id> <first>-<last>[,<first>-<last>...]`
 /// lines and one `active <id>` line. Blank lines and `#` comments are ignored.
@@ -51,9 +51,9 @@ fn parse_range(range: &str) -> Result<SequenceRange, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns::hosting::spi::{EventReadLimit, EventReadRequest, HostBackends};
-    use everruns::hosting::{AgentBuild, CutoverOptions, SqliteHosting};
-    use everruns::{Agent, Engine, Model};
+    use agentskit::hosting::spi::{EventReadLimit, EventReadRequest, HostBackends};
+    use agentskit::hosting::{AgentBuild, CutoverOptions, SqliteHosting};
+    use agentskit::{Agent, Engine, Model};
 
     fn agent() -> Agent {
         Agent::builder()
@@ -129,7 +129,7 @@ mod tests {
         );
 
         let session = engine.resume(id).await.unwrap();
-        let texts = |page: everruns::HistoryPage| {
+        let texts = |page: agentskit::HistoryPage| {
             page.messages
                 .iter()
                 .map(|message| message.text())

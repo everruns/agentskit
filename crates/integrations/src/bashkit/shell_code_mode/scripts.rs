@@ -18,11 +18,11 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
+use agentskit_contracts::runtime::saved_scripts::{SavedScript, is_valid_script_name};
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolCall;
 use async_trait::async_trait;
 use bashkit::{Bash, ExecResult};
-use everruns_contracts::runtime::saved_scripts::{SavedScript, is_valid_script_name};
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolCall;
 use serde_json::{Value, json};
 
 use super::builtin::{SharedTools, ToolsBuiltin, code, error, stop_script, text};
@@ -315,7 +315,7 @@ fn schema_problem(script: &SavedScript, schema: &Value, input: &Value) -> Option
         name: script.name.clone(),
         arguments: input.clone(),
     };
-    match everruns_contracts::runtime::tools::validate_tool_arguments(&tool, &call) {
+    match agentskit_contracts::runtime::tools::validate_tool_arguments(&tool, &call) {
         Ok(None) => None,
         Ok(Some(problem)) => Some(problem),
         Err(_) => Some("the script's input schema is not valid JSON Schema".to_string()),

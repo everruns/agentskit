@@ -22,7 +22,7 @@ use async_trait::async_trait;
 use reqwest::Method;
 use serde_json::{Value, json};
 
-use everruns_contracts::runtime::computer_use::{
+use agentskit_contracts::runtime::computer_use::{
     ComputerAction, ComputerSession, DisplaySize, Modifier, MouseButton, Screenshot,
     parse_key_combo, parse_modifiers, png_base64_image, png_base64_screenshot,
 };
@@ -186,9 +186,9 @@ pub fn desktop_inputs(
 }
 
 fn scroll_direction_name(
-    direction: everruns_contracts::runtime::computer_use::ScrollDirection,
+    direction: agentskit_contracts::runtime::computer_use::ScrollDirection,
 ) -> &'static str {
-    use everruns_contracts::runtime::computer_use::ScrollDirection;
+    use agentskit_contracts::runtime::computer_use::ScrollDirection;
     match direction {
         ScrollDirection::Up => "up",
         ScrollDirection::Down => "down",

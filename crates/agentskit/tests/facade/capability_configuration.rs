@@ -2,13 +2,13 @@
 
 #![cfg(feature = "builtins")]
 
-use everruns::{
+use agentskit::{
     Agent, BuildError, CapabilityRef, CapabilitySpec, CompactionConfig, FunctionTool,
     InMemoryEngine, IntoCapability, Model, ToolSearch,
 };
 use serde_json::{Value, json};
 
-fn builder() -> everruns::AgentBuilder {
+fn builder() -> agentskit::AgentBuilder {
     Agent::builder()
         .instructions("Use the configured capabilities.")
         .model(Model::simulated("done"))
@@ -237,18 +237,18 @@ fn function_tool_and_capability_reference_do_not_overwrite_each_other() {
 
 #[cfg(feature = "capabilities")]
 mod definitions {
-    use everruns::{Agent, BuildError, CapabilityRef, InMemoryEngine, Model, capability};
+    use agentskit::{Agent, BuildError, CapabilityRef, InMemoryEngine, Model, capability};
 
     #[derive(capability::Deserialize, capability::JsonSchema)]
-    #[serde(crate = "everruns::capability::serde")]
-    #[schemars(crate = "everruns::capability::schemars")]
+    #[serde(crate = "agentskit::capability::serde")]
+    #[schemars(crate = "agentskit::capability::schemars")]
     struct EchoInput {
         value: String,
     }
 
     #[derive(capability::Serialize, capability::JsonSchema)]
-    #[serde(crate = "everruns::capability::serde")]
-    #[schemars(crate = "everruns::capability::schemars")]
+    #[serde(crate = "agentskit::capability::serde")]
+    #[schemars(crate = "agentskit::capability::schemars")]
     struct EchoOutput {
         value: String,
     }
@@ -278,7 +278,7 @@ mod definitions {
         }
     }
 
-    fn builder() -> everruns::AgentBuilder {
+    fn builder() -> agentskit::AgentBuilder {
         Agent::builder()
             .instructions("Use vendor tools.")
             .model(Model::simulated("done"))

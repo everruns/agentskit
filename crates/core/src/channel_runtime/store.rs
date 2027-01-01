@@ -26,7 +26,7 @@ use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
 use super::{ChannelError, DeliveryCheckpoint, DeliveryTarget};
-use everruns_contracts::runtime::channel_conversation::ConversationRecord;
+use agentskit_contracts::runtime::channel_conversation::ConversationRecord;
 
 /// A turn that still owes its conversation a reply.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

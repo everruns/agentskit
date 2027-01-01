@@ -1,15 +1,15 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use everruns_capabilities::capabilities::{SpawnAgentsCapability, register_hosted_capabilities};
+use agentskit_capabilities::capabilities::{SpawnAgentsCapability, register_hosted_capabilities};
 #[cfg(feature = "environment-capabilities")]
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId};
-use everruns_contracts::{CapabilityId, CapabilityRef as AgentCapabilityConfig};
-use everruns_core::capabilities::{
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId};
+use agentskit_contracts::{CapabilityId, CapabilityRef as AgentCapabilityConfig};
+use agentskit_core::capabilities::{
     CapabilityRegistry, SystemPromptContext, collect_capabilities_with_configs,
 };
 #[cfg(feature = "environment-capabilities")]
-use everruns_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
+use agentskit_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
 
 const HOSTED_IDS: &[&str] = &[
     "background_execution",
@@ -43,7 +43,7 @@ fn framework_registry_does_not_advertise_hosted_capabilities() {
 
 #[test]
 fn product_registration_adds_the_hosted_catalog() {
-    let grade = everruns_core::DeploymentGrade::Dev;
+    let grade = agentskit_core::DeploymentGrade::Dev;
     let mut registry = CapabilityRegistry::new();
     register_hosted_capabilities(&mut registry, grade);
     for id in HOSTED_IDS {
@@ -70,8 +70,8 @@ fn product_registration_adds_the_hosted_catalog() {
 #[cfg(all(feature = "environment-capabilities", feature = "portable-builtins"))]
 #[test]
 fn hosted_catalog_keeps_dependency_tool_and_narration_invariants() {
-    let registry = everruns_capabilities::capabilities::hosted_capability_registry_for_grade(
-        everruns_core::DeploymentGrade::Prod,
+    let registry = agentskit_capabilities::capabilities::hosted_capability_registry_for_grade(
+        agentskit_core::DeploymentGrade::Prod,
     );
     let generic_narration_allowlist = ["platform"];
 
@@ -124,8 +124,8 @@ fn hosted_catalog_keeps_dependency_tool_and_narration_invariants() {
 /// references keep resolving, but must contribute nothing.
 #[test]
 fn retired_capabilities_stay_registered_and_inert() {
-    let registry = everruns_capabilities::capabilities::hosted_capability_registry_for_grade(
-        everruns_core::DeploymentGrade::Prod,
+    let registry = agentskit_capabilities::capabilities::hosted_capability_registry_for_grade(
+        agentskit_core::DeploymentGrade::Prod,
     );
     for id in ["platform_management", "data_knowledge"] {
         let capability = registry
@@ -133,7 +133,7 @@ fn retired_capabilities_stay_registered_and_inert() {
             .expect("retired capability must stay registered");
         assert_eq!(
             capability.status(),
-            everruns_core::capabilities::CapabilityStatus::Retired,
+            agentskit_core::capabilities::CapabilityStatus::Retired,
             "{id}"
         );
         assert!(capability.tools().is_empty(), "{id}");

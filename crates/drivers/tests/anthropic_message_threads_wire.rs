@@ -1,9 +1,9 @@
 //! Full HTTP lifecycle coverage, including payload deltas and replay recovery.
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use everruns_contracts::driver_registry::{LlmContentPart, LlmResponse, PromptCacheConfig};
-use everruns_contracts::tool_types::ToolDefinition;
-use everruns_contracts::{LlmCallConfig, Message, MessageRole, Provider, StaticHeaderAuth};
-use everruns_drivers::anthropic::AnthropicChatDriver;
+use agentskit_contracts::driver_registry::{LlmContentPart, LlmResponse, PromptCacheConfig};
+use agentskit_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::{LlmCallConfig, Message, MessageRole, Provider, StaticHeaderAuth};
+use agentskit_drivers::anthropic::AnthropicChatDriver;
 use futures::StreamExt;
 use serde_json::{Value, json};
 use std::sync::{

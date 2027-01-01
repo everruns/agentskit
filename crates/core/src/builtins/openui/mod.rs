@@ -11,7 +11,7 @@
 //! [OpenUI project](https://github.com/thesysdev/openui).
 //!
 //! ```
-//! use everruns_core::builtins::openui::{PromptOptions, default_library, generate_prompt};
+//! use agentskit_core::builtins::openui::{PromptOptions, default_library, generate_prompt};
 //!
 //! let prompt = generate_prompt(default_library(), &PromptOptions::default());
 //! assert!(prompt.contains("```openui"));

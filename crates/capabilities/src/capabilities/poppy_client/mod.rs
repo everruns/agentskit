@@ -15,15 +15,15 @@
 //! message id is derived from the tool call id, so a retried call is the same
 //! message to the company (spec 7.3) and is answered once.
 
-use async_trait::async_trait;
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition, ToolHints};
-use everruns_core::capabilities::{Capability, CapabilityLocalization, CapabilityStatus};
-use everruns_core::localization::{BackendLocale, resolve_backend_locale};
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tool_narration::{
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition, ToolHints};
+use agentskit_core::capabilities::{Capability, CapabilityLocalization, CapabilityStatus};
+use agentskit_core::localization::{BackendLocale, resolve_backend_locale};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tool_narration::{
     ToolNarrationContext, ToolNarrationPhase, labeled_phrase, safe_arg_str, truncate,
 };
-use everruns_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -161,7 +161,7 @@ impl Capability for PoppyClientCapability {
 
     async fn system_prompt_contribution(
         &self,
-        _ctx: &everruns_core::capabilities::SystemPromptContext,
+        _ctx: &agentskit_core::capabilities::SystemPromptContext,
         _config: &Value,
     ) -> Option<String> {
         Some(PROMPT.to_string())
@@ -440,7 +440,7 @@ mod tests {
 
     #[test]
     fn a_retried_call_keeps_its_message_id() {
-        let mut context = ToolContext::new(everruns_contracts::typed_id::SessionId::new());
+        let mut context = ToolContext::new(agentskit_contracts::typed_id::SessionId::new());
         context.tool_call_id = Some("call:abc 1".into());
         assert_eq!(message_id(&context), "msg_call_abc_1");
         assert_eq!(message_id(&context), message_id(&context));

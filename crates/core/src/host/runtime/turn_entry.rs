@@ -109,7 +109,7 @@ impl InProcessRuntime {
             workspace_id: snapshot.workspace_id,
         };
         // Engine-planned turn loop (EVE-842). Every reason-vs-act-vs-complete
-        // decision comes from `everruns_core::engine`; this runtime only
+        // decision comes from `agentskit_core::engine`; this runtime only
         // executes the host operation each plan names. The entry step is the
         // host-generic one every host opens a turn with.
         let (execution, plan) = turn_entry_plan(self, &drive).await?;

@@ -1,8 +1,8 @@
 #[cfg(test)]
 mod driver_tests {
     use crate::openai::{azure_provider, completions_provider, provider, register_driver};
-    use everruns_contracts::ProviderEndpoint;
-    use everruns_contracts::driver_registry::{
+    use agentskit_contracts::ProviderEndpoint;
+    use agentskit_contracts::driver_registry::{
         DriverId, DriverRegistry, EmbedRequest, LlmCallConfig, Message, MessageRole,
         ProviderConfig, ServiceKind,
     };
@@ -230,7 +230,7 @@ mod driver_tests {
 #[cfg(test)]
 mod provider_tests {
     use crate::openai::types::{ChatMessage, MessageRole};
-    use everruns_contracts::ToolCall;
+    use agentskit_contracts::ToolCall;
     use serde_json::json;
     #[test]
     fn message_conversion_preserves_roles_empty_text_and_complete_tool_exchange() {
@@ -278,7 +278,7 @@ mod provider_tests {
 
 #[test]
 fn connection_api_selection_is_validated_and_preserves_services() {
-    use everruns_contracts::{DriverId, DriverRegistry, ProviderConfig, ServiceKind};
+    use agentskit_contracts::{DriverId, DriverRegistry, ProviderConfig, ServiceKind};
     let mut registry = DriverRegistry::new();
     super::register_driver(&mut registry);
     for api in ["default", "responses", "chat_completions"] {

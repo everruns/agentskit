@@ -3,9 +3,9 @@
 use std::fmt;
 use std::sync::Arc;
 
-use everruns_contracts::capability::serde::{Deserialize, Deserializer, Serialize, Serializer};
-use everruns_contracts::typed_id::HarnessId;
-use everruns_core::host::{
+use agentskit_contracts::capability::serde::{Deserialize, Deserializer, Serialize, Serializer};
+use agentskit_contracts::typed_id::HarnessId;
+use agentskit_core::host::{
     ComputeCapabilities, ContainmentLevel, HarnessBuilder as RuntimeHarnessBuilder,
 };
 
@@ -48,12 +48,12 @@ impl Harness {
     /// System essentials every agent needs: context compaction, tool-call
     /// repair, loop detection, error disclosure and parallel tool calls.
     pub fn base() -> Self {
-        Self::preset(everruns_contracts::capability::BuiltInHarnessPreset::Base)
+        Self::preset(agentskit_contracts::capability::BuiltInHarnessPreset::Base)
     }
 
     /// Simple chat on top of Base, without filesystem or shell tools.
     pub fn conversation() -> Self {
-        Self::preset(everruns_contracts::capability::BuiltInHarnessPreset::Conversation)
+        Self::preset(agentskit_contracts::capability::BuiltInHarnessPreset::Conversation)
     }
 
     /// The worker kit: working files, memory, project instructions, skills,
@@ -61,7 +61,7 @@ impl Harness {
     /// integrations to execute these capabilities. An Environment with its
     /// own shell replaces Bashkit.
     pub fn worker() -> Self {
-        Self::preset(everruns_contracts::capability::BuiltInHarnessPreset::Worker)
+        Self::preset(agentskit_contracts::capability::BuiltInHarnessPreset::Worker)
     }
 
     /// Worker plus repositories, GitHub and code navigation. Requires an
@@ -69,7 +69,7 @@ impl Harness {
     ///
     /// The Harness carries no prompt: coding instructions belong to the Agent.
     pub fn coding() -> Self {
-        Self::preset(everruns_contracts::capability::BuiltInHarnessPreset::Coding)
+        Self::preset(agentskit_contracts::capability::BuiltInHarnessPreset::Coding)
     }
 
     /// A built-in preset by name: `base`, `conversation`, `worker` or `coding`.
@@ -78,7 +78,7 @@ impl Harness {
     /// `generic`) resolve to the preset that replaced them, so stored names
     /// keep working on the server, agentd and in applications alike.
     pub fn by_name(name: &str) -> Option<Self> {
-        everruns_contracts::capability::BuiltInHarnessPreset::by_name(name).map(Self::preset)
+        agentskit_contracts::capability::BuiltInHarnessPreset::by_name(name).map(Self::preset)
     }
 
     /// Worker; the Bashkit shell is part of every Worker now.
@@ -87,7 +87,7 @@ impl Harness {
         Self::worker()
     }
 
-    fn preset(preset: everruns_contracts::capability::BuiltInHarnessPreset) -> Self {
+    fn preset(preset: agentskit_contracts::capability::BuiltInHarnessPreset) -> Self {
         let mut builder = Self::builder(preset.name());
         for capability in preset.effective_capabilities() {
             builder = builder.capability(capability);
@@ -136,7 +136,7 @@ impl Harness {
     }
     pub(crate) fn negotiate(
         &self,
-        environment: &everruns_core::host::Environment,
+        environment: &agentskit_core::host::Environment,
     ) -> Result<(), SessionEnvironmentError> {
         let required = self.required_capabilities();
         let available = environment.capabilities();
@@ -176,7 +176,7 @@ impl Harness {
         Ok(())
     }
 
-    pub(crate) fn seeded(&self) -> everruns_core::host::SeededHarness {
+    pub(crate) fn seeded(&self) -> agentskit_core::host::SeededHarness {
         RuntimeHarnessBuilder::new(self.name(), "")
             .id(self.inner.id)
             .capabilities(self.capabilities().iter().cloned())
@@ -206,7 +206,7 @@ impl fmt::Debug for Harness {
 }
 
 #[derive(Serialize)]
-#[serde(crate = "everruns_contracts::capability::serde")]
+#[serde(crate = "agentskit_contracts::capability::serde")]
 struct HarnessDefinitionRef<'a> {
     name: &'a str,
     required_capabilities: ComputeCapabilities,
@@ -216,7 +216,7 @@ struct HarnessDefinitionRef<'a> {
 }
 
 #[derive(Deserialize)]
-#[serde(crate = "everruns_contracts::capability::serde")]
+#[serde(crate = "agentskit_contracts::capability::serde")]
 struct HarnessDefinitionValue {
     name: String,
     required_capabilities: ComputeCapabilities,
@@ -260,7 +260,7 @@ impl<'de> Deserialize<'de> for Harness {
         }
         builder
             .build()
-            .map_err(everruns_contracts::capability::serde::de::Error::custom)
+            .map_err(agentskit_contracts::capability::serde::de::Error::custom)
     }
 }
 
@@ -306,7 +306,7 @@ impl HarnessBuilder {
         }
 
         let registry = crate::capability_config::framework_capability_registry(false);
-        let mut activated = everruns_contracts::ActivationSet::new();
+        let mut activated = agentskit_contracts::ActivationSet::new();
         let mut capabilities = Vec::with_capacity(self.capabilities.len());
         for capability in self.capabilities {
             capability
@@ -398,7 +398,7 @@ impl Session {
     /// [`workspace_head`](Self::workspace_head) for the session lifetime.
     pub fn environment(
         self,
-        environment: everruns_core::host::Environment,
+        environment: agentskit_core::host::Environment,
     ) -> EnvironmentSessionBuilder {
         EnvironmentSessionBuilder {
             session: self,
@@ -410,8 +410,8 @@ impl Session {
     ///
     /// This is the common workspace-only form of [`environment`](Self::environment):
     /// `engine.create(agent).workspace(head).start().await?`.
-    pub fn workspace(self, head: everruns_core::host::WorkspaceHead) -> EnvironmentSessionBuilder {
-        self.environment(everruns_core::host::Environment::new(head))
+    pub fn workspace(self, head: agentskit_core::host::WorkspaceHead) -> EnvironmentSessionBuilder {
+        self.environment(agentskit_core::host::Environment::new(head))
     }
 
     /// Bind this new session permanently to a Harness.
@@ -454,7 +454,7 @@ impl HarnessSessionBuilder {
     /// Select an Environment for this Harness-bound Session.
     pub fn environment(
         self,
-        environment: everruns_core::host::Environment,
+        environment: agentskit_core::host::Environment,
     ) -> HarnessEnvironmentSessionBuilder {
         HarnessEnvironmentSessionBuilder {
             session: self.session,
@@ -466,9 +466,9 @@ impl HarnessSessionBuilder {
     /// Select a workspace head for this Harness-bound Session.
     pub fn workspace(
         self,
-        head: everruns_core::host::WorkspaceHead,
+        head: agentskit_core::host::WorkspaceHead,
     ) -> HarnessEnvironmentSessionBuilder {
-        self.environment(everruns_core::host::Environment::new(head))
+        self.environment(agentskit_core::host::Environment::new(head))
     }
 
     /// Freeze the Harness binding and select the Agent's default Environment.
@@ -482,7 +482,7 @@ impl HarnessSessionBuilder {
 pub struct HarnessEnvironmentSessionBuilder {
     session: Session,
     harness: Harness,
-    environment: everruns_core::host::Environment,
+    environment: agentskit_core::host::Environment,
 }
 
 impl HarnessEnvironmentSessionBuilder {
@@ -516,10 +516,10 @@ mod tests {
     use std::sync::Arc;
 
     use super::*;
-    use async_trait::async_trait;
-    use everruns_core::host::{
+    use agentskit_core::host::{
         Compute, ComputeError, ComputeKind, ComputeSession, Durability, Environment, WorkspaceHead,
     };
+    use async_trait::async_trait;
     struct TestCompute {
         kind: ComputeKind,
         capabilities: ComputeCapabilities,
@@ -589,7 +589,7 @@ mod tests {
 
     #[test]
     fn canonical_presets_preserve_shared_config_and_serialization() {
-        use everruns_contracts::capability::BuiltInHarnessPreset::*;
+        use agentskit_contracts::capability::BuiltInHarnessPreset::*;
         for (preset, harness) in [
             (Base, Harness::base()),
             (Conversation, Harness::conversation()),

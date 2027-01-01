@@ -23,10 +23,12 @@ pub(crate) use definitions::{DEFAULT_HYDRATED_CAPACITY, DefinitionStore, Hydrate
 pub use runtime_agent::{RUNTIME_AGENT_FORMAT, RUNTIME_AGENT_FORMATS, RuntimeAgent};
 pub mod cutover;
 mod epoch_cache;
-pub use everruns_contracts::runtime::input_context::InputContext;
+pub use agentskit_contracts::runtime::input_context::InputContext;
 mod live_deltas;
 pub use live_deltas::{LiveAttempt, LiveDelta, LiveDeltaSink};
 mod settled_store;
+pub use agentskit_contracts::execution_api::ToolApprovalDecision;
+pub use agentskit_core::session_commands::{ApprovalCommit, SessionConfiguration};
 #[cfg(not(target_arch = "wasm32"))]
 pub use configuration::DirectoryEnvironmentFactory;
 #[doc(hidden)]
@@ -35,15 +37,13 @@ pub use cutover::{
     BranchCheckpoint, ConversationLineage, CutoverBoundary, CutoverOptions, CutoverReport,
     ImportedWorkspaceFactory,
 };
-pub use everruns_contracts::execution_api::ToolApprovalDecision;
-pub use everruns_core::session_commands::{ApprovalCommit, SessionConfiguration};
 pub(crate) mod execution;
 mod memory;
 #[cfg(not(target_arch = "wasm32"))]
 mod native_async;
 mod retry;
 pub use crate::checkpoints::{ConversationCheckpoint, MAX_CONVERSATION_CHECKPOINTS};
-pub use everruns_core::session_commands::history::{
+pub use agentskit_core::session_commands::history::{
     HistoryBranch, HistoryLineage, HistorySelection, SequenceRange,
 };
 
@@ -52,7 +52,7 @@ fn unsupported_checkpoints() -> spi::error::AgentLoopError {
         "this session authority does not support conversation checkpoints",
     )
 }
-pub use everruns_core::session_commands::{
+pub use agentskit_core::session_commands::{
     QuestionAnswersRequest, validate_question_answers, validate_tool_resolutions,
 };
 pub(crate) mod query;
@@ -172,7 +172,7 @@ impl AgentBuild {
     /// and the authorities resolve it through [`Self::lead`]: it runs its
     /// lead's code and follows its lead's revision.
     #[cfg(any(feature = "local", test))]
-    pub(crate) fn member(&self, member: everruns_contracts::typed_id::AgentId) -> Self {
+    pub(crate) fn member(&self, member: agentskit_contracts::typed_id::AgentId) -> Self {
         Self::new(
             format!("{}{MEMBER_SEPARATOR}{}", self.agent, member.uuid().simple()),
             self.build_id.clone(),
@@ -181,7 +181,7 @@ impl AgentBuild {
 
     /// The lead's build and the member's id when this is a member's build
     /// ([`Self::member`]).
-    pub(crate) fn lead(&self) -> Option<(Self, everruns_contracts::typed_id::AgentId)> {
+    pub(crate) fn lead(&self) -> Option<(Self, agentskit_contracts::typed_id::AgentId)> {
         let (lead, member) = self.agent.rsplit_once(MEMBER_SEPARATOR)?;
         let member = uuid::Uuid::try_parse(member).ok()?;
         Some((Self::new(lead, self.build_id.clone()), member.into()))

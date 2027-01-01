@@ -7,6 +7,12 @@
 use crate::failure::{blocking, into_tool_result};
 use crate::host::{CodeHost, SourceTree, resolve_scope};
 use crate::source::SourceFilter;
+use agentskit_contracts::narration::ToolNarrationPhase;
+use agentskit_contracts::runtime::capabilities::{Capability, CapabilityStatus};
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::Tool;
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_contracts::tools::ToolExecutionResult;
 use anyhow::{Context, Result, bail};
 use ast_grep_core::matcher::Pattern;
 use ast_grep_core::meta_var::MetaVariable;
@@ -14,12 +20,6 @@ use ast_grep_core::tree_sitter::StrDoc;
 use ast_grep_core::{AstGrep, Node};
 use ast_grep_language::SupportLang;
 use async_trait::async_trait;
-use everruns_contracts::narration::ToolNarrationPhase;
-use everruns_contracts::runtime::capabilities::{Capability, CapabilityStatus};
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::Tool;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_contracts::tools::ToolExecutionResult;
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -149,13 +149,13 @@ struct AstGrepTool {
 impl Tool for AstGrepTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         locale: Option<&str>,
-        ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_grep_files(
+            agentskit_contracts::runtime::tool_narration::narrate_grep_files(
                 &tool_call.arguments,
                 phase,
                 locale,
@@ -325,13 +325,13 @@ struct AstEditTool {
 impl Tool for AstEditTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         locale: Option<&str>,
-        ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_grep_files(
+            agentskit_contracts::runtime::tool_narration::narrate_grep_files(
                 &tool_call.arguments,
                 phase,
                 locale,

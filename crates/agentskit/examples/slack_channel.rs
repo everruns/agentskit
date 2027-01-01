@@ -1,17 +1,17 @@
 //! Signed Slack Events/Interactivity endpoint with a real agent.
 //! Requires OPENAI_API_KEY, SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET and SLACK_TEAM_ID.
-//! cargo run -p everruns --features openai,channels --example slack_channel
+//! cargo run -p agentskit --features openai,channels --example slack_channel
 //! Point Slack's Events API and Interactivity URLs at your HTTPS tunnel's /slack route.
+use agentskit::{
+    Agent, Engine, Model, OpenAI,
+    channels::{Channel, ChannelRequest, Channels, Slack, SlackAdmission},
+};
 use axum::{
     Json, Router,
     body::Bytes,
     extract::State,
     http::{HeaderMap, StatusCode},
     routing::post,
-};
-use everruns::{
-    Agent, Engine, Model, OpenAI,
-    channels::{Channel, ChannelRequest, Channels, Slack, SlackAdmission},
 };
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

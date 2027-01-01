@@ -4,7 +4,7 @@
 use super::*;
 
 fn fire(text: &str) -> RuntimeMessage {
-    use everruns_core::message::{MessageOrigin, MessageOriginKind, MessageOriginRun};
+    use agentskit_core::message::{MessageOrigin, MessageOriginKind, MessageOriginRun};
     let mut message = RuntimeMessage::user(text);
     let origin = MessageOrigin::new(MessageOriginKind::Schedule)
         .with_source_id("schedule_poll")

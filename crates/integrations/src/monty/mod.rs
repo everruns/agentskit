@@ -3,9 +3,7 @@
 //! No host mounts, raw networking, environment, or shell fallback. All effects
 //! use the turn's authorized tools. Private checkpoints preserve suspended
 //! programs; an unsettled nested effect is never automatically repeated.
-use async_trait::async_trait;
-use base64::{Engine as _, engine::general_purpose::STANDARD};
-use everruns_contracts::{
+use agentskit_contracts::{
     runtime::{
         capabilities::{Capability, CapabilityStatus, RiskLevel},
         tool_context::ToolContext,
@@ -14,6 +12,8 @@ use everruns_contracts::{
     tool_types::ToolHints,
     tools::ToolExecutionResult,
 };
+use async_trait::async_trait;
+use base64::{Engine as _, engine::general_purpose::STANDARD};
 use monty_pool::{Pool, PoolConfig, ReplConfig, ResumeValue, TurnEvent, on_print_sync};
 use monty_types::{MontyObject, ResourceLimits};
 use serde::{Deserialize, Serialize};
@@ -65,9 +65,9 @@ impl Default for MontyConfig {
 /// configuration, deliberately absent from the agent's capability config.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct PythonCodeMode;
-impl everruns_contracts::IntoCapability for PythonCodeMode {
-    fn into_capability(self) -> everruns_contracts::CapabilitySpec {
-        everruns_contracts::CapabilityRef::new(PYTHON_CODE_MODE_CAPABILITY_ID).into()
+impl agentskit_contracts::IntoCapability for PythonCodeMode {
+    fn into_capability(self) -> agentskit_contracts::CapabilitySpec {
+        agentskit_contracts::CapabilityRef::new(PYTHON_CODE_MODE_CAPABILITY_ID).into()
     }
 }
 

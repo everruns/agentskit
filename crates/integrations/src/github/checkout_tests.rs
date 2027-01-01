@@ -1,12 +1,12 @@
 use std::sync::{Arc, Mutex};
 
-use everruns_contracts::error::Result as ContractResult;
-use everruns_contracts::runtime::GitHubAccess;
-use everruns_contracts::runtime::McpResolvedCredential;
-use everruns_contracts::runtime::connection_services::UserConnectionResolver;
-use everruns_contracts::runtime::mcp_server::McpServerActsAs;
-use everruns_contracts::session_sandbox::SessionSandboxExecResponse;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::error::Result as ContractResult;
+use agentskit_contracts::runtime::GitHubAccess;
+use agentskit_contracts::runtime::McpResolvedCredential;
+use agentskit_contracts::runtime::connection_services::UserConnectionResolver;
+use agentskit_contracts::runtime::mcp_server::McpServerActsAs;
+use agentskit_contracts::session_sandbox::SessionSandboxExecResponse;
+use agentskit_contracts::typed_id::SessionId;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -62,7 +62,7 @@ impl UserConnectionResolver for RecordingResolver {
             token: TOKEN.to_string(),
             acted_as: access.acts_as,
             github_installation_scope: (!self.unverified).then(|| {
-                everruns_contracts::runtime::GitHubInstallationScope {
+                agentskit_contracts::runtime::GitHubInstallationScope {
                     repositories: access.repositories.clone(),
                     permissions: access.permissions.clone(),
                     expires_at: chrono::Utc::now() + chrono::Duration::minutes(30),
@@ -307,7 +307,7 @@ fn reads_shas_from_the_script_output() {
 
 #[tokio::test]
 async fn without_a_sandbox_it_copies_the_head_into_session_files() {
-    use everruns_core::host::InMemorySessionFileStore;
+    use agentskit_core::host::InMemorySessionFileStore;
     use wiremock::matchers::path_regex;
 
     let server = github().await;
@@ -327,7 +327,7 @@ async fn without_a_sandbox_it_copies_the_head_into_session_files() {
         unverified: true,
         ..Default::default()
     });
-    let store: Arc<dyn everruns_contracts::runtime::session_files::SessionFileSystem> =
+    let store: Arc<dyn agentskit_contracts::runtime::session_files::SessionFileSystem> =
         Arc::new(InMemorySessionFileStore::default());
     let session = SessionId::new();
     // A file from an earlier checkout that the new head no longer has.
@@ -387,7 +387,7 @@ async fn without_a_sandbox_it_copies_the_head_into_session_files() {
 
 #[tokio::test]
 async fn files_mode_rejects_bad_paths_before_a_token() {
-    use everruns_core::host::InMemorySessionFileStore;
+    use agentskit_core::host::InMemorySessionFileStore;
     let resolver = Arc::new(RecordingResolver::default());
     let context = ToolContext::with_file_store(
         SessionId::new(),

@@ -378,14 +378,14 @@ async fn merged_network_policy_denies_escaped_urls_before_transport() {
 
 #[test]
 fn audit_record_carries_scope_and_hides_query() {
-    let session_id = everruns_contracts::typed_id::SessionId::new();
+    let session_id = agentskit_contracts::typed_id::SessionId::new();
     let request = EgressRequest::new(
         "post",
         "https://hooks.example.com/hook?token=sekret",
         EgressRequestKind::Other("plugin".into()),
     )
     .scope(crate::EgressScope {
-        org_id: Some(everruns_contracts::typed_id::DEFAULT_ORG_ID),
+        org_id: Some(agentskit_contracts::typed_id::DEFAULT_ORG_ID),
         session_id: Some(session_id),
     })
     .body(b"12345".to_vec());
@@ -398,7 +398,7 @@ fn audit_record_carries_scope_and_hides_query() {
     assert_eq!(audit.request_bytes, 5);
     assert_eq!(
         audit.org_id,
-        Some(everruns_contracts::typed_id::DEFAULT_ORG_ID.to_string())
+        Some(agentskit_contracts::typed_id::DEFAULT_ORG_ID.to_string())
     );
     assert_eq!(audit.session_id, Some(session_id.to_string()));
     let debug = format!(
@@ -428,8 +428,8 @@ async fn scoped_service_overwrites_caller_scope() {
     }
     let recorder = Arc::new(Recorder::default());
     let host_scope = crate::EgressScope {
-        org_id: Some(everruns_contracts::typed_id::DEFAULT_ORG_ID),
-        session_id: Some(everruns_contracts::typed_id::SessionId::new()),
+        org_id: Some(agentskit_contracts::typed_id::DEFAULT_ORG_ID),
+        session_id: Some(agentskit_contracts::typed_id::SessionId::new()),
     };
     let scoped = crate::ScopedEgressService::new(recorder.clone(), host_scope.clone());
     let forged = EgressRequest::new("GET", "https://a.test/", EgressRequestKind::Capability)
@@ -466,7 +466,7 @@ fn audit_outcome_labels() {
 }
 
 fn curated_writes_service(open_reads_per_minute: u32) -> DirectEgressService {
-    use everruns_contracts::runtime::EgressPolicyMode;
+    use agentskit_contracts::runtime::EgressPolicyMode;
     let allowlist =
         crate::SystemAllowlist::from_toml("[groups.test]\nallowed = [\"allowed.example.com\"]\n")
             .unwrap();
@@ -793,7 +793,7 @@ fn open_org_resolver() -> Arc<crate::host::org_egress_allowlist::tests::FixedRes
     let mut resolver = crate::host::org_egress_allowlist::tests::FixedResolver::default();
     resolver.answers.insert(
         ORG_A.parse().unwrap(),
-        Ok(everruns_contracts::runtime::OrgEgressGrant {
+        Ok(agentskit_contracts::runtime::OrgEgressGrant {
             open: true,
             extension: None,
         }),

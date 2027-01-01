@@ -3,15 +3,15 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::session_task::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::session_task::{
     CreateSessionTask, NewTaskMessage, SessionTask, SessionTaskFilter, SessionTaskRegistry,
     SessionTaskState, SessionTaskUpdate, TaskExecutor, TaskMessage, TaskOwnership,
     find_task_executor, recover_orphaned_task,
 };
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::task_observer::{TaskTransition, TaskTransitionObserver};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::task_observer::{TaskTransition, TaskTransitionObserver};
+use async_trait::async_trait;
 use parking_lot::{Mutex, RwLock};
 use tokio::sync::Mutex as AsyncMutex;
 use tokio::task::JoinHandle;

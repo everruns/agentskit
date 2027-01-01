@@ -21,10 +21,10 @@
 
 use std::collections::{HashMap, HashSet};
 
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
 use async_trait::async_trait;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolHints;
 use serde_json::{Value, json};
 
 use crate::github::GitHubActsAs;
@@ -315,13 +315,13 @@ pub struct SubmitGitHubReviewTool {
 impl Tool for SubmitGitHubReviewTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,

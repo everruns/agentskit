@@ -1,6 +1,6 @@
 //! Opt-in host-managed titles, independent of the agent's tool loop.
 use super::Capability;
-use everruns_contracts::typed_id::ModelId;
+use agentskit_contracts::typed_id::ModelId;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -38,8 +38,8 @@ impl Default for AutomaticSessionTitlesConfig {
 pub struct AutomaticSessionTitlesCapability;
 
 impl Capability for AutomaticSessionTitlesCapability {
-    fn localizations(&self) -> Vec<everruns_core::capabilities::CapabilityLocalization> {
-        vec![everruns_core::capabilities::CapabilityLocalization::text(
+    fn localizations(&self) -> Vec<agentskit_core::capabilities::CapabilityLocalization> {
+        vec![agentskit_core::capabilities::CapabilityLocalization::text(
             "uk",
             "Автоматичні назви сесій",
             "Автоматично називає сесії та оновлює назви, коли змінюється головна тема. Власноруч задані назви завжди мають пріоритет.",

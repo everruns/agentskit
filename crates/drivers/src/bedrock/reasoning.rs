@@ -1,7 +1,7 @@
 //! Preserve complete reasoning artifacts, including Ergo's encrypted blocks.
 //! Opaque bytes travel as base64 replay state, never as assistant text.
+use agentskit_contracts::reasoning::{ReasoningContentPart, ReasoningText};
 use base64::prelude::*;
-use everruns_contracts::reasoning::{ReasoningContentPart, ReasoningText};
 use serde_json::{Value, json};
 
 #[derive(Default)]

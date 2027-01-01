@@ -8,8 +8,8 @@
 //! with a named [`CodexDriverError`].
 //!
 //! ```no_run
-//! # fn grant() -> everruns_drivers::chatgpt::CodexAuth { unimplemented!() }
-//! use everruns_drivers::codex::{self, MemoryTokenStore, TokenRoute};
+//! # fn grant() -> agentskit_drivers::chatgpt::CodexAuth { unimplemented!() }
+//! use agentskit_drivers::codex::{self, MemoryTokenStore, TokenRoute};
 //! use std::sync::Arc;
 //!
 //! // Store-backed: refreshes rotate through the host's store.
@@ -29,7 +29,7 @@ use crate::chatgpt::{
     auth::{MemoryTokenStore, RotatingAuth, TokenRoute, TokenStore},
     oauth,
 };
-use everruns_contracts::{Provider, ProviderKey};
+use agentskit_contracts::{Provider, ProviderKey};
 use std::sync::Arc;
 
 /// Why a builder could not produce a provider. Raised at construction, before
@@ -363,7 +363,7 @@ mod tests {
 
     #[tokio::test]
     async fn list_models_sends_oauth_bearer() {
-        use everruns_contracts::ChatDriver;
+        use agentskit_contracts::ChatDriver;
         use wiremock::matchers::{header, method, path};
         use wiremock::{Mock, MockServer, ResponseTemplate};
 

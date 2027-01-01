@@ -14,7 +14,7 @@ async fn human_wait_export_survives_restart_and_omits_content() {
     );
     let carrier = first.listener.prepare_causal_context(&start).unwrap();
     crate::causal::attach_turn_trace(&mut start, &carrier);
-    let start = start.into_event(everruns_contracts::typed_id::EventId::new(), 1);
+    let start = start.into_event(agentskit_contracts::typed_id::EventId::new(), 1);
     first.listener.on_event(&start).await;
     let mut state = HumanWaitState::default();
     state.observe(&start);
@@ -49,8 +49,10 @@ async fn human_wait_export_survives_restart_and_omits_content() {
     completed.ts = first.at(6010);
     state.annotate(&mut completed);
     let completed: Event = serde_json::from_value(
-        serde_json::to_value(completed.into_event(everruns_contracts::typed_id::EventId::new(), 3))
-            .unwrap(),
+        serde_json::to_value(
+            completed.into_event(agentskit_contracts::typed_id::EventId::new(), 3),
+        )
+        .unwrap(),
     )
     .unwrap();
     let recovered = OtelHarness::new(false, TraceConventions::ALL);

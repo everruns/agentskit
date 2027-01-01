@@ -12,14 +12,14 @@
 // returns a tool error instead of panicking.
 
 use super::{Capability, CapabilityLocalization, CapabilityStatus};
-use async_trait::async_trait;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_core::session_task::{
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_core::session_task::{
     NewTaskMessage, SessionTask, SessionTaskFilter, SessionTaskRegistry, SessionTaskState,
     TaskMessage, find_task_executor,
 };
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{tool_context::ToolContext, tool_context::ToolContextService};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{tool_context::ToolContext, tool_context::ToolContextService};
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::sync::Arc;
@@ -165,12 +165,12 @@ pub struct ListTasksTool;
 impl Tool for ListTasksTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        everruns_core::tool_narration::narrate_session_task(
+        agentskit_core::tool_narration::narrate_session_task(
             self.name(),
             &tool_call.arguments,
             phase,
@@ -327,12 +327,12 @@ pub struct GetTaskTool;
 impl Tool for GetTaskTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        everruns_core::tool_narration::narrate_session_task(
+        agentskit_core::tool_narration::narrate_session_task(
             self.name(),
             &tool_call.arguments,
             phase,
@@ -437,12 +437,12 @@ pub struct MessageTaskTool;
 impl Tool for MessageTaskTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        everruns_core::tool_narration::narrate_session_task(
+        agentskit_core::tool_narration::narrate_session_task(
             self.name(),
             &tool_call.arguments,
             phase,
@@ -577,12 +577,12 @@ pub struct CancelTaskTool;
 impl Tool for CancelTaskTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        everruns_core::tool_narration::narrate_session_task(
+        agentskit_core::tool_narration::narrate_session_task(
             self.name(),
             &tool_call.arguments,
             phase,
@@ -663,7 +663,8 @@ async fn cancel_task_impl(
 
     // Monitor disarming is required, including on retries of terminal records.
     // Keep its schedule evidence separate from the best-effort task wind-down.
-    let (task, disarmed_schedule) = if task.kind == everruns_core::session_task::TASK_KIND_MONITOR {
+    let (task, disarmed_schedule) = if task.kind == agentskit_core::session_task::TASK_KIND_MONITOR
+    {
         let (current, schedule) = super::monitors::cancel_monitor(&task, context)
             .await
             .map_err(ToolExecutionResult::internal_error)?;
@@ -734,12 +735,12 @@ pub struct WaitTaskTool;
 impl Tool for WaitTaskTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        everruns_core::tool_narration::narrate_session_task(
+        agentskit_core::tool_narration::narrate_session_task(
             self.name(),
             &tool_call.arguments,
             phase,

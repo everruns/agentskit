@@ -8,8 +8,8 @@
 
 use crate::event_emitter::EventEmitter;
 use crate::events::{Event, EventRequest};
+use agentskit_contracts::error::Result;
 use async_trait::async_trait;
-use everruns_contracts::error::Result;
 use std::sync::Arc;
 
 /// One effect produced during Input/Reason/Act execution.
@@ -45,7 +45,7 @@ pub trait PhaseEffectSink: Send + Sync {
     /// See [`EventEmitter::wait_stored`].
     async fn wait_stored(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
+        _session_id: agentskit_contracts::typed_id::SessionId,
     ) -> Result<()> {
         Ok(())
     }
@@ -113,7 +113,10 @@ impl<T: EventEmitter + ?Sized> PhaseEffectSink for T {
         }
     }
 
-    async fn wait_stored(&self, session_id: everruns_contracts::typed_id::SessionId) -> Result<()> {
+    async fn wait_stored(
+        &self,
+        session_id: agentskit_contracts::typed_id::SessionId,
+    ) -> Result<()> {
         EventEmitter::wait_stored(self, session_id).await
     }
 }
@@ -138,7 +141,10 @@ impl<T: PhaseEffectSink + ?Sized> EventEmitter for PhaseEffectEmitter<T> {
         PhaseEffectEmitter::emit(self, request).await
     }
 
-    async fn wait_stored(&self, session_id: everruns_contracts::typed_id::SessionId) -> Result<()> {
+    async fn wait_stored(
+        &self,
+        session_id: agentskit_contracts::typed_id::SessionId,
+    ) -> Result<()> {
         self.inner.wait_stored(session_id).await
     }
 }
@@ -148,7 +154,7 @@ mod tests {
     use super::*;
     use crate::RuntimeMessage;
     use crate::events::{EventContext, INPUT_MESSAGE, InputMessageData};
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
 
     #[tokio::test]
     async fn phase_effect_adapter_preserves_host_sequence_and_event_type() {

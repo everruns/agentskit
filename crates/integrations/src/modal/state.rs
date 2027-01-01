@@ -5,10 +5,10 @@
 //! carries the task ID so execs skip a control-plane lookup, and nothing
 //! secret: the Modal token pair stays in the user's connection.
 
-use everruns_contracts::runtime::UpsertLeasedResource;
-use everruns_contracts::runtime::resource_ownership::verify_owned_external_resource_if_available;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::ToolExecutionResult;
+use agentskit_contracts::runtime::UpsertLeasedResource;
+use agentskit_contracts::runtime::resource_ownership::verify_owned_external_resource_if_available;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tracing::{error, warn};
@@ -120,7 +120,7 @@ pub fn validate_sandbox_id(sandbox_id: &str) -> Result<(), ToolExecutionResult> 
 fn storage(
     context: &ToolContext,
 ) -> Result<
-    &std::sync::Arc<dyn everruns_contracts::runtime::session_services::SessionStorageStore>,
+    &std::sync::Arc<dyn agentskit_contracts::runtime::session_services::SessionStorageStore>,
     ToolExecutionResult,
 > {
     context

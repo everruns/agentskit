@@ -16,8 +16,8 @@ capability and hook dispatcher directly.
 ## Quick Example
 
 ```rust
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::bashkit::BashkitShellCapability;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::bashkit::BashkitShellCapability;
 
 assert_eq!(BashkitShellCapability.id(), "bashkit_shell");
 ```

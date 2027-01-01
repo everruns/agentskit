@@ -5,9 +5,9 @@
 use std::fs;
 use std::path::Path;
 
-use everruns_core::ag_ui::client::{AgUiClient, ClientError};
-use everruns_core::ag_ui::consumer::RunOutcome;
-use everruns_core::ag_ui::{Event, Message, RunAgentInput};
+use agentskit_core::ag_ui::client::{AgUiClient, ClientError};
+use agentskit_core::ag_ui::consumer::RunOutcome;
+use agentskit_core::ag_ui::{Event, Message, RunAgentInput};
 use futures_util::StreamExt;
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -255,6 +255,6 @@ async fn conformance_streams_over_http() {
 #[test]
 fn events_are_send() {
     fn assert_send<T: Send>() {}
-    assert_send::<everruns_core::ag_ui::client::EventStream>();
+    assert_send::<agentskit_core::ag_ui::client::EventStream>();
     assert_send::<Event>();
 }

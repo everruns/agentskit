@@ -5,10 +5,10 @@
 // Decision: validate with GET /v0/me; this avoids launching an agent during
 // connection setup.
 
-use async_trait::async_trait;
-use everruns_contracts::connector::{
+use agentskit_contracts::connector::{
     Connector, ConnectorFormSchema, ConnectorType, ConnectorValidation, FormField,
 };
+use async_trait::async_trait;
 use serde_json::json;
 
 use crate::cursor::client::CursorClient;

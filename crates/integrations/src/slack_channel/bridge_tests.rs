@@ -1,6 +1,6 @@
 use crate::{channelkit_bridge::ReceiptObserver, slack_channel::bridge::*};
+use agentskit_contracts::runtime::channel::{ChannelError, DeliveryReceiptSink, DeliveryResult};
 use channelkit::{Adapter, ConversationKey, Provider};
-use everruns_contracts::runtime::channel::{ChannelError, DeliveryReceiptSink, DeliveryResult};
 use serde_json::json;
 use std::{sync::Arc, time::Duration};
 use wiremock::{
@@ -141,7 +141,7 @@ async fn real_http_rate_advice_and_unknown_acceptance_are_not_flattened_or_retri
 
 #[tokio::test]
 async fn token_identity_is_single_flight_and_workspace_changes_fail_before_output() {
-    use everruns_contracts::runtime::channel::DeliveryTarget;
+    use agentskit_contracts::runtime::channel::DeliveryTarget;
     let server = MockServer::start().await;
     for (token, team) in [("token-a", "T1"), ("token-b", "T2")] {
         Mock::given(method("POST"))
@@ -195,23 +195,23 @@ struct ScopeEgress {
     denied: bool,
 }
 #[async_trait::async_trait]
-impl everruns_contracts::runtime::egress::EgressService for ScopeEgress {
+impl agentskit_contracts::runtime::egress::EgressService for ScopeEgress {
     async fn send(
         &self,
-        _: everruns_contracts::runtime::egress::EgressRequest,
-    ) -> everruns_contracts::runtime::egress::EgressResult<
-        everruns_contracts::runtime::egress::EgressResponse,
+        _: agentskit_contracts::runtime::egress::EgressRequest,
+    ) -> agentskit_contracts::runtime::egress::EgressResult<
+        agentskit_contracts::runtime::egress::EgressResponse,
     > {
         unreachable!()
     }
     async fn send_stream(
         &self,
-        request: everruns_contracts::runtime::egress::EgressRequest,
-    ) -> everruns_contracts::runtime::egress::EgressResult<
-        everruns_contracts::runtime::egress::EgressStreamResponse,
+        request: agentskit_contracts::runtime::egress::EgressRequest,
+    ) -> agentskit_contracts::runtime::egress::EgressResult<
+        agentskit_contracts::runtime::egress::EgressStreamResponse,
     > {
+        use agentskit_contracts::runtime::egress::*;
         use channelkit::http::Transport;
-        use everruns_contracts::runtime::egress::*;
         assert!(request.dns_pinning_required);
         self.seen.lock().unwrap().push(request.url.clone());
         if self.denied {
@@ -274,7 +274,7 @@ async fn host_egress_is_used_for_identity_and_writes_and_is_part_of_cache_scope(
     let first = scope_egress(false);
     let second = scope_egress(false);
     let denied = scope_egress(true);
-    let mut context = everruns_contracts::runtime::channel::DeliveryTarget::new("C1", "1.0")
+    let mut context = agentskit_contracts::runtime::channel::DeliveryTarget::new("C1", "1.0")
         .context("fixture-token");
     context.extra.insert(INSTALLATION_ID.into(), "app-a".into());
     context.extra.insert(TEAM_ID.into(), "T1".into());

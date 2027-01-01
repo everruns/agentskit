@@ -81,7 +81,7 @@ fn accepted_approval_replays_after_its_deadline_and_without_a_pending_call() {
 
 #[test]
 fn omitted_approval_has_no_persisted_permission_and_speaks_the_shared_outcome() {
-    use everruns_contracts::execution_api::ToolApprovalAnswer;
+    use agentskit_contracts::execution_api::ToolApprovalAnswer;
     let mut view = view();
     view.pending = vec![approval("a"), approval("b")];
     let turn = view.open.as_ref().unwrap().turn_id.unwrap();

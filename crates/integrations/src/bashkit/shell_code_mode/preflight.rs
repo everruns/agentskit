@@ -15,9 +15,9 @@
 //! - **Nothing ran, so the same script may run again.** Unlike a stop part way
 //!   through, a script held here did nothing, and the report says so.
 
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::tool_types::ToolCall;
 use bashkit::ScriptAnalysis;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::tool_types::ToolCall;
 use serde_json::{Value, json};
 
 use super::TOOLS_COMMAND;
@@ -61,7 +61,7 @@ pub async fn preflight(context: &ToolContext, analysis: Option<ScriptAnalysis>) 
         let held = policy.preview(&call, &judged.definition, context).await;
         let approval = held.and_then(|held| held.result).filter(|payload| {
             payload.get("code").and_then(Value::as_str)
-                == Some(everruns_contracts::TOOL_APPROVAL_REQUIRED_CODE)
+                == Some(agentskit_contracts::TOOL_APPROVAL_REQUIRED_CODE)
         });
         if let Some(mut approval) = approval {
             judged.explain(&mut approval);

@@ -34,10 +34,10 @@ use crate::builtins::tool_types::{ToolCall, ToolDefinition};
 use crate::guardrail_checks::wildcard_match;
 use crate::tool_context::ToolContext;
 use crate::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::roles::{
+use agentskit_contracts::roles::{
     ROLES_CAPABILITY_ID, RolesQuery, RolesRequest, RolesResponse, TurnAuthority, role_hold_risk,
 };
-use everruns_contracts::runtime::tool_context::ToolContextService;
+use agentskit_contracts::runtime::tool_context::ToolContextService;
 
 /// Most restriction entries.
 const MAX_RESTRICTIONS: usize = 32;

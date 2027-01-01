@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use everruns::{Agent, ContentPart, Engine, LlmSimConfig, Model};
-use everruns_llmsim::{SimToolCall, SimTurn};
+use agentskit::{Agent, ContentPart, Engine, LlmSimConfig, Model};
+use agentskit_llmsim::{SimToolCall, SimTurn};
 use serde_json::{Value, json};
-fn scripted(calls: Vec<(&str, Value)>) -> everruns::AgentBuilder {
+fn scripted(calls: Vec<(&str, Value)>) -> agentskit::AgentBuilder {
     let mut turns = calls
         .into_iter()
         .enumerate()
@@ -19,7 +19,7 @@ fn scripted(calls: Vec<(&str, Value)>) -> everruns::AgentBuilder {
         .instructions("Use the configured tools.")
         .model(Model::simulated_with_config(LlmSimConfig::scripted(turns)))
 }
-async fn results(session: &everruns::Session) -> Vec<Value> {
+async fn results(session: &agentskit::Session) -> Vec<Value> {
     session
         .history()
         .page()
@@ -37,7 +37,7 @@ async fn results(session: &everruns::Session) -> Vec<Value> {
 #[cfg(feature = "sql-database")]
 #[tokio::test]
 async fn sql_runs_through_engine_and_reopens_session_scoped_data() {
-    use everruns::{SessionId, database::SqlDatabase, hosting::AgentBuild};
+    use agentskit::{SessionId, database::SqlDatabase, hosting::AgentBuild};
     let root = tempfile::tempdir().unwrap();
     let id = SessionId::new();
     let build = AgentBuild {
@@ -83,7 +83,7 @@ async fn sql_runs_through_engine_and_reopens_session_scoped_data() {
 #[cfg(feature = "knowledge")]
 #[tokio::test]
 async fn knowledge_tools_return_local_evidence_and_citations() {
-    use everruns::knowledge::{Document, Knowledge};
+    use agentskit::knowledge::{Document, Knowledge};
     let source = Knowledge::documents(
         "support",
         vec![
@@ -128,7 +128,7 @@ async fn read_only_named_memory_rejects_create_edit_delete_and_survives_new_sess
         ),
         ("delete_file", json!({"path":"/memory/policy/policy.md"})),
     ])
-    .memory(everruns::MemoryDirectory::directory("policy", root.path()).read_only())
+    .memory(agentskit::MemoryDirectory::directory("policy", root.path()).read_only())
     .capability("session_file_system")
     .build()
     .unwrap();
@@ -195,7 +195,7 @@ async fn slack_native_actions_use_shared_operations_and_keep_credentials_out_of_
         .mount(&server)
         .await;
     }
-    let actions = everruns::slack::SlackActions::new("sentinel-slack-key", "C1", "1.0")
+    let actions = agentskit::slack::SlackActions::new("sentinel-slack-key", "C1", "1.0")
         .api_base(server.uri());
     assert!(!format!("{actions:?}").contains("sentinel-slack-key"));
     let agent = scripted(vec![
@@ -230,18 +230,18 @@ async fn slack_native_actions_use_shared_operations_and_keep_credentials_out_of_
 #[derive(Default)]
 struct SlackUploadEgress(std::sync::Mutex<Vec<String>>);
 #[cfg(feature = "slack-actions")]
-#[everruns::capability::async_trait]
-impl everruns_core::EgressService for SlackUploadEgress {
+#[agentskit::capability::async_trait]
+impl agentskit_core::EgressService for SlackUploadEgress {
     async fn send(
         &self,
-        _: everruns_core::egress::EgressRequest,
-    ) -> everruns_core::egress::EgressResult<everruns_core::egress::EgressResponse> {
+        _: agentskit_core::egress::EgressRequest,
+    ) -> agentskit_core::egress::EgressResult<agentskit_core::egress::EgressResponse> {
         unreachable!()
     }
     async fn send_stream(
         &self,
-        request: everruns_core::egress::EgressRequest,
-    ) -> everruns_core::egress::EgressResult<everruns_core::egress::EgressStreamResponse> {
+        request: agentskit_core::egress::EgressRequest,
+    ) -> agentskit_core::egress::EgressResult<agentskit_core::egress::EgressStreamResponse> {
         assert!(request.dns_pinning_required);
         assert_eq!(request.method, "POST");
         let url = request.url.as_str();
@@ -276,7 +276,7 @@ impl everruns_core::EgressService for SlackUploadEgress {
             };
             response.to_string().into_bytes()
         };
-        Ok(everruns_core::egress::EgressStreamResponse {
+        Ok(agentskit_core::egress::EgressStreamResponse {
             status: 200,
             headers: Default::default(),
             body: Box::pin(futures::stream::iter([Ok(body)])),
@@ -292,7 +292,7 @@ async fn slack_upload_uses_host_egress_for_discovery_reservation_bytes_and_compl
         json!({"filename":"note.txt","content":"Hello"}),
     )])
     .slack_actions(
-        everruns::slack::SlackActions::new("scoped-fixture-token", "C1", "1.0")
+        agentskit::slack::SlackActions::new("scoped-fixture-token", "C1", "1.0")
             .egress(egress.clone()),
     )
     .build()
@@ -308,7 +308,7 @@ async fn slack_upload_uses_host_egress_for_discovery_reservation_bytes_and_compl
 #[cfg(feature = "mcp-auth")]
 #[test]
 fn mcp_auth_is_explicit_endpoint_bound_and_credential_free() {
-    use everruns::{McpServer, mcp::auth::McpAuth};
+    use agentskit::{McpServer, mcp::auth::McpAuth};
     let auth = McpAuth::new().bearer("docs", "https://docs.example/mcp", "mcp-secret");
     assert!(!format!("{auth:?}").contains("mcp-secret"));
     let agent = scripted(vec![])
@@ -329,7 +329,7 @@ fn mcp_auth_is_explicit_endpoint_bound_and_credential_free() {
 #[cfg(feature = "evaluation")]
 #[tokio::test]
 async fn evaluations_reuse_rules_and_trace_projection_from_real_engine_events() {
-    use everruns::evaluation::{Case, Evaluator, Scorer};
+    use agentskit::evaluation::{Case, Evaluator, Scorer};
     use std::time::Duration;
     let evaluator = Evaluator::new(vec![
         Scorer::Contains {
@@ -364,16 +364,16 @@ async fn evaluations_reuse_rules_and_trace_projection_from_real_engine_events() 
         .await
         .unwrap();
     let events = session.events_after(0).await.unwrap();
-    let trace = everruns::trace::Trace::project(&events).unwrap();
+    let trace = agentskit::trace::Trace::project(&events).unwrap();
     assert_eq!(trace.turns.len(), 1);
     assert_eq!(trace.turns[0].status, "completed");
     assert!(!trace.steps.is_empty());
-    assert!(everruns::trace::Trace::project(events.iter().rev()).is_err());
+    assert!(agentskit::trace::Trace::project(events.iter().rev()).is_err());
 }
 #[cfg(feature = "triggers")]
 #[tokio::test]
 async fn triggers_retain_changes_dedup_and_route_across_reopen() {
-    use everruns::{hosting::AgentBuild, triggers::*};
+    use agentskit::{hosting::AgentBuild, triggers::*};
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("outbox.sqlite");
     let build = AgentBuild {
@@ -459,7 +459,7 @@ async fn triggers_retain_changes_dedup_and_route_across_reopen() {
 #[cfg(feature = "triggers")]
 #[tokio::test]
 async fn trigger_recovery_retries_original_input_and_filtered_receipts_survive_pruning() {
-    use everruns::{hosting::AgentBuild, triggers::*};
+    use agentskit::{hosting::AgentBuild, triggers::*};
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("state.sqlite");
     let store = SqliteStore::open(&path).unwrap();
@@ -535,7 +535,7 @@ async fn trigger_recovery_retries_original_input_and_filtered_receipts_survive_p
 #[cfg(feature = "triggers")]
 #[tokio::test]
 async fn concurrent_trigger_deliveries_admit_one_canonical_input() {
-    use everruns::{hosting::AgentBuild, triggers::*};
+    use agentskit::{hosting::AgentBuild, triggers::*};
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("state.sqlite");
     let build = AgentBuild {
@@ -595,7 +595,7 @@ async fn concurrent_trigger_deliveries_admit_one_canonical_input() {
 #[cfg(feature = "triggers")]
 #[test]
 fn source_adapters_verify_raw_bytes_before_normalization() {
-    use everruns::triggers::*;
+    use agentskit::triggers::*;
     use hmac::{Hmac, KeyInit, Mac};
     use sha2::Sha256;
     let body=br#"{"action":"opened","repository":{"full_name":"Acme/App"},"pull_request":{"number":7},"sender":{"login":"person"}}"#;
@@ -660,7 +660,7 @@ fn source_adapters_verify_raw_bytes_before_normalization() {
         )
         .is_err()
     );
-    use everruns_integrations::standard_webhooks as standard;
+    use agentskit_integrations::standard_webhooks as standard;
     let secret = standard::generate_secret();
     let key = standard::decode_secret(&secret).unwrap();
     let body = br#"{"eventId":"e1","data":{"ticket":"T7"}}"#;
@@ -729,7 +729,7 @@ fn source_adapters_verify_raw_bytes_before_normalization() {
 #[cfg(feature = "evaluation")]
 #[tokio::test]
 async fn file_scoring_uses_shared_explanations_and_requires_retained_evidence() {
-    use everruns::evaluation::{Evaluator, Evidence, Scorer};
+    use agentskit::evaluation::{Evaluator, Evidence, Scorer};
     let evaluator = Evaluator::new(vec![Scorer::FileContains {
         path: "report.txt".into(),
         text: "ready".into(),
@@ -757,7 +757,7 @@ async fn file_scoring_uses_shared_explanations_and_requires_retained_evidence() 
 #[cfg(feature = "evaluation")]
 #[tokio::test]
 async fn evaluation_file_evidence_shares_the_total_retention_budget() {
-    use everruns::evaluation::{Evaluator, Evidence, Scorer};
+    use agentskit::evaluation::{Evaluator, Evidence, Scorer};
     let evaluator = Evaluator::new(vec![Scorer::Contains {
         text: "answer".into(),
         weight: 1.0,
@@ -782,7 +782,7 @@ async fn evaluation_file_evidence_shares_the_total_retention_budget() {
 #[cfg(feature = "evaluation")]
 #[tokio::test]
 async fn online_scoring_uses_complete_evidence_and_flushes_results() {
-    use everruns::{capability::async_trait, evaluation::*};
+    use agentskit::{capability::async_trait, evaluation::*};
     use std::{
         sync::{Arc, Mutex},
         time::Duration,
@@ -818,7 +818,7 @@ async fn online_scoring_uses_complete_evidence_and_flushes_results() {
 #[cfg(feature = "evaluation")]
 #[tokio::test]
 async fn evaluation_models_are_explicit_and_grader_failures_are_errors() {
-    use everruns::evaluation::*;
+    use agentskit::evaluation::*;
     let mut evidence = Evidence::default();
     evidence.answer = "42".into();
     let rules = vec![Scorer::Judge {
@@ -856,7 +856,7 @@ async fn evaluation_models_are_explicit_and_grader_failures_are_errors() {
 #[cfg(all(feature = "channels", feature = "triggers"))]
 mod advanced_slack {
     use super::*;
-    use everruns::channels::*;
+    use agentskit::channels::*;
     use hmac::{Hmac, KeyInit, Mac};
     use sha2::Sha256;
     use wiremock::{
@@ -974,7 +974,7 @@ mod advanced_slack {
             slack
                 .approvals()
                 .unwrap()
-                .prompt(everruns::SessionId::new(), &prompt, &context)
+                .prompt(agentskit::SessionId::new(), &prompt, &context)
                 .await,
             DeliveryResult::Ok
         ));
@@ -998,7 +998,7 @@ mod advanced_slack {
         slack
             .approvals()
             .unwrap()
-            .prompt(everruns::SessionId::new(), &prompt, &context)
+            .prompt(agentskit::SessionId::new(), &prompt, &context)
             .await;
         let requests = api.received_requests().await.unwrap();
         let posts = requests
@@ -1112,7 +1112,7 @@ mod advanced_slack {
 #[cfg(all(feature = "local", feature = "channels", feature = "evaluation"))]
 #[tokio::test]
 async fn registered_channels_and_evaluations_run_on_explicit_sqlite_engine_profiles() {
-    use everruns::{
+    use agentskit::{
         channels::{ChannelRequest, Channels, Webhook},
         evaluation::{Case, Evaluator, Scorer},
         hosting::{AgentBuild, SqliteHosting},

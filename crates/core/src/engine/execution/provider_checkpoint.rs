@@ -3,8 +3,8 @@ use crate::engine::{
     CompactionCheckpoint, CompactionCheckpointPayload, CompactionCheckpointStore,
     ProviderOpaqueContext,
 };
-use everruns_contracts::driver_registry::ProviderCheckpointCandidate;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::driver_registry::ProviderCheckpointCandidate;
+use agentskit_contracts::typed_id::SessionId;
 use uuid::Uuid;
 
 #[derive(Default)]
@@ -73,7 +73,7 @@ pub(super) fn is_restorable(
 
 pub(super) fn reasoning_state(
     checkpoint: Option<&CompactionCheckpoint>,
-) -> Option<&everruns_contracts::reasoning_updates::ReasoningState> {
+) -> Option<&agentskit_contracts::reasoning_updates::ReasoningState> {
     let CompactionCheckpointPayload::ProviderOpaque {
         context:
             ProviderOpaqueContext::OpenResponsesCompact {

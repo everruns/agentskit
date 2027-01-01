@@ -3,17 +3,17 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use everruns_core::mcp::oauth::{OAuthClient, OAuthError, RegisteredClient, prepare_login};
-use everruns_core::mcp::{
+use agentskit_core::mcp::oauth::{OAuthClient, OAuthError, RegisteredClient, prepare_login};
+use agentskit_core::mcp::{
     ElicitationAction, McpClient, McpConnection, NoAuthProvider, StaticAuthProvider,
     UrlElicitation, UrlElicitationHandler,
 };
-use everruns_core::{
+use agentskit_core::{
     EgressRequest, EgressRequestKind, EgressService, McpProtocolMode, McpServerAuthMode,
 };
-use everruns_test_support::{MockCallResponse, MockMcpOAuthServer, MockMcpProtocolEra};
+use agentskit_test_support::{MockCallResponse, MockMcpOAuthServer, MockMcpProtocolEra};
+use async_trait::async_trait;
+use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 

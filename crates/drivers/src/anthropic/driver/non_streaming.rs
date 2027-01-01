@@ -3,16 +3,16 @@ use super::*;
 
 pub(super) fn message_frames(
     message: Value,
-) -> Result<everruns_contracts::stream_reconnect::SseStream> {
+) -> Result<agentskit_contracts::stream_reconnect::SseStream> {
     let blocks = message["content"].as_array().ok_or_else(|| {
         AgentLoopError::llm_kind(
-            everruns_contracts::llm_error::LlmErrorKind::MalformedResponse,
+            agentskit_contracts::llm_error::LlmErrorKind::MalformedResponse,
             "Anthropic JSON response has no content list",
         )
     })?;
     if message["stop_reason"].as_str().is_none() {
         return Err(AgentLoopError::llm_kind(
-            everruns_contracts::llm_error::LlmErrorKind::MalformedResponse,
+            agentskit_contracts::llm_error::LlmErrorKind::MalformedResponse,
             "Anthropic JSON response has no stop reason",
         ));
     }

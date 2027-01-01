@@ -1,8 +1,8 @@
 //! Default harnesses and the no-harness Framework lane share managed continuity.
 #![cfg(feature = "builtins")]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use everruns::hosting::{AgentBuild, MemoryHosting};
-use everruns::{Agent, Engine, Harness, Model, SessionId};
+use agentskit::hosting::{AgentBuild, MemoryHosting};
+use agentskit::{Agent, Engine, Harness, Model, SessionId};
 
 fn agent() -> Agent {
     Agent::builder()
@@ -78,8 +78,8 @@ async fn no_harness_compacts_across_turns_and_inspection_reuses_the_checkpoint()
     assert_eq!(checkpoint.kind, "portable_summary");
     assert!(
         session.events_after(0).await.unwrap().iter().any(|event| {
-            everruns::observe_compaction(event).is_some_and(|observation| {
-                observation.verdict == everruns::CompactionVerdict::Passed
+            agentskit::observe_compaction(event).is_some_and(|observation| {
+                observation.verdict == agentskit::CompactionVerdict::Passed
                     && observation.continuity_eligible
             })
         }),
@@ -125,7 +125,7 @@ async fn explicit_agent_configuration_and_custom_harness_keep_authority() {
     let configured = Agent::builder()
         .instructions("Inspect only.")
         .model(Model::simulated("ok"))
-        .capability(everruns::CapabilityRef::with_config(
+        .capability(agentskit::CapabilityRef::with_config(
             "compaction",
             serde_json::json!({"context_budget_tokens":8192,"proactive":false}),
         ))
@@ -167,7 +167,7 @@ async fn an_irreducible_prefix_finishes_instead_of_replaying_forever() {
     let agent = Agent::builder()
         .instructions("immutable requirement ".repeat(10000))
         .model(Model::simulated_with_config(
-            everruns::LlmSimConfig::fixed("ok").with_context_window(2000),
+            agentskit::LlmSimConfig::fixed("ok").with_context_window(2000),
         ))
         .build()
         .unwrap();

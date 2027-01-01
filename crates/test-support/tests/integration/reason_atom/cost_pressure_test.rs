@@ -48,10 +48,10 @@ async fn raw_evidence_pressure_compacts_below_both_budgets_and_preserves_raw_his
     assert_eq!(rig.compact_attempts.load(Ordering::SeqCst), 1);
     let events = rig.event_emitter.events().await;
     assert!(events.iter().any(|event| matches!(&event.data,
-        everruns_core::EventData::ContextCompacted(data) if data.trigger == everruns_core::events::CompactionTrigger::CostPressure)), "raw evidence must trigger below both window and working budgets");
+        agentskit_core::EventData::ContextCompacted(data) if data.trigger == agentskit_core::events::CompactionTrigger::CostPressure)), "raw evidence must trigger below both window and working budgets");
     let calls = rig.calls.lock().await;
     let model_view_bytes =
-        everruns_core::builtins::estimate_total_tokens(&calls.last().unwrap().0) * 4;
+        agentskit_core::builtins::estimate_total_tokens(&calls.last().unwrap().0) * 4;
     let reduction_percent = 100usize.saturating_sub(model_view_bytes * 100 / baseline_bytes);
     println!(
         "context_cost_ab baseline_prompt_bytes={baseline_bytes} candidate_prompt_bytes={model_view_bytes} reduction_percent={reduction_percent} task_success={}",
@@ -76,8 +76,8 @@ async fn raw_evidence_pressure_compacts_below_both_budgets_and_preserves_raw_his
     let queryable = rig
         .message_retriever
         .load_filtered(
-            everruns_core::MessageQuery::new(rig.session_id.into()).with_filter(
-                everruns_core::message_filter::MessageFilter::Search(
+            agentskit_core::MessageQuery::new(rig.session_id.into()).with_filter(
+                agentskit_core::message_filter::MessageFilter::Search(
                     "DECISIVE-EVIDENCE".to_string(),
                 ),
             ),
@@ -94,7 +94,7 @@ async fn raw_evidence_pressure_compacts_below_both_budgets_and_preserves_raw_his
     rig.message_retriever
         .add(
             rig.session_id.into(),
-            everruns_core::InputMessage::user(
+            agentskit_core::InputMessage::user(
                 "Latest validation passed; keep this visible and finish.",
             ),
         )
@@ -109,7 +109,7 @@ async fn raw_evidence_pressure_compacts_below_both_budgets_and_preserves_raw_his
     assert!(messages.iter().any(|message| {
         matches!(
             &message.content,
-            everruns_contracts::driver_registry::MessageContent::Text(text)
+            agentskit_contracts::driver_registry::MessageContent::Text(text)
                 if text.contains("Latest validation passed")
         )
     }));

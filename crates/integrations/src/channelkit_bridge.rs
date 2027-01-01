@@ -1,11 +1,11 @@
 //! Channelkit adapts provider wire protocols; Everruns owns admission and recovery.
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::{
     channel::{DeliveryReceiptSink, DeliveryResult},
     egress::{EgressRequest, EgressRequestKind, EgressService},
 };
+use async_trait::async_trait;
 use futures::StreamExt;
 
 /// Route every provider HTTP hop through the host's scoped egress service.

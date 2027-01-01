@@ -4,13 +4,13 @@
 //!
 //! ```text
 //! OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 \
-//! cargo run -p everruns --features openai,otel,braintrust --example framework_observability
+//! cargo run -p agentskit --features openai,otel,braintrust --example framework_observability
 //! ```
 
 use std::time::Duration;
 
-use everruns::observability::{Braintrust, OpenTelemetry, install_otlp_from_env};
-use everruns::{Agent, Engine, OpenAI};
+use agentskit::observability::{Braintrust, OpenTelemetry, install_otlp_from_env};
+use agentskit::{Agent, Engine, OpenAI};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

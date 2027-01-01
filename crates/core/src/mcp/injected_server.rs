@@ -14,18 +14,18 @@
 use crate::tool_context::ToolContext;
 use crate::tools::Tool;
 use crate::{MCP_PROTOCOL_VERSION_2025_03, MCP_PROTOCOL_VERSION_2025_06};
-use anyhow::Result;
-use async_trait::async_trait;
-use everruns_contracts::runtime::capabilities::Fact;
-use everruns_contracts::runtime::capabilities::injected::{
+use agentskit_contracts::runtime::capabilities::Fact;
+use agentskit_contracts::runtime::capabilities::injected::{
     InjectedCapabilityDefinition, SessionTokenClaims,
 };
-use everruns_contracts::runtime::mcp_extensions::{
+use agentskit_contracts::runtime::mcp_extensions::{
     AfterToolParams, AfterToolResult, BeforeToolParams, BeforeToolResult, EXTENSIONS_RESOURCE_URI,
     FACTS_EXTENSION, FACTS_MIME_TYPE, FACTS_RESOURCE_URI, FILES_EXTENSION, FactsDocument,
     HOOKS_AFTER_TOOL_METHOD, HOOKS_BEFORE_TOOL_METHOD, HOOKS_EXTENSION, HooksDeclaration,
     UI_EXTENSION, WireFact, checked_file_path, file_etag, files_op,
 };
+use anyhow::Result;
+use async_trait::async_trait;
 use serde_json::{Map, Value, json};
 
 const PARSE_ERROR: i64 = -32700;
@@ -49,7 +49,7 @@ impl VerifiedSession {
         let session_id = claims.sub.parse::<uuid::Uuid>().ok().or_else(|| {
             claims
                 .sub
-                .parse::<everruns_contracts::typed_id::SessionId>()
+                .parse::<agentskit_contracts::typed_id::SessionId>()
                 .ok()
                 .map(|id| id.uuid())
         })?;
@@ -74,8 +74,8 @@ pub trait InjectedCapabilityService: Send + Sync {
     async fn saved_scripts(
         &self,
         _session: &VerifiedSession,
-        _request: everruns_contracts::runtime::mcp_saved_scripts::SavedScriptsRequest,
-    ) -> Result<everruns_contracts::runtime::mcp_saved_scripts::SavedScriptsResponse> {
+        _request: agentskit_contracts::runtime::mcp_saved_scripts::SavedScriptsRequest,
+    ) -> Result<agentskit_contracts::runtime::mcp_saved_scripts::SavedScriptsResponse> {
         Err(anyhow::anyhow!(
             "this capability does not provide saved scripts"
         ))
@@ -170,7 +170,7 @@ async fn extensions(service: &dyn InjectedCapabilityService, session: &VerifiedS
         .saved_scripts
     {
         extensions.insert(
-            everruns_contracts::runtime::mcp_saved_scripts::SAVED_SCRIPTS_EXTENSION.to_string(),
+            agentskit_contracts::runtime::mcp_saved_scripts::SAVED_SCRIPTS_EXTENSION.to_string(),
             json!({}),
         );
     }
@@ -264,10 +264,10 @@ async fn dispatch(
             Ok(result)
         }
         "ping" => Ok(json!({})),
-        everruns_contracts::runtime::mcp_saved_scripts::SAVED_SCRIPTS_METHOD
+        agentskit_contracts::runtime::mcp_saved_scripts::SAVED_SCRIPTS_METHOD
             if definition.capability.runtime_services.saved_scripts =>
         {
-            use everruns_contracts::runtime::mcp_saved_scripts::{
+            use agentskit_contracts::runtime::mcp_saved_scripts::{
                 SavedScriptsRequest, SavedScriptsResponse,
             };
             let mut params = params;
@@ -490,7 +490,7 @@ fn with_etag(mut value: Value) -> Value {
 
 /// A tool result in MCP's `tools/call` shape: the JSON as text for the
 /// model, objects also as `structuredContent`.
-fn call_result(result: everruns_contracts::tool_types::ToolResult) -> Value {
+fn call_result(result: agentskit_contracts::tool_types::ToolResult) -> Value {
     if let Some(error) = result.error {
         let mut out = json!({ "content": [{ "type": "text", "text": error }], "isError": true });
         if let Some(required) = result.connection_required {
@@ -519,8 +519,8 @@ fn call_result(result: everruns_contracts::tool_types::ToolResult) -> Value {
 mod tests {
     use super::*;
     use crate::ToolExecutionResult;
-    use everruns_contracts::runtime::capabilities::injected::injected_capability_id;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::runtime::capabilities::injected::injected_capability_id;
+    use agentskit_contracts::typed_id::SessionId;
 
     struct Echo;
 

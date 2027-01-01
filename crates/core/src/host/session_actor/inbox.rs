@@ -15,10 +15,10 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
 
 use super::lease::Lease;
 use super::{ActorHosts, Phase};

@@ -143,7 +143,7 @@ pub(super) fn insert_notes(messages: Vec<RuntimeMessage>) -> Vec<RuntimeMessage>
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::message_origin::MESSAGE_ORIGIN_METADATA_KEY;
+    use agentskit_contracts::message_origin::MESSAGE_ORIGIN_METADATA_KEY;
     use serde_json::json;
 
     fn person(text: &str) -> RuntimeMessage {

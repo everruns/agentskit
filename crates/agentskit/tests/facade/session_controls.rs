@@ -6,14 +6,14 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use everruns::hosting::services::{
+use agentskit::hosting::services::{
     Capability, CommandArg, CommandDescriptor, CommandExecutionContext, CommandResult,
     CommandSource, ExecuteCommandRequest, Result as HostResult, Tool, ToolCall,
     ToolExecutionResult, async_trait,
 };
-use everruns::hosting::spi::HostBackends;
-use everruns::llm::Message;
-use everruns::{
+use agentskit::hosting::spi::HostBackends;
+use agentskit::llm::Message;
+use agentskit::{
     Agent, CapabilityRef, CapabilityRegistrationError, Engine, FunctionTool, LlmSimConfig,
     McpServer, Model, ReasoningEffort, Session, SessionControlError, SessionId,
 };
@@ -226,7 +226,7 @@ fn toggle_tool(slot: Slot) -> FunctionTool {
 fn legacy_agent(
     model: Model,
     tools: Vec<FunctionTool>,
-    services: Option<everruns::hosting::services::HostServices>,
+    services: Option<agentskit::hosting::services::HostServices>,
 ) -> (Agent, HostBackends) {
     let backends = HostBackends::in_memory();
     let mut builder = Agent::builder()
@@ -263,7 +263,7 @@ async fn has_tool(session: &Session, name: &str) -> bool {
 #[tokio::test]
 async fn every_handle_discovers_the_same_commands_and_dispatch_matches() {
     let services =
-        everruns::hosting::services::HostServices::new().capability(Extension::default());
+        agentskit::hosting::services::HostServices::new().capability(Extension::default());
     let (agent, _) = legacy_agent(Model::simulated("ok"), vec![], Some(services));
     let engine = Engine::new();
     let session = engine.create(agent);
@@ -312,7 +312,7 @@ async fn a_run_command_tool_dispatches_during_the_active_turn() {
         vec![],
     ]);
     let services =
-        everruns::hosting::services::HostServices::new().capability(Extension::default());
+        agentskit::hosting::services::HostServices::new().capability(Extension::default());
     let (agent, _) = legacy_agent(
         Model::simulated_with_config(config),
         vec![run_command_tool(slot.clone())],
@@ -335,7 +335,7 @@ async fn a_run_command_tool_dispatches_during_the_active_turn() {
         history
             .messages
             .iter()
-            .filter(|message| message.role == everruns::MessageRole::User)
+            .filter(|message| message.role == agentskit::MessageRole::User)
             .count(),
         1,
         "no nested agent turn"
@@ -551,7 +551,7 @@ async fn cancellation_and_abandoned_commands_leave_the_session_usable() {
         )],
         vec![],
     ]);
-    let services = everruns::hosting::services::HostServices::new().capability(Extension {
+    let services = agentskit::hosting::services::HostServices::new().capability(Extension {
         runs: runs.clone(),
         gate: Some(gate.clone()),
     });
@@ -578,7 +578,7 @@ async fn cancellation_and_abandoned_commands_leave_the_session_usable() {
         .expect("cancel is answered while a command runs")
         .expect("cancel");
     let turn = sent.wait().await.unwrap();
-    assert_eq!(turn.stop_reason, everruns::TurnStopReason::Cancelled);
+    assert_eq!(turn.stop_reason, agentskit::TurnStopReason::Cancelled);
 
     // An abandoned host-side command does not wedge the mailbox.
     let pending = tokio::spawn({
@@ -607,7 +607,7 @@ async fn cancellation_and_abandoned_commands_leave_the_session_usable() {
         .unwrap()
         .messages
         .iter()
-        .filter(|message| message.role == everruns::MessageRole::User)
+        .filter(|message| message.role == agentskit::MessageRole::User)
         .count();
     assert_eq!(users, 1, "no command started a turn");
 
@@ -878,7 +878,7 @@ async fn coherent_sessions_commit_controls_through_the_hosting_authority() {
 
 #[tokio::test]
 async fn coherent_controls_survive_engine_reconstruction() {
-    use everruns::hosting::{AgentBuild, MemoryHosting};
+    use agentskit::hosting::{AgentBuild, MemoryHosting};
     let build = AgentBuild::new("assistant", "controls-v1");
     let agent = || {
         Agent::builder()

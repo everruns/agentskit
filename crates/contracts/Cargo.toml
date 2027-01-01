@@ -1,13 +1,12 @@
 [package]
-name = "everruns-contracts"
+publish = false
+name = "agentskit-contracts"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-homepage.workspace = true
 repository.workspace = true
-documentation = "https://docs.rs/everruns-contracts"
 description = "Shared runtime, provider, capability, and model profile contracts for Everruns"
 readme = "README.md"
 keywords = ["everruns", "llm", "provider", "ai", "agents"]
@@ -29,7 +28,7 @@ url.workspace = true
 chrono.workspace = true
 
 # Async contracts. HTTP transport is isolated behind the optional `http`
-# feature so contract-only consumers such as everruns-core stay transport-free.
+# feature so contract-only consumers such as agentskit-core stay transport-free.
 async-trait.workspace = true
 futures.workspace = true
 tokio = { version = "1.50", default-features = false, features = ["sync", "rt", "time"] }
@@ -47,7 +46,7 @@ rand.workspace = true
 # (re-exports std elsewhere). See `rt`.
 web-time = "1"
 
-# Runtime SPI (capabilities, tools, sessions) moved from everruns-core; `runtime` only.
+# Runtime SPI (capabilities, tools, sessions) moved from agentskit-core; `runtime` only.
 tokio-util = { workspace = true, optional = true }
 jsonschema = { version = "0.67.0", default-features = false, optional = true }
 serde-saphyr = { workspace = true, optional = true }
@@ -67,7 +66,7 @@ anyhow.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 
-# Optional integrations, mirroring everruns-core's feature gating.
+# Optional integrations, mirroring agentskit-core's feature gating.
 utoipa = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
 

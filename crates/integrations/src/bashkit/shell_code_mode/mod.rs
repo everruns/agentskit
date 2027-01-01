@@ -41,24 +41,24 @@ pub use run::finish as finish_run;
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use bashkit::BashBuilder;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, IntegrationPlugin, RiskLevel,
     SystemPromptContext, ToolDefinitionHook,
 };
-use everruns_contracts::runtime::mcp_deferred::deferred_mcp_server_prefix;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tool_narration::{
+use agentskit_contracts::runtime::mcp_deferred::deferred_mcp_server_prefix;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tool_narration::{
     ToolNarrationContext, ToolNarrationPhase, narrate_shell_exec,
 };
-use everruns_contracts::runtime::tool_surface::{
+use agentskit_contracts::runtime::tool_surface::{
     NATIVE_ONLY_TOOL_NAMES, NativeToolDisclosure, ToolSurface, ToolSurfaceMode, ToolSurfaceRoute,
 };
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::{
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::{
     DeferrablePolicy, ToolCall, ToolDefinition, ToolHints, ToolPolicy,
 };
+use async_trait::async_trait;
+use bashkit::BashBuilder;
 use serde_json::{Value, json};
 
 pub use builtin::ToolsBuiltin;

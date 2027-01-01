@@ -1,18 +1,18 @@
 //! Unified, optionally indexed file collections.
 use super::{Capability, CapabilityStatus, RiskLevel, SystemPromptContext};
-use async_trait::async_trait;
-use everruns_contracts::knowledge::{KnowledgeConfig, KnowledgeQuery, KnowledgeRuntimeExt};
-use everruns_core::{
+use agentskit_contracts::knowledge::{KnowledgeConfig, KnowledgeQuery, KnowledgeRuntimeExt};
+use agentskit_core::{
     tool_context::ToolContext,
     tools::{Tool, ToolExecutionResult},
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 
 pub struct KnowledgeCapability;
 #[async_trait]
 impl Capability for KnowledgeCapability {
-    fn localizations(&self) -> Vec<everruns_core::capabilities::CapabilityLocalization> {
-        vec![everruns_core::capabilities::CapabilityLocalization::text(
+    fn localizations(&self) -> Vec<agentskit_core::capabilities::CapabilityLocalization> {
+        vec![agentskit_core::capabilities::CapabilityLocalization::text(
             "uk",
             "Знання",
             "Читання та пошук у підключених колекціях знань, зокрема у вихідних файлах, метаданих і витягнутих документах.",
@@ -88,8 +88,8 @@ impl Tool for SearchKnowledge {
     fn description(&self) -> &str {
         "Search attached indexed Knowledge collections. Results include immutable citations and mounted paths. Read /knowledge/index.md to browse unindexed collections; grep searches exact text independently of indexing."
     }
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
-        everruns_contracts::tool_types::ToolHints::default()
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
+        agentskit_contracts::tool_types::ToolHints::default()
             .with_readonly(true)
             .with_idempotent(true)
             .with_narration_noun("knowledge")
@@ -133,8 +133,8 @@ impl Tool for BrowseKnowledge {
     fn description(&self) -> &str {
         "Browse permitted files in an attached Knowledge collection with cursor pagination, even when indexing is off. Request metadata only when needed; read original files through their mounted paths."
     }
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
-        everruns_contracts::tool_types::ToolHints::default()
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
+        agentskit_contracts::tool_types::ToolHints::default()
             .with_readonly(true)
             .with_idempotent(true)
             .with_narration_noun("knowledge")
@@ -156,7 +156,7 @@ impl Tool for BrowseKnowledge {
     }
     async fn execute_with_context(&self, args: Value, ctx: &ToolContext) -> ToolExecutionResult {
         let query = match serde_json::from_value::<
-            everruns_contracts::knowledge::KnowledgeCatalogQuery,
+            agentskit_contracts::knowledge::KnowledgeCatalogQuery,
         >(args)
         {
             Ok(query) => query,

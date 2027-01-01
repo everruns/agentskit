@@ -7,10 +7,10 @@
 //! are the parts a live test cannot pin down without spending a real request
 //! per case, and the parts that break when either side of the mapping moves.
 
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::{
     DecisionAnswer, DecisionQuestion, DecisionRequest, DecisionsService,
 };
-use everruns_integrations::typesafe::{TypeSafeAI, TypeSafeAIClient};
+use agentskit_integrations::typesafe::{TypeSafeAI, TypeSafeAIClient};
 use serde_json::json;
 use wiremock::matchers::method;
 use wiremock::{Mock, MockServer, Request, ResponseTemplate};
@@ -206,7 +206,7 @@ async fn the_deployment_service_spends_exactly_one_request_on_a_rate_limit() {
     let service = TypeSafeAI::with_client(
         TypeSafeAIClient::builder(CREDENTIAL)
             .base_url(server.uri())
-            .retry(everruns_integrations::typesafe::RetryPolicy::none())
+            .retry(agentskit_integrations::typesafe::RetryPolicy::none())
             .build(),
     );
     service.evaluate(ask_one()).await.unwrap_err();

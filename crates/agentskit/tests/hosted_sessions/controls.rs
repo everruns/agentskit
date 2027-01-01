@@ -7,14 +7,14 @@ async fn parked_client_calls_reopen_and_resolve(profile: impl SessionHosting + C
     let agent = Agent::builder()
         .instructions("Use the client tools.")
         .model(Model::simulated_with_config(
-            everruns::LlmSimConfig::fixed("Both resolved.").with_tool_call_sequence(vec![
+            agentskit::LlmSimConfig::fixed("Both resolved.").with_tool_call_sequence(vec![
                 vec![
-                    everruns::ToolCall {
+                    agentskit::ToolCall {
                         id: "call_one".into(),
                         name: "client_one".into(),
                         arguments: serde_json::json!({}),
                     },
-                    everruns::ToolCall {
+                    agentskit::ToolCall {
                         id: "call_two".into(),
                         name: "client_two".into(),
                         arguments: serde_json::json!({}),
@@ -72,7 +72,7 @@ async fn parked_client_calls_reopen_and_resolve(profile: impl SessionHosting + C
         .open_turn
         .unwrap();
     let command = uuid::Uuid::new_v4();
-    let first = everruns::ToolAnswer {
+    let first = agentskit::ToolAnswer {
         tool_call_id: "call_one".into(),
         tool_name: "client_one".into(),
         result: serde_json::json!(1),
@@ -87,7 +87,7 @@ async fn parked_client_calls_reopen_and_resolve(profile: impl SessionHosting + C
         .await
         .unwrap();
     assert_eq!(session.pending_tools().await.unwrap().len(), 1);
-    let wrong = everruns::ToolAnswer {
+    let wrong = agentskit::ToolAnswer {
         tool_call_id: "call_two".into(),
         tool_name: "wrong".into(),
         result: serde_json::json!(2),
@@ -99,7 +99,7 @@ async fn parked_client_calls_reopen_and_resolve(profile: impl SessionHosting + C
             .await
             .is_err()
     );
-    let second = everruns::ToolAnswer {
+    let second = agentskit::ToolAnswer {
         tool_call_id: "call_two".into(),
         tool_name: "client_two".into(),
         result: serde_json::json!(2),
@@ -152,7 +152,7 @@ async fn explicitly_idempotent_completion_recovers_under_the_same_invocation_ide
     let agent = Agent::builder()
         .instructions("Answer.")
         .model(Model::simulated("done"))
-        .on_completion_with_recovery(everruns::HookRecovery::Idempotent, move |context| {
+        .on_completion_with_recovery(agentskit::HookRecovery::Idempotent, move |context| {
             let effects = effects.clone();
             let counted = counted.clone();
             let signal = signal.clone();
@@ -202,9 +202,9 @@ async fn reconstructed_outcome_preserves_iteration_limit_and_shared_reply_projec
         .instructions("Use tools.")
         .max_iterations(1)
         .model(Model::simulated_with_config(
-            everruns::LlmSimConfig::scripted(vec![everruns::SimTurn::Mixed {
+            agentskit::LlmSimConfig::scripted(vec![agentskit::SimTurn::Mixed {
                 text: "Checking.".into(),
-                tool_calls: vec![everruns::SimToolCall {
+                tool_calls: vec![agentskit::SimToolCall {
                     name: "external".into(),
                     arguments: serde_json::json!({}),
                     id: Some("call_limit".into()),
@@ -231,7 +231,7 @@ async fn reconstructed_outcome_preserves_iteration_limit_and_shared_reply_projec
         .unwrap();
     assert_eq!(
         expected.stop_reason,
-        everruns::TurnStopReason::MaxTurnRequests
+        agentskit::TurnStopReason::MaxTurnRequests
     );
     assert_eq!(
         expected.response, "",
@@ -259,7 +259,7 @@ async fn reconstructed_outcome_preserves_iteration_limit_and_shared_reply_projec
 async fn native_durable_client_calls_reopen_and_partial_resolution_stays_parked() {
     let directory = tempfile::tempdir().unwrap();
     parked_client_calls_reopen_and_resolve(
-        everruns::hosting::SqliteHosting::open(directory.path().join("authority.db")).unwrap(),
+        agentskit::hosting::SqliteHosting::open(directory.path().join("authority.db")).unwrap(),
     )
     .await;
 }
@@ -271,13 +271,13 @@ async fn approval_survives_frontend_loss(profile: impl SessionHosting + Clone) {
     let agent = Agent::builder()
         .instructions("Request the action, then retry only after approval.")
         .model(Model::simulated_with_config(
-            everruns::LlmSimConfig::fixed("Approved action done.").with_tool_call_sequence(vec![
-                vec![everruns::ToolCall {
+            agentskit::LlmSimConfig::fixed("Approved action done.").with_tool_call_sequence(vec![
+                vec![agentskit::ToolCall {
                     id: "call_approval_first".into(),
                     name: "mutate".into(),
                     arguments: serde_json::json!({}),
                 }],
-                vec![everruns::ToolCall {
+                vec![agentskit::ToolCall {
                     id: "call_approval_retry".into(),
                     name: "mutate".into(),
                     arguments: serde_json::json!({}),
@@ -286,7 +286,7 @@ async fn approval_survives_frontend_loss(profile: impl SessionHosting + Clone) {
             ]),
         ))
         .tool(
-            everruns::FunctionTool::new(
+            agentskit::FunctionTool::new(
                 "mutate",
                 "Change one external value",
                 serde_json::json!({"type":"object","properties":{}}),
@@ -349,7 +349,7 @@ async fn approval_survives_frontend_loss(profile: impl SessionHosting + Clone) {
         0,
         "redirection cannot grant approval"
     );
-    let bypass = everruns::ToolAnswer {
+    let bypass = agentskit::ToolAnswer {
         tool_call_id: request.id.clone(),
         tool_name: request.name.clone(),
         result: serde_json::json!({"approved":true}),
@@ -368,15 +368,15 @@ async fn approval_survives_frontend_loss(profile: impl SessionHosting + Clone) {
             .approve_tools(
                 uuid::Uuid::new_v4(),
                 vec![
-                    everruns::hosting::ApprovalCommit {
+                    agentskit::hosting::ApprovalCommit {
                         turn_id,
                         request_id: request.id.clone(),
-                        decision: everruns::hosting::ToolApprovalDecision::Allow
+                        decision: agentskit::hosting::ToolApprovalDecision::Allow
                     },
-                    everruns::hosting::ApprovalCommit {
+                    agentskit::hosting::ApprovalCommit {
                         turn_id,
                         request_id: "missing-request".into(),
-                        decision: everruns::hosting::ToolApprovalDecision::Allow
+                        decision: agentskit::hosting::ToolApprovalDecision::Allow
                     },
                 ]
             )
@@ -386,9 +386,9 @@ async fn approval_survives_frontend_loss(profile: impl SessionHosting + Clone) {
     assert_eq!(session.pending_tools().await.unwrap().len(), 1);
     assert_eq!(effects.load(Ordering::SeqCst), 0);
     let command = uuid::Uuid::new_v4();
-    let decisions = vec![everruns_contracts::execution_api::ToolApprovalAnswer {
+    let decisions = vec![agentskit_contracts::execution_api::ToolApprovalAnswer {
         tool_call_id: request.id.clone(),
-        decision: everruns::hosting::ToolApprovalDecision::Allow,
+        decision: agentskit::hosting::ToolApprovalDecision::Allow,
     }];
     let receipt = session
         .submit_approvals(command, turn_id, decisions.clone())
@@ -407,9 +407,9 @@ async fn approval_survives_frontend_loss(profile: impl SessionHosting + Clone) {
             .submit_approvals(
                 command,
                 turn_id,
-                vec![everruns_contracts::execution_api::ToolApprovalAnswer {
+                vec![agentskit_contracts::execution_api::ToolApprovalAnswer {
                     tool_call_id: request.id.clone(),
-                    decision: everruns::hosting::ToolApprovalDecision::Reject
+                    decision: agentskit::hosting::ToolApprovalDecision::Reject
                 }]
             )
             .await
@@ -440,20 +440,20 @@ async fn mixed_wait_resolution_is_atomic(profile: impl SessionHosting + Clone) {
     let agent = Agent::builder()
         .instructions("Use the tools, then finish.")
         .model(Model::simulated_with_config(
-            everruns::LlmSimConfig::fixed("done").with_tool_call_sequence(vec![
+            agentskit::LlmSimConfig::fixed("done").with_tool_call_sequence(vec![
                 vec![
-                    everruns::ToolCall {
+                    agentskit::ToolCall {
                         id: "mutate_first".into(),
                         name: "mutate".into(),
                         arguments: serde_json::json!({}),
                     },
-                    everruns::ToolCall {
+                    agentskit::ToolCall {
                         id: "render_first".into(),
                         name: "render".into(),
                         arguments: serde_json::json!({}),
                     },
                 ],
-                vec![everruns::ToolCall {
+                vec![agentskit::ToolCall {
                     id: "mutate_retry".into(),
                     name: "mutate".into(),
                     arguments: serde_json::json!({}),
@@ -467,7 +467,7 @@ async fn mixed_wait_resolution_is_atomic(profile: impl SessionHosting + Clone) {
             serde_json::json!({"type":"object"}),
         )
         .tool(
-            everruns::FunctionTool::new(
+            agentskit::FunctionTool::new(
                 "mutate",
                 "Change one value",
                 serde_json::json!({"type":"object"}),
@@ -505,13 +505,13 @@ async fn mixed_wait_resolution_is_atomic(profile: impl SessionHosting + Clone) {
         .iter()
         .find(|call| call.name == "approve_tool_call")
         .unwrap();
-    let decisions = vec![everruns::hosting::ApprovalCommit {
+    let decisions = vec![agentskit::hosting::ApprovalCommit {
         turn_id: turn,
         request_id: approval.id.clone(),
-        decision: everruns::hosting::ToolApprovalDecision::Allow,
+        decision: agentskit::hosting::ToolApprovalDecision::Allow,
     }];
     let before = session.events_after(0).await.unwrap().len();
-    let result = everruns::ToolAnswer {
+    let result = agentskit::ToolAnswer {
         tool_call_id: "render_first".into(),
         tool_name: "render".into(),
         result: serde_json::json!({"rendered":true}),
@@ -560,7 +560,7 @@ async fn memory_mixed_wait_resolution_is_atomic() {
 async fn sqlite_mixed_wait_resolution_is_atomic() {
     let dir = tempfile::tempdir().unwrap();
     mixed_wait_resolution_is_atomic(
-        everruns::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
+        agentskit::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
     )
     .await;
 }
@@ -570,7 +570,7 @@ async fn sqlite_mixed_wait_resolution_is_atomic() {
 async fn native_approval_resolves_after_frontend_loss_without_duplicating_effects() {
     let directory = tempfile::tempdir().unwrap();
     approval_survives_frontend_loss(
-        everruns::hosting::SqliteHosting::open(directory.path().join("authority.db")).unwrap(),
+        agentskit::hosting::SqliteHosting::open(directory.path().join("authority.db")).unwrap(),
     )
     .await;
 }
@@ -581,7 +581,7 @@ async fn retained_environment_reopens_attachments_and_rejects_unconfigured_works
  {
     let directory = tempfile::tempdir().unwrap();
     let authority =
-        everruns::hosting::SqliteHosting::open(directory.path().join("authority.db")).unwrap();
+        agentskit::hosting::SqliteHosting::open(directory.path().join("authority.db")).unwrap();
     let configured = Agent::builder()
         .model(Model::simulated("Hello!"))
         .instructions("Read the attached report.")
@@ -649,16 +649,16 @@ async fn retained_environment_reopens_attachments_and_rejects_unconfigured_works
     let session = replacement.resume(id).await.unwrap();
     session.start().await.unwrap();
     assert_eq!(session.workspace_head().unwrap().binding(), &head);
-    let everruns::ContentPart::File(file) = part else {
+    let agentskit::ContentPart::File(file) = part else {
         panic!("expected a file reference")
     };
-    let path = everruns_contracts::runtime::attachments::attachment_path(
+    let path = agentskit_contracts::runtime::attachments::attachment_path(
         &file.file_id.to_string(),
         file.filename.as_deref(),
         "file",
     );
     let reopened = session.workspace_head().unwrap();
-    let files = everruns_contracts::runtime::mount_fs::scoped_prompt_file_store(
+    let files = agentskit_contracts::runtime::mount_fs::scoped_prompt_file_store(
         reopened.file_system(),
         reopened.workspace_id(),
     );
@@ -685,16 +685,16 @@ async fn retained_environment_reopens_attachments_and_rejects_unconfigured_works
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn native_startup_discovers_a_parked_approval_deadline_without_client_wakeup() {
-    use everruns_core::events::{
+    use agentskit_core::events::{
         EventContext, EventRequest, ToolCallRequestedData, TurnStartedData,
     };
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("authority.db");
     let id = SessionId::new();
     let message = MessageId::new();
-    let turn = everruns::TurnId::new();
+    let turn = agentskit::TurnId::new();
     {
-        let profile = everruns::hosting::SqliteHosting::open(&path).unwrap();
+        let profile = agentskit::hosting::SqliteHosting::open(&path).unwrap();
         let first = engine(External(profile.clone()), agent());
         let session = first.create_registered(id, &build()).await.unwrap();
         session
@@ -720,12 +720,12 @@ async fn native_startup_discovers_a_parked_approval_deadline_without_client_wake
         ))
         .await
         .unwrap();
-        let now = everruns_contracts::rt::utc_now();
+        let now = agentskit_contracts::rt::utc_now();
         // The deadline must still be in the future at the pre-restart `runnable` assertion:
         // any authority transaction at or past `wake_at` marks the session runnable. A
         // 150ms margin was exhausted by setup on contended CI runners (EVE-1294).
         let deadline = now + chrono::Duration::seconds(3);
-        let request = everruns::ToolCall {
+        let request = agentskit::ToolCall {
             id: "tool_approval_original".into(),
             name: "approve_tool_call".into(),
             arguments: serde_json::json!({"code":"tool_approval_required","error":"waiting","tool_call_id":"original","tool":"mutate","arguments":{},"fingerprint":"test","risk":"policy","mode":"normal","asked_at":now.to_rfc3339(),"expires_at":deadline.to_rfc3339()}),
@@ -762,9 +762,9 @@ async fn native_startup_discovers_a_parked_approval_deadline_without_client_wake
             .unwrap();
         assert!(!profile.status(id).await.unwrap().runnable);
     }
-    let profile = everruns::hosting::SqliteHosting::open(&path).unwrap();
+    let profile = agentskit::hosting::SqliteHosting::open(&path).unwrap();
     let replacement = engine(profile.clone(), agent());
-    let stopped = everruns::CancellationToken::new();
+    let stopped = agentskit::CancellationToken::new();
     let stop = stopped.clone();
     let host = replacement.clone();
     let supervisor = tokio::spawn(async move { profile.supervise(host, stop).await });
@@ -836,7 +836,7 @@ async fn native_process_role() {
         })
         .build()
         .unwrap();
-    let profile = everruns::hosting::SqliteHosting::open(directory.join("authority.db")).unwrap();
+    let profile = agentskit::hosting::SqliteHosting::open(directory.join("authority.db")).unwrap();
     let host = engine(External(profile.clone()), definition);
     if mode == "frontend" {
         let session = host.create_registered(id, &build()).await.unwrap();
@@ -851,7 +851,7 @@ async fn native_process_role() {
         );
     } else {
         profile
-            .supervise(host, everruns::CancellationToken::new())
+            .supervise(host, agentskit::CancellationToken::new())
             .await
             .unwrap();
     }
@@ -939,7 +939,7 @@ async fn native_process_loss_preserves_admission_and_finalization() {
     // process kill. Poll read-only state instead of guessing a fixed sleep: a 12s
     // sleep left ~2s for process startup and supervision on a contended runner.
     let profile =
-        everruns::hosting::SqliteHosting::open(directory.path().join("authority.db")).unwrap();
+        agentskit::hosting::SqliteHosting::open(directory.path().join("authority.db")).unwrap();
     let reader = Engine::builder()
         .hosting(profile)
         .build()
@@ -1021,14 +1021,14 @@ async fn canonical_filesystem_and_shell_capabilities_require_retained_environmen
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn sqlite_explicit_redirect_skips_queued_tool_and_joins_same_turn() {
-    use everruns_core::ContentPart;
+    use agentskit_core::ContentPart;
     use serde_json::{Value, json};
     use std::time::Duration;
     use tokio::sync::Notify;
 
     let directory = tempfile::tempdir().unwrap();
     let profile =
-        everruns::hosting::SqliteHosting::open(directory.path().join("authority.db")).unwrap();
+        agentskit::hosting::SqliteHosting::open(directory.path().join("authority.db")).unwrap();
     let entered = Arc::new(Notify::new());
     let release = Arc::new(Notify::new());
     let calls_b = Arc::new(AtomicUsize::new(0));
@@ -1055,15 +1055,15 @@ async fn sqlite_explicit_redirect_skips_queued_tool_and_joins_same_turn() {
     let agent = Agent::builder()
         .instructions("Run the first batch and then answer.")
         .model(Model::simulated_with_config(
-            everruns::LlmSimConfig::fixed("Continued after redirection.").with_tool_call_sequence(
+            agentskit::LlmSimConfig::fixed("Continued after redirection.").with_tool_call_sequence(
                 vec![
                     vec![
-                        everruns::ToolCall {
+                        agentskit::ToolCall {
                             id: "steering_a".into(),
                             name: "steering_a".into(),
                             arguments: json!({}),
                         },
-                        everruns::ToolCall {
+                        agentskit::ToolCall {
                             id: "steering_b".into(),
                             name: "steering_b".into(),
                             arguments: json!({}),
@@ -1074,7 +1074,7 @@ async fn sqlite_explicit_redirect_skips_queued_tool_and_joins_same_turn() {
             ),
         ))
         .tool(
-            everruns::FunctionTool::new(
+            agentskit::FunctionTool::new(
                 "steering_a",
                 "Block on a test latch",
                 json!({"type":"object"}),
@@ -1083,7 +1083,7 @@ async fn sqlite_explicit_redirect_skips_queued_tool_and_joins_same_turn() {
             .concurrency_class("steering-race"),
         )
         .tool(
-            everruns::FunctionTool::new(
+            agentskit::FunctionTool::new(
                 "steering_b",
                 "Record a test dispatch",
                 json!({"type":"object"}),
@@ -1179,14 +1179,14 @@ async fn steering_qualification_real_process_takeover() {
         let b = directory.join("b-entered");
         let model = if initial {
             Model::simulated_with_config(
-                everruns::LlmSimConfig::fixed("done").with_tool_call_sequence(vec![
+                agentskit::LlmSimConfig::fixed("done").with_tool_call_sequence(vec![
                     vec![
-                        everruns::ToolCall {
+                        agentskit::ToolCall {
                             id: "A".into(),
                             name: "steering_a".into(),
                             arguments: json!({}),
                         },
-                        everruns::ToolCall {
+                        agentskit::ToolCall {
                             id: "B".into(),
                             name: "steering_b".into(),
                             arguments: json!({}),
@@ -1202,7 +1202,7 @@ async fn steering_qualification_real_process_takeover() {
             .instructions("Run A before B, then respond.")
             .model(model)
             .tool(
-                everruns::FunctionTool::new(
+                agentskit::FunctionTool::new(
                     "steering_a",
                     "Fixture latch",
                     json!({"type":"object"}),
@@ -1217,7 +1217,7 @@ async fn steering_qualification_real_process_takeover() {
                 .concurrency_class("steering"),
             )
             .tool(
-                everruns::FunctionTool::new(
+                agentskit::FunctionTool::new(
                     "steering_b",
                     "Fixture observer",
                     json!({"type":"object"}),
@@ -1240,13 +1240,13 @@ async fn steering_qualification_real_process_takeover() {
             .unwrap()
             .parse::<SessionId>()
             .unwrap();
-        let profile = everruns::hosting::SqliteHosting::open(dir.join("authority.db")).unwrap();
+        let profile = agentskit::hosting::SqliteHosting::open(dir.join("authority.db")).unwrap();
         let host = engine(External(profile.clone()), fixture(&dir, role == "owner"));
         if role == "owner" {
             host.activate(id).await.unwrap();
         } else {
             profile
-                .supervise(host, everruns::CancellationToken::new())
+                .supervise(host, agentskit::CancellationToken::new())
                 .await
                 .unwrap();
         }
@@ -1262,7 +1262,7 @@ async fn steering_qualification_real_process_takeover() {
     let directory = tempfile::tempdir().unwrap();
     let dir = directory.path();
     let id = SessionId::new();
-    let profile = everruns::hosting::SqliteHosting::open(dir.join("authority.db")).unwrap();
+    let profile = agentskit::hosting::SqliteHosting::open(dir.join("authority.db")).unwrap();
     let writer = engine(External(profile), fixture(dir, true));
     let session = writer.create_registered(id, &build()).await.unwrap();
     let original = session.send("run the batch").await.unwrap();

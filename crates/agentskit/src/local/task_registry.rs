@@ -3,7 +3,7 @@
 // Persists tasks and their message channel so a freshly-spawned process can
 // reopen the database file and read / continue / inspect tasks
 // (restart-survivability). Lifecycle invariants are NOT reimplemented here:
-// every update routes through `everruns_core::session_task::apply_task_update`,
+// every update routes through `agentskit_core::session_task::apply_task_update`,
 // matching the postgres / in-memory backends.
 //
 // Storage shape: one `local_tasks` row per task. The full `SessionTask` is
@@ -14,15 +14,15 @@
 // oldest-first order and a cheap `after_id` cursor.
 
 use crate::sqlite as rusqlite;
-use async_trait::async_trait;
-use chrono::Utc;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::session_task::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::session_task::{
     CreateSessionTask, NewTaskMessage, SessionTask, SessionTaskFilter, SessionTaskRegistry,
     SessionTaskState, SessionTaskUpdate, TaskMessage, TaskMessageDirection, apply_task_update,
     generate_task_message_id, new_session_task,
 };
+use async_trait::async_trait;
+use chrono::Utc;
 use rusqlite::OptionalExtension;
 
 use super::db::SqliteDb;
@@ -77,13 +77,13 @@ impl LocalSessionTaskRegistry {
         // Preserve only the internal origin needed for delayed wakes. Keep the
         // public serializer's secret redaction for the rest of the outbox spec.
         let mut snapshot = serde_json::to_value(task).map_err(LocalError::from)?;
-        if let Some(context) = everruns_core::session_task::task_origin_event_context(task) {
-            everruns_core::session_task::set_task_origin_event_context(
+        if let Some(context) = agentskit_core::session_task::task_origin_event_context(task) {
+            agentskit_core::session_task::set_task_origin_event_context(
                 &mut snapshot["spec"],
                 &context,
             );
         }
-        everruns_core::causal::task_causal_context(task).write_task_context(&mut snapshot["spec"]);
+        agentskit_core::causal::task_causal_context(task).write_task_context(&mut snapshot["spec"]);
         let snapshot = serde_json::to_string(&snapshot).map_err(LocalError::from)?;
         conn.execute(
             "INSERT OR IGNORE INTO local_task_recovery_wakes

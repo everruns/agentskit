@@ -41,7 +41,7 @@ impl SqliteHosting {
             for object in plan.objects {put(tx,session,object.kind,&object.key,&object.value)?;}
             // Creation is the only operation whose binding does not yet exist.
             if let ControlUpdate::Bind{binding}=&plan.control {
-                if state.binding.is_none(){state.created_at=everruns_contracts::rt::utc_now_iso();}
+                if state.binding.is_none(){state.created_at=agentskit_contracts::rt::utc_now_iso();}
                 state.binding=Some(serde_json::from_value(binding.clone()).map_err(error)?);
             }
             for event in plan.events {append(tx,state,event,None)?;}

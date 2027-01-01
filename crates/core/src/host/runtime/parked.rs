@@ -14,11 +14,14 @@ pub struct ParkedToolCalls {
     /// The parked turn; [`InProcessRuntime::resume_steerable_turn`] continues it.
     pub turn_id: TurnId,
     /// The calls the turn waits on, in the order the model made them.
-    pub tool_calls: Vec<everruns_contracts::tool_types::ToolCall>,
+    pub tool_calls: Vec<agentskit_contracts::tool_types::ToolCall>,
 }
 impl ParkedToolCalls {
     /// A canonical waiting view reconstructed by a session authority.
-    pub fn new(turn_id: TurnId, tool_calls: Vec<everruns_contracts::tool_types::ToolCall>) -> Self {
+    pub fn new(
+        turn_id: TurnId,
+        tool_calls: Vec<agentskit_contracts::tool_types::ToolCall>,
+    ) -> Self {
         Self {
             turn_id,
             tool_calls,
@@ -54,7 +57,7 @@ impl InProcessRuntime {
     /// parked and has not been resumed or superseded since.
     ///
     /// A turn whose model calls a client-side tool (a
-    /// [`ToolDefinition::ClientSide`](everruns_contracts::tool_types::ToolDefinition::ClientSide)
+    /// [`ToolDefinition::ClientSide`](agentskit_contracts::tool_types::ToolDefinition::ClientSide)
     /// on the session) pauses when the session's `setup_connection` hint
     /// says its client can answer, and [`run_steerable_turn`](Self::run_steerable_turn)
     /// returns. The calls wait here until
@@ -194,7 +197,7 @@ impl InProcessRuntime {
         &self,
         session_id: SessionId,
         turn_id: TurnId,
-        tool_calls: Vec<everruns_contracts::tool_types::ToolCall>,
+        tool_calls: Vec<agentskit_contracts::tool_types::ToolCall>,
         resume: TurnState,
     ) {
         lock_parked(&self.parked_turns).insert(

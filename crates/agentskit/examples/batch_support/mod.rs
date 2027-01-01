@@ -1,5 +1,5 @@
 //! Provider selection shared by the real-API offline examples.
-use everruns::Provider;
+use agentskit::Provider;
 use std::error::Error;
 
 #[cfg(any(
@@ -29,26 +29,26 @@ pub fn provider() -> Result<(Provider, String, &'static str), Box<dyn Error>> {
         match name.as_str() {
             #[cfg(feature = "anthropic")]
             "anthropic" => (
-                everruns::providers::anthropic::Anthropic::from_env()?.into(),
+                agentskit::providers::anthropic::Anthropic::from_env()?.into(),
                 "claude-sonnet-5",
             ),
             #[cfg(feature = "openai")]
             "openai" => (
-                everruns::providers::openai::OpenAI::from_env()?.into(),
+                agentskit::providers::openai::OpenAI::from_env()?.into(),
                 "gpt-6.2-sol",
             ),
             #[cfg(feature = "gemini")]
             "gemini" => (
-                everruns::providers::gemini::Gemini::from_env()?.into(),
+                agentskit::providers::gemini::Gemini::from_env()?.into(),
                 "gemini-4-argon",
             ),
             #[cfg(feature = "mistral")]
-            "mistral" => (everruns::providers::mistral::Mistral::from_env()?.into(), "mistral-small-latest"),
+            "mistral" => (agentskit::providers::mistral::Mistral::from_env()?.into(), "mistral-small-latest"),
             #[cfg(feature = "groq")]
-            "groq" => (everruns::providers::groq::Groq::from_env()?.into(), "llama-3.1-8b-instant"),
+            "groq" => (agentskit::providers::groq::Groq::from_env()?.into(), "llama-3.1-8b-instant"),
             #[cfg(feature = "fireworks")]
             "fireworks" => {
-                use everruns::providers::fireworks::{Fireworks, FireworksBatchConfig};
+                use agentskit::providers::fireworks::{Fireworks, FireworksBatchConfig};
                 let config = FireworksBatchConfig::new(std::env::var("FIREWORKS_ACCOUNT_ID")?)?
                     .artifact_origin(&std::env::var("FIREWORKS_ARTIFACT_ORIGIN")?)?;
                 (Fireworks::from_env()?.batch(config).into(), "accounts/fireworks/models/llama-v3p1-8b-instruct")

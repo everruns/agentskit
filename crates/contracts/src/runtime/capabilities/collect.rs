@@ -1173,8 +1173,8 @@ pub struct AppliedCapabilities {
 /// # Example
 ///
 /// ```ignore
-/// use everruns_contracts::runtime::capabilities::{apply_capabilities, CapabilityRegistry, SystemPromptContext};
-/// use everruns_contracts::runtime::turn_agent::TurnAgent;
+/// use agentskit_contracts::runtime::capabilities::{apply_capabilities, CapabilityRegistry, SystemPromptContext};
+/// use agentskit_contracts::runtime::turn_agent::TurnAgent;
 ///
 /// let registry = CapabilityRegistry::new();
 /// let base_runtime_agent = TurnAgent::new("You are a helpful assistant.", "gpt-5.2");

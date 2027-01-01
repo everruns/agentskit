@@ -3,11 +3,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::sandbox_guest::{
+use agentskit_contracts::sandbox_guest::{
     GUEST_PROTOCOL_VERSION, GUEST_TOKEN_HEADER, GuestArchiveImport, GuestError, GuestExecRequest,
     GuestExecResponse, GuestFileList, GuestFileStat, GuestHealth, GuestWriteResponse, paths,
 };
+use async_trait::async_trait;
 use serde::de::DeserializeOwned;
 
 /// One request to the guest, independent of how it travels.
@@ -285,7 +285,7 @@ impl GuestClient {
         let timeout = Duration::from_millis(
             request
                 .timeout_ms
-                .unwrap_or(everruns_contracts::sandbox_guest::DEFAULT_EXEC_TIMEOUT_MS),
+                .unwrap_or(agentskit_contracts::sandbox_guest::DEFAULT_EXEC_TIMEOUT_MS),
         ) + EXEC_SLACK;
         let body = serde_json::to_vec(request)
             .map_err(|err| GuestClientError::Protocol(err.to_string()))?;

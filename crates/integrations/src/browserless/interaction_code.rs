@@ -211,7 +211,7 @@ pub(crate) fn build_interaction_code_with_policy(
 mod tests {
     use super::*;
     use crate::browserless::validation::transport_reject_patterns;
-    use everruns_contracts::runtime::network_access::NetworkAccessList;
+    use agentskit_contracts::runtime::network_access::NetworkAccessList;
     use serde_json::json;
 
     #[test]

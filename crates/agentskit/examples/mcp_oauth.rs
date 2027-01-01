@@ -1,7 +1,7 @@
 //! OAuth login and an authenticated real MCP tool call.
-//! cargo run -p everruns --features mcp-auth,openai --example mcp_oauth -- https://MCP_HOST/mcp http://localhost:8080/callback
+//! cargo run -p agentskit --features mcp-auth,openai --example mcp_oauth -- https://MCP_HOST/mcp http://localhost:8080/callback
 //! Register/allow the redirect URI on your authorization server first.
-use everruns::{
+use agentskit::{
     Agent, Engine, McpServer, Model, OpenAI,
     mcp::auth::{McpAuth, MemoryTokenStore, OAuthLogin, TokenStore},
 };
@@ -26,7 +26,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .split_once('?')
         .ok_or("Callback URL has no query")?;
     // Parse through the SDK's existing URL type without publishing credentials in Debug.
-    let values = everruns::mcp::auth::parse_callback_query(query)?;
+    let values = agentskit::mcp::auth::parse_callback_query(query)?;
     let tokens = login
         .complete(&values.code, &values.state, values.issuer.as_deref())
         .await?;

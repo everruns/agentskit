@@ -13,10 +13,10 @@
 //! is a billing condition rather than a code regression. Run:
 //!   `doppler run -- cargo test -p everruns-drivers --features openai,openrouter,anthropic,gemini --test native_web_search_live -- --nocapture`
 
-use everruns_contracts::driver_registry::{LlmCallConfig, LlmStreamEvent, Message, MessageRole};
-use everruns_contracts::model::ReasoningEffort;
-use everruns_contracts::native_web_search::NativeWebSearch;
-use everruns_contracts::{Provider, ToolDefinition};
+use agentskit_contracts::driver_registry::{LlmCallConfig, LlmStreamEvent, Message, MessageRole};
+use agentskit_contracts::model::ReasoningEffort;
+use agentskit_contracts::native_web_search::NativeWebSearch;
+use agentskit_contracts::{Provider, ToolDefinition};
 use futures::StreamExt;
 use serde_json::json;
 
@@ -118,7 +118,7 @@ async fn openai_answers_the_web_search_tool_with_its_own_search() {
     let Some(api_key) = key("OPENAI_API_KEY") else {
         return;
     };
-    let provider = everruns_drivers::openai::provider("openai", api_key);
+    let provider = agentskit_drivers::openai::provider("openai", api_key);
     assert_searched_natively(provider, config("gpt-6-luna")).await;
 }
 
@@ -127,7 +127,7 @@ async fn openrouter_answers_the_web_search_tool_with_the_native_engine() {
     let Some(api_key) = key("OPENROUTER_API_KEY") else {
         return;
     };
-    let provider = everruns_drivers::openrouter::provider("openrouter", api_key);
+    let provider = agentskit_drivers::openrouter::provider("openrouter", api_key);
     assert_searched_natively(provider, config("openai/gpt-6-luna")).await;
 }
 
@@ -138,7 +138,7 @@ async fn openrouter_counts_a_claude_search_through_its_server_tool() {
     let Some(api_key) = key("OPENROUTER_API_KEY") else {
         return;
     };
-    let provider = everruns_drivers::openrouter::provider("openrouter", api_key);
+    let provider = agentskit_drivers::openrouter::provider("openrouter", api_key);
     assert_searched_natively(provider, config("anthropic/claude-haiku-4.5")).await;
 }
 
@@ -147,7 +147,7 @@ async fn anthropic_answers_the_web_search_tool_with_its_server_tool() {
     let Some(api_key) = key("ANTHROPIC_API_KEY") else {
         return;
     };
-    let provider = everruns_drivers::anthropic::provider("anthropic", api_key);
+    let provider = agentskit_drivers::anthropic::provider("anthropic", api_key);
     assert_searched_natively(provider, config("claude-haiku-5-5")).await;
 }
 
@@ -156,6 +156,6 @@ async fn gemini_answers_the_web_search_tool_with_google_search() {
     let Some(api_key) = key("GEMINI_API_KEY") else {
         return;
     };
-    let provider = everruns_drivers::gemini::provider("gemini", api_key);
+    let provider = agentskit_drivers::gemini::provider("gemini", api_key);
     assert_searched_natively(provider, config("gemini-3.8-flash")).await;
 }

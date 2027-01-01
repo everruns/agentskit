@@ -1,7 +1,7 @@
-use everruns_core::EventData;
-use everruns_core::builtins::AskUserCapability;
-use everruns_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
-use everruns_test_support::InMemoryAgenticLoop;
+use agentskit_core::EventData;
+use agentskit_core::builtins::AskUserCapability;
+use agentskit_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+use agentskit_test_support::InMemoryAgenticLoop;
 use serde_json::json;
 
 fn option(label: &str, is_default: bool) -> serde_json::Value {

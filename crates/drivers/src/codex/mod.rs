@@ -7,16 +7,16 @@ pub mod driver;
 pub use crate::chatgpt::auth::{MemoryTokenStore, TokenRoute, TokenStore};
 pub use driver::{CodexDriverBuilder, CodexDriverError, driver};
 
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     BearerAuth, ChatDriver, CompactRequest, CompactResponse, DiscoveredModel, DriverId,
     DriverRegistry, LlmCallConfig, LlmResponseStream, Message, ModelProfile,
     OpenResponsesProtocolChatDriver, Provider, ProviderEndpoint, ProviderKey, get_model_profile,
 };
-use everruns_contracts::{
+use agentskit_contracts::{
     driver_registry::DriverDescriptor, error::Result,
     openresponses_protocol::OpenResponsesRequestExtension,
 };
+use async_trait::async_trait;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::time::{Duration, Instant};
@@ -53,8 +53,9 @@ impl OpenResponsesRequestExtension for CodexRequest {
         config: &LlmCallConfig,
     ) -> Result<()> {
         if let Some(session) = config.metadata.get("session_id") {
-            let session = reqwest::header::HeaderValue::from_str(session)
-                .map_err(|_| everruns_contracts::AgentLoopError::llm("Invalid Codex session ID"))?;
+            let session = reqwest::header::HeaderValue::from_str(session).map_err(|_| {
+                agentskit_contracts::AgentLoopError::llm("Invalid Codex session ID")
+            })?;
             headers.insert("session_id", session);
         }
         Ok(())
@@ -95,10 +96,10 @@ impl CodexChatDriver {
 impl ChatDriver for CodexChatDriver {
     fn tool_request_projection(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
+    ) -> agentskit_contracts::ToolRequestProjection {
         self.inner
             .tool_request_projection(endpoint, messages, config)
     }
@@ -129,7 +130,7 @@ impl ChatDriver for CodexChatDriver {
         endpoint: &ProviderEndpoint,
     ) -> Result<Option<Vec<DiscoveredModel>>> {
         let mut path = reqwest::Url::parse("http://localhost/models")
-            .map_err(|_| everruns_contracts::AgentLoopError::llm("Invalid Codex catalog path"))?;
+            .map_err(|_| agentskit_contracts::AgentLoopError::llm("Invalid Codex catalog path"))?;
         path.query_pairs_mut()
             .append_pair("client_version", &self.client_version);
         let path = format!("models?{}", path.query().unwrap_or_default());
@@ -143,7 +144,7 @@ impl ChatDriver for CodexChatDriver {
         request: CompactRequest,
     ) -> Result<Option<CompactResponse>> {
         let url = endpoint.url("responses/compact").ok_or_else(|| {
-            everruns_contracts::AgentLoopError::llm("Codex endpoint is not configured")
+            agentskit_contracts::AgentLoopError::llm("Codex endpoint is not configured")
         })?;
         let resolved = endpoint.resolve("POST", url, &[]).await?;
         let account = resolved
@@ -186,8 +187,8 @@ pub fn model_profile(model: &str) -> Option<ModelProfile> {
     get_model_profile(&DriverId::OpenAI, model)
 }
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
-    auth: impl everruns_contracts::ProviderAuth + 'static,
+    id: impl Into<agentskit_contracts::ProviderKey>,
+    auth: impl agentskit_contracts::ProviderAuth + 'static,
 ) -> Provider {
     route_provider(id.into(), TokenRoute::Codex, None, None).auth(auth)
 }

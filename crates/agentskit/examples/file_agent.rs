@@ -1,15 +1,15 @@
 //! Run a Markdown agent or an asset folder against a real model.
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example file_agent [-- PATH]
+//! cargo run -p agentskit --features openai --example file_agent [-- PATH]
 //! ```
-use everruns::{AgentPackage, Engine, OpenAI};
+use agentskit::{AgentPackage, Engine, OpenAI};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let path = std::env::args().nth(1).unwrap_or_else(|| {
         format!(
-            "{}/../../examples/agents/triage",
+            "{}/../../tests/fixtures/agents/triage",
             env!("CARGO_MANIFEST_DIR")
         )
     });

@@ -1,5 +1,5 @@
 //! Shared trigger filtering, change detection and template rendering.
-use everruns_contracts::runtime::triggers::TriggerEventFilter;
+use agentskit_contracts::runtime::triggers::TriggerEventFilter;
 use regex::Regex;
 use serde_json::Value;
 use std::sync::LazyLock;

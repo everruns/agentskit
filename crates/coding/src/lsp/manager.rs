@@ -16,8 +16,8 @@ use super::client::LspClient;
 use crate::host::{
     CodeHost, FileOp, Pump, ServerCommand, normalize_lexically, protected_component,
 };
+use agentskit_contracts::runtime::tool_context::ToolContext;
 use anyhow::{Context, Result, bail};
-use everruns_contracts::runtime::tool_context::ToolContext;
 use serde_json::Value;
 use std::collections::{BTreeSet, HashMap};
 use std::future::Future;
@@ -298,7 +298,7 @@ impl LspManager {
                 Err(err) => {
                     // The client sees end-of-input and marks the server
                     // exited; the next call starts a fresh one.
-                    tracing::debug!(target: "everruns::lsp", "language server pump stopped: {err:#}");
+                    tracing::debug!(target: "agentskit::lsp", "language server pump stopped: {err:#}");
                     self.drop_pump(&key);
                 }
             }

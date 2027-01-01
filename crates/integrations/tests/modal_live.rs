@@ -20,13 +20,13 @@ mod common;
 use std::collections::HashMap;
 use std::time::Duration;
 
-use common::{call, ok, tool_error};
-use everruns_contracts::connector::Connector;
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::connector::Connector;
+use agentskit_contracts::session_sandbox::{
     SessionSandboxCredential, SessionSandboxCredentialSource,
 };
-use everruns_integrations::modal::client::{CreateSandboxParams, ModalClient, ModalCredentials};
-use everruns_integrations::modal::{MODAL_APP_NAME, ModalConnector};
+use agentskit_integrations::modal::client::{CreateSandboxParams, ModalClient, ModalCredentials};
+use agentskit_integrations::modal::{MODAL_APP_NAME, ModalConnector};
+use common::{call, ok, tool_error};
 use serde_json::json;
 
 fn credentials() -> ModalCredentials {
@@ -321,10 +321,10 @@ async fn terminating_is_idempotent_and_unknown_ids_are_not_found() {
 
 #[tokio::test]
 async fn managed_provider_pauses_to_a_snapshot_and_resumes_with_files_intact() {
-    use everruns_contracts::session_sandbox::{
+    use agentskit_contracts::session_sandbox::{
         SessionSandboxConfig, SessionSandboxExecRequest, SessionSandboxProvider,
     };
-    use everruns_integrations::modal::ModalSessionSandboxProvider;
+    use agentskit_integrations::modal::ModalSessionSandboxProvider;
 
     let creds = credentials();
     let token = format!("{}:{}", creds.token_id, creds.token_secret);
@@ -376,7 +376,7 @@ async fn managed_provider_pauses_to_a_snapshot_and_resumes_with_files_intact() {
         .await
         .iter()
         .filter(|r| {
-            r.status == everruns_contracts::runtime::leased_resource::LeasedResourceStatus::Active
+            r.status == agentskit_contracts::runtime::leased_resource::LeasedResourceStatus::Active
         })
         .count();
     assert_eq!(active, 0, "every lease is released");
@@ -387,11 +387,11 @@ async fn managed_run(
     connections: &[(&str, &str)],
     provider_config: serde_json::Value,
     script: &str,
-) -> everruns_contracts::session_sandbox::SessionSandboxExecResponse {
-    use everruns_contracts::session_sandbox::{
+) -> agentskit_contracts::session_sandbox::SessionSandboxExecResponse {
+    use agentskit_contracts::session_sandbox::{
         SessionSandboxConfig, SessionSandboxExecRequest, SessionSandboxProvider,
     };
-    use everruns_integrations::modal::ModalSessionSandboxProvider;
+    use agentskit_integrations::modal::ModalSessionSandboxProvider;
 
     let creds = credentials();
     let token = format!("{}:{}", creds.token_id, creds.token_secret);

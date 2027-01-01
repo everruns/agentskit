@@ -8,11 +8,11 @@
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::runtime::web_search::{
     SearchContext, SearchDriver, SearchDriverCapabilities, SearchFailure, SearchFailureKind,
     SearchFreshness, SearchHit, SearchRequest, SearchResponse,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 
 use super::http;

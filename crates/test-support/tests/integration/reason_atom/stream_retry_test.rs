@@ -5,21 +5,21 @@ struct LongThinkingDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for LongThinkingDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for LongThinkingDriver {
     fn stream_stall_timeout(
         &self,
-        _config: &everruns_contracts::LlmCallConfig,
+        _config: &agentskit_contracts::LlmCallConfig,
     ) -> Option<std::time::Duration> {
         self.idle_timeout
     }
 
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
-        _messages: Vec<everruns_contracts::Message>,
-        _config: &everruns_contracts::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::LlmResponseStream> {
-        use everruns_contracts::LlmStreamEvent;
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
+        _messages: Vec<agentskit_contracts::Message>,
+        _config: &agentskit_contracts::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::LlmResponseStream> {
+        use agentskit_contracts::LlmStreamEvent;
         Ok(Box::pin(stream::unfold(0, |phase| async move {
             let event = match phase {
                 0 => LlmStreamEvent::TextDelta("before ".into()),
@@ -69,7 +69,7 @@ async fn provider_idle_hint_allows_long_thinking_and_preserves_host_deadlines() 
             .await;
         let mut registry = DriverRegistry::new();
         registry.register(DriverId::LlmSim, move |_config| {
-            everruns_contracts::Provider::new(
+            agentskit_contracts::Provider::new(
                 "long-thinking",
                 LongThinkingDriver { idle_timeout: hint },
             )
@@ -86,7 +86,7 @@ async fn provider_idle_hint_allows_long_thinking_and_preserves_host_deadlines() 
             registry,
             emitter,
         )
-        .with_provider_retry_config(everruns_contracts::LlmRetryConfig::no_retry());
+        .with_provider_retry_config(agentskit_contracts::LlmRetryConfig::no_retry());
         if let Some(timeout) = host_timeout {
             atom = atom.with_provider_stall_timeout(timeout);
         }
@@ -129,15 +129,15 @@ struct BrokenThenWholeDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for BrokenThenWholeDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for BrokenThenWholeDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        _messages: Vec<everruns_contracts::driver_registry::Message>,
-        _config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        _messages: Vec<agentskit_contracts::driver_registry::Message>,
+        _config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
-        use everruns_contracts::driver_registry::LlmStreamEvent;
+        use agentskit_contracts::driver_registry::LlmStreamEvent;
         let events = if self.attempts.fetch_add(1, Ordering::SeqCst) == 0 {
             vec![
                 Ok(LlmStreamEvent::TextDelta("Here are the".to_string())),
@@ -218,10 +218,10 @@ async fn a_stream_cut_after_text_is_retried_under_the_same_message() {
         .await
         .into_iter()
         .filter_map(|event| match event.data {
-            everruns_core::EventData::OutputMessageStarted(data) => {
+            agentskit_core::EventData::OutputMessageStarted(data) => {
                 Some((data.message_id, "started".to_string()))
             }
-            everruns_core::EventData::OutputMessageDelta(data) => {
+            agentskit_core::EventData::OutputMessageDelta(data) => {
                 Some((data.message_id, data.accumulated))
             }
             _ => None,

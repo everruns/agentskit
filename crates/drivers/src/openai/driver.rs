@@ -11,24 +11,24 @@
 use async_trait::async_trait;
 use chrono::TimeZone;
 
-use everruns_contracts::OpenAIProtocolChatDriver;
-use everruns_contracts::OpenResponsesProtocolChatDriver;
-use everruns_contracts::credential_schema::CredentialFormSchema;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::OpenAIProtocolChatDriver;
+use agentskit_contracts::OpenResponsesProtocolChatDriver;
+use agentskit_contracts::credential_schema::CredentialFormSchema;
+use agentskit_contracts::driver_registry::{
     ChatDriver, DiscoveredModel, DriverDescriptor, DriverId, DriverRegistry, LlmCallConfig,
     LlmResponse, LlmResponseStream, Message, ServiceKind,
 };
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::openai_protocol::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::openai_protocol::{
     is_azure_openai_api_url, is_openai_api_url, models_api_status_error, models_url_for_api_url,
 };
-use everruns_contracts::{
+use agentskit_contracts::{
     BearerAuth, CompactRequest, CompactResponse, Provider, ProviderEndpoint, StaticHeaderAuth,
 };
 
 use crate::openai::types::OpenAiModelsResponse;
 #[cfg(not(target_arch = "wasm32"))]
-use everruns_contracts::EmbeddingsDriverFactory;
+use agentskit_contracts::EmbeddingsDriverFactory;
 
 /// Chat API used by an OpenAI provider connection.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -52,7 +52,7 @@ impl OpenAIApi {
 
 /// Assemble all OpenAI services, selecting the chat protocol explicitly.
 pub fn provider_with_api(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     api_key: impl Into<String>,
     api: OpenAIApi,
 ) -> Provider {
@@ -73,7 +73,7 @@ pub fn provider_with_api(
 
 /// Ready-to-use OpenAI Responses provider assembly.
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     api_key: impl Into<String>,
 ) -> Provider {
     provider_with_api(id, api_key, OpenAIApi::default())
@@ -81,7 +81,7 @@ pub fn provider(
 
 /// Ready-to-use Azure OpenAI Responses provider assembly.
 pub fn azure_provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     base_url: impl Into<String>,
     api_key: impl Into<String>,
 ) -> Provider {
@@ -92,7 +92,7 @@ pub fn azure_provider(
 
 /// Ready-to-use OpenAI Chat Completions provider assembly.
 pub fn completions_provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     api_key: impl Into<String>,
 ) -> Provider {
     Provider::new(id, OpenAICompletionsChatDriver::new())
@@ -120,7 +120,7 @@ pub fn completions_provider(
 /// # Example
 ///
 /// ```ignore
-/// use everruns_drivers::openai::OpenAIChatDriver;
+/// use agentskit_drivers::openai::OpenAIChatDriver;
 ///
 /// let driver = OpenAIChatDriver::new();
 /// // Bind it to a runtime Provider for endpoint and authentication.
@@ -159,7 +159,7 @@ impl OpenAIChatDriver {
     /// Stream every call over OpenAI's Responses WebSocket mode, keeping one
     /// connection open across the turns of a tool loop. Off by default; a
     /// single call can also opt in or out with the
-    /// [`OPENAI_WEBSOCKET_OPTION`](everruns_contracts::OPENAI_WEBSOCKET_OPTION)
+    /// [`OPENAI_WEBSOCKET_OPTION`](agentskit_contracts::OPENAI_WEBSOCKET_OPTION)
     /// driver option. Only `api.openai.com` is reached this way, and a socket
     /// that cannot connect or drops before the first event falls back to SSE.
     pub fn with_websocket_transport(mut self, enabled: bool) -> Self {
@@ -170,7 +170,7 @@ impl OpenAIChatDriver {
     /// Use an application-supplied HTTP transport, including host fetch on WASM.
     pub fn with_transport(
         mut self,
-        transport: std::sync::Arc<dyn everruns_contracts::http_transport::HttpTransport>,
+        transport: std::sync::Arc<dyn agentskit_contracts::http_transport::HttpTransport>,
     ) -> Self {
         self.inner = self.inner.with_transport(transport);
         self
@@ -179,16 +179,16 @@ impl OpenAIChatDriver {
     /// Configure retries for `429` and transient `5xx` responses.
     ///
     /// Retry time counts against any timeout the caller wraps around the call;
-    /// pass [`everruns_contracts::LlmRetryConfig::no_retry`] to own retries in the host.
+    /// pass [`agentskit_contracts::LlmRetryConfig::no_retry`] to own retries in the host.
     ///
     /// ```
-    /// use everruns_contracts::LlmRetryConfig;
-    /// use everruns_drivers::openai::OpenAIChatDriver;
+    /// use agentskit_contracts::LlmRetryConfig;
+    /// use agentskit_drivers::openai::OpenAIChatDriver;
     ///
     /// let driver = OpenAIChatDriver::new().with_retry_config(LlmRetryConfig::no_retry());
     /// # let _ = driver;
     /// ```
-    pub fn with_retry_config(mut self, config: everruns_contracts::LlmRetryConfig) -> Self {
+    pub fn with_retry_config(mut self, config: agentskit_contracts::LlmRetryConfig) -> Self {
         self.inner = self.inner.with_retry_config(config);
         self
     }
@@ -228,16 +228,16 @@ impl OpenAIChatDriver {
 impl ChatDriver for OpenAIChatDriver {
     fn tool_request_projection(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
+    ) -> agentskit_contracts::ToolRequestProjection {
         self.inner
             .tool_request_projection(endpoint, messages, config)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn batch_driver(&self) -> Option<&dyn everruns_contracts::batch::BatchDriver> {
+    fn batch_driver(&self) -> Option<&dyn agentskit_contracts::batch::BatchDriver> {
         Some(self)
     }
 
@@ -245,7 +245,7 @@ impl ChatDriver for OpenAIChatDriver {
         &self,
         model: &str,
         tools: std::collections::BTreeMap<String, Option<serde_json::Value>>,
-        continuation: Option<everruns_contracts::native_async::Delivery>,
+        continuation: Option<agentskit_contracts::native_async::Delivery>,
     ) -> Option<std::sync::Arc<dyn ChatDriver>> {
         if model != "gpt-6-astra" && !model.starts_with("gpt-6-astra-") {
             return None;
@@ -294,7 +294,7 @@ impl ChatDriver for OpenAIChatDriver {
 
     async fn chat_completion_non_streaming(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponse> {
@@ -383,7 +383,7 @@ impl std::fmt::Debug for OpenAIChatDriver {
 /// # Example
 ///
 /// ```ignore
-/// use everruns_drivers::openai::OpenAICompletionsChatDriver;
+/// use agentskit_drivers::openai::OpenAICompletionsChatDriver;
 ///
 /// let driver = OpenAICompletionsChatDriver::new();
 /// // Bind it to a runtime Provider for endpoint and authentication.
@@ -404,7 +404,7 @@ impl OpenAICompletionsChatDriver {
     /// Use an application-supplied HTTP transport, including host fetch on WASM.
     pub fn with_transport(
         mut self,
-        transport: std::sync::Arc<dyn everruns_contracts::http_transport::HttpTransport>,
+        transport: std::sync::Arc<dyn agentskit_contracts::http_transport::HttpTransport>,
     ) -> Self {
         self.inner = self.inner.with_transport(transport);
         self
@@ -413,16 +413,16 @@ impl OpenAICompletionsChatDriver {
     /// Configure retries for `429` and transient `5xx` responses.
     ///
     /// Retry time counts against any timeout the caller wraps around the call;
-    /// pass [`everruns_contracts::LlmRetryConfig::no_retry`] to own retries in the host.
+    /// pass [`agentskit_contracts::LlmRetryConfig::no_retry`] to own retries in the host.
     ///
     /// ```
-    /// use everruns_contracts::LlmRetryConfig;
-    /// use everruns_drivers::openai::OpenAICompletionsChatDriver;
+    /// use agentskit_contracts::LlmRetryConfig;
+    /// use agentskit_drivers::openai::OpenAICompletionsChatDriver;
     ///
     /// let driver = OpenAICompletionsChatDriver::new().with_retry_config(LlmRetryConfig::no_retry());
     /// # let _ = driver;
     /// ```
-    pub fn with_retry_config(mut self, config: everruns_contracts::LlmRetryConfig) -> Self {
+    pub fn with_retry_config(mut self, config: agentskit_contracts::LlmRetryConfig) -> Self {
         self.inner = self.inner.with_retry_config(config);
         self
     }
@@ -432,16 +432,16 @@ impl OpenAICompletionsChatDriver {
 impl ChatDriver for OpenAICompletionsChatDriver {
     fn tool_request_projection(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
+    ) -> agentskit_contracts::ToolRequestProjection {
         self.inner
             .tool_request_projection(endpoint, messages, config)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn batch_driver(&self) -> Option<&dyn everruns_contracts::batch::BatchDriver> {
+    fn batch_driver(&self) -> Option<&dyn agentskit_contracts::batch::BatchDriver> {
         Some(self)
     }
 
@@ -462,7 +462,7 @@ impl ChatDriver for OpenAICompletionsChatDriver {
 
     async fn chat_completion_non_streaming(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponse> {
@@ -522,7 +522,7 @@ impl std::fmt::Debug for OpenAICompletionsChatDriver {
 
 /// Fetch and filter OpenAI models (shared between both OpenAI drivers)
 async fn list_openai_models(
-    client: &everruns_contracts::http_transport::HttpClient,
+    client: &agentskit_contracts::http_transport::HttpClient,
     endpoint: &ProviderEndpoint,
     models_url: &str,
 ) -> Result<Option<Vec<DiscoveredModel>>> {
@@ -594,8 +594,8 @@ fn supports_model_listing(api_url: &str) -> bool {
 /// # Example
 ///
 /// ```ignore
-/// use everruns_contracts::DriverRegistry;
-/// use everruns_drivers::openai::register_driver;
+/// use agentskit_contracts::DriverRegistry;
+/// use agentskit_drivers::openai::register_driver;
 ///
 /// let mut registry = DriverRegistry::new();
 /// register_driver(&mut registry);
@@ -616,8 +616,8 @@ pub fn register_driver(registry: &mut DriverRegistry) {
 /// alongside Chat.
 /// Curated model recommendations for this provider. Refresh when the vendor
 /// rotates flagships; keep every role default inside `recommended_models`.
-pub const OPENAI_RECOMMENDED: everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+pub const OPENAI_RECOMMENDED: agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         provider: "openai",
         recommended_models: &[
             "gpt-6.2-sol",
@@ -635,8 +635,8 @@ pub const OPENAI_RECOMMENDED: everruns_contracts::recommended_models::ProviderRe
 
 /// Curated model recommendations for this provider (Azure mirrors OpenAI's GPT family).
 pub const AZURE_OPENAI_RECOMMENDED:
-    everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+    agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         provider: "azure_openai",
         recommended_models: &[
             "gpt-6.1-sol",
@@ -655,8 +655,8 @@ pub const AZURE_OPENAI_RECOMMENDED:
 /// Curated model recommendations for this provider (legacy completions endpoint,
 /// GPT-6.2 tool calling requires Responses, so retain compatible GPT-6.1/6 models here).
 pub const OPENAI_COMPLETIONS_RECOMMENDED:
-    everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+    agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         provider: "openai_completions",
         recommended_models: &[
             "gpt-6.1-sol",
@@ -825,12 +825,12 @@ pub fn completions_descriptor() -> DriverDescriptor {
 /// Standalone/CLI/dev only: server paths resolve credentials from storage and
 /// must never read the environment.
 pub fn from_env(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
 ) -> std::result::Result<
-    everruns_contracts::Provider,
-    everruns_contracts::credential_provider::EnvCredentialError,
+    agentskit_contracts::Provider,
+    agentskit_contracts::credential_provider::EnvCredentialError,
 > {
-    everruns_contracts::credential_provider::provider_from_env(&descriptor(), id)
+    agentskit_contracts::credential_provider::provider_from_env(&descriptor(), id)
 }
 
 impl Default for OpenAIChatDriver {
@@ -848,7 +848,7 @@ impl Default for OpenAICompletionsChatDriver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::runtime_provider::{ProviderAuth, ProviderAuthRequest};
+    use agentskit_contracts::runtime_provider::{ProviderAuth, ProviderAuthRequest};
     use serde_json::json;
     #[tokio::test]
     async fn public_discovery_gates_both_protocols_before_accessing_credentials() {
@@ -946,7 +946,7 @@ mod tests {
         ] {
             let capture = std::sync::Arc::new(Capture(std::sync::Mutex::new(None)));
             let mut config = LlmCallConfig::new("gpt-6-astra");
-            config.reasoning_effort = Some(everruns_contracts::model::ReasoningEffort::Max);
+            config.reasoning_effort = Some(agentskit_contracts::model::ReasoningEffort::Max);
             let _ = Provider::new("openai", OpenAIChatDriver::new())
                 .base_url(base)
                 .auth_arc(capture.clone())
@@ -1040,7 +1040,7 @@ mod tests {
             .await;
         let service = provider("catalog", "synthetic-key").base_url(format!("{}/v1", server.uri()));
         let models = list_openai_models(
-            &everruns_contracts::http_transport::HttpClient::new(std::sync::Arc::new(
+            &agentskit_contracts::http_transport::HttpClient::new(std::sync::Arc::new(
                 reqwest::Client::new(),
             )),
             service.endpoint(),

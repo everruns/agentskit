@@ -1,15 +1,15 @@
 //! The epoch's actor store, in step with the events committing behind.
 //!
 //! Decision: some events are held for a later batch or commit behind the
-//! work (see `everruns_core::host::HostEventEmitter`). The driver reads the
+//! work (see `agentskit_core::host::HostEventEmitter`). The driver reads the
 //! log's tail and gives up the lease through this store, so it first
 //! commits them: a tail read sees every event the epoch emitted, and the
 //! lease is released or handed off only once the log holds them (a released
 //! lease refuses later commits).
 use std::time::Duration;
 
-use everruns_core::host::HostEventEmitter;
-use everruns_core::host::session_actor::store::{
+use agentskit_core::host::HostEventEmitter;
+use agentskit_core::host::session_actor::store::{
     ActorJournal, ActorLeaseRenewal, ActorRelease, ActorRenewal,
 };
 

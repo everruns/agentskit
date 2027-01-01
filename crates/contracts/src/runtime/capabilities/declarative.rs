@@ -95,7 +95,7 @@ pub struct DeclarativeCapabilityDefinition {
 /// turns on, with the config it runs with.
 ///
 /// ```
-/// use everruns_contracts::runtime::capabilities::InstalledCapability;
+/// use agentskit_contracts::runtime::capabilities::InstalledCapability;
 ///
 /// let entry: InstalledCapability = serde_json::from_value(serde_json::json!({
 ///     "ref": "image_generation",

@@ -3,13 +3,13 @@
 
 use std::sync::{Arc, Mutex};
 
-use async_trait::async_trait;
-use everruns_contracts::compact::{CompactOutputItem, CompactRequest, CompactResponse};
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::compact::{CompactOutputItem, CompactRequest, CompactResponse};
+use agentskit_contracts::driver_registry::{
     ChatDriver, LlmCallConfig, LlmResponseStream, LlmStreamEvent, Message,
 };
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime_provider::{Provider, ProviderEndpoint};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime_provider::{Provider, ProviderEndpoint};
+use async_trait::async_trait;
 
 use crate::events::{Event, EventData, EventRequest};
 use crate::host::events::{
@@ -127,7 +127,7 @@ async fn later_turns_load_only_the_history_after_the_checkpoint() {
             session
                 .harness("long", "You keep long conversations useful.")
                 .agent("long-agent", "Answer.")
-                .agent_capability(everruns_contracts::CapabilityRef::with_config(
+                .agent_capability(agentskit_contracts::CapabilityRef::with_config(
                     "compaction",
                     serde_json::json!({ "strategy": "native", "budget_percent": 0.1 }),
                 ))
@@ -194,7 +194,7 @@ async fn the_floor_holds_only_when_the_turn_input_is_after_it() {
     use crate::message_filter::MessageQuery;
     use crate::{HistoryFloor, host::events::EventHistory};
 
-    let session = everruns_contracts::typed_id::SessionId::new();
+    let session = agentskit_contracts::typed_id::SessionId::new();
     let log = Arc::new(InMemoryEventLog::new());
     let mut ids = Vec::new();
     for text in ["one", "two", "three", "four"] {

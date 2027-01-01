@@ -6,18 +6,18 @@
 //! [`Completion::provider`](crate::llm::Completion::provider), and select the
 //! provider-visible model id separately.
 //!
-//! The `everruns_drivers::mistral` driver is re-exported here
+//! The `agentskit_drivers::mistral` driver is re-exported here
 //! ([`MistralChatDriver`], [`register_driver`]) for embedders who need the
 //! low-level driver directly.
 
 use std::fmt;
 
-use everruns_contracts::credential_provider::EnvCredentialProvider;
+use agentskit_contracts::credential_provider::EnvCredentialProvider;
 
 use crate::Provider;
 
-/// Re-exported `everruns_drivers::mistral` driver for direct, low-level use.
-pub use everruns_drivers::mistral::{MistralApi, MistralChatDriver, register_driver};
+/// Re-exported `agentskit_drivers::mistral` driver for direct, low-level use.
+pub use agentskit_drivers::mistral::{MistralApi, MistralChatDriver, register_driver};
 
 /// Why an [`Mistral`] provider configuration could not be produced.
 ///
@@ -70,7 +70,7 @@ impl Mistral {
     /// to pick the key up from the environment instead.
     ///
     /// ```
-    /// use everruns::providers::mistral::Mistral;
+    /// use agentskit::providers::mistral::Mistral;
     ///
     /// let provider = Mistral::new("your-key");
     /// # let _ = provider;
@@ -93,7 +93,7 @@ impl Mistral {
     /// rather than panicking.
     ///
     /// ```no_run
-    /// use everruns::{Agent, providers::mistral::Mistral};
+    /// use agentskit::{Agent, providers::mistral::Mistral};
     ///
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// // Requires `MISTRAL_API_KEY` in the environment.
@@ -117,7 +117,7 @@ impl Mistral {
     where
         F: Fn(&str) -> Option<String>,
     {
-        let driver = everruns_drivers::mistral::descriptor();
+        let driver = agentskit_drivers::mistral::descriptor();
         let credentials = EnvCredentialProvider::resolve_with(&driver, lookup)
             .filter(|credentials| credentials.api_key().is_some())
             .ok_or_else(|| MistralError::MissingEnvVar {
@@ -133,7 +133,7 @@ impl Mistral {
     /// Select the chat API for this provider connection.
     ///
     /// ```
-    /// use everruns::{Mistral, MistralApi};
+    /// use agentskit::{Mistral, MistralApi};
     /// let provider = Mistral::new("key").api(MistralApi::Responses);
     /// ```
     pub fn api(mut self, api: MistralApi) -> Self {
@@ -168,7 +168,7 @@ impl fmt::Debug for Mistral {
 impl From<Mistral> for Provider {
     fn from(config: Mistral) -> Self {
         let (api_key, base_url, api) = config.into_parts();
-        let mut provider = everruns_drivers::mistral::provider_with_api("mistral", api_key, api)
+        let mut provider = agentskit_drivers::mistral::provider_with_api("mistral", api_key, api)
             .with_driver_id(crate::DriverId::Mistral);
         if let Some(base_url) = base_url {
             provider = provider.base_url(base_url);

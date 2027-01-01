@@ -31,15 +31,15 @@ mod forwarding;
 mod tools;
 
 use super::{Capability, CapabilityLocalization, CapabilityStatus};
+use agentskit_core::capabilities::SystemPromptContext;
+use agentskit_core::tools::Tool;
 use async_trait::async_trait;
-use everruns_core::capabilities::SystemPromptContext;
-use everruns_core::tools::Tool;
 use serde_json::{Value, json};
 
 pub use forwarding::{ForwardingUserMcpStore, UserMcpCallInvoker, install_user_mcp_store};
 // Re-exported so hosts that forward calls (the worker) need no direct core
 // dependency for the wire types.
-pub use everruns_core::mcp::{
+pub use agentskit_core::mcp::{
     UserMcpStoreCall, UserMcpStoreError, UserMcpStoreReply, UserMcpStoreResult,
 };
 pub use tools::{
@@ -47,7 +47,7 @@ pub use tools::{
     McpLoginPrompterExt, RemoveUserMcpServerTool, SetUserMcpServerEnabledTool, UserMcpStoreExt,
 };
 
-pub const USER_MCP_CAPABILITY_ID: &str = everruns_core::mcp::USER_MCP_CAPABILITY_ID;
+pub const USER_MCP_CAPABILITY_ID: &str = agentskit_core::mcp::USER_MCP_CAPABILITY_ID;
 
 /// Tools that declare approval required under the shared approval policy.
 pub const USER_MCP_APPROVAL_TOOLS: &[&str] = &[tools::ADD_TOOL, tools::ENABLE_TOOL];
@@ -71,7 +71,7 @@ pub fn user_mcp_manage_enabled(config: &Value) -> bool {
 pub fn user_mcp_connect_enabled(config: &Value) -> bool {
     user_mcp_manage_enabled(config)
         || config
-            .get(everruns_core::mcp::USER_MCP_CONNECT_SETTING)
+            .get(agentskit_core::mcp::USER_MCP_CONNECT_SETTING)
             .and_then(Value::as_bool)
             .unwrap_or(false)
 }
@@ -167,7 +167,7 @@ impl Capability for UserMcpCapability {
     fn tool_definitions_with_config(
         &self,
         config: &Value,
-    ) -> Vec<everruns_contracts::tool_types::ToolDefinition> {
+    ) -> Vec<agentskit_contracts::tool_types::ToolDefinition> {
         self.tools_with_config(config)
             .iter()
             .map(|tool| tool.to_definition())

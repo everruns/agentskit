@@ -11,8 +11,8 @@ mod tests;
 mod turn;
 
 use crate::host::{DEFAULT_SESSION_LEASE_TTL, RuntimeHostAdapter, TurnDrive, WaitsOnPerson};
+use agentskit_contracts::typed_id::{AgentId, MessageId, SessionId, TurnId};
 use async_trait::async_trait;
-use everruns_contracts::typed_id::{AgentId, MessageId, SessionId, TurnId};
 use std::sync::Arc;
 use std::time::Duration;
 use store::SessionActorStore;
@@ -78,7 +78,7 @@ pub trait ActorHosts: Send + Sync + 'static {
         &self,
         _host: &Self::Host,
         _tail: &[crate::events::Event],
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
 
@@ -87,7 +87,7 @@ pub trait ActorHosts: Send + Sync + 'static {
         &self,
         _input: MessageId,
         proposed: TurnId,
-    ) -> everruns_contracts::error::Result<TurnId> {
+    ) -> agentskit_contracts::error::Result<TurnId> {
         Ok(proposed)
     }
 
@@ -97,7 +97,7 @@ pub trait ActorHosts: Send + Sync + 'static {
         _host: &Self::Host,
         _drive: &TurnDrive,
         _input: Option<&crate::RuntimeMessage>,
-    ) -> everruns_contracts::error::Result<InputPreparation> {
+    ) -> agentskit_contracts::error::Result<InputPreparation> {
         Ok(InputPreparation::Ready)
     }
 
@@ -106,7 +106,7 @@ pub trait ActorHosts: Send + Sync + 'static {
         &self,
         _drive: &TurnDrive,
         _inputs: &[MessageId],
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
 
@@ -115,7 +115,7 @@ pub trait ActorHosts: Send + Sync + 'static {
 
     /// Wait until the events `host` queued are stored; an error when one of
     /// those stores gave up (the log has a gap; see the host write-behind queue).
-    async fn flush(&self, _host: &Self::Host) -> everruns_contracts::error::Result<()> {
+    async fn flush(&self, _host: &Self::Host) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
 
@@ -186,7 +186,7 @@ pub struct SessionActorDriver<H: ActorHosts> {
     renew_poke: Arc<Notify>,
     /// The clock the renewers' periodic renewals line up on, so the holder's
     /// running turns share a batch ([`BatchedRenewals`]).
-    renew_epoch: everruns_contracts::rt::Instant,
+    renew_epoch: agentskit_contracts::rt::Instant,
     /// Set when the holder drains: running turns stop at their next step
     /// boundary and hand the lease back (see `turn.rs`).
     hand_off: Arc<std::sync::atomic::AtomicBool>,
@@ -206,7 +206,7 @@ impl<H: ActorHosts> SessionActorDriver<H> {
             store,
             config,
             renew_poke: Arc::new(Notify::new()),
-            renew_epoch: everruns_contracts::rt::Instant::now(),
+            renew_epoch: agentskit_contracts::rt::Instant::now(),
             hand_off: Default::default(),
             pushed_inbox: false,
             detacher: None,
@@ -251,7 +251,7 @@ impl<H: ActorHosts> SessionActorDriver<H> {
     /// driver's start. A holder that runs one driver per lease passes one
     /// epoch to all of them (and one [`BatchedRenewals`] store), so its
     /// running turns renew in the same batch.
-    pub fn with_renew_epoch(mut self, epoch: everruns_contracts::rt::Instant) -> Self {
+    pub fn with_renew_epoch(mut self, epoch: agentskit_contracts::rt::Instant) -> Self {
         self.renew_epoch = epoch;
         self
     }

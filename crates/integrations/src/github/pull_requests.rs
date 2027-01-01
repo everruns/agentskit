@@ -5,16 +5,16 @@
 //! posting, so an agent triggered on every push to a pull request edits its
 //! earlier summary rather than stacking a new comment per push.
 
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
 use async_trait::async_trait;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolHints;
 use serde_json::{Value, json};
 
 use crate::github::GitHubActsAs;
 use crate::github::tools::{is_valid_owner_repo, required_str};
 #[cfg(test)]
-use everruns_contracts::runtime::GitHubAccess;
+use agentskit_contracts::runtime::GitHubAccess;
 
 const DEFAULT_DIFF_BYTES: u64 = 60_000;
 const MAX_DIFF_BYTES: u64 = 200_000;
@@ -46,7 +46,7 @@ pub(crate) async fn github_token(
     permissions: &[(&str, &str)],
 ) -> Result<String, ToolExecutionResult> {
     crate::github::tools::enforce_github_network_access(context)?;
-    let access = everruns_contracts::runtime::GitHubAccess::new(acts_as.into(), permissions)
+    let access = agentskit_contracts::runtime::GitHubAccess::new(acts_as.into(), permissions)
         .for_repository(repo);
     crate::github::tools::get_github_token(context, &access).await
 }
@@ -99,13 +99,13 @@ pub struct GetGitHubPullRequestTool {
 impl Tool for GetGitHubPullRequestTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -177,13 +177,13 @@ pub struct GetGitHubPullRequestDiffTool {
 impl Tool for GetGitHubPullRequestDiffTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -262,13 +262,13 @@ pub struct UpsertGitHubCommentTool {
 impl Tool for UpsertGitHubCommentTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -479,7 +479,7 @@ pub(super) async fn upsert_comment(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
 
     async fn run(tool: &dyn Tool, arguments: Value) -> ToolExecutionResult {
         tool.execute_with_context(arguments, &ToolContext::new(SessionId::new()))
@@ -583,12 +583,12 @@ mod tests {
     }
 
     #[async_trait]
-    impl everruns_contracts::runtime::UserConnectionResolver for RecordingResolver {
+    impl agentskit_contracts::runtime::UserConnectionResolver for RecordingResolver {
         async fn get_connection_token(
             &self,
             _: SessionId,
             _: &str,
-        ) -> everruns_contracts::error::Result<Option<String>> {
+        ) -> agentskit_contracts::error::Result<Option<String>> {
             panic!("GitHub tools resolve through get_github_token");
         }
 
@@ -596,8 +596,8 @@ mod tests {
             &self,
             _: SessionId,
             access: &GitHubAccess,
-        ) -> everruns_contracts::error::Result<
-            Option<everruns_contracts::runtime::McpResolvedCredential>,
+        ) -> agentskit_contracts::error::Result<
+            Option<agentskit_contracts::runtime::McpResolvedCredential>,
         > {
             self.asked.lock().unwrap().push(access.clone());
             Ok(None)
@@ -608,8 +608,8 @@ mod tests {
     /// only the repository and permissions it needs, never a full token.
     #[tokio::test]
     async fn tools_ask_for_the_configured_identity_and_least_access() {
-        use everruns_contracts::runtime::capabilities::Capability;
-        use everruns_contracts::runtime::mcp_server::McpServerActsAs;
+        use agentskit_contracts::runtime::capabilities::Capability;
+        use agentskit_contracts::runtime::mcp_server::McpServerActsAs;
         let resolver = std::sync::Arc::new(RecordingResolver::default());
         let context = ToolContext::new(SessionId::new()).with_connection_resolver(resolver.clone());
         let tools = crate::github::GitHubCapability

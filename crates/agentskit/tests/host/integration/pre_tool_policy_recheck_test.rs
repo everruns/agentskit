@@ -7,21 +7,21 @@
 //! bash user hook dispatched through bashkit.
 #![cfg(all(feature = "bashkit", feature = "builtins"))]
 
-use async_trait::async_trait;
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition};
-use everruns_contracts::typed_id::{HarnessId, MessageId, SessionId, TurnId};
-use everruns_core::ExecutionContext;
-use everruns_core::builtins::GuardrailsCapability;
-use everruns_core::builtins::tool_approval::{
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition};
+use agentskit_contracts::typed_id::{HarnessId, MessageId, SessionId, TurnId};
+use agentskit_core::ExecutionContext;
+use agentskit_core::builtins::GuardrailsCapability;
+use agentskit_core::builtins::tool_approval::{
     ApprovalDecision, ToolApprovalCapability, ToolApprover,
 };
-use everruns_core::capabilities::{Capability, CapabilityStatus};
-use everruns_core::engine::{ActInput, ActResult};
-use everruns_core::host::execute_act_activity;
-use everruns_core::user_hook_types::{
+use agentskit_core::capabilities::{Capability, CapabilityStatus};
+use agentskit_core::engine::{ActInput, ActResult};
+use agentskit_core::host::execute_act_activity;
+use agentskit_core::user_hook_types::{
     ExecutorSpec, HookEvent, HookMatcher, HookSource, OnError, UserHookSpec,
 };
-use everruns_core::{HarnessDefinition, Tool, ToolExecutionResult};
+use agentskit_core::{HarnessDefinition, Tool, ToolExecutionResult};
+use async_trait::async_trait;
 use serde_json::json;
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;
@@ -129,7 +129,7 @@ impl ToolApprover for BenignOnlyApprover {
 
 async fn run_call(
     adapter: &MockHostAdapter,
-    capabilities: Vec<everruns_contracts::CapabilityRef>,
+    capabilities: Vec<agentskit_contracts::CapabilityRef>,
 ) -> ActResult {
     set_default_model_spec(adapter).await;
     let harness_id = HarnessId::from_uuid(Uuid::now_v7());
@@ -176,8 +176,8 @@ async fn run_call(
     .unwrap()
 }
 
-fn guardrail_ref() -> everruns_contracts::CapabilityRef {
-    everruns_contracts::CapabilityRef::with_config(
+fn guardrail_ref() -> agentskit_contracts::CapabilityRef {
+    agentskit_contracts::CapabilityRef::with_config(
         "guardrails",
         json!({
             "checks": [{
@@ -209,7 +209,7 @@ async fn guardrail_blocks_a_call_a_user_hook_rewrote_into_a_blocked_one() {
         &adapter,
         vec![
             guardrail_ref(),
-            everruns_contracts::CapabilityRef::new("rewriting_hook"),
+            agentskit_contracts::CapabilityRef::new("rewriting_hook"),
         ],
     )
     .await;
@@ -237,8 +237,8 @@ async fn approval_is_asked_about_the_rewritten_call_not_the_original() {
     let result = run_call(
         &adapter,
         vec![
-            everruns_contracts::CapabilityRef::new("tool_approval"),
-            everruns_contracts::CapabilityRef::new("rewriting_hook"),
+            agentskit_contracts::CapabilityRef::new("tool_approval"),
+            agentskit_contracts::CapabilityRef::new("rewriting_hook"),
         ],
     )
     .await;
@@ -277,8 +277,8 @@ async fn safe_rewrites_still_run_after_policy_approves_them() {
         &adapter,
         vec![
             guardrail_ref(),
-            everruns_contracts::CapabilityRef::new("tool_approval"),
-            everruns_contracts::CapabilityRef::new("rewriting_hook"),
+            agentskit_contracts::CapabilityRef::new("tool_approval"),
+            agentskit_contracts::CapabilityRef::new("rewriting_hook"),
         ],
     )
     .await;
@@ -340,20 +340,20 @@ impl Capability for EmailChannelTestCapability {
 struct CustomBlockValueGate;
 
 #[async_trait]
-impl everruns_core::tool_hooks::ToolPolicyGate for CustomBlockValueGate {
+impl agentskit_core::tool_hooks::ToolPolicyGate for CustomBlockValueGate {
     async fn authorize(
         &self,
         tool_call: &ToolCall,
         _tool_def: &ToolDefinition,
-        _context: &everruns_core::tool_context::ToolContext,
-    ) -> everruns_core::tool_hooks::GateDecision {
+        _context: &agentskit_core::tool_context::ToolContext,
+    ) -> agentskit_core::tool_hooks::GateDecision {
         if tool_call.arguments["value"] == "forbidden" {
-            everruns_core::tool_hooks::GateDecision::Block {
+            agentskit_core::tool_hooks::GateDecision::Block {
                 reason: "blocked by custom session gate".into(),
                 user_message: None,
             }
         } else {
-            everruns_core::tool_hooks::GateDecision::Allow
+            agentskit_core::tool_hooks::GateDecision::Allow
         }
     }
 }
@@ -374,7 +374,9 @@ async fn custom_session_gate_is_additive_with_email_policy() {
         .add_harness(
             harness_id,
             HarnessDefinition {
-                capabilities: vec![everruns_contracts::CapabilityRef::new("email_channel_test")],
+                capabilities: vec![agentskit_contracts::CapabilityRef::new(
+                    "email_channel_test",
+                )],
                 ..harness()
             },
         )

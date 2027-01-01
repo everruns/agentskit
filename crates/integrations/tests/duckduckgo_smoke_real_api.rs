@@ -9,7 +9,7 @@
 
 #![cfg(feature = "duckduckgo-integration")]
 
-use everruns_integrations::duckduckgo::client::DuckDuckGoClient;
+use agentskit_integrations::duckduckgo::client::DuckDuckGoClient;
 
 #[tokio::test]
 async fn smoke_basic_search() {

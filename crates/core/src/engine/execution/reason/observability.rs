@@ -18,7 +18,7 @@ fn openrouter_claude_auto(
     cfg: &crate::engine::driver_registry::PromptCacheConfig,
 ) -> bool {
     config.model.starts_with("anthropic/")
-        && cfg.strategy == everruns_contracts::driver_registry::PromptCacheStrategy::Auto
+        && cfg.strategy == agentskit_contracts::driver_registry::PromptCacheStrategy::Auto
 }
 
 pub(super) fn build_request_options(
@@ -34,12 +34,12 @@ pub(super) fn build_request_options(
             strategy: cfg.strategy,
             provider_mode: match provider {
                 "openai" => Some(
-                    if everruns_contracts::openai_compat::supports_cache_options(&config.model) {
+                    if agentskit_contracts::openai_compat::supports_cache_options(&config.model) {
                         match cfg.strategy {
-                            everruns_contracts::driver_registry::PromptCacheStrategy::Auto => {
+                            agentskit_contracts::driver_registry::PromptCacheStrategy::Auto => {
                                 "implicit"
                             }
-                            everruns_contracts::driver_registry::PromptCacheStrategy::Explicit => {
+                            agentskit_contracts::driver_registry::PromptCacheStrategy::Explicit => {
                                 "explicit"
                             }
                         }
@@ -70,7 +70,9 @@ pub(super) fn build_request_options(
                     Some(cfg.retention.anthropic_ttl().unwrap_or("5m").to_string())
                 }
                 "openai"
-                    if everruns_contracts::openai_compat::supports_cache_options(&config.model) =>
+                    if agentskit_contracts::openai_compat::supports_cache_options(
+                        &config.model,
+                    ) =>
                 {
                     Some(cfg.retention.openai_responses_ttl().to_string())
                 }
@@ -89,12 +91,12 @@ pub(super) fn build_request_options(
 
     let mut provider_options = HashMap::new();
     let cacheable_openai_instructions = provider == "openai"
-        && everruns_contracts::openai_compat::supports_cache_options(&config.model)
+        && agentskit_contracts::openai_compat::supports_cache_options(&config.model)
         && config.prompt_cache.as_ref().is_some_and(|cache| {
             cache.enabled
                 && (cache.strategy
-                    == everruns_contracts::driver_registry::PromptCacheStrategy::Explicit
-                    || everruns_contracts::openai_compat::requires_cacheable_instructions(
+                    == agentskit_contracts::driver_registry::PromptCacheStrategy::Explicit
+                    || agentskit_contracts::openai_compat::requires_cacheable_instructions(
                         &config.model,
                     ))
         });
@@ -244,9 +246,9 @@ pub(super) fn record_wire_request_options(
             options.prompt_cache = Some(LlmPromptCacheInfo {
                 enabled: true,
                 strategy: if mode == "explicit" {
-                    everruns_contracts::driver_registry::PromptCacheStrategy::Explicit
+                    agentskit_contracts::driver_registry::PromptCacheStrategy::Explicit
                 } else {
-                    everruns_contracts::driver_registry::PromptCacheStrategy::Auto
+                    agentskit_contracts::driver_registry::PromptCacheStrategy::Auto
                 },
                 provider_mode: Some(mode.to_owned()),
                 retention,
@@ -432,7 +434,7 @@ mod tests {
     }
     use crate::engine::llm_conversions::llm_call_config_builder_from_agent;
     use crate::turn_agent::TurnAgent;
-    use everruns_contracts::model::ReasoningEffort;
+    use agentskit_contracts::model::ReasoningEffort;
 
     #[test]
     fn wire_retention_overrides_model_intent() {
@@ -472,7 +474,7 @@ mod tests {
         assert_eq!(cache.provider_mode.as_deref(), Some("implicit"));
         assert_eq!(
             cache.strategy,
-            everruns_contracts::driver_registry::PromptCacheStrategy::Auto
+            agentskit_contracts::driver_registry::PromptCacheStrategy::Auto
         );
     }
 

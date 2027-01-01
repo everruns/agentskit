@@ -39,8 +39,8 @@ pub const SSE_KEEPALIVE: Duration = Duration::from_secs(15);
 /// ```
 /// # #[tokio::main]
 /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// use everruns::ag_ui::{Message, RunAgentInput, sse_response};
-/// use everruns::{Agent, Engine, Model};
+/// use agentskit::ag_ui::{Message, RunAgentInput, sse_response};
+/// use agentskit::{Agent, Engine, Model};
 ///
 /// let agent = Agent::builder().instructions("Hi.").model(Model::simulated("ok")).build()?;
 /// let session = Engine::new().create(agent);
@@ -71,7 +71,7 @@ pub fn sse_response(run: AgUiStream) -> Response {
 /// scope names another thread ([`AgUiThreads::run_in`]).
 ///
 /// ```
-/// use everruns::ag_ui::AgUiCaller;
+/// use agentskit::ag_ui::AgUiCaller;
 ///
 /// let caller = AgUiCaller::scoped("user-42");
 /// assert_eq!(caller.scope(), Some("user-42"));
@@ -106,7 +106,7 @@ impl AgUiCaller {
 /// A refused request: answered `401 Unauthorized` before the body is read.
 ///
 /// ```
-/// use everruns::ag_ui::Unauthorized;
+/// use agentskit::ag_ui::Unauthorized;
 ///
 /// let refused = Unauthorized::new().challenge("Bearer");
 /// # let _ = refused;
@@ -136,7 +136,7 @@ impl Unauthorized {
 /// authorizer that needs to await, such as token introspection.
 ///
 /// ```
-/// use everruns::ag_ui::{AgUiAuthorizer, AgUiCaller, Unauthorized};
+/// use agentskit::ag_ui::{AgUiAuthorizer, AgUiCaller, Unauthorized};
 /// use axum::http::HeaderMap;
 ///
 /// // A closure: the user id a trusted proxy put in a header scopes threads.
@@ -171,8 +171,8 @@ where
 /// route then steers the agent.
 ///
 /// ```
-/// use everruns::ag_ui::{AgUiHandler, AgUiThreads, Unauthenticated};
-/// use everruns::{Agent, Engine, Model};
+/// use agentskit::ag_ui::{AgUiHandler, AgUiThreads, Unauthenticated};
+/// use agentskit::{Agent, Engine, Model};
 ///
 /// let agent = Agent::builder().instructions("Hi.").model(Model::simulated("ok")).build()?;
 /// let handler = AgUiHandler::new(AgUiThreads::new(Engine::new(), agent), Unauthenticated);
@@ -194,7 +194,7 @@ impl AgUiAuthorizer for Unauthenticated {
 ///
 /// ```
 /// use axum::http::{HeaderMap, HeaderValue};
-/// use everruns::ag_ui::{AgUiAuthorizer, StaticToken};
+/// use agentskit::ag_ui::{AgUiAuthorizer, StaticToken};
 ///
 /// # #[tokio::main]
 /// # async fn main() {
@@ -309,8 +309,8 @@ fn constant_time_eq(expected: &[u8], presented: &[u8]) -> bool {
 ///
 /// ```
 /// use axum::Router;
-/// use everruns::ag_ui::{AgUiHandler, AgUiOptions, AgUiThreads, InterruptGate, StaticToken};
-/// use everruns::{Agent, Engine, Model};
+/// use agentskit::ag_ui::{AgUiHandler, AgUiOptions, AgUiThreads, InterruptGate, StaticToken};
+/// use agentskit::{Agent, Engine, Model};
 ///
 /// let gate = InterruptGate::new();
 /// let agent = Agent::builder()

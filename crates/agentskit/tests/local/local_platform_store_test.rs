@@ -1,11 +1,11 @@
 // LocalPlatformStore: honest subagent core vs explicit Unsupported.
 
+use agentskit::local::{LocalPlatformStore, LocalSessionRunner};
+use agentskit_capabilities::{PlatformCreateSessionRequest, PlatformMessage, PlatformStore};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId};
+use agentskit_core::session::{ExecutionSession, SessionSeedMode};
 use async_trait::async_trait;
-use everruns::local::{LocalPlatformStore, LocalSessionRunner};
-use everruns_capabilities::{PlatformCreateSessionRequest, PlatformMessage, PlatformStore};
-use everruns_contracts::error::Result;
-use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId};
-use everruns_core::session::{ExecutionSession, SessionSeedMode};
 use std::sync::Arc;
 use std::sync::Mutex;
 
@@ -27,7 +27,7 @@ impl LocalSessionRunner for FakeRunner {
         parent_session_id: Option<SessionId>,
     ) -> Result<ExecutionSession> {
         let id = SessionId::new();
-        let mut s = everruns_core::host::SessionBuilder::new(harness_id)
+        let mut s = agentskit_core::host::SessionBuilder::new(harness_id)
             .id(id)
             .title(title.unwrap_or("child"))
             .build();

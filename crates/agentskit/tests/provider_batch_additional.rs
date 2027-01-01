@@ -1,6 +1,6 @@
 //! End-to-end native batch protocol peers. No paid provider requests.
 #![cfg(all(feature = "mistral", feature = "fireworks", feature = "groq"))]
-use everruns::{
+use agentskit::{
     LlmCallConfig, Provider,
     batch::{Batch, BatchError, BatchItemError, BatchRequest, BatchStatus, BatchTicket},
     llm::{Message, MessageRole},
@@ -535,7 +535,7 @@ fn explicit_account_and_artifact_policy_are_required_and_keys_are_redacted() {
 }
 #[tokio::test]
 async fn groq_first_class_chat_uses_native_non_streaming_and_discovery_identity() {
-    use everruns::Model;
+    use agentskit::Model;
     let server = MockServer::builder().start().await;
     mock(&server, "POST", "/openai/v1/chat/completions", completion()).await;
     let response = Model::new(
@@ -552,11 +552,11 @@ async fn groq_first_class_chat_uses_native_non_streaming_and_discovery_identity(
     let calls = server.received_requests().await.unwrap();
     let body: Value = serde_json::from_slice(&calls[0].body).unwrap();
     assert_eq!(body["max_tokens"], 64);
-    let mut registry = everruns::drivers::DriverRegistry::new();
-    everruns::drivers::groq::register_driver(&mut registry);
-    assert!(registry.has_driver(&everruns::DriverId::Groq));
+    let mut registry = agentskit::drivers::DriverRegistry::new();
+    agentskit::drivers::groq::register_driver(&mut registry);
+    assert!(registry.has_driver(&agentskit::DriverId::Groq));
     assert_eq!(
-        everruns::DriverId::for_base_url("https://api.groq.com/openai/v1"),
-        Some(everruns::DriverId::Groq)
+        agentskit::DriverId::for_base_url("https://api.groq.com/openai/v1"),
+        Some(agentskit::DriverId::Groq)
     );
 }

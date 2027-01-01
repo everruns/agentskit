@@ -1,6 +1,6 @@
 //! Durable event triggers with a real agent. Reusing EVENT_ID is idempotent across restarts.
-//! cargo run -p everruns --features openai,local,triggers --example service_triggers -- EVENT_ID
-use everruns::{
+//! cargo run -p agentskit --features openai,local,triggers --example service_triggers -- EVENT_ID
+use agentskit::{
     Agent, CancellationToken, Engine, Model, OpenAI,
     hosting::{AgentBuild, SqliteHosting},
     triggers::{Dispatcher, Event, Filter, Outcome, Routing, SqliteStore, Trigger},

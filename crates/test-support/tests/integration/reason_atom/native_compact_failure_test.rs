@@ -6,26 +6,26 @@ struct NativeCompactFailureDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for NativeCompactFailureDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for NativeCompactFailureDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        _messages: Vec<everruns_contracts::driver_registry::Message>,
-        _config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        _messages: Vec<agentskit_contracts::driver_registry::Message>,
+        _config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
         if self.attempts.fetch_add(1, Ordering::SeqCst) == 0 {
             return Err(
-                everruns_contracts::error::AgentLoopError::request_too_large("force compact"),
+                agentskit_contracts::error::AgentLoopError::request_too_large("force compact"),
             );
         }
         Ok(Box::pin(stream::iter(vec![
             Ok(
-                everruns_contracts::driver_registry::LlmStreamEvent::TextDelta(
+                agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta(
                     "fallback succeeded".to_string(),
                 ),
             ),
-            Ok(everruns_contracts::driver_registry::LlmStreamEvent::Done(
+            Ok(agentskit_contracts::driver_registry::LlmStreamEvent::Done(
                 Box::default(),
             )),
         ])))
@@ -37,11 +37,11 @@ impl everruns_contracts::driver_registry::ChatDriver for NativeCompactFailureDri
 
     async fn compact(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        _request: everruns_contracts::compact::CompactRequest,
-    ) -> everruns_contracts::error::Result<Option<everruns_contracts::compact::CompactResponse>>
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        _request: agentskit_contracts::compact::CompactRequest,
+    ) -> agentskit_contracts::error::Result<Option<agentskit_contracts::compact::CompactResponse>>
     {
-        Err(everruns_contracts::error::AgentLoopError::llm(
+        Err(agentskit_contracts::error::AgentLoopError::llm(
             "compact failed",
         ))
     }
@@ -49,9 +49,9 @@ impl everruns_contracts::driver_registry::ChatDriver for NativeCompactFailureDri
 
 #[tokio::test]
 async fn native_compact_failure_does_not_install_checkpoint() {
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_core::builtins::{COMPACTION_CAPABILITY_ID, CompactionCapability};
-    use everruns_core::execution_loading::SessionStore;
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_core::builtins::{COMPACTION_CAPABILITY_ID, CompactionCapability};
+    use agentskit_core::execution_loading::SessionStore;
 
     let (
         harness_store,
@@ -92,7 +92,7 @@ async fn native_compact_failure_does_not_install_checkpoint() {
     let mut capabilities = CapabilityRegistry::new();
     capabilities.register(CompactionCapability);
     let checkpoint_store =
-        Arc::new(everruns_core::host::InMemoryCompactionCheckpointStore::default());
+        Arc::new(agentskit_core::host::InMemoryCompactionCheckpointStore::default());
     let atom = reason_atom_with_stores(
         harness_store,
         agent_store,

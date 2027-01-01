@@ -16,7 +16,7 @@
 //!
 //! Portable file/folder agents are available through `agent_package` with the
 //! `agent-package` feature. Native disk effects require `agent-package-fs`;
-//! neither is enabled by default. Framework applications use `everruns::AgentPackage`.
+//! neither is enabled by default. Framework applications use `agentskit::AgentPackage`.
 //!
 //! # Main Surfaces
 //!
@@ -48,8 +48,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_core::CapabilityRegistry;
-//! use everruns_contracts::DriverRegistry;
+//! use agentskit_core::CapabilityRegistry;
+//! use agentskit_contracts::DriverRegistry;
 //!
 //! let capabilities = CapabilityRegistry::new();
 //! assert!(capabilities.is_empty());
@@ -68,48 +68,48 @@
 pub mod atif;
 
 // Runtime types (tool definitions, capability types)
-pub use everruns_contracts::runtime::annotation_hook;
-pub use everruns_contracts::runtime::capability_mcp_server;
-pub use everruns_contracts::runtime::capability_types;
+pub use agentskit_contracts::runtime::annotation_hook;
+pub use agentskit_contracts::runtime::capability_mcp_server;
+pub use agentskit_contracts::runtime::capability_types;
 pub mod tool_fingerprint;
-use everruns_contracts::tool_types;
+use agentskit_contracts::tool_types;
 
 // User-defined hooks (see knowledge/runtime-resources/user-hooks.md)
 pub mod hook_adapter;
-pub use everruns_contracts::runtime::hook_executor;
-pub use everruns_contracts::runtime::portable_hooks;
+pub use agentskit_contracts::runtime::hook_executor;
+pub use agentskit_contracts::runtime::portable_hooks;
 pub mod lifecycle_hooks;
-pub use everruns_contracts::runtime::user_hook_types;
+pub use agentskit_contracts::runtime::user_hook_types;
 
 // Deployment configuration
 pub mod decision_driver;
-pub use everruns_contracts::runtime::decisions;
-pub use everruns_contracts::runtime::deployment;
-pub use everruns_contracts::runtime::dreaming;
-pub use everruns_contracts::runtime::egress;
-pub use everruns_contracts::runtime::exec_tool_result;
-pub use everruns_contracts::runtime::execution_context;
+pub use agentskit_contracts::runtime::decisions;
+pub use agentskit_contracts::runtime::deployment;
+pub use agentskit_contracts::runtime::dreaming;
+pub use agentskit_contracts::runtime::egress;
+pub use agentskit_contracts::runtime::exec_tool_result;
+pub use agentskit_contracts::runtime::execution_context;
 #[cfg(feature = "builtins")]
 pub(crate) mod completion_requirements;
 pub mod execution_snapshot;
-pub use everruns_contracts::runtime::utility_llm;
+pub use agentskit_contracts::runtime::utility_llm;
 
 // Execution feature decisions (EVE-878): the org/product feature-flag records
 // and management logic (`FeatureFlags`, `FeatureFlagMap`, the API catalog, org
 // opt-in resolution) moved to the `crates/server/src/records/`. Core keeps only
 // the resolved registration-time decisions consumed by the capability
 // registry builders.
-pub use everruns_contracts::runtime::execution_features;
-pub use everruns_contracts::runtime::feature_flag_grade;
-pub use everruns_contracts::runtime::localization;
+pub use agentskit_contracts::runtime::execution_features;
+pub use agentskit_contracts::runtime::feature_flag_grade;
+pub use agentskit_contracts::runtime::localization;
 
 // Telemetry conventions (neutral gen-ai span metadata contracts)
 /// Privacy-safe journal projections for human interaction waits.
 #[cfg(feature = "engine")]
 pub mod human_wait;
 pub mod telemetry;
-pub use everruns_contracts::runtime::causal;
-pub use everruns_contracts::runtime::tool_narration;
+pub use agentskit_contracts::runtime::causal;
+pub use agentskit_contracts::runtime::tool_narration;
 
 // Event listeners (pluggable observability backends)
 pub mod event_listeners;
@@ -133,36 +133,36 @@ pub mod report_throttle;
 
 // Typed ID system (type-safe prefixed identifiers)
 // See knowledge/foundations/id-schema.md for specification
-use everruns_contracts::typed_id;
+use agentskit_contracts::typed_id;
 
 // Budget types (budgets, ledger, rules, actions)
-pub use everruns_contracts::runtime::background;
-pub use everruns_contracts::runtime::budget;
+pub use agentskit_contracts::runtime::background;
+pub use agentskit_contracts::runtime::budget;
 
 // Domain entity types
 // These are DB-agnostic entity types used by both API and worker
-pub use everruns_contracts::runtime::agent_definition;
+pub use agentskit_contracts::runtime::agent_definition;
 // Authored packages belong with portable definitions, not in another publish slot.
 #[cfg(feature = "agent-package")]
 pub mod agent_package;
 pub mod ard_attachment;
 pub mod session_mcp_servers;
-pub use everruns_contracts::runtime::capability_dto;
+pub use agentskit_contracts::runtime::capability_dto;
 // EVE-878: the persisted eval aggregates (`Eval`, `EvalCase`, `EvalRun`,
 // `EvalCaseResult`, `EvalRunDataset`, targets/scorers and their lifecycle
 // enums) moved to the `crates/server/src/records/` — they are product
 // management/reporting records that never participate in a turn.
-use everruns_contracts::model_profiles;
-pub use everruns_contracts::runtime::events;
-pub use everruns_contracts::runtime::finalized_tool_calls;
-pub use everruns_contracts::runtime::harness_definition;
-pub use everruns_contracts::runtime::leased_resource;
-pub use everruns_contracts::runtime::mcp_deferred;
-pub use everruns_contracts::runtime::mcp_proxy;
-pub use everruns_contracts::runtime::mcp_resources;
-pub use everruns_contracts::runtime::mcp_server;
-pub use everruns_contracts::runtime::mount_fs;
-pub use everruns_contracts::runtime::network_access;
+use agentskit_contracts::model_profiles;
+pub use agentskit_contracts::runtime::events;
+pub use agentskit_contracts::runtime::finalized_tool_calls;
+pub use agentskit_contracts::runtime::harness_definition;
+pub use agentskit_contracts::runtime::leased_resource;
+pub use agentskit_contracts::runtime::mcp_deferred;
+pub use agentskit_contracts::runtime::mcp_proxy;
+pub use agentskit_contracts::runtime::mcp_resources;
+pub use agentskit_contracts::runtime::mcp_server;
+pub use agentskit_contracts::runtime::mount_fs;
+pub use agentskit_contracts::runtime::network_access;
 // EVE-879: the OAuth 2.1 protocol client moved to the MCP adapter crate — MCP
 // login/refresh is its only consumer, and the kernel carries no token-exchange
 // plumbing.
@@ -170,35 +170,35 @@ pub use everruns_contracts::runtime::network_access;
 // configuration, match rules and their lifecycle enums) moved to the
 // `crates/server/src/records/` — online scoring watches completed turns from the
 // hosted control plane and never participates in a turn.
-use everruns_contracts::model_spec;
-use everruns_contracts::provider;
-pub use everruns_contracts::runtime::organization;
-pub use everruns_contracts::runtime::principal;
-pub use everruns_contracts::runtime::session;
-pub use everruns_contracts::runtime::session_file;
-pub use everruns_contracts::runtime::session_path;
-pub use everruns_contracts::runtime::session_resource;
-pub use everruns_contracts::runtime::session_schedule;
-pub use everruns_contracts::runtime::session_task;
-pub use everruns_contracts::runtime::skill;
-pub use everruns_contracts::runtime::system_allowlist;
-use everruns_contracts::runtime_provider;
+use agentskit_contracts::model_spec;
+use agentskit_contracts::provider;
+pub use agentskit_contracts::runtime::organization;
+pub use agentskit_contracts::runtime::principal;
+pub use agentskit_contracts::runtime::session;
+pub use agentskit_contracts::runtime::session_file;
+pub use agentskit_contracts::runtime::session_path;
+pub use agentskit_contracts::runtime::session_resource;
+pub use agentskit_contracts::runtime::session_schedule;
+pub use agentskit_contracts::runtime::session_task;
+pub use agentskit_contracts::runtime::skill;
+pub use agentskit_contracts::runtime::system_allowlist;
+use agentskit_contracts::runtime_provider;
 pub mod task_observer;
 pub mod wake_queue;
 pub mod workspace_policy;
 pub mod workspace_roots;
 
 // Multi-platform channel abstractions (thread context, delivery, routing)
-pub use everruns_contracts::runtime::channel;
+pub use agentskit_contracts::runtime::channel;
 // The shared channel host and reply delivery.
 #[cfg(feature = "channels")]
 pub mod channel_runtime;
 
 // Permissions model (policies, rules, caller context)
-pub use everruns_contracts::runtime::completion_check;
-pub use everruns_contracts::runtime::conversation;
+pub use agentskit_contracts::runtime::completion_check;
+pub use agentskit_contracts::runtime::conversation;
 pub mod permissions;
-pub use everruns_contracts::runtime::resource_names;
+pub use agentskit_contracts::runtime::resource_names;
 
 // URL validation for SSRF prevention (shared utility)
 
@@ -206,29 +206,29 @@ pub use everruns_contracts::runtime::resource_names;
 // See knowledge/integrations/plugins.md
 pub mod plugins;
 
+pub use agentskit_contracts::runtime::capabilities;
+pub use agentskit_contracts::runtime::command;
+pub use agentskit_contracts::runtime::command_host;
+pub use agentskit_contracts::runtime::tool_surface;
 pub use capabilities::ModelToolBudget;
-pub use everruns_contracts::runtime::capabilities;
-pub use everruns_contracts::runtime::command;
-pub use everruns_contracts::runtime::command_host;
-pub use everruns_contracts::runtime::tool_surface;
 pub mod compaction_checkpoint;
 pub mod compaction_observation;
 pub mod compaction_status;
-pub use everruns_contracts::runtime::browser_use;
-pub use everruns_contracts::runtime::compaction_policy;
-pub use everruns_contracts::runtime::computer_use;
+pub use agentskit_contracts::runtime::browser_use;
+pub use agentskit_contracts::runtime::compaction_policy;
+pub use agentskit_contracts::runtime::computer_use;
 pub mod config;
-pub use everruns_contracts::runtime::config_layer;
+pub use agentskit_contracts::runtime::config_layer;
 pub mod context_report;
 pub mod output_truncation;
-pub use everruns_contracts::runtime::dependency_blocker;
+pub use agentskit_contracts::runtime::dependency_blocker;
 /// Shared lease and persistence contracts for native asynchronous tools.
 pub mod native_async_store;
-use everruns_contracts::driver_registry;
-use everruns_contracts::error;
+use agentskit_contracts::driver_registry;
+use agentskit_contracts::error;
 pub mod guardrail_checks;
 pub mod guardrail_gallery;
-pub use everruns_contracts::runtime::llm_error_hook;
+pub use agentskit_contracts::runtime::llm_error_hook;
 // Adapters from core domain types to provider driver types. Lives on the core
 // side to keep the crate dependency one-directional (core -> everruns-contracts).
 pub(crate) mod attachment_labels;
@@ -238,50 +238,50 @@ mod command_completion_usage;
 pub mod llm_conversions;
 #[cfg(feature = "engine")]
 mod llm_usage;
-pub use everruns_contracts::runtime::message;
-pub use everruns_contracts::runtime::message_filter;
-pub use everruns_contracts::runtime::message_retriever;
+pub use agentskit_contracts::runtime::message;
+pub use agentskit_contracts::runtime::message_filter;
+pub use agentskit_contracts::runtime::message_retriever;
 mod tool_call_integrity;
-pub use everruns_contracts::runtime::connection_services;
-pub use everruns_contracts::runtime::delegation_services;
-pub use everruns_contracts::runtime::durability;
-pub use everruns_contracts::runtime::event_emitter;
-pub use everruns_contracts::runtime::execution_loading;
+pub use agentskit_contracts::runtime::connection_services;
+pub use agentskit_contracts::runtime::delegation_services;
+pub use agentskit_contracts::runtime::durability;
+pub use agentskit_contracts::runtime::event_emitter;
+pub use agentskit_contracts::runtime::execution_loading;
 pub use tool_call_integrity::{
     retain_complete_llm_tool_exchanges, retain_complete_llm_tool_exchanges_for_request,
     retain_complete_message_tool_exchanges,
 };
 pub mod file_services;
-pub use everruns_contracts::runtime::image_services;
-pub use everruns_contracts::runtime::outline;
-pub use everruns_contracts::runtime::output_guardrail;
+pub use agentskit_contracts::runtime::image_services;
+pub use agentskit_contracts::runtime::outline;
+pub use agentskit_contracts::runtime::output_guardrail;
 pub mod path_identity;
 pub mod provider_resolution;
-pub use everruns_contracts::runtime::resource_ownership;
-pub use everruns_contracts::runtime::turn_agent;
+pub use agentskit_contracts::runtime::resource_ownership;
+pub use agentskit_contracts::runtime::turn_agent;
 pub mod runtime_context;
 /// Deployment-owned decision checks, answered by the source the org picked.
 pub mod system_decisions;
 /// The models an agent's spawned subagents may run on.
-pub use everruns_contracts::runtime::helper_models;
-pub use everruns_contracts::runtime::session_files;
-pub use everruns_contracts::runtime::session_services;
+pub use agentskit_contracts::runtime::helper_models;
+pub use agentskit_contracts::runtime::session_files;
+pub use agentskit_contracts::runtime::session_services;
 /// Narrow child-session delegation contract: core owns the host-neutral
 /// interface and a host adapter supplies the implementation.
-pub use everruns_contracts::runtime::subagent_delegation;
-pub use everruns_contracts::runtime::tool_context;
-pub use everruns_contracts::runtime::tool_execution;
-pub use everruns_contracts::runtime::tool_hooks;
-pub use everruns_contracts::runtime::tool_output_sanitizer;
-pub use everruns_contracts::runtime::tools;
-pub use everruns_contracts::runtime::truncation_info;
+pub use agentskit_contracts::runtime::subagent_delegation;
+pub use agentskit_contracts::runtime::tool_context;
+pub use agentskit_contracts::runtime::tool_execution;
+pub use agentskit_contracts::runtime::tool_hooks;
+pub use agentskit_contracts::runtime::tool_output_sanitizer;
+pub use agentskit_contracts::runtime::tools;
+pub use agentskit_contracts::runtime::truncation_info;
 
 // Private doubles for collocated unit tests. Public application backends live
-// in everruns_core::host; reusable deterministic fixtures live in test-support.
+// in agentskit_core::host; reusable deterministic fixtures live in test-support.
 #[cfg(test)]
 mod test_fixtures;
 
-// Stable completion semantics; execution state and planning live in everruns_core::engine.
+// Stable completion semantics; execution state and planning live in agentskit_core::engine.
 pub mod turn_completion;
 
 // Note: Chat Driver implementations (AnthropicChatDriver, OpenAIChatDriver) live in
@@ -413,7 +413,7 @@ pub(crate) use driver_registry::{LlmCallConfig, LlmResponseStream};
 // Transport-neutral native compaction contracts. Concrete OpenAI/OpenResponses
 // protocol drivers live in everruns-contracts and the focused provider crates.
 #[cfg(test)]
-pub(crate) use everruns_contracts::compact::CompactOutputItem;
+pub(crate) use agentskit_contracts::compact::CompactOutputItem;
 
 // Tool abstraction re-exports
 pub use tools::{
@@ -464,7 +464,7 @@ pub use execution_context::ExecutionContext;
 #[cfg(test)]
 pub(crate) use tool_types::{BuiltinTool, ToolCall};
 
-pub(crate) use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
+pub(crate) use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
 
 // Domain entity re-exports
 // Provider persistence rows live in `crates/server/src/records`; runtime provider contracts live in contracts.
@@ -638,7 +638,7 @@ pub use deployment::DeploymentGrade;
 pub use execution_features::feature_flag_available;
 pub use feature_flag_grade::{FeatureFlagDefinition, FeatureFlagGrade};
 
-pub use everruns_contracts::runtime::sandbox_context;
+pub use agentskit_contracts::runtime::sandbox_context;
 
 /// AG-UI wire values, event projection, and optional HTTP client.
 #[cfg(feature = "ag-ui")]

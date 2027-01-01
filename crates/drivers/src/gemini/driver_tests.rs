@@ -1,6 +1,6 @@
 use super::*;
-use everruns_contracts::driver_registry::ChatDriver;
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::driver_registry::ChatDriver;
+use agentskit_contracts::tool_types::ToolCall;
 
 #[tokio::test]
 async fn long_decode_resumes_only_at_a_safe_checkpoint_and_bills_committed_usage() {
@@ -39,10 +39,10 @@ async fn long_decode_resumes_only_at_a_safe_checkpoint_and_bills_committed_usage
         let bytes: ByteStream = Box::pin(futures::stream::iter(chunks));
         let context = ContinuationRequest {
             driver: GeminiChatDriver::new()
-                .with_retry_config(everruns_contracts::LlmRetryConfig::no_retry()),
-            endpoint: everruns_contracts::ProviderEndpoint::from_parts(
+                .with_retry_config(agentskit_contracts::LlmRetryConfig::no_retry()),
+            endpoint: agentskit_contracts::ProviderEndpoint::from_parts(
                 server.uri(),
-                everruns_contracts::StaticHeaderAuth::new("x-goog-api-key", "synthetic"),
+                agentskit_contracts::StaticHeaderAuth::new("x-goog-api-key", "synthetic"),
             ),
             request: GeminiRequest {
                 contents: vec![GeminiContent {
@@ -281,7 +281,7 @@ async fn stream_accepts_multiline_sse_data_and_optional_space() {
 
 #[test]
 fn tool_schema_cleanup_preserves_complete_contract_and_literal_payloads() {
-    use everruns_contracts::tool_types::{BuiltinTool, DeferrablePolicy, ToolHints, ToolPolicy};
+    use agentskit_contracts::tool_types::{BuiltinTool, DeferrablePolicy, ToolHints, ToolPolicy};
     let parameters = json!({
         "type":"object","additionalProperties":false,"required":["items"],
         "properties":{
@@ -398,14 +398,13 @@ async fn request_limits_cache_gate_and_parallel_preference_reach_wire_contract()
         let mut config = LlmCallConfig::new(model);
         config.temperature = Some(0.25);
         config.max_tokens = limit;
-        config.prompt_cache =
-            cache.map(
-                |(enabled, handle)| everruns_contracts::driver_registry::PromptCacheConfig {
-                    enabled,
-                    gemini_cached_content: handle.map(str::to_string),
-                    ..Default::default()
-                },
-            );
+        config.prompt_cache = cache.map(|(enabled, handle)| {
+            agentskit_contracts::driver_registry::PromptCacheConfig {
+                enabled,
+                gemini_cached_content: handle.map(str::to_string),
+                ..Default::default()
+            }
+        });
         config.parallel_tool_calls = parallel;
         let response = service
             .chat_completion(vec![Message::text(MessageRole::User, "hi")], &config)
@@ -452,11 +451,11 @@ fn web_search_config(model: &str, tools: &[&str], native: NativeWebSearchOption)
     config
 }
 
-type NativeWebSearchOption = Option<everruns_contracts::native_web_search::NativeWebSearch>;
+type NativeWebSearchOption = Option<agentskit_contracts::native_web_search::NativeWebSearch>;
 
 #[test]
 fn google_search_replaces_a_lone_web_search_tool() {
-    use everruns_contracts::native_web_search::NativeWebSearch;
+    use agentskit_contracts::native_web_search::NativeWebSearch;
     let lone = web_search_config(
         "gemini-3.8-flash",
         &["web_search"],
@@ -478,7 +477,7 @@ fn google_search_replaces_a_lone_web_search_tool() {
 
 #[test]
 fn google_search_declines_what_grounding_cannot_do() {
-    use everruns_contracts::native_web_search::NativeWebSearch;
+    use agentskit_contracts::native_web_search::NativeWebSearch;
     let declined = [
         // Not requested.
         web_search_config("gemini-3.8-flash", &["web_search"], None),
@@ -560,7 +559,7 @@ fn grounding_queries_become_hosted_calls_and_billed_searches() {
         assert_eq!(calls[0].summary.as_deref(), Some("rust release"));
         assert_eq!(
             calls[1].status,
-            everruns_contracts::driver_registry::HostedToolCallStatus::Completed
+            agentskit_contracts::driver_registry::HostedToolCallStatus::Completed
         );
         let Some(LlmStreamEvent::Done(metadata)) = events.last() else {
             panic!("expected done");
@@ -629,7 +628,7 @@ fn grounding_search_accounting_is_scoped_to_each_request() {
 
 #[tokio::test]
 async fn native_search_request_sends_google_search_instead_of_the_function() {
-    use everruns_contracts::native_web_search::NativeWebSearch;
+    use agentskit_contracts::native_web_search::NativeWebSearch;
     use wiremock::matchers::{method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
     let server = MockServer::builder().start().await;

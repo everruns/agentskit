@@ -26,10 +26,10 @@ use std::pin::Pin;
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::tool_surface::NATIVE_ONLY_TOOL_NAMES;
+use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::tool_surface::NATIVE_ONLY_TOOL_NAMES;
-use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
 
 use crate::engine::event_emitter::EventEmitter;
 use crate::engine::events::{Event, EventContext, EventRequest};
@@ -83,7 +83,7 @@ pub const DETACHED_STATUS: &str = "detached";
 /// The error an act returns once it detached a call: the turn parks until
 /// the host makes the session runnable again.
 pub fn parked() -> AgentLoopError {
-    everruns_contracts::durable_retry::parked()
+    agentskit_contracts::durable_retry::parked()
 }
 
 /// Whether `definition`'s calls may detach (see the module notes).
@@ -141,7 +141,10 @@ impl EventEmitter for SwitchEmitter {
         self.current().emit(request).await
     }
 
-    async fn wait_stored(&self, session_id: everruns_contracts::typed_id::SessionId) -> Result<()> {
+    async fn wait_stored(
+        &self,
+        session_id: agentskit_contracts::typed_id::SessionId,
+    ) -> Result<()> {
         self.current().wait_stored(session_id).await
     }
 }

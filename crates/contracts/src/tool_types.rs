@@ -214,7 +214,7 @@ impl ToolDefinition {
     /// Those keep their defaults and can be set afterwards.
     ///
     /// ```
-    /// use everruns_contracts::ToolDefinition;
+    /// use agentskit_contracts::ToolDefinition;
     /// use serde_json::json;
     ///
     /// let tool = ToolDefinition::function(

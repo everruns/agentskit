@@ -1,14 +1,14 @@
 //! Resolve at each HTTP send; only fresh opaque references enter the interpreter.
-use async_trait::async_trait;
-use everruns_contracts::runtime::credential_http::{
+use agentskit_contracts::runtime::credential_http::{
     CredentialRedactor, binding_matches, expected_header,
 };
-use everruns_contracts::runtime::credential_services::*;
-use everruns_contracts::runtime::resource_access::CredentialUsage;
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::credential_services::*;
+use agentskit_contracts::runtime::resource_access::CredentialUsage;
+use agentskit_contracts::runtime::{
     EgressError, EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
     SecretAuth,
 };
+use async_trait::async_trait;
 use futures::StreamExt;
 use std::sync::Arc;
 
@@ -251,7 +251,7 @@ impl EgressService for CredentialEgress {
 mod tests {
     use super::*;
     use crate::credential_test_support::{Credentials, Http};
-    use everruns_contracts::{
+    use agentskit_contracts::{
         runtime::{EgressRequestKind, SecretBinding},
         typed_id::SessionId,
     };
@@ -266,7 +266,7 @@ mod tests {
                 url: "https://api.example/v1".into(),
                 auth,
             },
-            scope: everruns_contracts::runtime::resource_access::ResourceScope::Agent,
+            scope: agentskit_contracts::runtime::resource_access::ResourceScope::Agent,
             expires_at: None,
         };
         let service = Arc::new(Credentials::default());

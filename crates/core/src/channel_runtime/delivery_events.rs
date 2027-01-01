@@ -23,7 +23,7 @@ pub(super) fn rich_fence_start(text: &str) -> Option<usize> {
 
 /// Whether a `turn.started` event's origin is the platform rather than a person.
 pub(super) fn is_automated_origin(data: &Value) -> bool {
-    use everruns_contracts::message_origin::MessageOriginKind as Kind;
+    use agentskit_contracts::message_origin::MessageOriginKind as Kind;
     data.get("origin")
         .and_then(|origin| origin.get("kind"))
         .cloned()
@@ -45,7 +45,7 @@ pub(super) fn is_automated_origin(data: &Value) -> bool {
 /// Whether a turn failure's code means the agent's model or provider is set
 /// up wrong: retrying will not help until someone who manages it acts.
 pub fn is_setup_error_code(code: &str) -> bool {
-    use everruns_contracts::user_facing_error::codes;
+    use agentskit_contracts::user_facing_error::codes;
     matches!(
         code,
         codes::MODEL_UNAVAILABLE

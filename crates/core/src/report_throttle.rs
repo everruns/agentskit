@@ -123,7 +123,7 @@ pub static REPEATED_FAILURES: ReportThrottle =
 /// occurrence is logged at `info` with `report_suppressed = true`.
 ///
 /// ```ignore
-/// everruns_core::report_repeated_failure!(error, error = %e, "Session schedule poll failed");
+/// agentskit_core::report_repeated_failure!(error, error = %e, "Session schedule poll failed");
 /// ```
 #[macro_export]
 macro_rules! report_repeated_failure {

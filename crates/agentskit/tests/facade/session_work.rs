@@ -1,7 +1,7 @@
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use everruns::work::{
+use agentskit::work::{
     InMemoryWorkBackend, SessionWake, Task, TaskOutcome, TaskRequest, TaskState, WakePolicy,
     WakeReason, WakeRequest, WorkError, WorkQueue, WorkSchedule,
 };
@@ -353,10 +353,10 @@ async fn task_reads_and_cancellation_are_session_scoped() {
 
 #[tokio::test]
 async fn causal_work_and_wakes_retain_first_submission_through_redelivery() {
-    let first = everruns::CausalContext::from_traceparents([
+    let first = agentskit::CausalContext::from_traceparents([
         "00-1234567890abcdef1234567890abcdef-1234567890abcdef-00",
     ]);
-    let retry = everruns::CausalContext::from_traceparents([
+    let retry = agentskit::CausalContext::from_traceparents([
         "00-2234567890abcdef1234567890abcdef-2234567890abcdef-00",
     ]);
     let queue = WorkQueue::in_memory();

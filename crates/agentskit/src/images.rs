@@ -17,7 +17,7 @@
 //! GPT Image 2.6 Flare:
 //!
 //! ```rust
-//! use everruns::{Agent, CapabilityRef, Model};
+//! use agentskit::{Agent, CapabilityRef, Model};
 //!
 //! let agent = Agent::builder()
 //!     .name("animator")
@@ -44,12 +44,12 @@
 //! filesystem, under `output_dir` (default `/workspace/.outputs/images`,
 //! which the workspace policy keeps read-only, so name a visible folder).
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::connection_services::{
+use agentskit_contracts::runtime::connection_services::{
     ProviderCredentialStore, ProviderCredentials,
 };
+use async_trait::async_trait;
 
-pub use everruns_integrations::image_generation::{
+pub use agentskit_integrations::image_generation::{
     ImageGenerationCapability as ImageGeneration, PLATFORM_DEFAULT_IMAGE_MODEL,
 };
 
@@ -88,7 +88,7 @@ impl ProviderCredentialStore for EnvImageCredentials {
     async fn get_default_provider_credentials(
         &self,
         provider_type: &str,
-    ) -> everruns_contracts::error::Result<Option<ProviderCredentials>> {
+    ) -> agentskit_contracts::error::Result<Option<ProviderCredentials>> {
         Ok(Self::lookup(provider_type))
     }
 }

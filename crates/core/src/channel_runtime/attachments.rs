@@ -16,14 +16,14 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use agentskit_contracts::runtime::attachments::verified_media_type;
+use agentskit_contracts::url_validation::validate_safe_url;
 use async_trait::async_trait;
-use everruns_contracts::runtime::attachments::verified_media_type;
-use everruns_contracts::url_validation::validate_safe_url;
 use futures::StreamExt;
 use tracing::warn;
 
-use everruns_contracts::runtime::egress::{EgressRequest, EgressRequestKind, EgressService};
-use everruns_contracts::runtime::message::ContentPart;
+use agentskit_contracts::runtime::egress::{EgressRequest, EgressRequestKind, EgressService};
+use agentskit_contracts::runtime::message::ContentPart;
 
 use super::{ChannelError, InboundAttachment, RemoteCredential};
 

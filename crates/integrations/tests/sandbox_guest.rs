@@ -7,13 +7,13 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use everruns_contracts::sandbox_guest::{
+use agentskit_contracts::sandbox_guest::{
     GUEST_TOKEN_HEADER, GuestCapability, GuestExecRequest, GuestFileKind,
 };
-use everruns_integrations::sandbox_guest::client::{
+use agentskit_integrations::sandbox_guest::client::{
     DirectTransport, GuestClient, GuestClientError, GuestMethod, GuestRequest, GuestTransport,
 };
-use everruns_integrations::sandbox_guest::server::{GuestConfig, router};
+use agentskit_integrations::sandbox_guest::server::{GuestConfig, router};
 
 const TOKEN: &str = "0123456789abcdef0123456789abcdef";
 
@@ -186,7 +186,7 @@ async fn huge_output_is_capped_not_buffered() {
     assert!(output.truncated);
     assert_eq!(
         output.stdout.len(),
-        everruns_contracts::sandbox_guest::MAX_EXEC_OUTPUT_BYTES
+        agentskit_contracts::sandbox_guest::MAX_EXEC_OUTPUT_BYTES
     );
 }
 

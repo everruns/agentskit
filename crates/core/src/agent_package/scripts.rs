@@ -41,7 +41,7 @@ pub(super) fn problems(scripts: &BTreeMap<String, Script>) -> Vec<(String, &'sta
     }
     for (name, script) in scripts {
         let path = format!("scripts.{name}");
-        if !everruns_contracts::runtime::saved_scripts::is_valid_script_name(name) {
+        if !agentskit_contracts::runtime::saved_scripts::is_valid_script_name(name) {
             out.push((
                 path.clone(),
                 "script name must be lowercase letters, digits, _ or -, starting with a letter",

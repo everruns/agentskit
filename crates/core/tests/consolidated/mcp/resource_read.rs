@@ -1,12 +1,12 @@
 //! Resource MRTR must retain the original read and stop on refusal or cancellation.
-use async_trait::async_trait;
-use everruns_core::mcp::{
+use agentskit_core::mcp::{
     ElicitationAction, McpClient, McpConnection, StaticAuthProvider, UrlElicitation,
     UrlElicitationHandler,
 };
-use everruns_core::{
+use agentskit_core::{
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
@@ -211,7 +211,7 @@ async fn refusal_or_cancellation_never_retries_a_resource() {
             .await
             .unwrap_err();
         let pending = error
-            .downcast_ref::<everruns_core::mcp::UrlElicitationPending>()
+            .downcast_ref::<agentskit_core::mcp::UrlElicitationPending>()
             .unwrap();
         assert_eq!(pending.action, action);
         assert_eq!(pending.tool_name, format!("resources/read:{URI}"));
@@ -227,7 +227,7 @@ async fn missing_handler_and_disabled_policy_never_claim_consent() {
         let client = client(egress.clone(), configured.then(|| consent.clone()));
         let mut connection = McpConnection::http("docs", URL);
         if configured {
-            connection.elicitation_policy = everruns_core::McpElicitationPolicy::None;
+            connection.elicitation_policy = agentskit_core::McpElicitationPolicy::None;
         }
         let error = client.read_resource(&connection, URI).await.unwrap_err();
         assert!(
@@ -386,16 +386,16 @@ async fn resource_discovery_does_not_advertise_or_answer_inputs() {
     assert!(consent.seen.lock().unwrap().is_empty());
 }
 
-struct FormConsent(Mutex<Vec<everruns_core::mcp::FormElicitation>>);
+struct FormConsent(Mutex<Vec<agentskit_core::mcp::FormElicitation>>);
 
 #[async_trait]
-impl everruns_core::mcp::FormElicitationHandler for FormConsent {
+impl agentskit_core::mcp::FormElicitationHandler for FormConsent {
     async fn answer_form(
         &self,
-        request: &everruns_core::mcp::FormElicitation,
-    ) -> anyhow::Result<everruns_core::mcp::FormOutcome> {
+        request: &agentskit_core::mcp::FormElicitation,
+    ) -> anyhow::Result<agentskit_core::mcp::FormOutcome> {
         self.0.lock().unwrap().push(request.clone());
-        Ok(everruns_core::mcp::FormOutcome::Accept(
+        Ok(agentskit_core::mcp::FormOutcome::Accept(
             json!({"language":"uk"}).as_object().unwrap().clone(),
         ))
     }
@@ -417,7 +417,7 @@ async fn resource_forms_require_opt_in_and_preserve_typed_answers() {
         );
         let mut connection = McpConnection::http("docs", URL);
         if allowed {
-            connection.elicitation_policy = everruns_core::McpElicitationPolicy::UrlAndForm;
+            connection.elicitation_policy = agentskit_core::McpElicitationPolicy::UrlAndForm;
         }
         let result = client.read_resource(&connection, URI).await;
         if allowed {
@@ -456,7 +456,7 @@ async fn resource_retry_preserves_negotiation_and_parses_sse() {
     ]);
     Arc::get_mut(&mut egress).unwrap().sse = true;
     let connection = McpConnection::http("docs", URL)
-        .with_protocol_mode(everruns_core::McpProtocolMode::V2025June);
+        .with_protocol_mode(agentskit_core::McpProtocolMode::V2025June);
     client(egress.clone(), None)
         .read_resource(&connection, URI)
         .await
@@ -489,7 +489,7 @@ async fn resource_retry_propagates_rpc_errors() {
         .await
         .unwrap_err();
     let error = error
-        .downcast_ref::<everruns_core::mcp::McpRpcError>()
+        .downcast_ref::<agentskit_core::mcp::McpRpcError>()
         .unwrap();
     assert_eq!(error.code, -32002);
     assert_eq!(error.data.as_ref().unwrap()["uri"], URI);
@@ -521,7 +521,7 @@ async fn free_resource_request_handles_state_only_continuations() {
         json!({"resultType":"input_required", "requestState":STATE}),
         complete(),
     ]);
-    let result = everruns_core::mcp::http_request(
+    let result = agentskit_core::mcp::http_request(
         egress.as_ref(),
         URL,
         &Default::default(),

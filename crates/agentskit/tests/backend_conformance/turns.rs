@@ -2,13 +2,13 @@
 
 use std::time::Duration;
 
-use everruns::{Agent, FunctionTool, LlmSimConfig, Model, ToolCall, TurnStopReason};
+use agentskit::{Agent, FunctionTool, LlmSimConfig, Model, ToolCall, TurnStopReason};
 use serde_json::json;
 
 use crate::support::{Observed, agent_with, has_event, run_on};
 
 /// Poll the session's history until an event of `event_type` is persisted.
-async fn wait_for_event(session: &everruns::Session, event_type: &str) {
+async fn wait_for_event(session: &agentskit::Session, event_type: &str) {
     loop {
         let events = session.events_after(0).await.expect("history reads");
         if events.iter().any(|event| event.event_type() == event_type) {

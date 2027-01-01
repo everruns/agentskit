@@ -1,12 +1,12 @@
 //! OpenRouter's alpha extraction route. The route, not output modality, selects
 //! this service: some models also offer chat or decisions.
 use super::{client, invalid, json};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::extraction_driver::{ExtractionDriver, ExtractionDriverCapabilities};
+use agentskit_contracts::extractions::{ExtractionOutcome, ExtractionRequest};
+use agentskit_contracts::model_discovery::DiscoveredModel;
+use agentskit_contracts::{ProviderEndpoint, model::ModelProfile};
 use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::extraction_driver::{ExtractionDriver, ExtractionDriverCapabilities};
-use everruns_contracts::extractions::{ExtractionOutcome, ExtractionRequest};
-use everruns_contracts::model_discovery::DiscoveredModel;
-use everruns_contracts::{ProviderEndpoint, model::ModelProfile};
 
 #[derive(Clone, Debug)]
 pub struct OpenRouterExtractionDriver {
@@ -99,7 +99,7 @@ impl ExtractionDriver for OpenRouterExtractionDriver {
         endpoint: &ProviderEndpoint,
     ) -> Result<Option<Vec<DiscoveredModel>>> {
         let url = route(endpoint)?;
-        if !everruns_contracts::openai_protocol::url_host_eq(&url, "openrouter.ai") {
+        if !agentskit_contracts::openai_protocol::url_host_eq(&url, "openrouter.ai") {
             return Ok(None);
         }
         let mut url =
@@ -151,7 +151,7 @@ impl ExtractionDriver for OpenRouterExtractionDriver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::{BearerAuth, extractions::ExtractionField};
+    use agentskit_contracts::{BearerAuth, extractions::ExtractionField};
     use wiremock::{
         Mock, MockServer, ResponseTemplate,
         matchers::{body_json, header, method, path},

@@ -1,9 +1,9 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 //! The published integration executes through the ordinary Framework facade.
 
-use everruns::IntoCapability;
-use everruns_contracts::runtime::Capability;
-use everruns_integrations::typesafe::{Jev, JevCapability, TypeSafeAIClient};
+use agentskit::IntoCapability;
+use agentskit_contracts::runtime::Capability;
+use agentskit_integrations::typesafe::{Jev, JevCapability, TypeSafeAIClient};
 use serde_json::json;
 use wiremock::{Mock, MockServer, ResponseTemplate, matchers::method};
 
@@ -56,7 +56,7 @@ async fn an_agent_tool_call_returns_decision_ready_numbers() {
     let output = definition.tools()[0]
         .invoke(
             joke_call(),
-            everruns::capability::Context::new("jev_decision", "session", "workspace"),
+            agentskit::capability::Context::new("jev_decision", "session", "workspace"),
         )
         .await
         .expect("tool call succeeds");
@@ -90,7 +90,7 @@ async fn framework_reports_http_errors_without_upstream_credential_echoes() {
     let error = definition.tools()[0]
         .invoke(
             joke_call(),
-            everruns::capability::Context::new("jev_decision", "session", "workspace"),
+            agentskit::capability::Context::new("jev_decision", "session", "workspace"),
         )
         .await
         .unwrap_err();

@@ -11,9 +11,9 @@
 
 #![cfg(feature = "e2b-live-tests")]
 
-use everruns_integrations::e2b::client::E2BClient;
-use everruns_integrations::e2b::state::SandboxState;
-use everruns_integrations::e2b::{E2B_DEFAULT_TIMEOUT_SECS, E2B_DEFAULT_WORKSPACE_PATH};
+use agentskit_integrations::e2b::client::E2BClient;
+use agentskit_integrations::e2b::state::SandboxState;
+use agentskit_integrations::e2b::{E2B_DEFAULT_TIMEOUT_SECS, E2B_DEFAULT_WORKSPACE_PATH};
 use serde_json::json;
 
 fn get_api_key() -> Option<String> {
@@ -137,11 +137,13 @@ async fn smoke_live_sandbox_exec_and_files() {
 /// path, and read a frame back at the display size.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn smoke_live_desktop_computer_use() {
-    use everruns_contracts::runtime::computer_use::{ComputerAction, ComputerSession, DisplaySize};
-    use everruns_integrations::e2b::computer::{
+    use agentskit_contracts::runtime::computer_use::{
+        ComputerAction, ComputerSession, DisplaySize,
+    };
+    use agentskit_integrations::e2b::computer::{
         DESKTOP_DISPLAY, E2B_DESKTOP_TEMPLATE, E2BDesktopSession, png_dimensions,
     };
-    use everruns_integrations::e2b::state::build_state;
+    use agentskit_integrations::e2b::state::build_state;
 
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 
@@ -300,7 +302,7 @@ async fn smoke_live_desktop_computer_use() {
 /// `e2b::network` sends for a restricted template or session access list.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn smoke_live_network_allowlist() {
-    use everruns_integrations::e2b::network::E2BEgress;
+    use agentskit_integrations::e2b::network::E2BEgress;
 
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let api_key = require_api_key!();
@@ -386,7 +388,7 @@ async fn smoke_live_network_allowlist() {
 /// the proxy was what stopped it.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn smoke_live_egress_proxy_fails_closed() {
-    use everruns_integrations::e2b::network::E2BEgress;
+    use agentskit_integrations::e2b::network::E2BEgress;
 
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let api_key = require_api_key!();
@@ -480,7 +482,7 @@ async fn sandbox_network(api_key: &str, sandbox_id: &str) -> Result<serde_json::
     let response = reqwest::Client::new()
         .get(format!(
             "{}/sandboxes/{sandbox_id}",
-            everruns_integrations::e2b::E2B_API_BASE
+            agentskit_integrations::e2b::E2B_API_BASE
         ))
         .header("X-API-Key", api_key)
         .send()

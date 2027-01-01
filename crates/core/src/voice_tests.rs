@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
+use agentskit_contracts::voice::{RealtimeConnection, RealtimeEvent};
 use async_trait::async_trait;
-use everruns_contracts::voice::{RealtimeConnection, RealtimeEvent};
 
 use super::*;
 

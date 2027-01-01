@@ -5,7 +5,7 @@
 //! Control-plane persistence and API records belong to the server.
 //!
 //! ```
-//! use everruns_capabilities::capabilities::hosted_capability_registry;
+//! use agentskit_capabilities::capabilities::hosted_capability_registry;
 //! let _registry = hosted_capability_registry();
 //! ```
 
@@ -27,12 +27,12 @@ pub mod sandbox_state;
 pub mod session_sandbox;
 pub mod session_sqldb;
 pub mod vector_store;
-pub use everruns_contracts::slack_action;
-pub use everruns_contracts::slack_action::{
+pub use agentskit_contracts::slack_action;
+pub use agentskit_contracts::slack_action::{
     SlackAction, SlackActionError, SlackActionInvoker, SlackActionInvokerExt, SlackActionOutcome,
 };
-pub use everruns_core::host::session_services::session_mutator;
-pub use everruns_core::host::{SessionMutator, SessionMutatorExt};
+pub use agentskit_core::host::session_services::session_mutator;
+pub use agentskit_core::host::{SessionMutator, SessionMutatorExt};
 
 pub use connector::{
     Connector, ConnectorFormSchema, ConnectorPlugin, ConnectorRegistry, ConnectorRegistryBuilder,

@@ -157,14 +157,14 @@ async fn replacement_never_replays_an_uncertain_effectful_call() {
 
 struct DrainInbox(AtomicBool);
 #[async_trait]
-impl everruns_core::host::TurnInbox for DrainInbox {
+impl agentskit_core::host::TurnInbox for DrainInbox {
     async fn take(
         &self,
         _: SessionId,
-    ) -> everruns_contracts::error::Result<Vec<everruns_contracts::typed_id::MessageId>> {
+    ) -> agentskit_contracts::error::Result<Vec<agentskit_contracts::typed_id::MessageId>> {
         Ok(vec![])
     }
-    async fn pending_input(&self, _: SessionId) -> everruns_contracts::error::Result<bool> {
+    async fn pending_input(&self, _: SessionId) -> agentskit_contracts::error::Result<bool> {
         self.0.store(true, Ordering::SeqCst);
         Ok(false)
     }
@@ -172,19 +172,19 @@ impl everruns_core::host::TurnInbox for DrainInbox {
         &self,
         _: SessionId,
         _: bool,
-    ) -> everruns_contracts::error::Result<everruns_core::host::PendingInput> {
+    ) -> agentskit_contracts::error::Result<agentskit_core::host::PendingInput> {
         Ok(Default::default())
     }
-    async fn close(&self, _: SessionId) -> everruns_contracts::error::Result<()> {
+    async fn close(&self, _: SessionId) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
     async fn park(
         &self,
         _: SessionId,
         _: TurnId,
-        _: Vec<everruns_contracts::tool_types::ToolCall>,
-        _: everruns_core::engine::TurnState,
-    ) -> everruns_contracts::error::Result<()> {
+        _: Vec<agentskit_contracts::tool_types::ToolCall>,
+        _: agentskit_core::engine::TurnState,
+    ) -> agentskit_contracts::error::Result<()> {
         panic!("async work must not park as a client tool")
     }
     fn should_hand_off(&self) -> bool {
@@ -194,7 +194,7 @@ impl everruns_core::host::TurnInbox for DrainInbox {
 
 #[tokio::test]
 async fn draining_a_held_wait_preserves_replay_for_the_replacement() {
-    use everruns_core::host::{RuntimeHostAdapter, TurnDrive, drive_turn, turn_entry_plan};
+    use agentskit_core::host::{RuntimeHostAdapter, TurnDrive, drive_turn, turn_entry_plan};
     let server = MockServer::start().await;
     let fixture = Arc::new(Fixture::default());
     Mock::given(method("POST"))
@@ -217,7 +217,7 @@ async fn draining_a_held_wait_preserves_replay_for_the_replacement() {
     let input = runtime
         .persist_accepted_input(
             session,
-            AcceptedTurnInput::new(everruns_core::InputMessage::user("Start")),
+            AcceptedTurnInput::new(agentskit_core::InputMessage::user("Start")),
         )
         .await
         .unwrap();
@@ -244,7 +244,7 @@ async fn draining_a_held_wait_preserves_replay_for_the_replacement() {
     .await
     .unwrap()
     .unwrap_err();
-    assert!(everruns_core::host::is_handed_off(&error));
+    assert!(agentskit_core::host::is_handed_off(&error));
     assert_eq!(fixture.slow_calls.load(Ordering::SeqCst), 1);
     assert!(
         journal

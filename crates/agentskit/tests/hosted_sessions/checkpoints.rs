@@ -2,9 +2,9 @@
 //! A host drives create, list, preview, restore and redo purely through
 //! `Engine::checkpoints`; the journal is never rewritten.
 use super::*;
-use everruns::checkpoints::{Checkpoints, RestoreMode};
-use everruns::hosting::{SessionBinding, SqliteHosting};
-use everruns::{FunctionTool, LlmSimConfig, ToolCall, Turn};
+use agentskit::checkpoints::{Checkpoints, RestoreMode};
+use agentskit::hosting::{SessionBinding, SqliteHosting};
+use agentskit::{FunctionTool, LlmSimConfig, ToolCall, Turn};
 use serde_json::json;
 use std::sync::OnceLock;
 use std::time::Duration;
@@ -22,7 +22,7 @@ fn hosted(profile: SqliteHosting) -> Engine {
         .build()
 }
 
-async fn turn(session: &everruns::Session, text: &str) -> Turn {
+async fn turn(session: &agentskit::Session, text: &str) -> Turn {
     let sent = session.send(text).await.unwrap();
     tokio::time::timeout(WAIT, sent.wait())
         .await
@@ -30,7 +30,7 @@ async fn turn(session: &everruns::Session, text: &str) -> Turn {
         .unwrap()
 }
 
-async fn transcript(session: &everruns::Session) -> Vec<String> {
+async fn transcript(session: &agentskit::Session) -> Vec<String> {
     session
         .history()
         .page()
@@ -219,7 +219,7 @@ async fn checkpoints_are_session_scoped_and_refuse_busy_or_volatile_sessions() {
     profile
         .admit(
             first,
-            everruns::hosting::spi::RuntimeMessage::user("queued"),
+            agentskit::hosting::spi::RuntimeMessage::user("queued"),
             false,
         )
         .await
@@ -413,7 +413,7 @@ async fn caller_command_ids_replay_restore_and_redo_after_reopen() {
             .await
             .unwrap()
             .unwrap();
-        let everruns::hosting::spi::session_commands::SessionCommand::SelectBranch {
+        let agentskit::hosting::spi::session_commands::SessionCommand::SelectBranch {
             id: selected_id,
             ..
         } = plan.selection.unwrap()
@@ -651,8 +651,8 @@ async fn concurrent_retries_share_the_first_selection_plan() {
 /// recoverable plan with the original branch-selection identity and revision.
 #[tokio::test]
 async fn prepared_checkpoint_commands_reopen_before_submission() {
-    use everruns::checkpoints::{CheckpointCommand, CheckpointOperation, RestoreOutcome};
-    use everruns::hosting::spi::session_commands::SessionCommand;
+    use agentskit::checkpoints::{CheckpointCommand, CheckpointOperation, RestoreOutcome};
+    use agentskit::hosting::spi::session_commands::SessionCommand;
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("authority.db");
     let id = SessionId::new();

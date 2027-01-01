@@ -5,7 +5,7 @@
 //! `CapabilityRegistry`, `ToolDefinition`, `ToolContextServices`, or
 //! `PlatformStore`.
 
-use everruns::{Agent, BuildError, FunctionTool, Model, ToolResponse};
+use agentskit::{Agent, BuildError, FunctionTool, Model, ToolResponse};
 use serde_json::{Value, json};
 
 fn schema() -> Value {
@@ -75,8 +75,8 @@ mod context_and_approval {
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex};
 
-    use everruns::approval::{ApprovalDecision, ToolApprover, async_trait};
-    use everruns::{
+    use agentskit::approval::{ApprovalDecision, ToolApprover, async_trait};
+    use agentskit::{
         Agent, BuildError, FunctionTool, InMemoryEngine, LlmSimConfig, Model, SessionEvent,
         SessionEventKind, SessionId, ToolCall, ToolCallContext, ToolDefinition,
     };
@@ -93,7 +93,7 @@ mod context_and_approval {
         ]))
     }
 
-    fn drain(stream: &mut everruns::EventStream) -> Vec<SessionEvent> {
+    fn drain(stream: &mut agentskit::EventStream) -> Vec<SessionEvent> {
         let mut events = Vec::new();
         while let Some(event) = stream.try_recv().expect("lossless") {
             events.push(event);

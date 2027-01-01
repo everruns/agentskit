@@ -4,16 +4,16 @@
 // hosted worker installs one bound to the turn's input message, so the control
 // plane resolves the person; a tool holding it has no argument naming a person.
 
-use async_trait::async_trait;
-use everruns_contracts::tool_types::{ConnectionRequiredSubject, ToolHints, ToolPolicy};
-use everruns_core::mcp::{
+use agentskit_contracts::tool_types::{ConnectionRequiredSubject, ToolHints, ToolPolicy};
+use agentskit_core::mcp::{
     McpLogin, McpLoginPrompter, UserMcpServerEntry, UserMcpServerSummary, UserMcpStore,
     UserMcpStoreError,
 };
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{McpServerAuthMode, ScopedMcpServer};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{McpServerAuthMode, ScopedMcpServer};
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -137,7 +137,7 @@ pub struct ListUserMcpServersTool;
 impl Tool for ListUserMcpServersTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         _locale: Option<&str>,
         _ctx: ToolNarrationContext<'_>,
@@ -210,7 +210,7 @@ pub struct ListMcpCatalogTool;
 impl Tool for ListMcpCatalogTool {
     fn narrate(
         &self,
-        _tool_call: &everruns_contracts::tool_types::ToolCall,
+        _tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         _locale: Option<&str>,
         _ctx: ToolNarrationContext<'_>,
@@ -294,7 +294,7 @@ pub struct AddUserMcpServerTool {
 impl Tool for AddUserMcpServerTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         _locale: Option<&str>,
         _ctx: ToolNarrationContext<'_>,
@@ -476,7 +476,7 @@ pub struct RemoveUserMcpServerTool;
 impl Tool for RemoveUserMcpServerTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         _locale: Option<&str>,
         _ctx: ToolNarrationContext<'_>,
@@ -555,7 +555,7 @@ pub struct SetUserMcpServerEnabledTool {
 impl Tool for SetUserMcpServerEnabledTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         _locale: Option<&str>,
         _ctx: ToolNarrationContext<'_>,
@@ -659,7 +659,7 @@ pub struct ConnectMcpServerTool;
 impl Tool for ConnectMcpServerTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         _locale: Option<&str>,
         _ctx: ToolNarrationContext<'_>,

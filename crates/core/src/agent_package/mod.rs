@@ -1,17 +1,17 @@
 //! Portable agent files, folders and archives, shared by all Everruns hosts.
 //!
 //! Enabled with `agent-package`; disk reads and writes additionally require
-//! `agent-package-fs`. Framework applications use `everruns::AgentPackage`.
+//! `agent-package-fs`. Framework applications use `agentskit::AgentPackage`.
 //!
 //! Part of the [Everruns](https://everruns.com) ecosystem.
 //!
 //! ```
-//! use everruns_core::agent_package::{AgentPackage, Format};
+//! use agentskit_core::agent_package::{AgentPackage, Format};
 //! let package = AgentPackage::parse("---\nname: helper\n---\nBe helpful.", Format::Markdown)?;
 //! let archive = package.to_zip()?;
 //! let restored = AgentPackage::from_zip(&archive)?;
 //! assert!(package.diff(&restored)?.is_empty());
-//! # Ok::<(), everruns_core::agent_package::PackageError>(())
+//! # Ok::<(), agentskit_core::agent_package::PackageError>(())
 //! ```
 //!
 //! Parsing never runs tools, starts MCP processes, reads credentials, or writes
@@ -33,7 +33,7 @@ mod setup;
 pub use setup::{Setup, SetupBinding, SetupConversation};
 
 use crate::{InitialFile, ScopedMcpServers, network_access::NetworkAccessList};
-use everruns_contracts::{
+use agentskit_contracts::{
     ModelBinding,
     capability::CapabilityRef,
     tool_types::ToolDefinition,
@@ -260,9 +260,9 @@ pub struct Manifest {
     /// Locale-keyed display overlays; identifiers and execution instructions are unchanged.
     #[serde(
         default,
-        skip_serializing_if = "everruns_contracts::runtime::localization::EntityLocalizations::is_empty"
+        skip_serializing_if = "agentskit_contracts::runtime::localization::EntityLocalizations::is_empty"
     )]
-    pub localizations: everruns_contracts::runtime::localization::EntityLocalizations,
+    pub localizations: agentskit_contracts::runtime::localization::EntityLocalizations,
     /// Portable format version. Currently 1; omitted values default to 1.
     #[serde(default = "version")]
     pub schema_version: u32,
@@ -817,8 +817,8 @@ impl AgentPackage {
         }
         let mut caps = BTreeSet::new();
         for (i, capability) in m.capabilities.iter().enumerate() {
-            if everruns_contracts::validate_capability_id(capability.id()).is_err()
-                || everruns_contracts::validate_capability_config(
+            if agentskit_contracts::validate_capability_id(capability.id()).is_err()
+                || agentskit_contracts::validate_capability_config(
                     capability.id(),
                     capability.config_value(),
                 )
@@ -831,7 +831,7 @@ impl AgentPackage {
             }
             if capability.id().starts_with("skill:")
                 || capability.id().starts_with("mcp:")
-                || everruns_contracts::is_plugin_capability(capability.id())
+                || agentskit_contracts::is_plugin_capability(capability.id())
             {
                 fail(
                     format!("capabilities[{i}]"),
@@ -974,16 +974,17 @@ impl AgentPackage {
             if server.preset.is_none() {
                 match server.transport_type {
                     crate::McpServerTransportType::Http => {
-                        let unsafe_url = match everruns_contracts::url_validation::validate_safe_url(
-                            &server.url,
-                        ) {
-                            Ok(url) => {
-                                !url.username().is_empty()
-                                    || url.password().is_some()
-                                    || url.query_pairs().any(|(key, _)| sensitive_key(&key))
-                            }
-                            Err(_) => true,
-                        };
+                        let unsafe_url =
+                            match agentskit_contracts::url_validation::validate_safe_url(
+                                &server.url,
+                            ) {
+                                Ok(url) => {
+                                    !url.username().is_empty()
+                                        || url.password().is_some()
+                                        || url.query_pairs().any(|(key, _)| sensitive_key(&key))
+                                }
+                                Err(_) => true,
+                            };
                         if unsafe_url {
                             fail(
                                 format!("mcpServers.{name}.url"),
@@ -1381,7 +1382,7 @@ struct PackageModel {
     /// Provider-native model name, rather than a platform model ID.
     model: String,
     /// Low-precedence request values for this exact model and provider account.
-    request_defaults: Option<everruns_contracts::ModelRequestDefaults>,
+    request_defaults: Option<agentskit_contracts::ModelRequestDefaults>,
 }
 /// A named capability or a named capability with host-validated configuration.
 #[cfg(feature = "openapi")]

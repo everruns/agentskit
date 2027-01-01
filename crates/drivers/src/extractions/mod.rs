@@ -6,19 +6,19 @@ pub mod cloudflare;
 #[cfg(feature = "openrouter")]
 pub mod openrouter;
 
-use everruns_contracts::ProviderEndpoint;
-use everruns_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::ProviderEndpoint;
+use agentskit_contracts::error::{AgentLoopError, Result};
 
 pub(crate) fn invalid(message: impl Into<String>) -> AgentLoopError {
     AgentLoopError::llm(message)
 }
 
 pub(crate) fn client() -> Option<reqwest::Client> {
-    everruns_contracts::install_default_crypto_provider();
+    agentskit_contracts::install_default_crypto_provider();
     reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .dns_resolver(std::sync::Arc::new(
-            everruns_contracts::driver_helpers::SsrfGuardResolver::system(),
+            agentskit_contracts::driver_helpers::SsrfGuardResolver::system(),
         ))
         .connect_timeout(std::time::Duration::from_secs(10))
         .timeout(std::time::Duration::from_secs(60))
@@ -103,7 +103,7 @@ mod tests {
             .await;
         let endpoint = ProviderEndpoint::from_parts(
             server.uri(),
-            everruns_contracts::BearerAuth::new("synthetic-key"),
+            agentskit_contracts::BearerAuth::new("synthetic-key"),
         );
         let error = json(
             &client().unwrap(),
@@ -128,7 +128,7 @@ mod tests {
             .await;
         let endpoint = ProviderEndpoint::from_parts(
             server.uri(),
-            everruns_contracts::BearerAuth::new("synthetic-key"),
+            agentskit_contracts::BearerAuth::new("synthetic-key"),
         );
         let error = json(
             &client().unwrap(),

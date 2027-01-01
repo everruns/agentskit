@@ -400,7 +400,7 @@ impl GitHubClient {
         };
         let status = response.status();
         if !status.is_success() {
-            let body = everruns_contracts::http_body::error_text(response).await;
+            let body = agentskit_contracts::http_body::error_text(response).await;
             let _ = chunks
                 .send(Err(format!("GitHub API error ({status}): {body}")))
                 .await;

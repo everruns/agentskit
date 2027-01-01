@@ -20,15 +20,15 @@
 //!   apart by the `[via Slack]` marker the model view puts on them.
 
 use super::{Capability, CapabilityLocalization, CapabilityStatus};
-use async_trait::async_trait;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_core::message::{ContentPart, RuntimeMessage, RuntimeMessageRole};
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_core::message::{ContentPart, RuntimeMessage, RuntimeMessageRole};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{
     EventData, EventRequest, MessageReactionData, ReactionActor, ReactionActorKind,
     normalize_reaction_emoji,
 };
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -113,7 +113,7 @@ impl Capability for ReactionsCapability {
 
     fn model_input_transform(
         &self,
-    ) -> Option<std::sync::Arc<dyn everruns_core::capabilities::ModelInputTransform>> {
+    ) -> Option<std::sync::Arc<dyn agentskit_core::capabilities::ModelInputTransform>> {
         Some(std::sync::Arc::new(ViaSlackModelView))
     }
 
@@ -157,12 +157,12 @@ impl Capability for ReactionsCapability {
 /// prompt. Only a fixed marker enters the text, never message metadata.
 struct ViaSlackModelView;
 
-impl everruns_core::capabilities::ModelInputTransform for ViaSlackModelView {
+impl agentskit_core::capabilities::ModelInputTransform for ViaSlackModelView {
     fn transform_model_input(
         &self,
         mut messages: Vec<RuntimeMessage>,
         _config: &Value,
-        _context: &everruns_core::capabilities::ModelInputContext<'_>,
+        _context: &agentskit_core::capabilities::ModelInputContext<'_>,
     ) -> Vec<RuntimeMessage> {
         for message in &mut messages {
             let from_slack = message.role == RuntimeMessageRole::User
@@ -352,8 +352,8 @@ mod tests {
             .transform_model_input(
                 messages,
                 &json!({}),
-                &everruns_core::capabilities::ModelInputContext {
-                    session_id: everruns_contracts::typed_id::SessionId::new(),
+                &agentskit_core::capabilities::ModelInputContext {
+                    session_id: agentskit_contracts::typed_id::SessionId::new(),
                     prior_usage: None,
                     provider_managed_reduction: false,
                 },
@@ -362,7 +362,7 @@ mod tests {
 
     fn from(source: &str, text: &str) -> RuntimeMessage {
         let mut message = RuntimeMessage::user(text);
-        message.external_actor = Some(everruns_core::message::ExternalActor {
+        message.external_actor = Some(agentskit_core::message::ExternalActor {
             actor_id: "U123".into(),
             actor_name: Some("Mike".into()),
             source: source.into(),

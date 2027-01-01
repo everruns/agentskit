@@ -26,9 +26,9 @@ use std::collections::HashSet;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use everruns_contracts::runtime::events::{Event, EventData};
-use everruns_contracts::typed_id::{SessionId, TurnId};
-use everruns_core::host::events::{EventSink, EventSinkError};
+use agentskit_contracts::runtime::events::{Event, EventData};
+use agentskit_contracts::typed_id::{SessionId, TurnId};
+use agentskit_core::host::events::{EventSink, EventSinkError};
 
 /// One live delta, fenced to the epoch that produced it. Stability:
 /// experimental.
@@ -164,19 +164,19 @@ impl LiveDeltaTee {
 impl EventSink for LiveDeltaTee {
     fn prepare_causal_context(
         &self,
-        request: &everruns_contracts::runtime::events::EventRequest,
+        request: &agentskit_contracts::runtime::events::EventRequest,
     ) -> Option<String> {
         self.inner.prepare_causal_context(request)
     }
     fn turn_causal_context(
         &self,
-        context: &everruns_contracts::runtime::events::EventContext,
-    ) -> everruns_core::causal::CausalContext {
+        context: &agentskit_contracts::runtime::events::EventContext,
+    ) -> agentskit_core::causal::CausalContext {
         self.inner.turn_causal_context(context)
     }
     fn restore_turn_context(
         &self,
-        context: &everruns_contracts::runtime::events::EventContext,
+        context: &agentskit_contracts::runtime::events::EventContext,
         metadata: Option<&serde_json::Value>,
     ) {
         self.inner.restore_turn_context(context, metadata)
@@ -190,11 +190,11 @@ impl EventSink for LiveDeltaTee {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::runtime::events::{
+    use agentskit_contracts::runtime::events::{
         EventBuilder, OutputMessageCompletedData, OutputMessageDeltaData, TurnCompletedData,
     };
-    use everruns_contracts::runtime::message::RuntimeMessage;
-    use everruns_contracts::typed_id::{MessageId, TurnId};
+    use agentskit_contracts::runtime::message::RuntimeMessage;
+    use agentskit_contracts::typed_id::{MessageId, TurnId};
 
     #[derive(Default)]
     struct Collect(std::sync::Mutex<Vec<LiveDelta>>);

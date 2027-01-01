@@ -4,13 +4,13 @@
 //! arguments, including nested and client-executed tool calls.
 use crate::tool_context::ToolContext;
 use crate::tool_hooks::{GateDecision, ToolPolicyGate};
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition};
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition};
 
 struct EmailReplyPolicy;
 
 pub(super) fn session_gate(
     session: &crate::ExecutionSession,
-    resolved: &[everruns_contracts::CapabilityRef],
+    resolved: &[agentskit_contracts::CapabilityRef],
 ) -> Option<std::sync::Arc<dyn ToolPolicyGate>> {
     if session
         .tags
@@ -33,7 +33,7 @@ fn permitted(name: &str, arguments: &serde_json::Value) -> bool {
     // Use the transport's canonical parser: MCP tool names separate server
     // and tool with a double underscore, not a hand-written prefix.
     let allowed = matches!(name, "no_reply" | "send_message")
-        || everruns_contracts::runtime::mcp_server::parse_mcp_tool_name(name).is_some_and(
+        || agentskit_contracts::runtime::mcp_server::parse_mcp_tool_name(name).is_some_and(
             |(server, tool)| {
                 server == "email" && matches!(tool.as_str(), "email_read" | "email_list")
             },
@@ -70,7 +70,7 @@ mod tests {
 
     #[test]
     fn email_session_policy_survives_empty_blueprint_or_discovery_results() {
-        use everruns_contracts::{
+        use agentskit_contracts::{
             CapabilityRef,
             typed_id::{HarnessId, SessionId, WorkspaceId},
         };
@@ -105,7 +105,7 @@ mod tests {
             assert!(permitted(name, &json!({})));
         }
         for tool in ["email_read", "email_list"] {
-            let name = everruns_contracts::runtime::mcp_server::mcp_tool_name("email", tool);
+            let name = agentskit_contracts::runtime::mcp_server::mcp_tool_name("email", tool);
             assert!(permitted(&name, &json!({})), "{name}");
         }
         assert!(!permitted(

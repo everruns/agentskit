@@ -1,9 +1,9 @@
 use super::*;
-use async_trait::async_trait;
-use everruns_contracts::runtime::tool_execution::BudgetChecker;
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::tool_execution::BudgetChecker;
+use agentskit_contracts::runtime::{
     EgressResponse, EgressResult, EgressService, EgressStreamResponse, Event, EventEmitter,
 };
+use async_trait::async_trait;
 use std::sync::{Arc, Mutex};
 
 struct BudgetFixture(&'static str);
@@ -12,9 +12,9 @@ impl BudgetChecker for BudgetFixture {
     async fn check_budgets(
         &self,
         _: &str,
-    ) -> everruns_contracts::error::Result<everruns_contracts::runtime::budget::BudgetToolResponse>
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::runtime::budget::BudgetToolResponse>
     {
-        Ok(everruns_contracts::runtime::budget::BudgetToolResponse {
+        Ok(agentskit_contracts::runtime::budget::BudgetToolResponse {
             steer: None,
             status: self.0.into(),
             budgets: vec![],
@@ -26,12 +26,12 @@ impl BudgetChecker for BudgetFixture {
 struct Events(Mutex<Vec<Value>>);
 #[async_trait]
 impl EventEmitter for Events {
-    async fn emit(&self, request: EventRequest) -> everruns_contracts::error::Result<Event> {
+    async fn emit(&self, request: EventRequest) -> agentskit_contracts::error::Result<Event> {
         self.0
             .lock()
             .unwrap()
             .push(serde_json::to_value(&request).unwrap());
-        Ok(request.into_event(everruns_contracts::typed_id::EventId::new(), 1))
+        Ok(request.into_event(agentskit_contracts::typed_id::EventId::new(), 1))
     }
 }
 struct Network(Vec<u8>);
@@ -67,11 +67,11 @@ fn binding() -> DecisionModelBinding {
 }
 fn context(response: Vec<u8>, status: &'static str) -> (ToolContext, Arc<Events>) {
     let events = Arc::new(Events::default());
-    let mut context = ToolContext::new(everruns_contracts::typed_id::SessionId::new());
+    let mut context = ToolContext::new(agentskit_contracts::typed_id::SessionId::new());
     context.budget_checker = Some(Arc::new(BudgetFixture(status)));
     context.egress_service = Some(Arc::new(Network(response)));
     context.event_emitter = Some(events.clone());
-    context.event_context = Some(everruns_contracts::runtime::EventContext::empty());
+    context.event_context = Some(agentskit_contracts::runtime::EventContext::empty());
     (context, events)
 }
 fn input() -> EvaluateInput {
@@ -336,10 +336,10 @@ fn input_with_files(files: &[&str]) -> EvaluateInput {
 
 #[tokio::test]
 async fn session_files_reach_gemini_as_inline_media() {
-    use everruns_contracts::runtime::session_files::SessionFileSystem;
+    use agentskit_contracts::runtime::session_files::SessionFileSystem;
     let (mut context, _) = context(vec![], "active");
     context.egress_service = Some(Arc::new(GeminiMediaNetwork));
-    let store = Arc::new(everruns_core::host::InMemorySessionFileStore::default());
+    let store = Arc::new(agentskit_core::host::InMemorySessionFileStore::default());
     store
         .write_file(context.session_id, "/photo.png", "iVBORw==", "base64")
         .await
@@ -499,9 +499,9 @@ async fn decision_trace_times_success_invalid_answers_and_provider_refusals() {
             status,
         }));
         context.event_context = Some(
-            everruns_contracts::runtime::EventContext::turn(
-                everruns_contracts::typed_id::TurnId::new(),
-                everruns_contracts::typed_id::MessageId::new(),
+            agentskit_contracts::runtime::EventContext::turn(
+                agentskit_contracts::typed_id::TurnId::new(),
+                agentskit_contracts::typed_id::MessageId::new(),
             )
             .with_span("trace".into(), "decision".into(), Some("parent".into())),
         );

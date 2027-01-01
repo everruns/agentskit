@@ -17,5 +17,5 @@
 //! saying the call was rejected. [`ApprovalDecision::AllowAlways`](crate::approval::ApprovalDecision::AllowAlways) and
 //! [`ApprovalDecision::RejectAlways`](crate::approval::ApprovalDecision::RejectAlways) are remembered per session and tool.
 
+pub use agentskit_core::builtins::{ApprovalDecision, ToolApprover};
 pub use async_trait::async_trait;
-pub use everruns_core::builtins::{ApprovalDecision, ToolApprover};

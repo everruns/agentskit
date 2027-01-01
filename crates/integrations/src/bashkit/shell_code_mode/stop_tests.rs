@@ -1,7 +1,7 @@
 //! A call that needs a person's approval stops the script and reports what ran.
 
 use super::*;
-use everruns_contracts::tool_approval_types::ToolApprovalRequired;
+use agentskit_contracts::tool_approval_types::ToolApprovalRequired;
 
 fn gated_context() -> (ToolContext, Arc<Policy>) {
     let policy = Arc::new(Policy {

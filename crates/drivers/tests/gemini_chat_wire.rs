@@ -17,11 +17,11 @@
 // pooled keep-alive connection driven by another test's runtime could otherwise
 // serve this test and fail mid-stream (see anthropic_computer_toolset_wire.rs).
 
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     LlmCallConfig, LlmCompletionMetadata, LlmResponseStream, LlmStreamEvent, Message, MessageRole,
 };
-use everruns_contracts::{Provider, StaticHeaderAuth};
-use everruns_drivers::gemini::GeminiChatDriver;
+use agentskit_contracts::{Provider, StaticHeaderAuth};
+use agentskit_drivers::gemini::GeminiChatDriver;
 use futures::StreamExt;
 use wiremock::matchers::{method, path_regex, query_param};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -40,7 +40,7 @@ fn sse(frames: &[serde_json::Value]) -> ResponseTemplate {
 
 #[tokio::test]
 async fn long_decode_preserves_each_hops_grounding_and_searches() {
-    use everruns_contracts::{ToolDefinition, native_web_search::NativeWebSearch};
+    use agentskit_contracts::{ToolDefinition, native_web_search::NativeWebSearch};
     use serde_json::json;
     use wiremock::matchers::body_partial_json;
 
@@ -259,7 +259,7 @@ async fn dropping_long_decode_stream_prevents_the_next_hop() {
 
 #[tokio::test]
 async fn gemini_4_thinking_levels_replace_budgets_without_affecting_older_models() {
-    use everruns_contracts::ReasoningEffort;
+    use agentskit_contracts::ReasoningEffort;
     use serde_json::json;
     // Argon and Carbon reject `xhigh` with HTTP 400; Hydrogen and Neon take it.
     let cases = |top| {
@@ -352,7 +352,7 @@ async fn long_decode_merges_hops_and_bills_each_hops_final_usage() {
         .with_priority(2).expect(1).mount(&server).await;
     let mut cfg = config("gemini-4-argon");
     cfg.max_tokens = Some(100_000);
-    cfg.reasoning_effort = Some(everruns_contracts::ReasoningEffort::High);
+    cfg.reasoning_effort = Some(agentskit_contracts::ReasoningEffort::High);
     cfg.extra_headers = vec![("x-test".into(), "preserved".into())];
     let response = provider(&server)
         .chat_completion(
@@ -831,7 +831,7 @@ async fn tool_results_replay_function_names_and_object_payloads_on_wire() {
     let server = MockServer::start().await;
     mount_sse(&server, "data: {\"candidates\":[{\"content\":{\"parts\":[]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":2,\"candidatesTokenCount\":0}}\n\n".into()).await;
     let mut call = Message::text(MessageRole::Assistant, "");
-    call.tool_calls = Some(vec![everruns_contracts::tool_types::ToolCall {
+    call.tool_calls = Some(vec![agentskit_contracts::tool_types::ToolCall {
         id: "call_17".into(),
         name: "get_weather".into(),
         arguments: serde_json::json!({"city":"Paris"}),

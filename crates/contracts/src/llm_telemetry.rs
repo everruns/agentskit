@@ -5,7 +5,7 @@
 //! with `{}` arguments, a context-overflow error the classifier did not recognize
 //! surfaced as a generic failure, and a retry's `Retry-After` value was never
 //! logged. Production ships logs, not traces, so each case is one log line on the
-//! `everruns::llm_telemetry` target with stable field names an operator can
+//! `agentskit::llm_telemetry` target with stable field names an operator can
 //! count and alert on.
 //!
 //! Decision: observation only. Nothing here changes what a driver does with a
@@ -145,7 +145,7 @@ pub fn observe_request_error(
         .or_else(|| provider_error_code(&message));
     match observation {
         OverflowObservation::Classified => tracing::warn!(
-            target: "everruns::llm_telemetry",
+            target: "agentskit::llm_telemetry",
             provider,
             model,
             http_status,
@@ -154,7 +154,7 @@ pub fn observe_request_error(
             "LLM request rejected as too large (context overflow)"
         ),
         OverflowObservation::SuspectedUnclassified => tracing::warn!(
-            target: "everruns::llm_telemetry",
+            target: "agentskit::llm_telemetry",
             provider,
             model,
             http_status,
@@ -175,7 +175,7 @@ pub fn warn_tool_calls_dropped(provider: &str, model: &str, count: u32, stop_rea
         return;
     }
     tracing::warn!(
-        target: "everruns::llm_telemetry",
+        target: "agentskit::llm_telemetry",
         provider,
         model,
         tool_calls_dropped = count,
@@ -197,7 +197,7 @@ pub fn warn_tool_calls_truncated_executed(
         return;
     }
     tracing::warn!(
-        target: "everruns::llm_telemetry",
+        target: "agentskit::llm_telemetry",
         provider,
         model,
         tool_calls_truncated_executed = count,
@@ -220,7 +220,7 @@ pub fn warn_truncation_gate(
     finish_reason: &str,
 ) {
     tracing::warn!(
-        target: "everruns::llm_telemetry",
+        target: "agentskit::llm_telemetry",
         provider,
         model,
         truncation_gate = action,
@@ -235,7 +235,7 @@ pub fn warn_truncation_gate(
 /// Log that a retry loop gave up: attempt budget or time budget spent.
 pub fn warn_retry_exhausted(provider: &str, attempts: u32, max_retries: u32, budget: &str) {
     tracing::warn!(
-        target: "everruns::llm_telemetry",
+        target: "agentskit::llm_telemetry",
         provider,
         attempts,
         max_retries,

@@ -1,8 +1,8 @@
 use super::*;
-use everruns_contracts::runtime::connection_services::{
+use agentskit_contracts::runtime::connection_services::{
     DecisionModelBinding, DecisionModelExecutor, ProviderCredentialStore, ProviderCredentials,
 };
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 /// Counts how often the deployment is asked.
@@ -176,8 +176,8 @@ async fn an_unusable_org_model_errors_instead_of_spending_deployment_keys() {
 fn output_checks_carry_the_turn_for_usage() {
     let execution = ExecutionContext::new(
         SessionId::new(),
-        everruns_contracts::typed_id::TurnId::new(),
-        everruns_contracts::typed_id::MessageId::new(),
+        agentskit_contracts::typed_id::TurnId::new(),
+        agentskit_contracts::typed_id::MessageId::new(),
     );
     let services = ToolContextServices::default();
     // No credential store and no deployment: nothing to ask.

@@ -10,15 +10,15 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::connection_services::UserConnectionResolver;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::runtime::connection_services::UserConnectionResolver;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::web_search::{
     SearchAccount, SearchContext, SearchDriver, SearchDriverCapabilities, SearchFailure,
     SearchFailureKind, SearchRequest, SearchResponse, WEB_SEARCH_SETTINGS_TTL,
     WebSearchOrgSettings, cached_web_search_settings,
 };
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
+use async_trait::async_trait;
 use tracing::debug;
 
 use super::brave::{BRAVE_API_BASE, BraveSearchDriver};

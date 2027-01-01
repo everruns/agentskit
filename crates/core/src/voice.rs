@@ -16,17 +16,17 @@
 //!   agent starts a new message after the caller's next utterance, so a steered
 //!   turn never finishes reading the stale answer.
 //! - The loop is transport neutral: hosts feed it a
-//!   [`RealtimeConnection`](everruns_contracts::voice::RealtimeConnection) and
+//!   [`RealtimeConnection`](agentskit_contracts::voice::RealtimeConnection) and
 //!   a channel of [`AgentOutput`] mapped from their own event stream.
 
 use std::collections::VecDeque;
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::voice::{
+use agentskit_contracts::voice::{
     BoxedRealtimeConnection, Interruption, RealtimeCommand, RealtimeDriverError, RealtimeEvent,
     VoiceChannelConfig,
 };
+use async_trait::async_trait;
 use tokio::sync::mpsc;
 use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
@@ -85,7 +85,7 @@ impl AgentOutputMapper {
     /// The voice loop input for one session event of `event_type` with
     /// payload `data`.
     pub fn map(&mut self, event_type: &str, data: &serde_json::Value) -> Vec<AgentOutput> {
-        use everruns_contracts::runtime::events::{
+        use agentskit_contracts::runtime::events::{
             CONVERSATION_MESSAGE, OUTPUT_MESSAGE_COMPLETED, OUTPUT_MESSAGE_DELTA,
             OUTPUT_MESSAGE_STARTED, TURN_CANCELLED, TURN_COMPLETED, TURN_FAILED, TURN_SEALED,
         };

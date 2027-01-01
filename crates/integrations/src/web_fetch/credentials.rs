@@ -1,17 +1,17 @@
 //! Credential-aware raw HTTP. No unsanitized response crosses the tool boundary.
 use super::{ToolContext, ToolExecutionResult, request};
-use chrono::{DateTime, Utc};
-use everruns_contracts::runtime::credential_http::{
+use agentskit_contracts::runtime::credential_http::{
     CredentialRedactor, binding_matches, expected_header, unique_json, validate_name,
 };
-use everruns_contracts::runtime::credential_services::*;
-use everruns_contracts::runtime::resource_access::CredentialUsage;
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::credential_services::*;
+use agentskit_contracts::runtime::resource_access::CredentialUsage;
+use agentskit_contracts::runtime::{
     EgressAccess, EgressRequest, EgressRequestKind, SecretAuth, SystemEgressPolicy,
 };
-use everruns_contracts::tool_approval_types::{
+use agentskit_contracts::tool_approval_types::{
     TOOL_APPROVAL_REQUIRED_CODE, ToolApprovalRequired, preview_tool_arguments,
 };
+use chrono::{DateTime, Utc};
 use futures::StreamExt;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;

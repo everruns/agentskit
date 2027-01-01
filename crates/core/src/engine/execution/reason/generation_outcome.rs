@@ -4,20 +4,20 @@
 //! Why: a response cut off at the output limit looked like any other in the
 //! logs, and the tool calls a driver discarded because of it were not counted
 //! anywhere. These fields make the edge cases measurable (see
-//! `everruns_contracts::llm_telemetry`); nothing here changes behaviour.
+//! `agentskit_contracts::llm_telemetry`); nothing here changes behaviour.
 //!
 //! Split out of `reason.rs` (file-size ratchet), together with the retry and
 //! metadata helpers that build the same event.
 
 use crate::engine::driver_registry::LlmCompletionMetadata;
 use crate::engine::events::{LlmCostComponent, LlmGenerationData, LlmRetryInfo};
-use everruns_contracts::openai_hosted_tools::hosted_call_price_usd;
+use agentskit_contracts::openai_hosted_tools::hosted_call_price_usd;
 
 /// The ending of one generation, as the driver reported it.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(super) struct GenerationOutcome {
     /// Safety decisions retain unknown outcomes even when legacy telemetry infers a stop.
-    pub completion_outcome: everruns_contracts::CompletionOutcome,
+    pub completion_outcome: agentskit_contracts::CompletionOutcome,
     /// Normalized finish reason; inferred from the output when the provider
     /// sent none (`tool_calls` with calls, otherwise `stop`).
     pub finish_reason: String,
@@ -43,11 +43,11 @@ impl GenerationOutcome {
         let mut completion_outcome = meta.map(LlmCompletionMetadata::outcome).unwrap_or_default();
         // Optional finish metadata has always allowed tool-call inference from
         // emitted calls. Preserve partial-call recovery, never infer Complete.
-        if completion_outcome == everruns_contracts::CompletionOutcome::Unknown
+        if completion_outcome == agentskit_contracts::CompletionOutcome::Unknown
             && has_tool_calls
             && meta.is_none_or(|m| m.finish_reason.is_none())
         {
-            completion_outcome = everruns_contracts::CompletionOutcome::ToolCalls;
+            completion_outcome = agentskit_contracts::CompletionOutcome::ToolCalls;
         }
         Self {
             completion_outcome,
@@ -135,7 +135,7 @@ impl GenerationOutcome {
 /// that return none). Split out of `reason.rs` (file-size ratchet).
 pub(super) fn assistant_metadata(
     model: &str,
-    reasoning_state: Option<&everruns_contracts::reasoning_updates::ReasoningState>,
+    reasoning_state: Option<&agentskit_contracts::reasoning_updates::ReasoningState>,
     reasoning_effort: Option<&str>,
     provider: &str,
     response_id: Option<&str>,
@@ -167,7 +167,7 @@ pub(super) fn assistant_metadata_for(
     display_model: &str,
     model: &crate::engine::runtime_context::ResolvedModelExecution,
     config: &crate::engine::driver_registry::LlmCallConfig,
-    requested_effort: Option<everruns_contracts::ReasoningEffort>,
+    requested_effort: Option<agentskit_contracts::ReasoningEffort>,
     response_id: Option<&str>,
 ) -> std::collections::HashMap<String, serde_json::Value> {
     let effort = config
@@ -193,7 +193,7 @@ pub(super) fn observe_overflow(
     model: &crate::engine::runtime_context::ResolvedModelExecution,
     error: &crate::engine::error::AgentLoopError,
 ) {
-    everruns_contracts::llm_telemetry::observe_request_error(
+    agentskit_contracts::llm_telemetry::observe_request_error(
         model.provider_type.as_str(),
         Some(&model.model),
         None,
@@ -215,7 +215,7 @@ pub(super) fn observe_terminal(
         && !error.llm_retry_handled()
         && attempts >= config.max_retries
     {
-        everruns_contracts::llm_telemetry::warn_retry_exhausted(
+        agentskit_contracts::llm_telemetry::warn_retry_exhausted(
             model.provider_type.as_str(),
             attempts,
             config.max_retries,
@@ -230,7 +230,7 @@ pub(super) fn retry_time_exhausted(
     attempts: u32,
     config: &crate::engine::llm_retry::LlmRetryConfig,
 ) {
-    everruns_contracts::llm_telemetry::warn_retry_exhausted(
+    agentskit_contracts::llm_telemetry::warn_retry_exhausted(
         model.provider_type.as_str(),
         attempts,
         config.max_retries,

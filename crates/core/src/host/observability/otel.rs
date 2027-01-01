@@ -166,7 +166,7 @@ struct TurnState {
 
 #[derive(Default)]
 struct ListenerState {
-    wait_events: std::collections::VecDeque<everruns_contracts::typed_id::EventId>,
+    wait_events: std::collections::VecDeque<agentskit_contracts::typed_id::EventId>,
     spans: HashMap<String, ActiveSpan>,
     /// `exec:{id}` → span key of the phase that owns that exec.
     aliases: HashMap<String, String>,
@@ -1174,7 +1174,7 @@ impl OtelEventListener {
                 .finish_reasons
                 .as_ref()
                 .filter(|reasons| reasons.iter().any(|reason| reason == "refusal"))
-                .map(|_| everruns_contracts::user_facing_error::codes::MODEL_REFUSAL);
+                .map(|_| agentskit_contracts::user_facing_error::codes::MODEL_REFUSAL);
             self.record_failure(&mut span, ts, code, message);
         }
         span.end_with_timestamp(ts);

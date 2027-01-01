@@ -1,8 +1,8 @@
 // Schedule store: metadata round-trip, list, cancel, count_active.
 
-use everruns::local::{LocalScheduleStore, SqliteDb};
-use everruns_contracts::typed_id::{PrincipalId, SessionId};
-use everruns_core::session_services::SessionScheduleStore;
+use agentskit::local::{LocalScheduleStore, SqliteDb};
+use agentskit_contracts::typed_id::{PrincipalId, SessionId};
+use agentskit_core::session_services::SessionScheduleStore;
 
 fn store() -> LocalScheduleStore {
     LocalScheduleStore::new(

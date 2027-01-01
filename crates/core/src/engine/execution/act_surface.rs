@@ -20,7 +20,7 @@ where
     /// Set the resolved operation routes shared with nested shell adapters.
     pub fn with_tool_surface_plan(
         mut self,
-        plan: everruns_contracts::runtime::tool_surface::ToolSurfacePlan,
+        plan: agentskit_contracts::runtime::tool_surface::ToolSurfacePlan,
     ) -> Self {
         self.tool_surface_plan = plan;
         self

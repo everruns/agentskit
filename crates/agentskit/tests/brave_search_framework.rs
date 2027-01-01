@@ -2,12 +2,12 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 //! The published integration executes through the ordinary Framework facade.
 
-use everruns::{Agent, ContentPart, Engine, IntoCapability, LlmSimConfig, Model};
-use everruns_contracts::runtime::Capability;
-use everruns_integrations::brave_search::{
+use agentskit::{Agent, ContentPart, Engine, IntoCapability, LlmSimConfig, Model};
+use agentskit_contracts::runtime::Capability;
+use agentskit_integrations::brave_search::{
     BraveSearch, BraveSearchCapability, client::BraveSearchClient,
 };
-use everruns_llmsim::{SimToolCall, SimTurn};
+use agentskit_llmsim::{SimToolCall, SimTurn};
 use serde_json::json;
 use wiremock::{
     Mock, MockServer, ResponseTemplate,
@@ -35,7 +35,7 @@ async fn framework_reports_http_errors_without_upstream_credential_echoes() {
     let error = definition.tools()[0]
         .invoke(
             json!({"query": "test"}),
-            everruns::capability::Context::new("brave_web_search", "session", "workspace"),
+            agentskit::capability::Context::new("brave_web_search", "session", "workspace"),
         )
         .await
         .unwrap_err();

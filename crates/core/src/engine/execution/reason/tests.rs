@@ -8,12 +8,12 @@ use crate::engine::driver_registry::{
 };
 use crate::engine::events::CapabilityUsageKind;
 use crate::engine::output_guardrail::ArmedGuardrail;
-use everruns_contracts::reasoning::{ReasoningContentPart, ReasoningText};
+use agentskit_contracts::reasoning::{ReasoningContentPart, ReasoningText};
 use serde_json::json;
 
 fn replay_metadata() -> LlmCompletionMetadata {
     let mut metadata = LlmCompletionMetadata::default();
-    metadata.provider_opaque_content = Some(everruns_contracts::ProviderOpaqueContent::new(
+    metadata.provider_opaque_content = Some(agentskit_contracts::ProviderOpaqueContent::new(
         "anthropic",
         json!([{"type":"text","text":"provider text"}]),
     ));
@@ -314,7 +314,7 @@ async fn test_repair_dangling_tool_calls_missing_result_no_store() {
     let content = serde_json::to_value(&patched[2].content).unwrap();
     assert_eq!(
         content[0]["error"],
-        serde_json::json!(everruns_contracts::runtime::UNKNOWN_TOOL_OUTCOME)
+        serde_json::json!(agentskit_contracts::runtime::UNKNOWN_TOOL_OUTCOME)
     );
     assert!(!content.to_string().contains("cancelled"));
 }
@@ -770,8 +770,8 @@ use crate::engine::events::{
     CompactionFailStage, CompactionSkipReason, CompactionTrigger, EventData, TokenUsage,
 };
 use crate::engine::test_fixtures::TestEventEmitter;
-use everruns_contracts::error::{AgentLoopError, Result as ProviderResult};
-use everruns_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::error::{AgentLoopError, Result as ProviderResult};
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
 
 /// Policy stub with pressure forced on and native strategy configured.
 #[derive(Debug)]
@@ -884,11 +884,11 @@ impl ChatDriver for TransientCompactDriver {
     async fn compact(
         &self,
         endpoint: &ProviderEndpoint,
-        request: everruns_contracts::compact::CompactRequest,
-    ) -> ProviderResult<Option<everruns_contracts::compact::CompactResponse>> {
+        request: agentskit_contracts::compact::CompactRequest,
+    ) -> ProviderResult<Option<agentskit_contracts::compact::CompactResponse>> {
         if self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0 {
             return Err(AgentLoopError::llm_kind(
-                everruns_contracts::error::LlmErrorKind::Unavailable,
+                agentskit_contracts::error::LlmErrorKind::Unavailable,
                 "transient compaction failure",
             ));
         }
@@ -898,20 +898,20 @@ impl ChatDriver for TransientCompactDriver {
 
 struct CompactionRetryHost;
 #[async_trait::async_trait]
-impl everruns_contracts::durable_retry::RetryHost for CompactionRetryHost {
+impl agentskit_contracts::durable_retry::RetryHost for CompactionRetryHost {
     async fn now_ms(&self) -> ProviderResult<i64> {
         Ok(0)
     }
     async fn load(
         &self,
         _: &str,
-    ) -> ProviderResult<Option<everruns_contracts::durable_retry::RetryCheckpoint>> {
+    ) -> ProviderResult<Option<agentskit_contracts::durable_retry::RetryCheckpoint>> {
         Ok(None)
     }
     async fn save(
         &self,
         _: &str,
-        _: &everruns_contracts::durable_retry::RetryCheckpoint,
+        _: &agentskit_contracts::durable_retry::RetryCheckpoint,
     ) -> ProviderResult<()> {
         unreachable!("this test stops at the Reason boundary")
     }
@@ -935,7 +935,7 @@ async fn a_parked_compaction_does_not_consume_its_proactive_attempt_watermark() 
     let session = SessionId::new();
     let mut config = lifecycle_test_config();
     let mut messages = vec![Message::text(
-        everruns_contracts::MessageRole::User,
+        agentskit_contracts::MessageRole::User,
         "hello",
     )];
     for attempt in 0..2 {
@@ -992,8 +992,8 @@ impl ChatDriver for FailingCompactDriver {
     async fn compact(
         &self,
         _endpoint: &ProviderEndpoint,
-        _request: everruns_contracts::compact::CompactRequest,
-    ) -> ProviderResult<Option<everruns_contracts::compact::CompactResponse>> {
+        _request: agentskit_contracts::compact::CompactRequest,
+    ) -> ProviderResult<Option<agentskit_contracts::compact::CompactResponse>> {
         Err(AgentLoopError::config("stub native compaction failure"))
     }
 }
@@ -1020,9 +1020,9 @@ impl ChatDriver for InstallingCompactDriver {
     async fn compact(
         &self,
         _endpoint: &ProviderEndpoint,
-        _request: everruns_contracts::compact::CompactRequest,
-    ) -> ProviderResult<Option<everruns_contracts::compact::CompactResponse>> {
-        use everruns_contracts::compact::{CompactOutputItem, CompactResponse, CompactUsage};
+        _request: agentskit_contracts::compact::CompactRequest,
+    ) -> ProviderResult<Option<agentskit_contracts::compact::CompactResponse>> {
+        use agentskit_contracts::compact::{CompactOutputItem, CompactResponse, CompactUsage};
         Ok(Some(CompactResponse {
             output: vec![CompactOutputItem::Compaction {
                 encrypted_content: "stub-opaque-payload".to_string(),
@@ -1048,14 +1048,14 @@ impl crate::engine::CompactionCheckpointStore for FailingInstallStore {
         _session_id: crate::engine::typed_id::SessionId,
         _provider_type: &str,
         _model: &str,
-    ) -> everruns_contracts::error::Result<Option<crate::engine::CompactionCheckpoint>> {
+    ) -> agentskit_contracts::error::Result<Option<crate::engine::CompactionCheckpoint>> {
         Ok(None)
     }
 
     async fn install(
         &self,
         _checkpoint: crate::engine::CompactionCheckpoint,
-    ) -> everruns_contracts::error::Result<bool> {
+    ) -> agentskit_contracts::error::Result<bool> {
         Err(AgentLoopError::store("stub checkpoint install failure"))
     }
 
@@ -1064,7 +1064,7 @@ impl crate::engine::CompactionCheckpointStore for FailingInstallStore {
         _session_id: crate::engine::typed_id::SessionId,
         _provider_type: &str,
         _model: &str,
-    ) -> everruns_contracts::error::Result<Option<crate::engine::ProactiveCompactionAttempt>> {
+    ) -> agentskit_contracts::error::Result<Option<crate::engine::ProactiveCompactionAttempt>> {
         Ok(None)
     }
 
@@ -1074,7 +1074,7 @@ impl crate::engine::CompactionCheckpointStore for FailingInstallStore {
         _provider_type: &str,
         _model: &str,
         _attempt: crate::engine::ProactiveCompactionAttempt,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
 }
@@ -1090,14 +1090,14 @@ impl crate::engine::CompactionCheckpointStore for LifecycleStubStore {
         _session_id: crate::engine::typed_id::SessionId,
         _provider_type: &str,
         _model: &str,
-    ) -> everruns_contracts::error::Result<Option<crate::engine::CompactionCheckpoint>> {
+    ) -> agentskit_contracts::error::Result<Option<crate::engine::CompactionCheckpoint>> {
         Ok(None)
     }
 
     async fn install(
         &self,
         _checkpoint: crate::engine::CompactionCheckpoint,
-    ) -> everruns_contracts::error::Result<bool> {
+    ) -> agentskit_contracts::error::Result<bool> {
         Ok(true)
     }
 
@@ -1106,7 +1106,7 @@ impl crate::engine::CompactionCheckpointStore for LifecycleStubStore {
         _session_id: crate::engine::typed_id::SessionId,
         _provider_type: &str,
         _model: &str,
-    ) -> everruns_contracts::error::Result<Option<crate::engine::ProactiveCompactionAttempt>> {
+    ) -> agentskit_contracts::error::Result<Option<crate::engine::ProactiveCompactionAttempt>> {
         Ok(None)
     }
 
@@ -1116,7 +1116,7 @@ impl crate::engine::CompactionCheckpointStore for LifecycleStubStore {
         _provider_type: &str,
         _model: &str,
         _attempt: crate::engine::ProactiveCompactionAttempt,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
 }

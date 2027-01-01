@@ -15,8 +15,8 @@ use crate::builtins::tool_narration::{ToolNarrationContext, ToolNarrationPhase, 
 use crate::builtins::tool_types::{ToolCall, ToolHints};
 use crate::builtins::tools::{Tool, ToolExecutionResult};
 use crate::tool_context::ToolContext;
+use agentskit_contracts::runtime::events::{AgentProblemReportedData, EventRequest, ProblemKind};
 use async_trait::async_trait;
-use everruns_contracts::runtime::events::{AgentProblemReportedData, EventRequest, ProblemKind};
 use serde_json::{Value, json};
 
 /// Longer text is rejected, not cut, so the agent can say it again shorter.

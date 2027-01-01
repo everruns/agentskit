@@ -14,8 +14,8 @@
 //! classify.
 //!
 //! ```
-//! use everruns_contracts::runtime::capabilities::Capability;
-//! use everruns_integrations::typesafe::JevCapability;
+//! use agentskit_contracts::runtime::capabilities::Capability;
+//! use agentskit_integrations::typesafe::JevCapability;
 //!
 //! assert_eq!(JevCapability.id(), "jev");
 //! ```
@@ -40,8 +40,8 @@
 //! For a library host, turn the credential-backed adapter into a capability:
 //!
 //! ```no_run
-//! use everruns_contracts::capability::IntoCapability;
-//! use everruns_integrations::typesafe::Jev;
+//! use agentskit_contracts::capability::IntoCapability;
+//! use agentskit_integrations::typesafe::Jev;
 //!
 //! let capability = Jev::new("your-api-key").into_capability();
 //! # let _ = capability;

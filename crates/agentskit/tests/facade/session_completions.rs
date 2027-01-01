@@ -10,13 +10,13 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use everruns::hosting::services::{
+use agentskit::hosting::services::{
     AgentLoopError, DriverRegistry, HostModelId, HostModelSpec, HostProviderKey, HostProviders,
     HostServices, ProviderConfig, ProviderStore, ToolCall, async_trait,
 };
-use everruns::hosting::spi::HostBackends;
-use everruns::llm::{Message, MessageRole};
-use everruns::{
+use agentskit::hosting::spi::HostBackends;
+use agentskit::llm::{Message, MessageRole};
+use agentskit::{
     Agent, ChatDriver, CompletionRequest, DriverConfig, DriverId, Engine, FunctionTool,
     LlmCallConfig, LlmResponseStream, LlmStreamEvent, Model, ProviderEndpoint, ReasoningEffort,
     Session, SessionControlError, SessionId,
@@ -125,7 +125,7 @@ impl ChatDriver for Recorder {
         } else {
             LlmStreamEvent::TextDelta("done".into())
         };
-        let mut metadata = everruns::LlmCompletionMetadata::default();
+        let mut metadata = agentskit::LlmCompletionMetadata::default();
         if self.log.usage.load(Ordering::SeqCst) {
             metadata.prompt_tokens = Some(if review { 900 } else { 100 });
             metadata.completion_tokens = Some(if review { 100 } else { 20 });
@@ -235,7 +235,8 @@ impl Fixture {
             builder = builder.backends(HostBackends::in_memory());
         }
         if self.log.automatic_review.load(Ordering::SeqCst) {
-            builder = builder.completion_check(everruns::completion_check::CompletionCheck::Always);
+            builder =
+                builder.completion_check(agentskit::completion_check::CompletionCheck::Always);
         }
         builder.build().expect("valid agent")
     }
@@ -431,7 +432,7 @@ async fn paid_empty_answers_keep_their_usage() {
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn auxiliary_usage_survives_sqlite_reopen() {
-    use everruns::hosting::{AgentBuild, SqliteHosting};
+    use agentskit::hosting::{AgentBuild, SqliteHosting};
     let directory = tempfile::tempdir().unwrap();
     let fixture = Fixture::new();
     fixture.log.usage.store(true, Ordering::SeqCst);
@@ -522,7 +523,7 @@ async fn invalid_envelopes_and_metadata_are_rejected_before_any_provider_call() 
             review().metadata("turn_id", "spoofed"),
             review().metadata("Not A Key", "x"),
             review().metadata("note", "x".repeat(300)),
-            review().message(everruns::hosting::services::RuntimeMessage::tool_result(
+            review().message(agentskit::hosting::services::RuntimeMessage::tool_result(
                 "call-1",
                 Some(json!({})),
                 None,
@@ -674,7 +675,7 @@ async fn a_tool_of_the_active_turn_runs_a_reentrant_review() {
             .unwrap()
             .messages
             .iter()
-            .filter(|message| message.role == everruns::MessageRole::User)
+            .filter(|message| message.role == agentskit::MessageRole::User)
             .count();
         assert_eq!(users, 1, "{lane:?}: no nested turn");
         slot.lock().unwrap().take();
@@ -735,7 +736,7 @@ async fn timed_out_and_abandoned_completions_leave_the_session_usable() {
 
 #[tokio::test]
 async fn reconstructed_sessions_complete_against_the_retained_selection() {
-    use everruns::hosting::{AgentBuild, MemoryHosting};
+    use agentskit::hosting::{AgentBuild, MemoryHosting};
 
     // Coherent hosting: a new Engine over the same authority.
     let fixture = Fixture::new();

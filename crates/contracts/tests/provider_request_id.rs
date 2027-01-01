@@ -1,10 +1,10 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 #![cfg(feature = "http")]
 
-use everruns_contracts::call_ledger_jsonl::JsonlCallObserver;
-use everruns_contracts::driver_registry::{DriverId, DriverRegistry, ProviderConfig};
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_contracts::{
+use agentskit_contracts::call_ledger_jsonl::JsonlCallObserver;
+use agentskit_contracts::driver_registry::{DriverId, DriverRegistry, ProviderConfig};
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::{
     LlmCallConfig, OpenAIProtocolChatDriver, OpenResponsesProtocolChatDriver, Provider,
 };
 use serde_json::json;

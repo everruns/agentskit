@@ -24,8 +24,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 use std::time::Duration;
 
-use everruns_contracts::rt::Instant;
-use everruns_contracts::tool_approval_policy::{
+use agentskit_contracts::rt::Instant;
+use agentskit_contracts::tool_approval_policy::{
     AUTO_REVIEW_STREAK_KEY, AutoReviewStreak, SESSION_APPROVAL_MODE_KEY, SessionToolApprovalPolicy,
     ToolApprovalRule, ToolRuleAction, strictest_rule,
 };
@@ -317,7 +317,7 @@ impl ToolApprovalCapability {
     ///
     /// ```
     /// use std::sync::Arc;
-    /// use everruns_core::builtins::{
+    /// use agentskit_core::builtins::{
     ///     DurableToolApprover, ModelToolReviewer, ToolApprovalCapability,
     /// };
     ///
@@ -450,13 +450,13 @@ impl Capability for ToolApprovalCapability {
                 },
                 "rules": {
                     "type": "array",
-                    "maxItems": everruns_contracts::tool_approval_policy::MAX_APPROVAL_RULES,
+                    "maxItems": agentskit_contracts::tool_approval_policy::MAX_APPROVAL_RULES,
                     "title": "Rules",
                     "description": "Per-tool rules that apply in every mode. tool is an exact name or a pattern with *; action allow runs without approval, ask always asks a person, never blocks. The most cautious matching rule wins.",
                     "items": {
                         "type": "object",
                         "properties": {
-                            "tool": {"type": "string", "minLength": 1, "maxLength": everruns_contracts::tool_approval_policy::MAX_RULE_PATTERN_LEN},
+                            "tool": {"type": "string", "minLength": 1, "maxLength": agentskit_contracts::tool_approval_policy::MAX_RULE_PATTERN_LEN},
                             "action": {"type": "string", "enum": ["allow", "ask", "never"]}
                         },
                         "required": ["tool", "action"],
@@ -470,7 +470,7 @@ impl Capability for ToolApprovalCapability {
                         "notes": {
                             "type": "array",
                             "items": {"type": "string"},
-                            "maxItems": everruns_contracts::tool_approval_policy::MAX_TRUST_NOTES,
+                            "maxItems": agentskit_contracts::tool_approval_policy::MAX_TRUST_NOTES,
                             "title": "Notes for the reviewer",
                             "description": "Plain sentences the auto reviewer reads, such as trusted domains or which systems count as production."
                         }
@@ -510,7 +510,7 @@ impl Capability for ToolApprovalCapability {
         if let Some(rules) = object.get("rules") {
             let rules: Vec<ToolApprovalRule> = serde_json::from_value(rules.clone())
                 .map_err(|error| format!("tool_approval rules are invalid: {error}"))?;
-            everruns_contracts::tool_approval_policy::validate_agent_rules(&rules)
+            agentskit_contracts::tool_approval_policy::validate_agent_rules(&rules)
                 .map_err(|error| format!("tool_approval {error}"))?;
         }
         if let Some(auto) = object.get("auto") {
@@ -523,7 +523,7 @@ impl Capability for ToolApprovalCapability {
             if let Some(notes) = auto.get("notes") {
                 let notes: Vec<String> = serde_json::from_value(notes.clone())
                     .map_err(|_| "tool_approval auto.notes must be a list of text".to_string())?;
-                everruns_contracts::tool_approval_policy::validate_reviewer_notes(&notes)
+                agentskit_contracts::tool_approval_policy::validate_reviewer_notes(&notes)
                     .map_err(|error| format!("tool_approval {error}"))?;
             }
         }

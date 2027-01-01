@@ -11,8 +11,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::capabilities::Capability;
-//! use everruns_integrations::daytona::DaytonaCapability;
+//! use agentskit_contracts::runtime::capabilities::Capability;
+//! use agentskit_integrations::daytona::DaytonaCapability;
 //!
 //! let capability = DaytonaCapability;
 //! assert_eq!(capability.id(), "daytona");
@@ -43,13 +43,13 @@ mod session_sandbox_provider;
 pub mod state;
 pub mod tools;
 
-use everruns_contracts::connector::ConnectorPlugin;
-use everruns_contracts::runtime::LEASED_RESOURCES_FEATURE;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::connector::ConnectorPlugin;
+use agentskit_contracts::runtime::LEASED_RESOURCES_FEATURE;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, IntegrationPlugin, MountDirectoryBuilder,
     MountPoint, RiskLevel, SystemPromptContext,
 };
-use everruns_contracts::runtime::tools::Tool;
+use agentskit_contracts::runtime::tools::Tool;
 
 use connection::DaytonaConnector;
 use session_sandbox_provider::DaytonaSessionSandboxProvider;
@@ -70,7 +70,7 @@ use tools::{
 /// Feature flags this module's plugins name: none. Daytona is available
 /// wherever its sandbox capability is, and desktop computer use is a Sandbox
 /// Template option (`target.options.desktop`), not a flagged capability.
-pub const FEATURE_FLAGS: &[everruns_contracts::runtime::FeatureFlagDefinition] = &[];
+pub const FEATURE_FLAGS: &[agentskit_contracts::runtime::FeatureFlagDefinition] = &[];
 
 /// Capability plugins this crate contributes to a hosted catalog.
 pub const CAPABILITY_PLUGINS: &[IntegrationPlugin] = &[
@@ -90,7 +90,7 @@ pub const CONNECTOR_PLUGINS: &[ConnectorPlugin] = &[ConnectorPlugin {
     factory: || Box::new(DaytonaConnector),
 }];
 inventory::submit! {
-    everruns_contracts::session_sandbox::SessionSandboxProviderPlugin {
+    agentskit_contracts::session_sandbox::SessionSandboxProviderPlugin {
         factory: || Box::new(DaytonaSessionSandboxProvider),
     }
 }
@@ -134,7 +134,7 @@ static SYSTEM_PROMPT: LazyLock<String> = LazyLock::new(|| {
 
 Workspace is `/home/daytona`. Clone repos under `/home/daytona/owner/repo`; connected GitHub accounts authenticate private clones. Configure sandbox git credentials before push/pull/fetch and refresh them if they expire."#,
     );
-    prompt.push_str(everruns_contracts::runtime::tool_output_sanitizer::EXEC_OUTPUT_HINT);
+    prompt.push_str(agentskit_contracts::runtime::tool_output_sanitizer::EXEC_OUTPUT_HINT);
     prompt
 });
 
@@ -202,18 +202,18 @@ impl SandboxFleetTool {
     async fn translate_id(
         &self,
         arguments: &mut serde_json::Value,
-        context: &everruns_contracts::runtime::tool_context::ToolContext,
-    ) -> Result<(), everruns_contracts::runtime::tools::ToolExecutionResult> {
+        context: &agentskit_contracts::runtime::tool_context::ToolContext,
+    ) -> Result<(), agentskit_contracts::runtime::tools::ToolExecutionResult> {
         let Some(logical_id) = arguments.get("sandbox_id").and_then(|value| value.as_str()) else {
             return Err(
-                everruns_contracts::runtime::tools::ToolExecutionResult::tool_error(
+                agentskit_contracts::runtime::tools::ToolExecutionResult::tool_error(
                     "sandbox_id is required",
                 ),
             );
         };
         let Some(registry) = &context.session_resource_registry else {
             return Err(
-                everruns_contracts::runtime::tools::ToolExecutionResult::internal_error_msg(
+                agentskit_contracts::runtime::tools::ToolExecutionResult::internal_error_msg(
                     "Session resource registry is unavailable",
                 ),
             );
@@ -224,14 +224,14 @@ impl SandboxFleetTool {
         let entry = registry
             .get(context.session_id, logical_id)
             .await
-            .map_err(everruns_contracts::runtime::tools::ToolExecutionResult::internal_error)?
+            .map_err(agentskit_contracts::runtime::tools::ToolExecutionResult::internal_error)?
             .filter(|entry| {
                 entry.kind == "sandbox"
                     && entry.metadata.get("role").and_then(|v| v.as_str()) == Some("resource")
                     && entry.metadata.get("provider").and_then(|v| v.as_str()) == Some("daytona")
             })
             .ok_or_else(|| {
-                everruns_contracts::runtime::tools::ToolExecutionResult::tool_error(
+                agentskit_contracts::runtime::tools::ToolExecutionResult::tool_error(
                     "Sandbox was not created by this Session",
                 )
             })?;
@@ -240,7 +240,7 @@ impl SandboxFleetTool {
             .get("provider_external_id")
             .and_then(|value| value.as_str())
             .ok_or_else(|| {
-                everruns_contracts::runtime::tools::ToolExecutionResult::internal_error_msg(
+                agentskit_contracts::runtime::tools::ToolExecutionResult::internal_error_msg(
                     "Sandbox provider binding is missing",
                 )
             })?;
@@ -253,10 +253,10 @@ impl SandboxFleetTool {
 impl Tool for SandboxFleetTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         if let Some(narration) = self
             .inner
@@ -295,7 +295,7 @@ impl Tool for SandboxFleetTool {
             _ => return None,
         };
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -339,9 +339,9 @@ impl Tool for SandboxFleetTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         if matches!(self.operation, FleetOperation::Checkpoint) {
-            return everruns_contracts::tool_types::ToolHints::default()
+            return agentskit_contracts::tool_types::ToolHints::default()
                 .with_open_world(true)
                 .with_requires_secrets(true)
                 .with_long_running(true);
@@ -358,15 +358,15 @@ impl Tool for SandboxFleetTool {
 
     fn required_context_services(
         &self,
-    ) -> &'static [everruns_contracts::runtime::tool_context::ToolContextService] {
-        &[everruns_contracts::runtime::tool_context::ToolContextService::SessionResourceRegistry]
+    ) -> &'static [agentskit_contracts::runtime::tool_context::ToolContextService] {
+        &[agentskit_contracts::runtime::tool_context::ToolContextService::SessionResourceRegistry]
     }
 
     async fn execute(
         &self,
         _arguments: serde_json::Value,
-    ) -> everruns_contracts::runtime::tools::ToolExecutionResult {
-        everruns_contracts::runtime::tools::ToolExecutionResult::tool_error(
+    ) -> agentskit_contracts::runtime::tools::ToolExecutionResult {
+        agentskit_contracts::runtime::tools::ToolExecutionResult::tool_error(
             "sandbox_fleet tools require Session context",
         )
     }
@@ -374,16 +374,16 @@ impl Tool for SandboxFleetTool {
     async fn execute_with_context(
         &self,
         mut arguments: serde_json::Value,
-        context: &everruns_contracts::runtime::tool_context::ToolContext,
-    ) -> everruns_contracts::runtime::tools::ToolExecutionResult {
+        context: &agentskit_contracts::runtime::tool_context::ToolContext,
+    ) -> agentskit_contracts::runtime::tools::ToolExecutionResult {
         if matches!(self.operation, FleetOperation::List) {
             let Some(registry) = &context.session_resource_registry else {
-                return everruns_contracts::runtime::tools::ToolExecutionResult::internal_error_msg(
+                return agentskit_contracts::runtime::tools::ToolExecutionResult::internal_error_msg(
                     "Session resource registry is unavailable",
                 );
             };
             return match registry.list(context.session_id, None).await {
-                Ok(entries) => everruns_contracts::runtime::tools::ToolExecutionResult::success(
+                Ok(entries) => agentskit_contracts::runtime::tools::ToolExecutionResult::success(
                     serde_json::json!({
                         "sandboxes": entries.into_iter().filter(|entry| entry.kind == "sandbox" && entry.metadata.get("role").and_then(|v| v.as_str()) == Some("resource")).map(|entry| serde_json::json!({
                             "sandbox_id": entry.resource_id,
@@ -394,7 +394,7 @@ impl Tool for SandboxFleetTool {
                     }),
                 ),
                 Err(error) => {
-                    everruns_contracts::runtime::tools::ToolExecutionResult::internal_error(error)
+                    agentskit_contracts::runtime::tools::ToolExecutionResult::internal_error(error)
                 }
             };
         }
@@ -402,12 +402,12 @@ impl Tool for SandboxFleetTool {
         if matches!(self.operation, FleetOperation::Inspect) {
             let Some(logical_id) = arguments.get("sandbox_id").and_then(|value| value.as_str())
             else {
-                return everruns_contracts::runtime::tools::ToolExecutionResult::tool_error(
+                return agentskit_contracts::runtime::tools::ToolExecutionResult::tool_error(
                     "sandbox_id is required",
                 );
             };
             let Some(registry) = &context.session_resource_registry else {
-                return everruns_contracts::runtime::tools::ToolExecutionResult::internal_error_msg(
+                return agentskit_contracts::runtime::tools::ToolExecutionResult::internal_error_msg(
                     "Session resource registry is unavailable",
                 );
             };
@@ -417,7 +417,7 @@ impl Tool for SandboxFleetTool {
                         && entry.metadata.get("role").and_then(|value| value.as_str())
                             == Some("resource") =>
                 {
-                    everruns_contracts::runtime::tools::ToolExecutionResult::success(
+                    agentskit_contracts::runtime::tools::ToolExecutionResult::success(
                         serde_json::json!({
                             "sandbox_id": entry.resource_id,
                             "name": entry.display_name,
@@ -426,11 +426,11 @@ impl Tool for SandboxFleetTool {
                         }),
                     )
                 }
-                Ok(_) => everruns_contracts::runtime::tools::ToolExecutionResult::tool_error(
+                Ok(_) => agentskit_contracts::runtime::tools::ToolExecutionResult::tool_error(
                     "Sandbox was not created by this Session",
                 ),
                 Err(error) => {
-                    everruns_contracts::runtime::tools::ToolExecutionResult::internal_error(error)
+                    agentskit_contracts::runtime::tools::ToolExecutionResult::internal_error(error)
                 }
             };
         }
@@ -449,7 +449,7 @@ impl Tool for SandboxFleetTool {
         };
         let result = inner.execute_with_context(arguments, context).await;
         if !matches!(self.operation, FleetOperation::Create) {
-            if let everruns_contracts::runtime::tools::ToolExecutionResult::Success(mut value) =
+            if let agentskit_contracts::runtime::tools::ToolExecutionResult::Success(mut value) =
                 result
             {
                 if let Some(logical_id) = logical_id {
@@ -464,16 +464,16 @@ impl Tool for SandboxFleetTool {
                             .update_status(
                                 context.session_id,
                                 &logical_id,
-                                everruns_contracts::runtime::session_resource::SessionResourceStatus::Released,
+                                agentskit_contracts::runtime::session_resource::SessionResourceStatus::Released,
                             )
                             .await;
                     }
                 }
-                return everruns_contracts::runtime::tools::ToolExecutionResult::Success(value);
+                return agentskit_contracts::runtime::tools::ToolExecutionResult::Success(value);
             }
             return result;
         }
-        let everruns_contracts::runtime::tools::ToolExecutionResult::Success(mut value) = result
+        let agentskit_contracts::runtime::tools::ToolExecutionResult::Success(mut value) = result
         else {
             return result;
         };
@@ -482,11 +482,11 @@ impl Tool for SandboxFleetTool {
             .and_then(|id| id.as_str())
             .map(str::to_string)
         else {
-            return everruns_contracts::runtime::tools::ToolExecutionResult::internal_error_msg(
+            return agentskit_contracts::runtime::tools::ToolExecutionResult::internal_error_msg(
                 "Sandbox provider returned no id",
             );
         };
-        let logical_id = everruns_contracts::typed_id::SandboxId::new().to_string();
+        let logical_id = agentskit_contracts::typed_id::SandboxId::new().to_string();
         let display_name = value
             .get("name")
             .and_then(|name| name.as_str())
@@ -495,21 +495,21 @@ impl Tool for SandboxFleetTool {
         let Some(registry) = &context.session_resource_registry else {
             unreachable!()
         };
-        if let Err(error) = registry.register(everruns_contracts::runtime::session_resource::RegisterSessionResource {
+        if let Err(error) = registry.register(agentskit_contracts::runtime::session_resource::RegisterSessionResource {
             session_id: context.session_id,
             resource_id: logical_id.clone(),
             kind: "sandbox".into(),
             display_name,
-            status: everruns_contracts::runtime::session_resource::SessionResourceStatus::Active,
+            status: agentskit_contracts::runtime::session_resource::SessionResourceStatus::Active,
             metadata: serde_json::json!({"role":"resource","provider":"daytona","provider_external_id":external_id}),
         }).await {
-            return everruns_contracts::runtime::tools::ToolExecutionResult::internal_error(error);
+            return agentskit_contracts::runtime::tools::ToolExecutionResult::internal_error(error);
         }
         value["sandbox_id"] = serde_json::json!(logical_id);
         if let Some(object) = value.as_object_mut() {
             object.remove("requested_name");
         }
-        everruns_contracts::runtime::tools::ToolExecutionResult::Success(value)
+        agentskit_contracts::runtime::tools::ToolExecutionResult::Success(value)
     }
 }
 
@@ -517,9 +517,9 @@ impl Tool for SandboxFleetTool {
 impl Capability for SandboxFleetCapability {
     fn localizations(
         &self,
-    ) -> Vec<everruns_contracts::runtime::capabilities::CapabilityLocalization> {
+    ) -> Vec<agentskit_contracts::runtime::capabilities::CapabilityLocalization> {
         vec![
-            everruns_contracts::runtime::capabilities::CapabilityLocalization::text(
+            agentskit_contracts::runtime::capabilities::CapabilityLocalization::text(
                 "uk",
                 "Парк пісочниць",
                 "Створює та керує кількома явно вказаними пісочницями без зміни основної пісочниці сесії.",
@@ -781,14 +781,14 @@ impl Capability for DaytonaCapability {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use async_trait::async_trait;
-    use chrono::Utc;
-    use everruns_contracts::error::Result as AgentResult;
-    use everruns_contracts::runtime::session_resource::{
+    use agentskit_contracts::error::Result as AgentResult;
+    use agentskit_contracts::runtime::session_resource::{
         RegisterSessionResource, SessionResourceEntry, SessionResourceFilter, SessionResourceStatus,
     };
-    use everruns_contracts::runtime::session_services::SessionResourceRegistry;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::runtime::session_services::SessionResourceRegistry;
+    use agentskit_contracts::typed_id::SessionId;
+    use async_trait::async_trait;
+    use chrono::Utc;
     use serde_json::json;
     use std::sync::{Arc, Mutex};
 
@@ -867,7 +867,7 @@ mod tests {
     // constant (crate layering). Pin them so a rename cannot reopen forgery.
     #[test]
     fn the_daytona_sandbox_secret_prefix_is_reserved_from_session_storage() {
-        assert!(everruns_core::host::is_internal_session_secret_name(
+        assert!(agentskit_core::host::is_internal_session_secret_name(
             &format!("{DAYTONA_SANDBOX_SECRET_PREFIX}sbx-example")
         ));
     }
@@ -892,7 +892,7 @@ mod tests {
             })
             .await
             .unwrap();
-        let context = everruns_contracts::runtime::tool_context::ToolContext::new(caller)
+        let context = agentskit_contracts::runtime::tool_context::ToolContext::new(caller)
             .with_session_resource_registry(registry);
 
         let result = SandboxFleetTool::inspect()
@@ -900,15 +900,16 @@ mod tests {
             .await;
 
         assert!(
-            matches!(result, everruns_contracts::runtime::tools::ToolExecutionResult::ToolError(message) if message.contains("not created by this Session"))
+            matches!(result, agentskit_contracts::runtime::tools::ToolExecutionResult::ToolError(message) if message.contains("not created by this Session"))
         );
     }
 
     #[tokio::test]
     async fn system_prompt_within_budget() {
         let cap = DaytonaCapability;
-        let ctx =
-            SystemPromptContext::without_file_store(everruns_contracts::typed_id::SessionId::new());
+        let ctx = SystemPromptContext::without_file_store(
+            agentskit_contracts::typed_id::SessionId::new(),
+        );
         let prompt = cap
             .system_prompt_contribution(&ctx, &serde_json::Value::Null)
             .await
@@ -978,8 +979,9 @@ mod tests {
     #[tokio::test]
     async fn test_system_prompt_with_api_calling_enabled() {
         let cap = DaytonaCapability;
-        let ctx =
-            SystemPromptContext::without_file_store(everruns_contracts::typed_id::SessionId::new());
+        let ctx = SystemPromptContext::without_file_store(
+            agentskit_contracts::typed_id::SessionId::new(),
+        );
         let prompt = cap
             .system_prompt_contribution(&ctx, &json!({"enable_api_calling": true}))
             .await
@@ -991,8 +993,9 @@ mod tests {
     #[tokio::test]
     async fn test_system_prompt_without_api_calling() {
         let cap = DaytonaCapability;
-        let ctx =
-            SystemPromptContext::without_file_store(everruns_contracts::typed_id::SessionId::new());
+        let ctx = SystemPromptContext::without_file_store(
+            agentskit_contracts::typed_id::SessionId::new(),
+        );
         let prompt = cap
             .system_prompt_contribution(&ctx, &json!({}))
             .await

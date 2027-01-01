@@ -7,30 +7,30 @@
 // LocalBackends with an llmsim + a test math capability, proving the local
 // stores compose into a working in-process runtime.
 
-use everruns_core::host::HostComposition;
+use agentskit_core::host::HostComposition;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use async_trait::async_trait;
-use everruns::local::{LocalBackends, LocalProfile, SqliteDb};
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_core::events::Event;
-use everruns_core::host::{
+use agentskit::local::{LocalBackends, LocalProfile, SqliteDb};
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_core::events::Event;
+use agentskit_core::host::{
     AgentBuilder, EventSink, EventSinkError, HarnessBuilder, HostBackends, InProcessRuntimeBuilder,
     RealDiskFileStore, RuntimeHostAdapter, SessionBuilder, SessionFileSystemFactory,
     SessionFileSystemFactoryContext,
 };
-use everruns_core::session_files::SessionFileSystem;
-use everruns_core::session_task::{
+use agentskit_core::session_files::SessionFileSystem;
+use agentskit_core::session_task::{
     CreateSessionTask, SessionTaskState, SessionTaskUpdate, TASK_KIND_BACKGROUND_TOOL, TaskLinks,
     TaskWakePolicy,
 };
-use everruns_core::{CapabilityRegistry, InputMessage};
-use everruns_llmsim::{LlmSimConfig, LlmSimRuntimeExt};
-use everruns_test_support::TestMathCapability;
+use agentskit_core::{CapabilityRegistry, InputMessage};
+use agentskit_llmsim::{LlmSimConfig, LlmSimRuntimeExt};
+use agentskit_test_support::TestMathCapability;
+use async_trait::async_trait;
 
 // ---- Caller-supplied event bus decorator ----------------------------------
 
@@ -62,16 +62,16 @@ impl SessionFileSystemFactory for FlaggingFactory {
     async fn create_session_file_system(
         &self,
         _context: SessionFileSystemFactoryContext,
-    ) -> everruns_contracts::error::Result<Arc<dyn SessionFileSystem>> {
+    ) -> agentskit_contracts::error::Result<Arc<dyn SessionFileSystem>> {
         self.used.store(true, Ordering::SeqCst);
         Ok(Arc::new(RealDiskFileStore::new(self.root.clone())?))
     }
 }
 
 fn ids() -> (
-    everruns_contracts::typed_id::HarnessId,
-    everruns_contracts::typed_id::AgentId,
-    everruns_contracts::typed_id::SessionId,
+    agentskit_contracts::typed_id::HarnessId,
+    agentskit_contracts::typed_id::AgentId,
+    agentskit_contracts::typed_id::SessionId,
 ) {
     (
         "harness_00000000000000000000000000000091".parse().unwrap(),

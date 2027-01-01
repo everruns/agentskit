@@ -9,7 +9,7 @@
 //! - `/samples/config.yaml` - Sample configuration
 //! - `/samples/README.md` - Documentation about the sample files
 
-use everruns_core::capabilities::{
+use agentskit_core::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, MountDirectoryBuilder, MountPoint,
 };
 

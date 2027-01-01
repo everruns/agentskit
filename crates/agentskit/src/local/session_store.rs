@@ -4,17 +4,17 @@ use crate::sqlite as rusqlite;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use async_trait::async_trait;
-use everruns_capabilities::SessionMutator;
-use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::{HarnessId, SessionId};
-use everruns_core::execution_loading::SessionStore;
-use everruns_core::host::{
+use agentskit_capabilities::SessionMutator;
+use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::{HarnessId, SessionId};
+use agentskit_core::execution_loading::SessionStore;
+use agentskit_core::host::{
     EnvironmentBindingError, EnvironmentBindingStore, RuntimeSessionStore, SessionBuilder,
     WorkspaceBinding,
 };
-use everruns_core::session::ExecutionSession;
+use agentskit_core::session::ExecutionSession;
+use async_trait::async_trait;
 use rusqlite::{OptionalExtension, params};
 
 use super::SqliteDb;
@@ -331,10 +331,10 @@ impl EnvironmentBindingStore for LocalSessionStore {
                     let workspace_id = binding.workspace_id.to_string();
                     let head_id = binding.head_id.to_string();
                     let access = match binding.access {
-                        everruns_core::host::WorkspaceHeadAccess::Isolated => "isolated",
-                        everruns_core::host::WorkspaceHeadAccess::Shared => "shared",
+                        agentskit_core::host::WorkspaceHeadAccess::Isolated => "isolated",
+                        agentskit_core::host::WorkspaceHeadAccess::Shared => "shared",
                     };
-                    let owner = (binding.access == everruns_core::host::WorkspaceHeadAccess::Isolated)
+                    let owner = (binding.access == agentskit_core::host::WorkspaceHeadAccess::Isolated)
                         .then(|| session_id.to_string());
                     let claim = transaction
                         .query_row(
@@ -466,9 +466,9 @@ fn store_error(error: impl std::fmt::Display) -> AgentLoopError {
 
 #[cfg(test)]
 mod tests {
-    use everruns_contracts::typed_id::WorkspaceId;
-    use everruns_core::execution_loading::SessionStore;
-    use everruns_core::host::{
+    use agentskit_contracts::typed_id::WorkspaceId;
+    use agentskit_core::execution_loading::SessionStore;
+    use agentskit_core::host::{
         EnvironmentBindingStore, RuntimeSessionStore, WorkspaceBackendId, WorkspaceHeadAccess,
         WorkspaceHeadId,
     };

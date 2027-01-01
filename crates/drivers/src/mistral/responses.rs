@@ -3,10 +3,12 @@
 
 use std::sync::Arc;
 
-use everruns_contracts::OpenResponsesProtocolChatDriver;
-use everruns_contracts::driver_registry::{LlmCallConfig, LlmContentPart, Message, MessageContent};
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::openresponses_protocol::OpenResponsesRequestExtension;
+use agentskit_contracts::OpenResponsesProtocolChatDriver;
+use agentskit_contracts::driver_registry::{
+    LlmCallConfig, LlmContentPart, Message, MessageContent,
+};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::openresponses_protocol::OpenResponsesRequestExtension;
 use serde_json::Value;
 
 pub(super) fn driver() -> OpenResponsesProtocolChatDriver {

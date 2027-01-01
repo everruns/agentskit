@@ -1,9 +1,9 @@
 //! Fireworks chat and native dataset-backed batch configuration (`fireworks` feature).
 use crate::Provider;
-use everruns_contracts::credential_provider::{EnvCredentialError, EnvCredentialProvider};
+use agentskit_contracts::credential_provider::{EnvCredentialError, EnvCredentialProvider};
 #[cfg(not(target_arch = "wasm32"))]
-pub use everruns_drivers::fireworks::FireworksBatchConfig;
-pub use everruns_drivers::fireworks::{FireworksChatDriver, register_driver};
+pub use agentskit_drivers::fireworks::FireworksBatchConfig;
+pub use agentskit_drivers::fireworks::{FireworksChatDriver, register_driver};
 
 /// Explicit Fireworks provider. Batch support requires an account and trusted
 /// artifact origins via [`Self::batch`]. Credentials are redacted from Debug.
@@ -27,7 +27,7 @@ impl Fireworks {
     /// Resolve FIREWORKS_API_KEY and optional FIREWORKS_BASE_URL through the
     /// driver's credential schema. Account and artifact policy stay explicit.
     pub fn from_env() -> Result<Self, EnvCredentialError> {
-        let descriptor = everruns_drivers::fireworks::descriptor();
+        let descriptor = agentskit_drivers::fireworks::descriptor();
         let credentials =
             EnvCredentialProvider::resolve_with(&descriptor, |name| std::env::var(name).ok())
                 .filter(|c| c.api_key().is_some())

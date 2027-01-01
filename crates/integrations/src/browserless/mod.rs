@@ -7,7 +7,7 @@
 //! # Example
 //!
 //! ```
-//! use everruns_integrations::browserless::BrowserlessCapability;
+//! use agentskit_integrations::browserless::BrowserlessCapability;
 //!
 //! let capability = BrowserlessCapability;
 //! # let _ = capability;
@@ -28,14 +28,14 @@ mod test_chromium;
 mod tools;
 mod validation;
 
-use everruns_contracts::connector::ConnectorPlugin;
-use everruns_contracts::runtime::LEASED_RESOURCES_FEATURE;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::connector::ConnectorPlugin;
+use agentskit_contracts::runtime::LEASED_RESOURCES_FEATURE;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, IntegrationPlugin, RiskLevel,
 };
-use everruns_contracts::runtime::tool_narration::ToolNarrationPhase;
-use everruns_contracts::runtime::tools::Tool;
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition};
+use agentskit_contracts::runtime::tool_narration::ToolNarrationPhase;
+use agentskit_contracts::runtime::tools::Tool;
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition};
 
 use connection::BrowserlessConnector;
 
@@ -85,7 +85,7 @@ pub const CONNECTOR_PLUGINS: &[ConnectorPlugin] = &[ConnectorPlugin {
 /// page then abort each other (`net::ERR_ABORTED`), and a key press lands on a
 /// page another call just navigated. One class makes a batch apply in order.
 pub(crate) const SESSION_BROWSER_CONCURRENCY_CLASS: &str =
-    everruns_contracts::runtime::browser_use::BROWSER_TOOL_NAME;
+    agentskit_contracts::runtime::browser_use::BROWSER_TOOL_NAME;
 
 const DEFAULT_API_BASE: &str = "https://production-sfo.browserless.io";
 const DEFAULT_WS_BASE: &str = "wss://production-sfo.browserless.io";
@@ -190,7 +190,7 @@ impl Capability for BrowserlessCapability {
         tool_call: &ToolCall,
         phase: ToolNarrationPhase,
         _locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         let url = tool_call
             .arguments
@@ -199,7 +199,7 @@ impl Capability for BrowserlessCapability {
             .map(|u| u.trim())
             .filter(|u| !u.is_empty())
             // host+path only — never expose scheme, userinfo, query, or fragment.
-            .map(everruns_contracts::runtime::tool_narration::url_display);
+            .map(agentskit_contracts::runtime::tool_narration::url_display);
 
         let (started, completed, failed, target) = match tool_call.name.as_str() {
             "browserless_open_browser" => (
@@ -312,7 +312,7 @@ mod tests {
                 &call,
                 ToolNarrationPhase::Started,
                 None,
-                everruns_contracts::runtime::tool_narration::ToolNarrationContext::default()
+                agentskit_contracts::runtime::tool_narration::ToolNarrationContext::default()
             ),
             Some("Navigating to example.com/page".to_string())
         );
@@ -322,7 +322,7 @@ mod tests {
                 &call,
                 ToolNarrationPhase::Completed,
                 None,
-                everruns_contracts::runtime::tool_narration::ToolNarrationContext::default()
+                agentskit_contracts::runtime::tool_narration::ToolNarrationContext::default()
             ),
             Some("Navigated to example.com/page".to_string())
         );
@@ -338,7 +338,7 @@ mod tests {
                 &screenshot,
                 ToolNarrationPhase::Completed,
                 None,
-                everruns_contracts::runtime::tool_narration::ToolNarrationContext::default()
+                agentskit_contracts::runtime::tool_narration::ToolNarrationContext::default()
             ),
             Some("Took screenshot".to_string())
         );
@@ -355,7 +355,7 @@ mod tests {
                 &other,
                 ToolNarrationPhase::Started,
                 None,
-                everruns_contracts::runtime::tool_narration::ToolNarrationContext::default()
+                agentskit_contracts::runtime::tool_narration::ToolNarrationContext::default()
             ),
             None
         );
@@ -397,8 +397,8 @@ mod tests {
     async fn system_prompt_within_budget() {
         let cap = BrowserlessCapability;
         let ctx =
-            everruns_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
-                everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
+                agentskit_contracts::typed_id::SessionId::new(),
             );
         let prompt = cap
             .system_prompt_contribution(&ctx, &serde_json::Value::Null)

@@ -1,10 +1,10 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, Weak};
 
-use everruns_core::event_emitter::EventEmitter;
-use everruns_core::events::{EventContext, EventData, EventRequest, SandboxLifecycleData};
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::ToolExecutionResult;
+use agentskit_core::event_emitter::EventEmitter;
+use agentskit_core::events::{EventContext, EventData, EventRequest, SandboxLifecycleData};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::ToolExecutionResult;
 
 use super::{
     SessionSandboxConfig, SessionSandboxProvider, SessionSandboxState, SessionSandboxStatus,
@@ -17,7 +17,7 @@ static SESSION_SANDBOX_LOCKS: LazyLock<Mutex<HashMap<String, Weak<SessionSandbox
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 pub(super) fn lifecycle_lock(
-    session_id: everruns_contracts::typed_id::SessionId,
+    session_id: agentskit_contracts::typed_id::SessionId,
 ) -> Arc<SessionSandboxLock> {
     let mut locks = SESSION_SANDBOX_LOCKS
         .lock()
@@ -202,9 +202,9 @@ pub(super) async fn resume_if_needed(
 mod tests {
     use std::sync::{Arc, Mutex};
 
+    use agentskit_contracts::typed_id::{EventId, SessionId};
+    use agentskit_core::events::{Event, EventRequest, SANDBOX_INSTANCE_LOST, SANDBOX_RECOVERED};
     use async_trait::async_trait;
-    use everruns_contracts::typed_id::{EventId, SessionId};
-    use everruns_core::events::{Event, EventRequest, SANDBOX_INSTANCE_LOST, SANDBOX_RECOVERED};
 
     use super::*;
     use crate::session_sandbox::tests::{
@@ -222,7 +222,7 @@ mod tests {
         async fn emit(
             &self,
             request: EventRequest,
-        ) -> Result<Event, everruns_contracts::error::AgentLoopError> {
+        ) -> Result<Event, agentskit_contracts::error::AgentLoopError> {
             self.0.lock().unwrap().push(request.clone());
             Ok(request.into_event(EventId::new(), 1))
         }
@@ -271,7 +271,7 @@ mod tests {
 
         let storage = Arc::new(MemorySecrets::default());
         let context = ToolContext::with_storage_store(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             storage,
         );
         let mut state = SessionSandboxState {
@@ -306,7 +306,7 @@ mod tests {
 
         let storage = Arc::new(MemorySecrets::default());
         let context = ToolContext::with_storage_store(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             storage,
         );
         let mut state = SessionSandboxState {

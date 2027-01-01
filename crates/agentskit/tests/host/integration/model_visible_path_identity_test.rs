@@ -5,24 +5,24 @@
 
 #![cfg(feature = "filesystem")]
 
-use everruns::batteries::runtime_capability_registry;
-use everruns_contracts::tool_types::{
+use agentskit::batteries::runtime_capability_registry;
+use agentskit_contracts::tool_types::{
     BuiltinTool, DeferrablePolicy, ToolCall, ToolDefinition, ToolHints, ToolPolicy, ToolResult,
 };
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::builtins::{DistillOutputHook, PersistOutputHook, ToolSearchCapability};
-use everruns_core::capabilities::{SystemPromptContext, collect_capabilities};
-use everruns_core::host::{InMemorySessionFileStore, RealDiskFileStore, multi_root_file_system};
-use everruns_core::path_identity::{
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::builtins::{DistillOutputHook, PersistOutputHook, ToolSearchCapability};
+use agentskit_core::capabilities::{SystemPromptContext, collect_capabilities};
+use agentskit_core::host::{InMemorySessionFileStore, RealDiskFileStore, multi_root_file_system};
+use agentskit_core::path_identity::{
     PathIdentityExpectations, assert_model_visible_value, assert_no_forbidden_prefixes,
     assert_system_prompt, assert_tool_result_paths_conform, collect_absolute_paths,
 };
-use everruns_core::session_path::WORKSPACE_PREFIX;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tool_hooks::AfterToolHook;
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{Capability, MountFs, WorkspaceRootSet, session_files::SessionFileSystem};
-use everruns_integrations::filesystem::{
+use agentskit_core::session_path::WORKSPACE_PREFIX;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tool_hooks::AfterToolHook;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{Capability, MountFs, WorkspaceRootSet, session_files::SessionFileSystem};
+use agentskit_integrations::filesystem::{
     DeleteFileTool, EditFileTool, FileSystemCapability, GrepFilesTool, ListDirectoryTool,
     ReadFileTool, SESSION_FILE_SYSTEM_CAPABILITY_ID, StatFileTool, WriteFileTool,
 };

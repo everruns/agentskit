@@ -5,8 +5,8 @@
 //! connection whose I/O task belongs to an earlier test runtime: a transport
 //! reconnect can otherwise send the same POST twice. Keep exact request counts.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
-use everruns_contracts::{BearerAuth, LlmCallConfig, Message, MessageRole, Provider};
-use everruns_drivers::{
+use agentskit_contracts::{BearerAuth, LlmCallConfig, Message, MessageRole, Provider};
+use agentskit_drivers::{
     anthropic::AnthropicChatDriver, gemini::GeminiChatDriver, openai::OpenAIChatDriver,
 };
 use serde_json::json;
@@ -257,7 +257,7 @@ async fn total_deadline_uses_native_transport_and_bounds_the_whole_response() {
 
 #[tokio::test]
 async fn background_responses_keep_resumable_streaming_when_completion_is_requested() {
-    use everruns_contracts::OpenResponsesProtocolChatDriver;
+    use agentskit_contracts::OpenResponsesProtocolChatDriver;
     let server = MockServer::builder().start().await;
     Mock::given(method("POST")).and(body_partial_json(json!({"stream":true,"background":true,"store":true})))
         .respond_with(ResponseTemplate::new(200).insert_header("connection", "close").insert_header("content-type","text/event-stream").set_body_string("data: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp-background\",\"status\":\"completed\",\"output\":[]}}\n\n"))
@@ -284,7 +284,7 @@ async fn background_responses_keep_resumable_streaming_when_completion_is_reques
 
 #[tokio::test]
 async fn chat_completions_native_keeps_local_validation_and_drops_orphaned_results() {
-    use everruns_contracts::OpenAIProtocolChatDriver;
+    use agentskit_contracts::OpenAIProtocolChatDriver;
     let server = MockServer::builder().start().await;
     Mock::given(method("POST"))
         .and(path("/v1/chat/completions"))
@@ -322,7 +322,7 @@ async fn chat_completions_native_keeps_local_validation_and_drops_orphaned_resul
 
 #[tokio::test]
 async fn malformed_native_bodies_are_not_safe_to_retry() {
-    use everruns_contracts::{OpenAIProtocolChatDriver, llm_error::LlmErrorKind};
+    use agentskit_contracts::{OpenAIProtocolChatDriver, llm_error::LlmErrorKind};
     let server = MockServer::builder().start().await;
     Mock::given(method("POST"))
         .respond_with(
@@ -333,7 +333,7 @@ async fn malformed_native_bodies_are_not_safe_to_retry() {
         .expect(4)
         .mount(&server)
         .await;
-    let drivers: Vec<Box<dyn everruns_contracts::ChatDriver>> = vec![
+    let drivers: Vec<Box<dyn agentskit_contracts::ChatDriver>> = vec![
         Box::new(OpenAIChatDriver::new()),
         Box::new(OpenAIProtocolChatDriver::new()),
         Box::new(AnthropicChatDriver::new()),
@@ -341,7 +341,7 @@ async fn malformed_native_bodies_are_not_safe_to_retry() {
     ];
     for driver in drivers {
         let endpoint =
-            everruns_contracts::Provider::new("native-malformed", driver).base_url(server.uri());
+            agentskit_contracts::Provider::new("native-malformed", driver).base_url(server.uri());
         let mut config = LlmCallConfig::new("test-model");
         config.max_tokens = Some(1024);
         let error = endpoint

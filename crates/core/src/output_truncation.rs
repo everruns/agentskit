@@ -15,7 +15,7 @@
 //! capability gets the gate. `off` keeps the previous turn behaviour (the turn
 //! just ends); calls with complete arguments still run under every policy.
 
-use everruns_contracts::CapabilityRef;
+use agentskit_contracts::CapabilityRef;
 use serde::{Deserialize, Serialize};
 
 /// Capability id whose config selects the policy.
@@ -141,7 +141,7 @@ impl OutputTruncationConfig {
         prior: u32,
     ) -> OutputTruncationAction {
         self.decide_outcome(
-            everruns_contracts::CompletionOutcome::from_finish_reason(Some(finish_reason)),
+            agentskit_contracts::CompletionOutcome::from_finish_reason(Some(finish_reason)),
             tool_calls_lost,
             prior,
         )
@@ -150,15 +150,15 @@ impl OutputTruncationConfig {
     /// Typed terminal decisions share provider normalization with summary validation.
     pub fn decide_outcome(
         &self,
-        outcome: everruns_contracts::CompletionOutcome,
+        outcome: agentskit_contracts::CompletionOutcome,
         tool_calls_lost: u32,
         prior: u32,
     ) -> OutputTruncationAction {
         if tool_calls_lost == 0
             || !matches!(
                 outcome,
-                everruns_contracts::CompletionOutcome::OutputLimit
-                    | everruns_contracts::CompletionOutcome::ToolCalls
+                agentskit_contracts::CompletionOutcome::OutputLimit
+                    | agentskit_contracts::CompletionOutcome::ToolCalls
             )
         {
             return OutputTruncationAction::Proceed;

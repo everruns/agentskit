@@ -1,9 +1,9 @@
-use everruns::{Agent, AgentPackage, Engine, FunctionTool, Model, PackageFormat};
+use agentskit::{Agent, AgentPackage, Engine, FunctionTool, Model, PackageFormat};
 use serde_json::json;
 
 fn example(path: &str) -> String {
     format!(
-        "{}/../../examples/agents/{path}",
+        "{}/../../tests/fixtures/agents/{path}",
         env!("CARGO_MANIFEST_DIR")
     )
 }
@@ -62,7 +62,7 @@ async fn markdown_and_folder_execute_and_export() {
 
 #[tokio::test]
 async fn folder_files_and_skill_scripts_reach_the_runtime() {
-    use everruns::{LlmSimConfig, ToolCall};
+    use agentskit::{LlmSimConfig, ToolCall};
     let package = AgentPackage::load(example("triage")).unwrap();
     let config = LlmSimConfig::fixed("read files").with_tool_call_sequence(vec![
         vec![ToolCall {

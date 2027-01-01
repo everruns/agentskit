@@ -28,7 +28,7 @@ use std::future::Future;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
-use everruns_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::tool_types::ToolDefinition;
 use tokio::sync::{Mutex as AsyncMutex, Semaphore, watch};
 use uuid::Uuid;
 
@@ -629,7 +629,7 @@ fn admit_catalog(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::tool_types::{BuiltinTool, DeferrablePolicy, ToolHints, ToolPolicy};
+    use agentskit_contracts::tool_types::{BuiltinTool, DeferrablePolicy, ToolHints, ToolPolicy};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     fn def(name: &str) -> ToolDefinition {

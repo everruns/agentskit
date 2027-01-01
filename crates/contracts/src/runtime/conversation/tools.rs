@@ -233,7 +233,7 @@ impl Tool for SendMessageTool {
 
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
+        call: &agentskit_contracts::tool_types::ToolCall,
         phase: ToolNarrationPhase,
         locale: Option<&str>,
         _ctx: ToolNarrationContext<'_>,

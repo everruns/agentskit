@@ -1,6 +1,6 @@
 //! Vercel provider configuration (`vercel` feature).
 use crate::Provider;
-use everruns_contracts::credential_provider::EnvCredentialError;
+use agentskit_contracts::credential_provider::EnvCredentialError;
 
 /// Typed Vercel connection configuration. Credentials are redacted from Debug.
 #[derive(Clone)]
@@ -18,7 +18,7 @@ impl Vercel {
     }
     /// Resolve this driver's declared credential and endpoint variables.
     pub fn from_env() -> Result<Self, EnvCredentialError> {
-        let credentials = super::resolve_env(&everruns_drivers::vercel::descriptor())?;
+        let credentials = super::resolve_env(&agentskit_drivers::vercel::descriptor())?;
         Ok(Self {
             api_key: credentials.api_key().unwrap_or_default().into(),
             base_url: credentials.base_url().map(str::to_owned),
@@ -40,7 +40,7 @@ impl std::fmt::Debug for Vercel {
 }
 impl From<Vercel> for Provider {
     fn from(config: Vercel) -> Self {
-        let provider = everruns_drivers::vercel::provider("vercel", config.api_key)
+        let provider = agentskit_drivers::vercel::provider("vercel", config.api_key)
             .with_driver_id(crate::DriverId::Vercel);
         match config.base_url {
             Some(url) => provider.base_url(url),

@@ -9,40 +9,40 @@ struct PromptLeakDriver {
 }
 
 #[async_trait]
-impl everruns_contracts::ChatDriver for PromptLeakDriver {
+impl agentskit_contracts::ChatDriver for PromptLeakDriver {
     async fn chat_completion_stream(
         &self,
-        _: &everruns_contracts::ProviderEndpoint,
-        messages: Vec<everruns_contracts::Message>,
-        config: &everruns_contracts::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::LlmResponseStream> {
+        _: &agentskit_contracts::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::Message>,
+        config: &agentskit_contracts::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::LlmResponseStream> {
         assert!(
             !config.prefer_non_streaming,
             "armed guardrails must keep incremental provider inspection"
         );
         let prompt = messages
             .iter()
-            .filter(|message| message.role == everruns_contracts::MessageRole::System)
+            .filter(|message| message.role == agentskit_contracts::MessageRole::System)
             .map(|message| match &message.content {
-                everruns_contracts::MessageContent::Text(text) => text.clone(),
+                agentskit_contracts::MessageContent::Text(text) => text.clone(),
                 _ => String::new(),
             })
             .collect::<Vec<_>>()
             .join("\n");
         let event = if self.thinking {
-            everruns_contracts::LlmStreamEvent::ReasoningDelta {
+            agentskit_contracts::LlmStreamEvent::ReasoningDelta {
                 delta: prompt,
                 summary: false,
             }
         } else {
-            everruns_contracts::LlmStreamEvent::TextDelta(prompt)
+            agentskit_contracts::LlmStreamEvent::TextDelta(prompt)
         };
         Ok(Box::pin(stream::iter(vec![
             Ok(event),
-            Ok(everruns_contracts::LlmStreamEvent::TextDelta(
+            Ok(agentskit_contracts::LlmStreamEvent::TextDelta(
                 "safe answer".into(),
             )),
-            Ok(everruns_contracts::LlmStreamEvent::Done(Box::default())),
+            Ok(agentskit_contracts::LlmStreamEvent::Done(Box::default())),
         ])))
     }
 }
@@ -58,7 +58,7 @@ impl everruns_contracts::ChatDriver for PromptLeakDriver {
 #[tokio::test]
 async fn test_prompt_canary_guardrail_replaces_leaked_output() {
     assert_test_prompt_canary_guardrail_replaces_leaked_output(
-        everruns_contracts::runtime::conversation::Communication::Direct,
+        agentskit_contracts::runtime::conversation::Communication::Direct,
     )
     .await;
 }
@@ -66,16 +66,16 @@ async fn test_prompt_canary_guardrail_replaces_leaked_output() {
 #[tokio::test]
 async fn test_prompt_canary_guardrail_replaces_leaked_output_with_completed_output() {
     assert_test_prompt_canary_guardrail_replaces_leaked_output(
-        everruns_contracts::runtime::conversation::Communication::Explicit,
+        agentskit_contracts::runtime::conversation::Communication::Explicit,
     )
     .await;
 }
 
 async fn assert_test_prompt_canary_guardrail_replaces_leaked_output(
-    communication: everruns_contracts::runtime::conversation::Communication,
+    communication: agentskit_contracts::runtime::conversation::Communication,
 ) {
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_core::builtins::{
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_core::builtins::{
         PROMPT_CANARY_GUARDRAIL_CAPABILITY_ID, PromptCanaryGuardrailCapability,
         REASON_CODE_SYSTEM_PROMPT_LEAK,
     };
@@ -189,7 +189,7 @@ async fn assert_test_prompt_canary_guardrail_replaces_leaked_output(
     );
 
     // Replaced event carries the right labels.
-    if let everruns_core::EventData::OutputMessageReplaced(data) = &events[replaced_idx].data {
+    if let agentskit_core::EventData::OutputMessageReplaced(data) = &events[replaced_idx].data {
         assert_eq!(
             data.guardrail_capability_id,
             PROMPT_CANARY_GUARDRAIL_CAPABILITY_ID
@@ -202,7 +202,7 @@ async fn assert_test_prompt_canary_guardrail_replaces_leaked_output(
     }
 
     // Persisted assistant message must carry the replacement, not the leak.
-    if let everruns_core::EventData::OutputMessageCompleted(data) = &events[completed_idx].data {
+    if let agentskit_core::EventData::OutputMessageCompleted(data) = &events[completed_idx].data {
         let text = data.message.text().unwrap_or_default();
         assert!(
             !text.contains("internal pricing oracle"),
@@ -218,7 +218,7 @@ async fn assert_test_prompt_canary_guardrail_replaces_leaked_output(
     // contain the canary needle (we suppress the offending pending delta).
     for event in &events {
         if event.event_type == "output.message.delta"
-            && let everruns_core::EventData::OutputMessageDelta(data) = &event.data
+            && let agentskit_core::EventData::OutputMessageDelta(data) = &event.data
         {
             assert!(
                 !data.accumulated.contains("internal pricing oracle"),
@@ -235,7 +235,7 @@ async fn assert_test_prompt_canary_guardrail_replaces_leaked_output(
 #[tokio::test]
 async fn test_prompt_canary_guardrail_replaces_leaked_thinking() {
     assert_test_prompt_canary_guardrail_replaces_leaked_thinking(
-        everruns_contracts::runtime::conversation::Communication::Direct,
+        agentskit_contracts::runtime::conversation::Communication::Direct,
     )
     .await;
 }
@@ -243,16 +243,16 @@ async fn test_prompt_canary_guardrail_replaces_leaked_thinking() {
 #[tokio::test]
 async fn test_prompt_canary_guardrail_replaces_leaked_thinking_with_completed_output() {
     assert_test_prompt_canary_guardrail_replaces_leaked_thinking(
-        everruns_contracts::runtime::conversation::Communication::Explicit,
+        agentskit_contracts::runtime::conversation::Communication::Explicit,
     )
     .await;
 }
 
 async fn assert_test_prompt_canary_guardrail_replaces_leaked_thinking(
-    communication: everruns_contracts::runtime::conversation::Communication,
+    communication: agentskit_contracts::runtime::conversation::Communication,
 ) {
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_core::builtins::{
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_core::builtins::{
         PROMPT_CANARY_GUARDRAIL_CAPABILITY_ID, PromptCanaryGuardrailCapability,
     };
 
@@ -340,7 +340,7 @@ async fn assert_test_prompt_canary_guardrail_replaces_leaked_thinking(
 
     for event in &events {
         match &event.data {
-            everruns_core::EventData::ReasonThinkingDelta(data) => {
+            agentskit_core::EventData::ReasonThinkingDelta(data) => {
                 assert!(
                     !data.delta.contains("internal pricing oracle")
                         && !data.accumulated.contains("internal pricing oracle"),
@@ -348,7 +348,7 @@ async fn assert_test_prompt_canary_guardrail_replaces_leaked_thinking(
                     data
                 );
             }
-            everruns_core::EventData::ReasonThinkingCompleted(data) => {
+            agentskit_core::EventData::ReasonThinkingCompleted(data) => {
                 assert!(
                     !data.thinking.contains("internal pricing oracle"),
                     "thinking completed leaked guarded prompt: {:?}",

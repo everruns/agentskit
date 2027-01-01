@@ -54,17 +54,17 @@ use async_trait::async_trait;
 use chrono::{NaiveDateTime, TimeZone, Utc};
 use serde::Deserialize;
 
-use everruns_contracts::OpenAIProtocolChatDriver;
-use everruns_contracts::credential_schema::{CredentialFormSchema, FormField};
-use everruns_contracts::driver_helpers::fetch_models;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::OpenAIProtocolChatDriver;
+use agentskit_contracts::credential_schema::{CredentialFormSchema, FormField};
+use agentskit_contracts::driver_helpers::fetch_models;
+use agentskit_contracts::driver_registry::{
     ChatDriver, DiscoveredModel, DriverConfig, DriverDescriptor, DriverId, DriverRegistry,
     LlmCallConfig, LlmResponse, LlmResponseStream, Message,
 };
-use everruns_contracts::error::Result;
-use everruns_contracts::model::{Modality, ModelLimits, ModelModalities, ModelProfile};
-use everruns_contracts::openai_protocol::url_host_eq;
-use everruns_contracts::{Provider, ProviderAuth, ProviderAuthRequest, ProviderEndpoint};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::model::{Modality, ModelLimits, ModelModalities, ModelProfile};
+use agentskit_contracts::openai_protocol::url_host_eq;
+use agentskit_contracts::{Provider, ProviderAuth, ProviderAuthRequest, ProviderEndpoint};
 
 /// Host serving Cloudflare's REST API.
 pub const CLOUDFLARE_API_HOST: &str = "api.cloudflare.com";
@@ -92,7 +92,7 @@ pub fn account_base_url(account_id: &str) -> String {
 /// `gateway_id` to pin a gateway; `None` uses the account's default, which
 /// Workers AI models do not accept.
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     account_id: &str,
     api_token: impl Into<String>,
     gateway_id: Option<&str>,
@@ -155,10 +155,10 @@ impl CloudflareChatDriver {
 impl ChatDriver for CloudflareChatDriver {
     fn tool_request_projection(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
+    ) -> agentskit_contracts::ToolRequestProjection {
         self.inner
             .tool_request_projection(endpoint, messages, config)
     }
@@ -518,8 +518,8 @@ fn cloudflare_credential_schema() -> CredentialFormSchema {
 /// Curated model recommendations for this provider. Refresh when the vendor
 /// rotates flagships; keep every role default inside `recommended_models`.
 pub const CLOUDFLARE_RECOMMENDED:
-    everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+    agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         provider: "cloudflare",
         recommended_models: &[
             "llama-3.3-70b-versatile",
@@ -538,9 +538,9 @@ pub fn descriptor() -> DriverDescriptor {
     DriverDescriptor {
         display_name: "Cloudflare AI Gateway".into(),
         services: vec![
-            everruns_contracts::driver_registry::ServiceKind::Chat,
+            agentskit_contracts::driver_registry::ServiceKind::Chat,
             #[cfg(not(target_arch = "wasm32"))]
-            everruns_contracts::driver_registry::ServiceKind::Extractions,
+            agentskit_contracts::driver_registry::ServiceKind::Extractions,
         ],
         provider: Some(std::sync::Arc::new(provider_from_config)),
         // No vendor default: the base URL is derived from the account id below
@@ -559,12 +559,12 @@ pub fn descriptor() -> DriverDescriptor {
 /// # Example
 ///
 /// ```
-/// use everruns_contracts::DriverRegistry;
-/// use everruns_drivers::cloudflare::register_driver;
+/// use agentskit_contracts::DriverRegistry;
+/// use agentskit_drivers::cloudflare::register_driver;
 ///
 /// let mut registry = DriverRegistry::new();
 /// register_driver(&mut registry);
-/// assert!(registry.has_driver(&everruns_contracts::DriverId::Cloudflare));
+/// assert!(registry.has_driver(&agentskit_contracts::DriverId::Cloudflare));
 /// ```
 pub fn register_driver(registry: &mut DriverRegistry) {
     registry.register_descriptor(descriptor());
@@ -575,12 +575,12 @@ pub fn register_driver(registry: &mut DriverRegistry) {
 /// Standalone/CLI/dev only: server paths resolve credentials from storage and
 /// must never read the environment.
 pub fn from_env(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
 ) -> std::result::Result<
-    everruns_contracts::Provider,
-    everruns_contracts::credential_provider::EnvCredentialError,
+    agentskit_contracts::Provider,
+    agentskit_contracts::credential_provider::EnvCredentialError,
 > {
-    everruns_contracts::credential_provider::provider_from_env(&descriptor(), id)
+    agentskit_contracts::credential_provider::provider_from_env(&descriptor(), id)
 }
 
 #[cfg(test)]
@@ -590,7 +590,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn registry_preserves_extraction_service_and_account_endpoint() {
-        use everruns_contracts::{ProviderConfig, ServiceKind};
+        use agentskit_contracts::{ProviderConfig, ServiceKind};
         let mut registry = DriverRegistry::new();
         register_driver(&mut registry);
         let config = ProviderConfig::for_provider("cf-account", DriverId::Cloudflare)

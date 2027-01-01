@@ -5,10 +5,10 @@
 //!
 //! Requires TYPESAFE_API_KEY and OPENAI_API_KEY:
 //! ```text
-//! cargo run -p everruns --features typesafe,openai --example agent_decisions
+//! cargo run -p agentskit --features typesafe,openai --example agent_decisions
 //! ```
 
-use everruns::{Agent, Engine, Jev, OpenAI};
+use agentskit::{Agent, Engine, Jev, OpenAI};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

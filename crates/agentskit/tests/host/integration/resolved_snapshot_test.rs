@@ -3,13 +3,13 @@
 // `load_resolved_turn`, and no credential or platform-only metadata reaches
 // snapshot serialization, Debug output, or emitted event metadata.
 
-use everruns_contracts::runtime_provider::BearerAuth;
-use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId};
-use everruns_core::host::{AgentBuilder, HarnessBuilder, RuntimeHostAdapter, SessionBuilder};
-use everruns_core::mcp_server::ScopedMcpServer;
-use everruns_core::{DEFAULT_ORG_ID, ResolvedExecutionSnapshot};
-use everruns_llmsim::LlmSimConfig;
-use everruns_llmsim::{LlmSimRuntimeExt, llm_sim_provider};
+use agentskit_contracts::runtime_provider::BearerAuth;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId};
+use agentskit_core::host::{AgentBuilder, HarnessBuilder, RuntimeHostAdapter, SessionBuilder};
+use agentskit_core::mcp_server::ScopedMcpServer;
+use agentskit_core::{DEFAULT_ORG_ID, ResolvedExecutionSnapshot};
+use agentskit_llmsim::LlmSimConfig;
+use agentskit_llmsim::{LlmSimRuntimeExt, llm_sim_provider};
 
 const HEADER_SECRET: &str = "SECRET-MCP-HEADER-MARKER";
 const PROVIDER_SECRET: &str = "SECRET-PROVIDER-KEY-MARKER";
@@ -32,10 +32,10 @@ fn scoped_server_with_secret_header() -> ScopedMcpServer {
 }
 
 struct Fixture {
-    runtime: everruns_core::host::InProcessRuntime,
-    harness: everruns_core::host::SeededHarness,
-    agent: everruns_core::AgentDefinition,
-    session: everruns_core::ExecutionSession,
+    runtime: agentskit_core::host::InProcessRuntime,
+    harness: agentskit_core::host::SeededHarness,
+    agent: agentskit_core::AgentDefinition,
+    session: agentskit_core::ExecutionSession,
 }
 
 async fn fixture() -> Fixture {
@@ -64,7 +64,7 @@ async fn fixture() -> Fixture {
     let provider = llm_sim_provider(LlmSimConfig::fixed("deterministic-ok"))
         .base_url("https://credential-bearing-host.invalid/v1")
         .auth(BearerAuth::new(PROVIDER_SECRET));
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .provider_with_default_model(provider, "llmsim-model")
         .harness(harness.clone())
         .agent(agent.clone())
@@ -179,30 +179,30 @@ async fn turn_execution_and_events_stay_free_of_secrets_and_platform_metadata() 
 struct ArchivedAtSeamAgentStore;
 
 #[async_trait::async_trait]
-impl everruns_core::execution_loading::AgentStore for ArchivedAtSeamAgentStore {
+impl agentskit_core::execution_loading::AgentStore for ArchivedAtSeamAgentStore {
     async fn get_agent(
         &self,
         agent_id: AgentId,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::AgentDefinition>> {
-        Err(everruns_contracts::error::AgentLoopError::config(format!(
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::AgentDefinition>> {
+        Err(agentskit_contracts::error::AgentLoopError::config(format!(
             "agent {agent_id} is archived and cannot execute turns"
         )))
     }
 }
 
 #[async_trait::async_trait]
-impl everruns_core::host::RuntimeAgentStore for ArchivedAtSeamAgentStore {
+impl agentskit_core::host::RuntimeAgentStore for ArchivedAtSeamAgentStore {
     async fn add_agent(
         &self,
-        _agent: everruns_core::AgentDefinition,
-    ) -> everruns_contracts::error::Result<()> {
+        _agent: agentskit_core::AgentDefinition,
+    ) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
 }
 
 #[tokio::test]
 async fn inactive_agent_fails_at_loading_seam_before_execution() {
-    use everruns_core::host::{EventReadLimit, EventReadRequest};
+    use agentskit_core::host::{EventReadLimit, EventReadRequest};
 
     let harness_id = HarnessId::from_seed(873);
     let agent_id = AgentId::from_seed(873);
@@ -218,18 +218,18 @@ async fn inactive_agent_fails_at_loading_seam_before_execution() {
     // Keep a handle on the session store so the session can be added after
     // build: builder-time seeding also walks the agent loading seam, and this
     // test wants the failure to surface at turn time.
-    let session_store = std::sync::Arc::new(everruns_core::host::InMemorySessionStore::new());
-    let backends = everruns_core::host::HostBackends::in_memory()
+    let session_store = std::sync::Arc::new(agentskit_core::host::InMemorySessionStore::new());
+    let backends = agentskit_core::host::HostBackends::in_memory()
         .with_agent_store(std::sync::Arc::new(ArchivedAtSeamAgentStore))
         .with_session_store(session_store.clone());
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .llm_sim_as_default(LlmSimConfig::fixed("unused"))
         .backends(backends)
         .harness(harness)
         .build()
         .await
         .expect("runtime builds");
-    everruns_core::host::RuntimeSessionStore::add_session(session_store.as_ref(), session)
+    agentskit_core::host::RuntimeSessionStore::add_session(session_store.as_ref(), session)
         .await
         .expect("session seeds");
 

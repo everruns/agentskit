@@ -45,7 +45,7 @@ impl ImagesTransport for FakeTransport {
     async fn send(
         &self,
         request: ImagesHttpRequest,
-    ) -> Result<everruns_contracts::images::ImagesHttpResponse, ImagesDriverError> {
+    ) -> Result<agentskit_contracts::images::ImagesHttpResponse, ImagesDriverError> {
         self.seen.lock().unwrap().push(request);
         let body = if self.stream {
             // Split mid-event to prove the SSE parser reassembles chunks.
@@ -55,7 +55,7 @@ impl ImagesTransport for FakeTransport {
         } else {
             ImagesHttpBody::Full(self.body.clone())
         };
-        Ok(everruns_contracts::images::ImagesHttpResponse {
+        Ok(agentskit_contracts::images::ImagesHttpResponse {
             status: self.status,
             body,
         })

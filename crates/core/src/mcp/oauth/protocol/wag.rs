@@ -9,7 +9,7 @@
 //! transport. The host supplies a policy bound to the verified execution.
 //!
 //! ```
-//! use everruns_core::{EgressService, mcp::{McpClient, oauth::wag::{
+//! use agentskit_core::{EgressService, mcp::{McpClient, oauth::wag::{
 //!     WorkloadAuthProvider, WorkloadPolicy,
 //! }}};
 //! use std::sync::Arc;

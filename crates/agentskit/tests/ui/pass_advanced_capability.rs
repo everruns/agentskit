@@ -1,15 +1,15 @@
-use everruns::{Agent, Model, capability};
+use agentskit::{Agent, Model, capability};
 
 #[derive(capability::Deserialize, capability::JsonSchema)]
-#[serde(crate = "everruns::capability::serde")]
-#[schemars(crate = "everruns::capability::schemars")]
+#[serde(crate = "agentskit::capability::serde")]
+#[schemars(crate = "agentskit::capability::schemars")]
 struct Input {
     value: u64,
 }
 
 #[derive(capability::Serialize, capability::JsonSchema)]
-#[serde(crate = "everruns::capability::serde")]
-#[schemars(crate = "everruns::capability::schemars")]
+#[serde(crate = "agentskit::capability::serde")]
+#[schemars(crate = "agentskit::capability::schemars")]
 struct Output {
     doubled: u64,
 }

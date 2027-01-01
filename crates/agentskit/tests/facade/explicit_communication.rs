@@ -1,9 +1,9 @@
 //! An explicit agent's `no_reply` or send-only step ends the turn: the model
 //! is not asked again.
 
-use everruns::conversation::Communication;
-use everruns::prelude::*;
-use everruns::{LlmSimConfig, OnExhausted, SimToolCall, SimTurn};
+use agentskit::conversation::Communication;
+use agentskit::prelude::*;
+use agentskit::{LlmSimConfig, OnExhausted, SimToolCall, SimTurn};
 
 fn no_reply() -> SimTurn {
     SimTurn::ToolCalls(vec![SimToolCall {
@@ -72,7 +72,7 @@ async fn a_send_only_step_ends_the_turn_without_another_generation() {
     assert_eq!(turn.response, "delivered reply");
     let mut sent = Vec::new();
     while let Ok(Some(event)) = events.try_recv() {
-        if let everruns::SessionEventKind::MessageSent { text, .. } = event.kind {
+        if let agentskit::SessionEventKind::MessageSent { text, .. } = event.kind {
             sent.push(text);
         }
     }
@@ -87,7 +87,7 @@ fn send(text: &str) -> SimTurn {
     }])
 }
 
-fn explicit_session(script: Vec<SimTurn>) -> everruns::Session {
+fn explicit_session(script: Vec<SimTurn>) -> agentskit::Session {
     let sim = LlmSimConfig::scripted(script).with_on_exhausted(OnExhausted::Loop);
     let agent = Agent::builder()
         .instructions("Send the answer explicitly.")

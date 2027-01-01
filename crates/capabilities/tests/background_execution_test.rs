@@ -17,11 +17,11 @@
 // `spawn_background` invocation using llmsim 0.4.0 scripted mode) is the
 // suggested next layer; this test pins the contract that path depends on.
 
-use everruns_capabilities::capabilities::BACKGROUND_EXECUTION_CAPABILITY_ID;
-use everruns_contracts::typed_id::SessionId;
-use everruns_contracts::{CapabilityId, CapabilityRef as AgentCapabilityConfig};
-use everruns_core::capabilities::{SystemPromptContext, collect_capabilities_with_configs};
-use everruns_core::tools::ToolRegistry;
+use agentskit_capabilities::capabilities::BACKGROUND_EXECUTION_CAPABILITY_ID;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_contracts::{CapabilityId, CapabilityRef as AgentCapabilityConfig};
+use agentskit_core::capabilities::{SystemPromptContext, collect_capabilities_with_configs};
+use agentskit_core::tools::ToolRegistry;
 
 fn ctx() -> SystemPromptContext {
     SystemPromptContext::without_file_store(SessionId::new())
@@ -41,10 +41,10 @@ async fn assemble(
     cap_ids: &[&str],
 ) -> (
     ToolRegistry,
-    Vec<everruns_contracts::tool_types::ToolDefinition>,
+    Vec<agentskit_contracts::tool_types::ToolDefinition>,
     Vec<String>,
 ) {
-    let registry = everruns_capabilities::capabilities::hosted_capability_registry();
+    let registry = agentskit_capabilities::capabilities::hosted_capability_registry();
     let configs: Vec<AgentCapabilityConfig> = cap_ids.iter().map(|id| cap(id)).collect();
     let collected = collect_capabilities_with_configs(&configs, &registry, &ctx()).await;
 

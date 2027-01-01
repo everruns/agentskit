@@ -4,7 +4,7 @@ use super::*;
 use crate::bashkit::session_file::FileInfo;
 use crate::bashkit::typed_id::SessionId;
 use crate::bashkit::{FileStat, GrepMatch};
-use everruns_contracts::runtime::session_files::SessionFileSystem;
+use agentskit_contracts::runtime::session_files::SessionFileSystem;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
@@ -51,7 +51,7 @@ impl SessionFileSystem for MockFileStore {
         session: SessionId,
         from: &str,
         to: &str,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         rename::move_directory(self, session, from, to)
     }
     fn is_mount_resolver(&self) -> bool {
@@ -62,7 +62,7 @@ impl SessionFileSystem for MockFileStore {
         &self,
         session_id: SessionId,
         path: &str,
-    ) -> everruns_contracts::error::Result<Option<SessionFile>> {
+    ) -> agentskit_contracts::error::Result<Option<SessionFile>> {
         let path = Self::normalize_path(path);
         let files = self.files.lock().unwrap();
         if let Some((content, encoding)) = files.get(&(session_id, path.clone())) {
@@ -90,7 +90,7 @@ impl SessionFileSystem for MockFileStore {
         path: &str,
         content: &str,
         encoding: &str,
-    ) -> everruns_contracts::error::Result<SessionFile> {
+    ) -> agentskit_contracts::error::Result<SessionFile> {
         let path = Self::normalize_path(path);
         let mut files = self.files.lock().unwrap();
         files.insert(
@@ -117,7 +117,7 @@ impl SessionFileSystem for MockFileStore {
         session_id: SessionId,
         path: &str,
         _recursive: bool,
-    ) -> everruns_contracts::error::Result<bool> {
+    ) -> agentskit_contracts::error::Result<bool> {
         let path = Self::normalize_path(path);
         let mut files = self.files.lock().unwrap();
         Ok(files.remove(&(session_id, path)).is_some())
@@ -127,7 +127,7 @@ impl SessionFileSystem for MockFileStore {
         &self,
         session_id: SessionId,
         path: &str,
-    ) -> everruns_contracts::error::Result<Vec<FileInfo>> {
+    ) -> agentskit_contracts::error::Result<Vec<FileInfo>> {
         self.list_calls.fetch_add(1, Ordering::Relaxed);
         let path = Self::normalize_path(path);
         let files = self.files.lock().unwrap();
@@ -214,7 +214,7 @@ impl SessionFileSystem for MockFileStore {
         &self,
         session_id: SessionId,
         path: &str,
-    ) -> everruns_contracts::error::Result<Option<Vec<FileInfo>>> {
+    ) -> agentskit_contracts::error::Result<Option<Vec<FileInfo>>> {
         Ok(Some(listing::mock_tree(self, session_id, path)))
     }
 
@@ -222,7 +222,7 @@ impl SessionFileSystem for MockFileStore {
         &self,
         session_id: SessionId,
         path: &str,
-    ) -> everruns_contracts::error::Result<Option<FileStat>> {
+    ) -> agentskit_contracts::error::Result<Option<FileStat>> {
         self.stat_calls.fetch_add(1, Ordering::Relaxed);
         let path = Self::normalize_path(path);
         let files = self.files.lock().unwrap();
@@ -261,7 +261,7 @@ impl SessionFileSystem for MockFileStore {
         session_id: SessionId,
         pattern: &str,
         path_pattern: Option<&str>,
-    ) -> everruns_contracts::error::Result<Vec<GrepMatch>> {
+    ) -> agentskit_contracts::error::Result<Vec<GrepMatch>> {
         let regex =
             regex::Regex::new(pattern).map_err(|e| anyhow::anyhow!("invalid pattern: {}", e))?;
         let files = self.files.lock().unwrap();
@@ -296,7 +296,7 @@ impl SessionFileSystem for MockFileStore {
         &self,
         session_id: SessionId,
         path: &str,
-    ) -> everruns_contracts::error::Result<FileInfo> {
+    ) -> agentskit_contracts::error::Result<FileInfo> {
         let path = Self::normalize_path(path);
         let mut dirs = self.directories.lock().unwrap();
         dirs.insert((session_id, path.clone()), true);
@@ -443,7 +443,7 @@ struct SpelledTool {
 }
 
 #[async_trait]
-impl everruns_contracts::runtime::tools::Tool for SpelledTool {
+impl agentskit_contracts::runtime::tools::Tool for SpelledTool {
     fn name(&self) -> &str {
         "execute"
     }
@@ -471,8 +471,8 @@ impl everruns_contracts::runtime::tools::Tool for SpelledTool {
             None => ToolExecutionResult::Success(Value::String(format!("ran: {line}"))),
         }
     }
-    fn cli_spelling(&self) -> Option<everruns_contracts::runtime::tools::CliSpelling> {
-        Some(everruns_contracts::runtime::tools::CliSpelling::new(
+    fn cli_spelling(&self) -> Option<agentskit_contracts::runtime::tools::CliSpelling> {
+        Some(agentskit_contracts::runtime::tools::CliSpelling::new(
             "everruns", "commands",
         ))
     }
@@ -485,7 +485,7 @@ fn context_with_spelled_tool(
     // ActAtom supplies this identity: the outer call owns its nested approval report.
     context.tool_call_id = Some(format!("call_cli_{}", uuid::Uuid::new_v4().simple()));
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let mut registry = everruns_contracts::runtime::tools::ToolRegistry::new();
+    let mut registry = agentskit_contracts::runtime::tools::ToolRegistry::new();
     registry.register(SpelledTool {
         received: received.clone(),
         fail_with,

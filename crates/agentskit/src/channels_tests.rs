@@ -179,24 +179,24 @@ async fn bad_requests_and_unknown_channels_are_answered_not_raised() {
 struct OneFile(Mutex<Vec<Option<String>>>);
 
 #[async_trait]
-impl everruns_core::EgressService for OneFile {
+impl agentskit_core::EgressService for OneFile {
     async fn send(
         &self,
-        _: everruns_core::egress::EgressRequest,
-    ) -> everruns_core::egress::EgressResult<everruns_core::egress::EgressResponse> {
+        _: agentskit_core::egress::EgressRequest,
+    ) -> agentskit_core::egress::EgressResult<agentskit_core::egress::EgressResponse> {
         unreachable!("downloads stream")
     }
 
     async fn send_stream(
         &self,
-        request: everruns_core::egress::EgressRequest,
-    ) -> everruns_core::egress::EgressResult<everruns_core::egress::EgressStreamResponse> {
+        request: agentskit_core::egress::EgressRequest,
+    ) -> agentskit_core::egress::EgressResult<agentskit_core::egress::EgressStreamResponse> {
         self.0
             .lock()
             .unwrap()
             .push(request.headers.get("authorization").cloned());
         let png = b"\x89PNG\r\n\x1a\n rest".to_vec();
-        Ok(everruns_core::egress::EgressStreamResponse {
+        Ok(agentskit_core::egress::EgressStreamResponse {
             status: 200,
             headers: Default::default(),
             body: Box::pin(futures::stream::iter([Ok(png)])),
@@ -218,7 +218,7 @@ async fn a_slack_file_is_downloaded_into_the_sessions_files() {
         name: Some("chart.png".into()),
         media_type: Some("image/png".into()),
         size: None,
-        credential: Some(everruns_core::RemoteCredential::bearer(
+        credential: Some(agentskit_core::RemoteCredential::bearer(
             "files.slack.com",
             "xoxb-test",
         )),
@@ -232,7 +232,10 @@ async fn a_slack_file_is_downloaded_into_the_sessions_files() {
 
     // Kept in the session's files and sent by reference.
     assert!(
-        matches!(parts.as_slice(), [everruns_core::ContentPart::ImageFile(_)]),
+        matches!(
+            parts.as_slice(),
+            [agentskit_core::ContentPart::ImageFile(_)]
+        ),
         "{parts:?}"
     );
     assert_eq!(
@@ -275,11 +278,11 @@ async fn auto_registered_channel_keeps_its_agents_workspace_for_attachments() {
         .await
         .unwrap();
     assert!(
-        matches!(parts.as_slice(), [everruns_core::ContentPart::File(_)]),
+        matches!(parts.as_slice(), [agentskit_core::ContentPart::File(_)]),
         "{parts:?}"
     );
     let session = engine.resume(session.parse().unwrap()).await.unwrap();
-    let mut message = everruns_core::InputMessage::user("Read the attached report.");
+    let mut message = agentskit_core::InputMessage::user("Read the attached report.");
     message.content.extend(parts);
     session.run(message).await.expect("attachment turn runs");
     let request = format!("{:?}", capture.lock().unwrap().last().expect("model call"));
@@ -440,17 +443,17 @@ struct ScopedSlackEgress {
     seen: Mutex<Vec<String>>,
 }
 #[async_trait]
-impl everruns_core::EgressService for ScopedSlackEgress {
+impl agentskit_core::EgressService for ScopedSlackEgress {
     async fn send(
         &self,
-        _: everruns_core::egress::EgressRequest,
-    ) -> everruns_core::egress::EgressResult<everruns_core::egress::EgressResponse> {
+        _: agentskit_core::egress::EgressRequest,
+    ) -> agentskit_core::egress::EgressResult<agentskit_core::egress::EgressResponse> {
         unreachable!()
     }
     async fn send_stream(
         &self,
-        request: everruns_core::egress::EgressRequest,
-    ) -> everruns_core::egress::EgressResult<everruns_core::egress::EgressStreamResponse> {
+        request: agentskit_core::egress::EgressRequest,
+    ) -> agentskit_core::egress::EgressResult<agentskit_core::egress::EgressStreamResponse> {
         assert!(request.dns_pinning_required);
         assert_eq!(
             request.headers.get("authorization").map(String::as_str),
@@ -463,7 +466,7 @@ impl everruns_core::EgressService for ScopedSlackEgress {
             assert!(request.url.ends_with("/chat.postMessage"));
             json!({"ok":true,"ts":"2.0"})
         };
-        Ok(everruns_core::egress::EgressStreamResponse {
+        Ok(agentskit_core::egress::EgressStreamResponse {
             status: 200,
             headers: Default::default(),
             body: Box::pin(futures::stream::iter([Ok(body.to_string().into_bytes())])),
@@ -472,17 +475,17 @@ impl everruns_core::EgressService for ScopedSlackEgress {
 }
 struct ForbiddenSlackDefault;
 #[async_trait]
-impl everruns_core::EgressService for ForbiddenSlackDefault {
+impl agentskit_core::EgressService for ForbiddenSlackDefault {
     async fn send(
         &self,
-        _: everruns_core::egress::EgressRequest,
-    ) -> everruns_core::egress::EgressResult<everruns_core::egress::EgressResponse> {
+        _: agentskit_core::egress::EgressRequest,
+    ) -> agentskit_core::egress::EgressResult<agentskit_core::egress::EgressResponse> {
         panic!("host must override the provider's default transport")
     }
     async fn send_stream(
         &self,
-        _: everruns_core::egress::EgressRequest,
-    ) -> everruns_core::egress::EgressResult<everruns_core::egress::EgressStreamResponse> {
+        _: agentskit_core::egress::EgressRequest,
+    ) -> agentskit_core::egress::EgressResult<agentskit_core::egress::EgressStreamResponse> {
         panic!("host must override the provider's default transport")
     }
 }
@@ -546,13 +549,13 @@ async fn slack_installation_discovery_and_reply_use_the_framework_hosts_egress()
 async fn channels_default_egress_applies_request_network_policy() {
     let error = crate::batteries::runtime_egress_service()
         .send(
-            everruns_core::EgressRequest::new(
+            agentskit_core::EgressRequest::new(
                 "GET",
                 "https://blocked.example.invalid/",
-                everruns_core::EgressRequestKind::Integration,
+                agentskit_core::EgressRequestKind::Integration,
             )
             .network_access(Some(
-                everruns_core::network_access::NetworkAccessList::allow_only([
+                agentskit_core::network_access::NetworkAccessList::allow_only([
                     "allowed.example.invalid",
                 ]),
             )),
@@ -562,7 +565,7 @@ async fn channels_default_egress_applies_request_network_policy() {
     assert!(
         matches!(
             error,
-            everruns_core::EgressError::NetworkAccessDenied { .. }
+            agentskit_core::EgressError::NetworkAccessDenied { .. }
         ),
         "{error:?}"
     );

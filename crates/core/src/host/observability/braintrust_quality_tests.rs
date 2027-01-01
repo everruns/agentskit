@@ -212,7 +212,7 @@ async fn exec_only_thinking_events_merge_and_link_to_the_actual_generation() {
     let turn_id = TurnId::new();
     let session = SessionId::new();
     let mut context = EventContext::turn(turn_id, MessageId::new());
-    context.exec_id = Some(everruns_contracts::typed_id::ExecId::new());
+    context.exec_id = Some(agentskit_contracts::typed_id::ExecId::new());
     let started = Event::new(
         session,
         context.clone(),

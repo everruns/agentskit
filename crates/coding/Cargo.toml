@@ -2,19 +2,18 @@
 # edit, and repository maps.
 # Decision: these moved here from Yolop so the hosted coding harness and Yolop
 # run one implementation. The crate is its own package, not a feature of
-# everruns-integrations, because it carries the tree-sitter grammars: only hosts
+# agentskit-integrations, because it carries the tree-sitter grammars: only hosts
 # that want coding tools pay that build cost. See knowledge/harnesses/coding-harness.md.
 
 [package]
-name = "everruns-coding"
+publish = false
+name = "agentskit-coding"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-homepage.workspace = true
 repository.workspace = true
-documentation = "https://docs.rs/everruns-coding"
 description = "Code navigation capabilities for Everruns agents: LSP, ast-grep, and repository maps"
 readme = "README.md"
 keywords = ["everruns", "agents", "lsp", "ast-grep", "coding"]
@@ -41,7 +40,7 @@ extra-languages = [
 local = ["dep:rustix", "tokio/process"]
 
 [dependencies]
-everruns-contracts = { workspace = true, default-features = false, features = ["runtime"] }
+agentskit-contracts = { workspace = true, default-features = false, features = ["runtime"] }
 anyhow.workspace = true
 async-trait.workspace = true
 base64.workspace = true
@@ -92,7 +91,7 @@ rustix = { version = "1.1", features = ["fs"], optional = true }
 
 [dev-dependencies]
 # The tests drive the tools against a real directory, which is the `local` host.
-everruns-coding = { path = ".", features = ["local"] }
+agentskit-coding = { path = ".", features = ["local"] }
 tokio = { workspace = true, features = ["full"] }
 
 [lints]

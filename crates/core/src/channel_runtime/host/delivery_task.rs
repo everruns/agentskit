@@ -185,7 +185,7 @@ async fn learn_input_key(
     delivery: &mut TurnDelivery,
     event: &DeliveryEvent,
 ) {
-    use everruns_contracts::runtime::events::TOOL_STARTED;
+    use agentskit_contracts::runtime::events::TOOL_STARTED;
     if !delivery.acknowledges()
         || !(event.event_type == TOOL_STARTED || event.is_terminal())
         || delivery.knows_message(delivery.input_message_id())
@@ -212,7 +212,7 @@ async fn learn_reacted_key(
     delivery: &mut TurnDelivery,
     event: &DeliveryEvent,
 ) {
-    use everruns_contracts::runtime::events::{MESSAGE_REACTION_ADDED, MESSAGE_REACTION_REMOVED};
+    use agentskit_contracts::runtime::events::{MESSAGE_REACTION_ADDED, MESSAGE_REACTION_REMOVED};
     if !matches!(
         event.event_type.as_str(),
         MESSAGE_REACTION_ADDED | MESSAGE_REACTION_REMOVED
@@ -272,7 +272,7 @@ pub(super) fn delivery_context(
     channel: &ChannelConfig,
     driver: &dyn ChannelDriver,
     target: &DeliveryTarget,
-) -> everruns_contracts::runtime::channel::DeliveryContext {
+) -> agentskit_contracts::runtime::channel::DeliveryContext {
     let mut context = driver.delivery_context(target);
     if let Some(egress) = &inner.egress {
         context.egress = Some(inner.port.attachment_egress(channel, egress.clone()));

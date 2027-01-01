@@ -42,7 +42,7 @@ impl std::error::Error for ResumeError {}
 /// Builds the `resume` list for a run that continues an interrupted one.
 ///
 /// ```
-/// use everruns_core::ag_ui::{Interrupt, ResumeBuilder, ResumeError, ResumeStatus};
+/// use agentskit_core::ag_ui::{Interrupt, ResumeBuilder, ResumeError, ResumeStatus};
 /// use serde_json::json;
 ///
 /// let open = vec![
@@ -162,7 +162,7 @@ impl ResumeBuilder {
 /// Checks an already-built resume list against the open interrupts.
 ///
 /// ```
-/// use everruns_core::ag_ui::{Interrupt, ResumeEntry, ResumeStatus, check_resume_coverage};
+/// use agentskit_core::ag_ui::{Interrupt, ResumeEntry, ResumeStatus, check_resume_coverage};
 ///
 /// let open = [Interrupt::new("i1", "approval")];
 /// assert!(check_resume_coverage(&open, &[]).is_err());

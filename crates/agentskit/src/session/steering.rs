@@ -66,7 +66,7 @@ impl Session {
             .into());
         }
         let input = input.into().with_metadata(
-            everruns_core::engine::tool_steering::REDIRECT_TURN,
+            agentskit_core::engine::tool_steering::REDIRECT_TURN,
             serde_json::Value::String(expected_turn_id.to_string()),
         );
         self.admit_with_id(message_id, input, false, None).await
@@ -132,7 +132,7 @@ impl Session {
         // Admission commits outside the runtime emitter. Publish its canonical
         // envelope before activating, just as runtime events publish after commit.
         if !already_accepted {
-            use everruns_core::host::{EventCursor, EventReadLimit, EventReadRequest, EventSink};
+            use agentskit_core::host::{EventCursor, EventReadLimit, EventReadRequest, EventSink};
             let page = profile
                 .reader(self.session_id())
                 .event_log
@@ -165,7 +165,7 @@ impl Session {
 // Ordinary ingress cannot opt into redirection through caller metadata.
 pub(super) fn ordinary_input(mut input: InputMessage) -> InputMessage {
     if let Some(metadata) = &mut input.metadata {
-        metadata.remove(everruns_core::engine::tool_steering::REDIRECT_TURN);
+        metadata.remove(agentskit_core::engine::tool_steering::REDIRECT_TURN);
     }
     input
 }

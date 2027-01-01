@@ -7,18 +7,19 @@
 //! sweeps the leases its own shards hold (`agentd/src/lease_sweep.rs`), so a
 //! standalone agentd does not leak what its sessions left running.
 
-use anyhow::{Result, anyhow};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::LeasedResource;
-use everruns_core::{
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::LeasedResource;
+use agentskit_core::{
     connection_services::UserConnectionResolver, session_services::SessionStorageStore,
 };
+use anyhow::{Result, anyhow};
 use tracing::warn;
 
 const DAYTONA_SNAPSHOT_SECRET_PREFIX: &str = "daytona_sandbox:";
 const E2B_SANDBOX_SECRET_PREFIX: &str = "e2b_sandbox:";
-const MODAL_SANDBOX_SECRET_PREFIX: &str = everruns_integrations::modal::MODAL_SANDBOX_SECRET_PREFIX;
-const BOXD_SANDBOX_SECRET_PREFIX: &str = everruns_integrations::boxd::BOXD_SANDBOX_SECRET_PREFIX;
+const MODAL_SANDBOX_SECRET_PREFIX: &str =
+    agentskit_integrations::modal::MODAL_SANDBOX_SECRET_PREFIX;
+const BOXD_SANDBOX_SECRET_PREFIX: &str = agentskit_integrations::boxd::BOXD_SANDBOX_SECRET_PREFIX;
 const BROWSERLESS_SESSION_KEY: &str = "browserless_browser_session";
 
 /// Release `resource` at its provider; what was done.
@@ -99,7 +100,7 @@ async fn cleanup_daytona(
     storage_store: &dyn SessionStorageStore,
     token: &str,
 ) -> Result<String> {
-    let client = everruns_integrations::daytona::client::DaytonaClient::new(token.to_string());
+    let client = agentskit_integrations::daytona::client::DaytonaClient::new(token.to_string());
 
     match client.delete_sandbox(&resource.external_id).await {
         Ok(()) => {}
@@ -130,7 +131,7 @@ async fn cleanup_e2b(
     storage_store: &dyn SessionStorageStore,
     token: &str,
 ) -> Result<String> {
-    let client = everruns_integrations::e2b::client::E2BClient::new(token.to_string());
+    let client = agentskit_integrations::e2b::client::E2BClient::new(token.to_string());
 
     match client.delete_sandbox(&resource.external_id).await {
         Ok(()) => {}
@@ -161,7 +162,7 @@ async fn cleanup_modal(
     storage_store: &dyn SessionStorageStore,
     token: &str,
 ) -> Result<String> {
-    use everruns_integrations::modal::client::{ModalClient, ModalCredentials};
+    use agentskit_integrations::modal::client::{ModalClient, ModalCredentials};
 
     let credentials = ModalCredentials::parse(token)
         .map_err(|error| anyhow!("Modal connection is not a token pair: {error}"))?;
@@ -183,7 +184,7 @@ async fn cleanup_modal(
         .metadata
         .get("egress_secret_id")
         .and_then(serde_json::Value::as_str);
-    everruns_integrations::modal::egress::delete_egress_secret(&client, egress_secret_id).await;
+    agentskit_integrations::modal::egress::delete_egress_secret(&client, egress_secret_id).await;
 
     if let Some(session_id) = resource.session_id {
         let _ = storage_store
@@ -198,8 +199,8 @@ async fn cleanup_modal(
 }
 
 async fn cleanup_kubernetes(resource: &LeasedResource) -> Result<String> {
-    use everruns_contracts::session_sandbox::SessionSandboxProvider;
-    use everruns_integrations::kubernetes_sandbox::KubernetesSandboxProvider;
+    use agentskit_contracts::session_sandbox::SessionSandboxProvider;
+    use agentskit_integrations::kubernetes_sandbox::KubernetesSandboxProvider;
 
     KubernetesSandboxProvider::from_environment()
         .delete_by_id("", &resource.external_id)
@@ -213,7 +214,7 @@ async fn cleanup_boxd(
     storage_store: &dyn SessionStorageStore,
     token: &str,
 ) -> Result<String> {
-    use everruns_integrations::boxd::{BoxdClient, MachineRef, client::is_not_found};
+    use agentskit_integrations::boxd::{BoxdClient, MachineRef, client::is_not_found};
 
     // The external id carries the region (`<region>/<id>`), so the call goes
     // straight to the machine's endpoint.
@@ -254,12 +255,12 @@ async fn cleanup_browserless(
         .and_then(serde_json::Value::as_str)
         .ok_or_else(|| anyhow!("Browserless leased resource missing metadata.ws_endpoint"))?;
 
-    let reconnect_url = everruns_integrations::browserless::state::BrowserSessionState::new(
+    let reconnect_url = agentskit_integrations::browserless::state::BrowserSessionState::new(
         ws_endpoint.to_string(),
     )
     .reconnect_url(token);
 
-    match everruns_integrations::browserless::cdp::CdpSession::connect_to_close(&reconnect_url)
+    match agentskit_integrations::browserless::cdp::CdpSession::connect_to_close(&reconnect_url)
         .await
     {
         Ok(session) => {
@@ -298,7 +299,7 @@ async fn clear_browserless_session_state_if_matches(
     };
 
     let Ok(state) = serde_json::from_str::<
-        everruns_integrations::browserless::state::BrowserSessionState,
+        agentskit_integrations::browserless::state::BrowserSessionState,
     >(&state_json) else {
         return;
     };
@@ -313,7 +314,7 @@ async fn clear_browserless_session_state_if_matches(
 }
 
 fn browserless_external_id(ws_endpoint: &str) -> String {
-    everruns_integrations::browserless::state::browser_session_external_id(ws_endpoint)
+    agentskit_integrations::browserless::state::browser_session_external_id(ws_endpoint)
 }
 
 fn is_daytona_not_found(error: &str) -> bool {
@@ -341,16 +342,16 @@ mod tests {
     impl UserConnectionResolver for WrongAccountResolver {
         async fn get_connection_token(
             &self,
-            _: everruns_contracts::typed_id::SessionId,
+            _: agentskit_contracts::typed_id::SessionId,
             _: &str,
-        ) -> everruns_contracts::error::Result<Option<String>> {
+        ) -> agentskit_contracts::error::Result<Option<String>> {
             panic!("cleanup must never fall back to another account's session grant")
         }
         async fn get_connection_token_for_user(
             &self,
             _: uuid::Uuid,
             _: &str,
-        ) -> everruns_contracts::error::Result<Option<String>> {
+        ) -> agentskit_contracts::error::Result<Option<String>> {
             Ok(None)
         }
     }
@@ -363,16 +364,16 @@ mod tests {
     impl UserConnectionResolver for ExactAccountResolver {
         async fn get_connection_token(
             &self,
-            _: everruns_contracts::typed_id::SessionId,
+            _: agentskit_contracts::typed_id::SessionId,
             _: &str,
-        ) -> everruns_contracts::error::Result<Option<String>> {
+        ) -> agentskit_contracts::error::Result<Option<String>> {
             panic!("exact cleanup must not use a session fallback")
         }
         async fn get_connection_token_for_user(
             &self,
             _: uuid::Uuid,
             _: &str,
-        ) -> everruns_contracts::error::Result<Option<String>> {
+        ) -> agentskit_contracts::error::Result<Option<String>> {
             panic!("exact cleanup must not choose another provider account")
         }
         async fn get_connection_token_for_connection(
@@ -380,7 +381,7 @@ mod tests {
             connection_id: uuid::Uuid,
             actor_id: uuid::Uuid,
             provider: &str,
-        ) -> everruns_contracts::error::Result<Option<String>> {
+        ) -> agentskit_contracts::error::Result<Option<String>> {
             assert_eq!(connection_id, self.connection_id);
             assert_eq!(actor_id, self.owner_id);
             assert_eq!(provider, "daytona");
@@ -390,7 +391,7 @@ mod tests {
     #[tokio::test]
     async fn cleanup_requires_the_resource_owner_and_blocks_pending_migrations() {
         let mut resource: LeasedResource = serde_json::from_value(serde_json::json!({
-            "id": everruns_contracts::typed_id::LeasedResourceId::new(), "session_id": everruns_contracts::typed_id::SessionId::new(),
+            "id": agentskit_contracts::typed_id::LeasedResourceId::new(), "session_id": agentskit_contracts::typed_id::SessionId::new(),
             "provider":"daytona", "resource_type":"sandbox", "external_id":"fixture",
             "status":"active", "owner_user_id":uuid::Uuid::new_v4(), "lease_duration_seconds":60,
             "last_touched_at":chrono::Utc::now(),"lease_expires_at":chrono::Utc::now(),
@@ -419,7 +420,7 @@ mod tests {
         let connection_id = uuid::Uuid::new_v4();
         let owner_id = uuid::Uuid::new_v4();
         let resource: LeasedResource = serde_json::from_value(serde_json::json!({
-            "id": everruns_contracts::typed_id::LeasedResourceId::new(),
+            "id": agentskit_contracts::typed_id::LeasedResourceId::new(),
             "provider":"daytona", "resource_type":"sandbox", "external_id":"fixture",
             "status":"active", "owner_user_id":owner_id, "connection_id":connection_id,
             "lease_duration_seconds":60, "last_touched_at":chrono::Utc::now(),

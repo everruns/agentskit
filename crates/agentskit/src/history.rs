@@ -4,14 +4,14 @@ use std::fmt;
 use std::str::FromStr;
 use std::time::SystemTime;
 
-use base64::Engine;
-use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use everruns_core::RuntimeMessage;
-use everruns_core::host::{
+use agentskit_core::RuntimeMessage;
+use agentskit_core::host::{
     EventCursor, EventHistory, EventHistoryReadLimit, EventHistoryReadRequest, EventLogError,
     EventReadLimit, EventReadRequest, MAX_EVENT_HISTORY_PAGE_SIZE, MAX_EVENT_HISTORY_REPLAY,
     MAX_EVENT_PAGE_SIZE,
 };
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 
 use crate::engine::SessionExecution;
 use crate::{ContentPart, MessageRole, SessionEnvironmentError, SessionId};
@@ -539,7 +539,7 @@ fn map_event_error(error: EventLogError) -> HistoryError {
 mod tests {
     use std::str::FromStr;
 
-    use everruns_core::host::EventLogError;
+    use agentskit_core::host::EventLogError;
 
     use super::{HistoryCursor, HistoryError, map_event_error};
 

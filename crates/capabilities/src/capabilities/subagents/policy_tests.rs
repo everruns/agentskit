@@ -9,35 +9,37 @@ fn terminal_subagent_status_maps_only_terminal_wait_states() {
     assert_eq!(terminal_subagent_status("idle"), None);
     assert_eq!(
         terminal_subagent_status("completed"),
-        Some(everruns_core::session::SubagentStatus::Completed)
+        Some(agentskit_core::session::SubagentStatus::Completed)
     );
     assert_eq!(
         terminal_subagent_status("failed"),
-        Some(everruns_core::session::SubagentStatus::Failed)
+        Some(agentskit_core::session::SubagentStatus::Failed)
     );
     assert_eq!(
         terminal_subagent_status("cancelled"),
-        Some(everruns_core::session::SubagentStatus::Cancelled)
+        Some(agentskit_core::session::SubagentStatus::Cancelled)
     );
     assert_eq!(
         terminal_subagent_status("sealed"),
-        Some(everruns_core::session::SubagentStatus::Sealed)
+        Some(agentskit_core::session::SubagentStatus::Sealed)
     );
     assert_eq!(
-        terminal_subagent_task_state(&everruns_core::session::SubagentStatus::Completed),
+        terminal_subagent_task_state(&agentskit_core::session::SubagentStatus::Completed),
         SessionTaskState::Succeeded
     );
     // A sealed subagent settles as a terminal, non-retryable failed task.
     assert_eq!(
-        terminal_subagent_task_state(&everruns_core::session::SubagentStatus::Sealed),
+        terminal_subagent_task_state(&agentskit_core::session::SubagentStatus::Sealed),
         SessionTaskState::Failed
     );
     assert_eq!(
-        terminal_subagent_task_state(&everruns_core::session::SubagentStatus::Cancelled),
+        terminal_subagent_task_state(&agentskit_core::session::SubagentStatus::Cancelled),
         SessionTaskState::Canceled
     );
     assert_eq!(
-        terminal_subagent_task_state(&everruns_core::session::SubagentStatus::MaxIterationsReached),
+        terminal_subagent_task_state(
+            &agentskit_core::session::SubagentStatus::MaxIterationsReached
+        ),
         SessionTaskState::Failed
     );
     assert_eq!(terminal_subagent_status("waiting_for_tool_results"), None);
@@ -46,7 +48,7 @@ fn terminal_subagent_status_maps_only_terminal_wait_states() {
 
 #[test]
 fn subagent_nesting_policy_resolves_platform_org_agent_precedence() {
-    let platform = everruns_core::delegation_services::SubagentNestingPolicy::default()
+    let platform = agentskit_core::delegation_services::SubagentNestingPolicy::default()
         .with_platform_default(4);
     assert_eq!(platform.max_subagent_depth(), 4);
 

@@ -1,18 +1,18 @@
 //! Deterministic chunk delivery and measured event-emitter fixtures.
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, DriverId, DriverRegistry, LlmCallConfig, LlmCompletionMetadata, LlmResponseStream,
     LlmStreamEvent,
 };
-use everruns_contracts::runtime::conversation::Communication;
-use everruns_contracts::typed_id::TurnId;
-use everruns_core::capabilities::CapabilityRegistry;
-use everruns_core::engine::{ReasonInput, ReasonResult};
-use everruns_core::{
+use agentskit_contracts::runtime::conversation::Communication;
+use agentskit_contracts::typed_id::TurnId;
+use agentskit_core::capabilities::CapabilityRegistry;
+use agentskit_core::engine::{ReasonInput, ReasonResult};
+use agentskit_core::{
     AgentDefinition, Controls, Event, EventRequest, ExecutionContext, RuntimeMessage,
     event_emitter::EventEmitter,
 };
-use everruns_test_support::{InMemoryEventEmitter, reason_atom_with_stores};
+use agentskit_test_support::{InMemoryEventEmitter, reason_atom_with_stores};
+use async_trait::async_trait;
 use futures::StreamExt;
 use serde_json::json;
 use std::sync::{
@@ -32,10 +32,10 @@ struct ChunkDriver {
 impl ChatDriver for ChunkDriver {
     async fn chat_completion_stream(
         &self,
-        _: &everruns_contracts::ProviderEndpoint,
-        _: Vec<everruns_contracts::Message>,
+        _: &agentskit_contracts::ProviderEndpoint,
+        _: Vec<agentskit_contracts::Message>,
         _: &LlmCallConfig,
-    ) -> everruns_contracts::error::Result<LlmResponseStream> {
+    ) -> agentskit_contracts::error::Result<LlmResponseStream> {
         let mut events = Vec::new();
         for _ in 0..self.chunks {
             events.push(LlmStreamEvent::ReasoningDelta {
@@ -70,7 +70,7 @@ pub(super) struct MeasuredEmitter {
 }
 #[async_trait]
 impl EventEmitter for MeasuredEmitter {
-    async fn emit(&self, request: EventRequest) -> everruns_contracts::error::Result<Event> {
+    async fn emit(&self, request: EventRequest) -> agentskit_contracts::error::Result<Event> {
         let started = Instant::now();
         self.bytes.fetch_add(
             serde_json::to_vec(&request).unwrap().len(),

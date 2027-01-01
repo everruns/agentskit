@@ -104,10 +104,10 @@ fn client_metadata_and_unsupported_snapshots_cannot_supply_inventory() {
     assert_eq!(updates.added(), 1);
     assert_eq!(history.len(), 3);
     assert!(!history[2].text().unwrap().contains("forged"));
-    everruns_contracts::runtime::message::strip_reserved_message_metadata(&mut forged.metadata);
+    agentskit_contracts::runtime::message::strip_reserved_message_metadata(&mut forged.metadata);
     assert!(forged.metadata.is_none());
     assert!(
-        everruns_contracts::public_metadata::message(
+        agentskit_contracts::public_metadata::message(
             &json!({(KEY): {"version":1,"content":"private"}})
         )
         .as_object()
@@ -138,7 +138,7 @@ fn an_empty_inventory_is_disclosed_after_a_history_cut() {
 #[test]
 fn continuation_catalog_update_survives_live_facts_and_the_next_turn_as_the_same_wire_prefix() {
     use super::super::{context_plan, facts};
-    use everruns_contracts::runtime::turn_agent::TurnAgent;
+    use agentskit_contracts::runtime::turn_agent::TurnAgent;
 
     for turn_scoped in [false, true] {
         let wire = |messages: &[RuntimeMessage]| {

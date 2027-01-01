@@ -7,19 +7,19 @@
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, DriverId, DriverRegistry, LlmCallConfig, LlmCompletionMetadata, LlmResponseStream,
     LlmStreamEvent, Message, MessageContent,
 };
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::turn::TurnStopReason;
-use everruns_core::builtins::OutputTruncationCapability;
-use everruns_core::events::EventData;
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_test_support::InMemoryAgenticLoop;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::turn::TurnStopReason;
+use agentskit_core::builtins::OutputTruncationCapability;
+use agentskit_core::events::EventData;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_test_support::InMemoryAgenticLoop;
+use async_trait::async_trait;
 use futures::stream;
 use serde_json::{Value, json};
 
@@ -65,7 +65,7 @@ impl ChatDriver for ScriptedDriver {
         _endpoint: &ProviderEndpoint,
         messages: Vec<Message>,
         _config: &LlmCallConfig,
-    ) -> everruns_contracts::error::Result<LlmResponseStream> {
+    ) -> agentskit_contracts::error::Result<LlmResponseStream> {
         self.requests.lock().unwrap().push(messages);
         let reply = self
             .script
@@ -110,7 +110,7 @@ impl Tool for ReadTool {
 }
 
 struct Run {
-    result: everruns_test_support::in_memory_loop::TurnResult,
+    result: agentskit_test_support::in_memory_loop::TurnResult,
     requests: Vec<Vec<Message>>,
     gate_labels: Vec<Option<String>>,
     tool_runs: Vec<Value>,

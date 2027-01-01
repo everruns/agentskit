@@ -1,7 +1,7 @@
 use super::manager::default_server_specs;
 use super::*;
 use crate::host::LocalCodeHost;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use manager::path_to_uri;
 use std::fs;
 use std::path::PathBuf;

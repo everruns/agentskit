@@ -45,7 +45,7 @@ fn startup_discovery_uses_indexes_and_selects_only_due_unowned_work_once() {
 /// checkpoint and never the abandoned suffix's replacement, and redo restores it.
 #[tokio::test]
 async fn compaction_checkpoints_follow_the_selected_branch() {
-    use everruns_core::{CompactionCheckpoint, CompactionCheckpointPayload};
+    use agentskit_core::{CompactionCheckpoint, CompactionCheckpointPayload};
     let dir = tempfile::tempdir().unwrap();
     let hosting = SqliteHosting::open(dir.path().join("authority.db")).unwrap();
     let id = SessionId::new();
@@ -137,7 +137,7 @@ async fn compaction_checkpoints_follow_the_selected_branch() {
 
 #[tokio::test]
 async fn human_wait_survives_sqlite_reopen_and_command_replay() {
-    use everruns_core::{
+    use agentskit_core::{
         events::{ToolCallRequestedData, ToolCompletedData, TurnStartedData},
         session_commands::SessionCommand,
     };
@@ -161,16 +161,16 @@ async fn human_wait_survives_sqlite_reopen_and_command_replay() {
     let turn = TurnId::new();
     let input = MessageId::new();
     let context = EventContext::turn(turn, input);
-    let started_at = everruns_contracts::rt::utc_now() - chrono::Duration::seconds(30);
+    let started_at = agentskit_contracts::rt::utc_now() - chrono::Duration::seconds(30);
     hosting.transaction(session, |tx,state| {
         let mut start = EventRequest::new(session, context.clone(), TurnStartedData {
             turn_id: turn, input_message_id: input, input_content: None,
             agent_id: None, agent_name: None, agent_description: None, origin: None,
         });
-        everruns_core::causal::attach_turn_trace(&mut start,"00-1234567890abcdef1234567890abcdef-1234567890abcdef-01");
+        agentskit_core::causal::attach_turn_trace(&mut start,"00-1234567890abcdef1234567890abcdef-1234567890abcdef-01");
         append(tx,state,start,None)?;
         let mut ask = EventRequest::new(session,context.clone(),ToolCallRequestedData::with_definitions(&[crate::ToolCall {
-            id:"q".into(), name:"ask_user".into(), arguments:json!({"questions":[],"expires_at":(everruns_contracts::rt::utc_now()+chrono::Duration::hours(1)).to_rfc3339()}),
+            id:"q".into(), name:"ask_user".into(), arguments:json!({"questions":[],"expires_at":(agentskit_contracts::rt::utc_now()+chrono::Duration::hours(1)).to_rfc3339()}),
         }],&[]));
         ask.ts=started_at;
         append(tx,state,ask,None)?;
@@ -184,7 +184,7 @@ async fn human_wait_survives_sqlite_reopen_and_command_replay() {
         results: vec![ToolCompletedData::success(
             "q".into(),
             "ask_user".into(),
-            vec![everruns_core::message::ContentPart::tool_result_text(
+            vec![agentskit_core::message::ContentPart::tool_result_text(
                 &json!({"status":"declined","answered_by":"user","answers":[]}),
             )],
             None,
@@ -202,7 +202,7 @@ async fn human_wait_survives_sqlite_reopen_and_command_replay() {
         .map(|row| decode(row.unwrap()).unwrap())
         .collect();
     assert_eq!(events.len(), 1);
-    let wait = &events[0].metadata.as_ref().unwrap()[everruns_core::human_wait::METADATA_KEY][0];
+    let wait = &events[0].metadata.as_ref().unwrap()[agentskit_core::human_wait::METADATA_KEY][0];
     assert_eq!(wait["outcome"], "declined");
     assert_eq!(wait["started_at"], json!(started_at));
     assert_eq!(

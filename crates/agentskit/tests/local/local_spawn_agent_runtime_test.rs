@@ -26,31 +26,33 @@
 // parent sessions inside the same runtime so a background completion wake or
 // previous trigger in one transcript cannot steer the other target's turn.
 
-use everruns_core::host::HostComposition;
+use agentskit_core::host::HostComposition;
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns::local::{LocalPlatformStore, LocalSessionRunner, LocalSessionTaskRegistry, SqliteDb};
-use everruns_capabilities::capabilities::SpawnAgentsCapability;
-use everruns_capabilities::{PlatformHostBackendsExt, PlatformMessage, PlatformStore};
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::error::Result;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId};
-use everruns_core::host::{
+use agentskit::local::{
+    LocalPlatformStore, LocalSessionRunner, LocalSessionTaskRegistry, SqliteDb,
+};
+use agentskit_capabilities::capabilities::SpawnAgentsCapability;
+use agentskit_capabilities::{PlatformHostBackendsExt, PlatformMessage, PlatformStore};
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::error::Result;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId};
+use agentskit_core::host::{
     AgentBuilder, EventReadLimit, EventReadRequest, HarnessBuilder, HostBackends, InProcessRuntime,
     InProcessRuntimeBuilder, RuntimeSessionStore, SessionBuilder,
 };
-use everruns_core::session::ExecutionSession;
-use everruns_core::session_task::{
+use agentskit_core::session::ExecutionSession;
+use agentskit_core::session_task::{
     SessionTaskRegistry, SessionTaskState, TASK_KIND_AGENT_HANDOFF, TASK_KIND_SUBAGENT,
 };
-use everruns_core::{CapabilityRegistry, RuntimeMessageRole};
-use everruns_llmsim::LlmSimRuntimeExt;
-use everruns_llmsim::{LlmSimConfig, ResponseConfig, ToolCallConfig, ToolCallPattern};
+use agentskit_core::{CapabilityRegistry, RuntimeMessageRole};
+use agentskit_llmsim::LlmSimRuntimeExt;
+use agentskit_llmsim::{LlmSimConfig, ResponseConfig, ToolCallConfig, ToolCallPattern};
+use async_trait::async_trait;
 
 /// Substrings that steer the content-keyed llmsim: a parent prompt containing
 /// one of these makes the model emit the matching `spawn_agent` call. Child
@@ -75,7 +77,7 @@ struct RuntimeRunner {
 impl RuntimeRunner {
     fn runtime(&self) -> Result<&InProcessRuntime> {
         self.runtime.get().ok_or_else(|| {
-            everruns_contracts::error::AgentLoopError::config("runtime not initialized yet")
+            agentskit_contracts::error::AgentLoopError::config("runtime not initialized yet")
         })
     }
 }
@@ -108,7 +110,7 @@ impl LocalSessionRunner for RuntimeRunner {
         if result.success {
             Ok(())
         } else {
-            Err(everruns_contracts::error::AgentLoopError::tool(format!(
+            Err(agentskit_contracts::error::AgentLoopError::tool(format!(
                 "child turn failed: {}",
                 result.error.unwrap_or_default()
             )))
@@ -176,7 +178,7 @@ async fn spawn_agent_narrations(runtime: &InProcessRuntime, session_id: SessionI
             .await
             .expect("read session events");
         for event in &page.events {
-            if let everruns_core::EventData::ToolStarted(data) = &event.data
+            if let agentskit_core::EventData::ToolStarted(data) = &event.data
                 && data.tool_call.name == "spawn_agent"
                 && let Some(narration) = &data.narration
             {
@@ -244,7 +246,7 @@ async fn await_terminal(
     registry: &dyn SessionTaskRegistry,
     session_id: SessionId,
     task_id: &str,
-) -> everruns_core::session_task::SessionTask {
+) -> agentskit_core::session_task::SessionTask {
     for _ in 0..200 {
         let task = registry
             .get(session_id, task_id)
@@ -282,7 +284,7 @@ async fn spawn_agent_dispatches_subagent_and_handoff_via_llmsim() {
 
     let parent_harness = HarnessBuilder::new("orchestrator", "You delegate work to other agents.")
         .id(parent_harness_id)
-        .capability(everruns_contracts::CapabilityRef::with_config(
+        .capability(agentskit_contracts::CapabilityRef::with_config(
             "spawn_agents",
             serde_json::json!({
                 "self": true,

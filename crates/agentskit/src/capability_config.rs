@@ -11,7 +11,7 @@
 //! # Example
 //!
 //! ```
-//! use everruns::{CapabilityRef, CapabilitySpec, IntoCapability};
+//! use agentskit::{CapabilityRef, CapabilitySpec, IntoCapability};
 //! use serde_json::json;
 //!
 //! struct VendorSearch {
@@ -27,24 +27,24 @@
 //! }
 //! ```
 
-pub use everruns_contracts::{CapabilityRef, CapabilitySpec, IntoCapability};
+pub use agentskit_contracts::{CapabilityRef, CapabilitySpec, IntoCapability};
 
 use crate::agent::BuildError;
 
 pub(crate) fn framework_capability_registry(
     hosted_base: bool,
-) -> everruns_core::CapabilityRegistry {
+) -> agentskit_core::CapabilityRegistry {
     #[cfg(not(feature = "builtins"))]
     let _ = hosted_base;
-    let registry = everruns_core::CapabilityRegistry::new();
+    let registry = agentskit_core::CapabilityRegistry::new();
     #[cfg(feature = "builtins")]
     let registry = {
         let mut registry = registry;
         if hosted_base {
-            everruns_core::builtins::register_portable_capabilities(&mut registry)
+            agentskit_core::builtins::register_portable_capabilities(&mut registry)
                 .expect("portable built-in catalog must have unique capability IDs");
         } else {
-            everruns_core::builtins::register_runtime_capabilities(&mut registry)
+            agentskit_core::builtins::register_runtime_capabilities(&mut registry)
                 .expect("portable runtime catalog must have unique capability IDs");
         }
         registry
@@ -53,7 +53,7 @@ pub(crate) fn framework_capability_registry(
 }
 
 pub(crate) fn validate_registered_capability_config(
-    registry: &everruns_core::CapabilityRegistry,
+    registry: &agentskit_core::CapabilityRegistry,
     id: &str,
     config: &serde_json::Value,
 ) -> Result<(), BuildError> {
@@ -67,7 +67,7 @@ pub(crate) fn validate_registered_capability_config(
     }
 
     #[cfg(feature = "builtins")]
-    if id == everruns_core::builtins::AUTO_TOOL_SEARCH_CAPABILITY_ID {
+    if id == agentskit_core::builtins::AUTO_TOOL_SEARCH_CAPABILITY_ID {
         crate::agent::validate_tool_search_config(config).map_err(|reason| {
             BuildError::InvalidCapability {
                 id: id.to_string(),
@@ -80,33 +80,33 @@ pub(crate) fn validate_registered_capability_config(
     // serves it, with a session-token server user-authored definitions may
     // not have: it only has to be one. A bare ref (a host that does not
     // serve it) contributes nothing.
-    if everruns_contracts::runtime::capabilities::injected::is_injected_capability(id) {
+    if agentskit_contracts::runtime::capabilities::injected::is_injected_capability(id) {
         if config.is_null() || config.as_object().is_some_and(|o| o.is_empty()) {
             return Ok(());
         }
-        serde_json::from_value::<everruns_core::DeclarativeCapabilityDefinition>(config.clone())
+        serde_json::from_value::<agentskit_core::DeclarativeCapabilityDefinition>(config.clone())
             .map_err(|error| BuildError::InvalidCapability {
-                id: id.to_string(),
-                reason: format!("invalid injected capability config: {error}"),
-            })?;
+            id: id.to_string(),
+            reason: format!("invalid injected capability config: {error}"),
+        })?;
         return Ok(());
     }
-    if everruns_core::is_declarative_capability(id) || everruns_contracts::is_plugin_capability(id)
+    if agentskit_core::is_declarative_capability(id)
+        || agentskit_contracts::is_plugin_capability(id)
     {
-        let mut definition =
-            serde_json::from_value::<everruns_core::DeclarativeCapabilityDefinition>(
-                config.clone(),
-            )
-            .map_err(|error| BuildError::InvalidCapability {
-                id: id.to_string(),
-                reason: format!("invalid declarative capability config: {error}"),
-            })?;
+        let mut definition = serde_json::from_value::<
+            agentskit_core::DeclarativeCapabilityDefinition,
+        >(config.clone())
+        .map_err(|error| BuildError::InvalidCapability {
+            id: id.to_string(),
+            reason: format!("invalid declarative capability config: {error}"),
+        })?;
         // Plugin identities have already been validated by their compiler and
         // intentionally allow names outside the narrower declarative contract.
-        if everruns_contracts::is_plugin_capability(id) {
+        if agentskit_contracts::is_plugin_capability(id) {
             definition.name = "plugin".to_string();
         }
-        everruns_core::validate_declarative_capability_definition(&definition).map_err(
+        agentskit_core::validate_declarative_capability_definition(&definition).map_err(
             |reason| BuildError::InvalidCapability {
                 id: id.to_string(),
                 reason,

@@ -6,7 +6,7 @@ async fn spawn_agent_subagent_rejects_when_active_descendant_cap_is_full() {
     *store.wait_for_idle_status.lock().unwrap() = "waiting_for_tool_results".to_string();
     let registry = Arc::new(InMemorySessionTaskRegistry::default());
     let context = spawn_context(&store, Some(registry)).with_subagent_nesting_policy(
-        everruns_core::delegation_services::SubagentNestingPolicy::default()
+        agentskit_core::delegation_services::SubagentNestingPolicy::default()
             .with_agent_task_caps_override(Some(1), Some(200)),
     );
 
@@ -43,7 +43,7 @@ async fn spawn_agent_subagent_counts_grandchildren_for_active_descendant_cap() {
     let store = Arc::new(MockPlatformStore::new());
     *store.wait_for_idle_status.lock().unwrap() = "waiting_for_tool_results".to_string();
     let registry = Arc::new(InMemorySessionTaskRegistry::default());
-    let policy = everruns_core::delegation_services::SubagentNestingPolicy::default()
+    let policy = agentskit_core::delegation_services::SubagentNestingPolicy::default()
         .with_agent_override(Some(4))
         .with_agent_task_caps_override(Some(2), Some(200));
     let root_context =
@@ -57,7 +57,7 @@ async fn spawn_agent_subagent_counts_grandchildren_for_active_descendant_cap() {
     let ToolExecutionResult::Success(first_value) = first else {
         panic!("expected first spawn success, got {first:?}");
     };
-    let b_id: everruns_contracts::typed_id::SessionId = first_value["subagent_id"]
+    let b_id: agentskit_contracts::typed_id::SessionId = first_value["subagent_id"]
         .as_str()
         .expect("subagent_id")
         .parse()
@@ -73,7 +73,7 @@ async fn spawn_agent_subagent_counts_grandchildren_for_active_descendant_cap() {
     let ToolExecutionResult::Success(second_value) = second else {
         panic!("expected second spawn success, got {second:?}");
     };
-    let c_id: everruns_contracts::typed_id::SessionId = second_value["subagent_id"]
+    let c_id: agentskit_contracts::typed_id::SessionId = second_value["subagent_id"]
         .as_str()
         .expect("subagent_id")
         .parse()
@@ -102,7 +102,7 @@ async fn spawn_agent_subagent_total_descendant_cap_counts_terminal_tasks() {
     *store.wait_for_idle_status.lock().unwrap() = "completed".to_string();
     let registry = Arc::new(InMemorySessionTaskRegistry::default());
     let context = spawn_context(&store, Some(registry)).with_subagent_nesting_policy(
-        everruns_core::delegation_services::SubagentNestingPolicy::default()
+        agentskit_core::delegation_services::SubagentNestingPolicy::default()
             .with_agent_task_caps_override(Some(16), Some(1)),
     );
 
@@ -206,7 +206,7 @@ async fn report_result_writes_result_file_and_updates_task() {
     let file_store = Arc::new(MemoryFileStore::default());
     let parent_session_id = SessionId::new();
     let parent_workspace_id =
-        everruns_contracts::typed_id::WorkspaceId::from_uuid(parent_session_id.uuid());
+        agentskit_contracts::typed_id::WorkspaceId::from_uuid(parent_session_id.uuid());
     let child_session_id = SessionId::new();
     let task = registry
         .create(CreateSessionTask {
@@ -277,7 +277,7 @@ async fn report_result_rejects_terminal_task_without_overwriting_result() {
     let file_store = Arc::new(MemoryFileStore::default());
     let parent_session_id = SessionId::new();
     let parent_workspace_id =
-        everruns_contracts::typed_id::WorkspaceId::from_uuid(parent_session_id.uuid());
+        agentskit_contracts::typed_id::WorkspaceId::from_uuid(parent_session_id.uuid());
     let child_session_id = SessionId::new();
     let task = registry
         .create(CreateSessionTask {
@@ -362,7 +362,7 @@ async fn report_result_rejects_terminal_task_without_overwriting_result() {
 async fn report_result_rejects_invalid_result_schema_payload() {
     let tool = ReportResultTool::new(
         SessionId::new(),
-        everruns_contracts::typed_id::WorkspaceId::from_uuid(uuid::Uuid::new_v4()),
+        agentskit_contracts::typed_id::WorkspaceId::from_uuid(uuid::Uuid::new_v4()),
         SessionId::new(),
         "task_test".to_string(),
         json!({
@@ -578,8 +578,8 @@ fn subagent_and_channel_message_tools_have_distinct_names() {
     // with the conversation-facing `send_message` tool. `ToolRegistry` is keyed
     // by name, so a collision would silently drop one tool. This guards the
     // rename against regressions: both tools must coexist in one registry.
-    use everruns_core::conversation::{SEND_MESSAGE_TOOL_NAME, SendMessageTool};
-    use everruns_core::tools::ToolRegistry;
+    use agentskit_core::conversation::{SEND_MESSAGE_TOOL_NAME, SendMessageTool};
+    use agentskit_core::tools::ToolRegistry;
 
     let subagent = ReportTaskProgressTool::new(
         SessionId::new(),

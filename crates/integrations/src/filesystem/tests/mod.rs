@@ -58,8 +58,8 @@ fn capability_narrates_its_own_tools_only() {
 use self::error::Result;
 use self::session_file::{FileInfo, FileStat, GrepMatch, SessionFile};
 use self::typed_id::SessionId;
+use agentskit_contracts::runtime::session_files::SessionFileSystem;
 use chrono::Utc;
-use everruns_contracts::runtime::session_files::SessionFileSystem;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;

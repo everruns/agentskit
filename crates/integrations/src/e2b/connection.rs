@@ -4,10 +4,10 @@
 // Decision: Validate key by calling GET /sandboxes — 200 means valid, 401/403 means invalid.
 // Decision: All E2B-specific connection config lives in this crate, not in the server crate.
 
-use async_trait::async_trait;
-use everruns_contracts::connector::{
+use agentskit_contracts::connector::{
     Connector, ConnectorFormSchema, ConnectorType, ConnectorValidation, FormField,
 };
+use async_trait::async_trait;
 
 use crate::e2b::E2B_API_BASE;
 

@@ -7,10 +7,10 @@
 //      upgrades; current Browserless answers a GET with 404), 401/403 means the token
 //      lacks CDP access.
 
-use async_trait::async_trait;
-use everruns_contracts::connector::{
+use agentskit_contracts::connector::{
     Connector, ConnectorFormSchema, ConnectorType, ConnectorValidation, FormField,
 };
+use async_trait::async_trait;
 use tracing::warn;
 
 pub struct BrowserlessConnector;

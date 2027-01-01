@@ -1,7 +1,7 @@
 use super::*;
 use crate::hosting::AgentBuild;
-use everruns_core::session_task::{CreateSessionTask, TaskLinks, TaskWakePolicy};
-use everruns_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+use agentskit_core::session_task::{CreateSessionTask, TaskLinks, TaskWakePolicy};
+use agentskit_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
 
 fn agent(path: &Path) -> crate::Agent {
     let path = path.to_path_buf();
@@ -102,7 +102,7 @@ async fn native_restart_seed_worker() {
         })
         .await
         .unwrap();
-    let content = everruns_capabilities::capabilities::threads::frame_brief("recover", "work");
+    let content = agentskit_capabilities::capabilities::threads::frame_brief("recover", "work");
     if std::env::var_os("EVERRUNS_NATIVE_THREAD_UNCLAIMED").is_some() {
         // Failure injection: durable acceptance and native admission committed,
         // but queue_input's spawned delivery worker has not claimed the row.
@@ -178,7 +178,7 @@ async fn native_restart_seed_worker() {
         .create(CreateSessionTask {
             session_id: thread,
             id: None,
-            kind: everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL.into(),
+            kind: agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL.into(),
             display_name: "lost preview".into(),
             spec: serde_json::json!({"reattachable":true}),
             state: SessionTaskState::Running,
@@ -208,7 +208,7 @@ async fn native_restart_seed_worker() {
         .create(CreateSessionTask {
             session_id: thread,
             id: None,
-            kind: everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL.into(),
+            kind: agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL.into(),
             display_name: "unobserved background work".into(),
             spec: serde_json::json!({"reattachable":true}),
             state: SessionTaskState::Running,

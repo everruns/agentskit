@@ -3,7 +3,7 @@
 //! an assistant's claim as proof. Continuation uses the host's existing budget.
 
 use crate::{RuntimeMessage, RuntimeMessageRole};
-use everruns_contracts::typed_id::MessageId;
+use agentskit_contracts::typed_id::MessageId;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -142,7 +142,7 @@ impl CompletionRequirements {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::tool_types::ToolCall;
+    use agentskit_contracts::tool_types::ToolCall;
     use serde_json::json;
 
     fn call(id: &str) -> RuntimeMessage {

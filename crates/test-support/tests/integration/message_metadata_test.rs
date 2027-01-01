@@ -7,11 +7,11 @@
 //
 // Run with: cargo test -p everruns-test-support --test integration message_metadata_test::
 
-use everruns_core::MessageRetriever;
-use everruns_core::builtins::MessageMetadataCapability;
-use everruns_core::message::RuntimeMessageRole;
-use everruns_llmsim::LlmSimConfig;
-use everruns_test_support::InMemoryAgenticLoop;
+use agentskit_core::MessageRetriever;
+use agentskit_core::builtins::MessageMetadataCapability;
+use agentskit_core::message::RuntimeMessageRole;
+use agentskit_llmsim::LlmSimConfig;
+use agentskit_test_support::InMemoryAgenticLoop;
 
 #[tokio::test]
 async fn message_metadata_annotates_llm_view_not_storage() {

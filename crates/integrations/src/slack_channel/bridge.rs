@@ -1,9 +1,9 @@
 //! Installation and transport scoped Channelkit clients.
-use channelkit::{ConversationKey, MessageRef, Provider, http::SharedTransport};
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::{
     channel::{DeliveryContext, DeliveryResult},
     egress::EgressService,
 };
+use channelkit::{ConversationKey, MessageRef, Provider, http::SharedTransport};
 use sha2::{Digest, Sha256};
 use std::{
     collections::VecDeque,

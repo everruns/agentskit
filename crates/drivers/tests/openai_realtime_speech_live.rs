@@ -6,9 +6,9 @@
 
 use std::time::Duration;
 
-use everruns_contracts::runtime_provider::{BearerAuth, ProviderEndpoint};
-use everruns_contracts::voice::{SpeechDriver, SpeechRequest};
-use everruns_drivers::openai::OpenAISpeechDriver;
+use agentskit_contracts::runtime_provider::{BearerAuth, ProviderEndpoint};
+use agentskit_contracts::voice::{SpeechDriver, SpeechRequest};
+use agentskit_drivers::openai::OpenAISpeechDriver;
 
 #[tokio::test]
 async fn realtime_speech_returns_pcm_from_openai() -> Result<(), Box<dyn std::error::Error>> {

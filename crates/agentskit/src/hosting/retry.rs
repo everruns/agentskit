@@ -1,7 +1,7 @@
 //! Provider retries use the fenced session authority. Lease-expiry recovery
 //! covers owner loss between storing a checkpoint, arming and releasing.
 use super::*;
-use everruns_contracts::durable_retry::{RetryCheckpoint, RetryHost};
+use agentskit_contracts::durable_retry::{RetryCheckpoint, RetryHost};
 
 pub(super) struct ProviderRetries {
     pub engine: crate::Engine,

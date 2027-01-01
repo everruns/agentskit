@@ -1,23 +1,22 @@
-# The application-facing `everruns` library and concrete Engine/session owner.
+# The application-facing `agentskit` library and concrete Engine/session owner.
 # It curates value-first APIs over neutral core/provider contracts and the
 # canonical in-process host without exposing host construction or platform
 # records.
 # Default features stay offline — session filesystem and package disk I/O are included,
 # while provider, shell, web, MCP, SQLx, server, and worker integrations
 # remain opt-in. Engine hosting adapters use the public `hosting::spi`;
-# separately composed low-level runtimes use `everruns-core/host`.
+# separately composed low-level runtimes use `agentskit-core/host`.
 
 [package]
-name = "everruns"
+publish = false
+name = "agentskit"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-homepage.workspace = true
 repository.workspace = true
-documentation = "https://docs.rs/everruns"
-description = "Build and run durable AI agents in Rust: the application-facing crate of the Everruns agent framework"
+description = "Build and run durable AI agents in Rust: the application-facing crate of the Agentskit framework"
 readme = "README.md"
 keywords = ["agent", "ai-agent", "agent-framework", "llm", "ai"]
 categories = ["development-tools", "asynchronous"]
@@ -78,14 +77,14 @@ test = true
 
 [features]
 evaluation = ["dep:futures", "dep:thiserror"]
-triggers = ["dep:rusqlite", "dep:thiserror", "dep:everruns-integrations", "everruns-integrations/event-webhooks", "dep:hmac", "dep:sha2", "dep:hex"]
+triggers = ["dep:rusqlite", "dep:thiserror", "dep:agentskit-integrations", "agentskit-integrations/event-webhooks", "dep:hmac", "dep:sha2", "dep:hex"]
 native-services = ["dep:anyhow"]
-cursor = ["native-services", "dep:everruns-integrations", "everruns-integrations/cursor"]
-browserless = ["native-services", "dep:everruns-integrations", "everruns-integrations/browserless"]
-e2b = ["native-services", "dep:everruns-integrations", "everruns-integrations/e2b"]
-knowledge = ["filesystem", "native-services", "dep:anyhow", "capabilities", "dep:everruns-capabilities"]
-slack-actions = ["capabilities", "native-services", "dep:everruns-capabilities", "dep:everruns-integrations", "everruns-integrations/slack-channel"]
-sql-database = ["native-services", "dep:everruns-capabilities", "dep:rusqlite", "dep:chrono", "dep:thiserror"]
+cursor = ["native-services", "dep:agentskit-integrations", "agentskit-integrations/cursor"]
+browserless = ["native-services", "dep:agentskit-integrations", "agentskit-integrations/browserless"]
+e2b = ["native-services", "dep:agentskit-integrations", "agentskit-integrations/e2b"]
+knowledge = ["filesystem", "native-services", "dep:anyhow", "capabilities", "dep:agentskit-capabilities"]
+slack-actions = ["capabilities", "native-services", "dep:agentskit-capabilities", "dep:agentskit-integrations", "agentskit-integrations/slack-channel"]
+sql-database = ["native-services", "dep:agentskit-capabilities", "dep:rusqlite", "dep:chrono", "dep:thiserror"]
 # Opt-in, native test harness for downstream SessionHosting implementations.
 hosting-conformance = ["builtins"]
 # Default features stay offline: the facade includes the contained session
@@ -94,55 +93,55 @@ hosting-conformance = ["builtins"]
 # authoring add only async adaptation and schema generation.
 default = ["macros", "capabilities", "builtins", "filesystem", "agent-package-fs"]
 # Re-export `#[everruns::tool]` (EVE-829) and the hidden `__macro_support`
-# runtime helpers it expands into. Pulls in `everruns-macros`, `schemars` (JSON
-# Schema generation), and `serde` (derive). Kept out of `everruns-core`.
-macros = ["dep:everruns-macros", "dep:schemars"]
+# runtime helpers it expands into. Pulls in `agentskit-macros`, `schemars` (JSON
+# Schema generation), and `serde` (derive). Kept out of `agentskit-core`.
+macros = ["dep:agentskit-macros", "dep:schemars"]
 # Curated service-provider interface for code-defined capabilities. The
-# authoring types live in the neutral `everruns-contracts` crate
+# authoring types live in the neutral `agentskit-contracts` crate
 # (EVE-873); this feature turns on its `definition` surface plus the runtime
 # adapters here. It shares serde/schemars with `macros` but remains
 # independently gateable so the bare facade still compiles with
 # `--no-default-features`.
-utility-llm = ["everruns-contracts/http", "dep:everruns-drivers", "everruns-drivers/openrouter"]
+utility-llm = ["agentskit-contracts/http", "dep:agentskit-drivers", "agentskit-drivers/openrouter"]
 utility-openai = ["utility-llm"]
-capabilities = ["everruns-contracts/definition", "dep:schemars"]
+capabilities = ["agentskit-contracts/definition", "dep:schemars"]
 # Curated typed values plus the backend-neutral implementation bundle. Kept
 # optional so `default-features = false` Framework consumers compile no built-in
 # implementation package.
-builtins = ["everruns-core/builtins"]
-filesystem = ["dep:everruns-integrations", "everruns-integrations/filesystem"]
+builtins = ["agentskit-core/builtins"]
+filesystem = ["dep:agentskit-integrations", "agentskit-integrations/filesystem"]
 # Agent definition disk I/O; independent of the session filesystem integration.
-agent-package-fs = ["everruns-core/agent-package-fs"]
+agent-package-fs = ["agentskit-core/agent-package-fs"]
 # Environment-backed execution integrations. Filesystem is default and stays
 # inside the host-provided session filesystem; the others are explicit opt-ins.
-bashkit = ["filesystem", "everruns-core/direct-egress", "everruns-integrations/bashkit"]
+bashkit = ["filesystem", "agentskit-core/direct-egress", "agentskit-integrations/bashkit"]
 # The `bash` tool over real host processes, bounded by a kernel policy. Implies
 # `host-compute`: both are ways of running commands on this machine, and this
 # one is the model-facing half.
-host-shell = ["host-compute", "filesystem", "everruns-core/host-shell"]
-web-fetch = ["everruns-core/direct-egress", "dep:everruns-integrations", "everruns-integrations/web-fetch"]
-duckduckgo = ["everruns-core/direct-egress", "dep:everruns-integrations", "everruns-integrations/duckduckgo"]
+host-shell = ["host-compute", "filesystem", "agentskit-core/host-shell"]
+web-fetch = ["agentskit-core/direct-egress", "dep:agentskit-integrations", "agentskit-integrations/web-fetch"]
+duckduckgo = ["agentskit-core/direct-egress", "dep:agentskit-integrations", "agentskit-integrations/duckduckgo"]
 # The provider-neutral `web_search` capability (free search, Brave from
 # `BRAVE_SEARCH_API_KEY`). Configure it with `everruns::WebSearch`.
-web-search = ["everruns-core/direct-egress", "dep:everruns-integrations", "everruns-integrations/web-search"]
-monty = ["dep:everruns-integrations", "everruns-integrations/monty"]
+web-search = ["agentskit-core/direct-egress", "dep:agentskit-integrations", "agentskit-integrations/web-search"]
+monty = ["dep:agentskit-integrations", "agentskit-integrations/monty"]
 # The `image_generation` capability: stills, animated GIFs and SVGs from GPT
 # Image, Muse Image or Gemini, with provider keys from the environment
 # (`everruns::images`).
-images = ["everruns-core/direct-egress", "dep:everruns-integrations", "everruns-integrations/image-generation"]
+images = ["agentskit-core/direct-egress", "dep:agentskit-integrations", "agentskit-integrations/image-generation"]
 # The `video_generation` capability: Muse Video 2 clips on a Meta or
 # OpenRouter key from the environment (`everruns::videos`). Implies `images`,
 # whose credential lookup it shares.
-videos = ["images", "everruns-integrations/video-generation"]
+videos = ["images", "agentskit-integrations/video-generation"]
 # Run commands on the machine this process is already running on, with nothing
 # between the command and the filesystem. Opt-in because it is the one target
 # that contains nothing; the contract types compile without it.
-host-compute = ["everruns-core/process"]
-github = ["capabilities", "dep:everruns-integrations", "everruns-integrations/github"]
+host-compute = ["agentskit-core/process"]
+github = ["capabilities", "dep:agentskit-integrations", "agentskit-integrations/github"]
 mcp-auth = ["mcp", "dep:thiserror", "dep:url"]
-mcp = ["everruns-core/mcp", "everruns-core/direct-egress", "dep:anyhow"]
-# Enable local-process (stdio) MCP servers, using `everruns-core/mcp-stdio`.
-mcp-stdio = ["mcp", "everruns-core/mcp-stdio"]
+mcp = ["agentskit-core/mcp", "agentskit-core/direct-egress", "dep:anyhow"]
+# Enable local-process (stdio) MCP servers, using `agentskit-core/mcp-stdio`.
+mcp-stdio = ["mcp", "agentskit-core/mcp-stdio"]
 # Enable a crash-durable canonical event log, SQLite-backed session catalog and
 # task/schedule state, and real workspaces through `LocalConfig`. Conversation
 # history is derived from canonical events rather than selecting a writable
@@ -151,7 +150,7 @@ local = [
     "dep:aes-gcm",
     "dep:rand",
     "dep:anyhow",
-    "dep:everruns-capabilities",
+    "dep:agentskit-capabilities",
     "dep:rusqlite",
     "dep:libc",
     "dep:chrono",
@@ -165,44 +164,44 @@ local = [
 # Outbound A2A delegation. Off by default: `a2a-client` drags a full second
 # HTTP/TLS stack (its own reqwest major) into any consumer that only wants the
 # local runtime, so hosts that delegate to remote A2A agents opt in explicitly.
-# Requires `local`, since the delegation capability ships in `everruns-capabilities`.
-a2a = ["local", "everruns-capabilities/a2a"]
+# Requires `local`, since the delegation capability ships in `agentskit-capabilities`.
+a2a = ["local", "agentskit-capabilities/a2a"]
 # The app as a Poppy personal agent (`everruns::poppy`). Requires `local`, since
-# the protocol client ships in `everruns-capabilities`; it signs with ES256 and
+# the protocol client ships in `agentskit-capabilities`; it signs with ES256 and
 # sends requests directly.
-poppy = ["local", "everruns-capabilities/poppy-client"]
+poppy = ["local", "agentskit-capabilities/poppy-client"]
 # Configure real OpenAI-backed models via `everruns::providers::openai`. Off by
 # default so the standard facade build pulls in no provider or Reqwest edge; the
 # `OpenAI` config type and its driver wiring compile only with this feature.
-chatgpt = ["dep:everruns-drivers", "everruns-drivers/chatgpt"]
-codex = ["dep:everruns-drivers", "everruns-drivers/codex"]
-openai = ["dep:everruns-drivers", "everruns-drivers/openai"]
-openrouter = ["dep:everruns-drivers", "everruns-drivers/openrouter"]
+chatgpt = ["dep:agentskit-drivers", "agentskit-drivers/chatgpt"]
+codex = ["dep:agentskit-drivers", "agentskit-drivers/codex"]
+openai = ["dep:agentskit-drivers", "agentskit-drivers/openai"]
+openrouter = ["dep:agentskit-drivers", "agentskit-drivers/openrouter"]
 # Anthropic Messages and Google Gemini, the same shape as `openai`:
 # `providers::anthropic::Anthropic` and `providers::gemini::Gemini`.
-anthropic = ["dep:everruns-drivers", "everruns-drivers/anthropic"]
-gemini = ["dep:everruns-drivers", "everruns-drivers/gemini"]
-mistral = ["dep:everruns-drivers", "everruns-drivers/mistral"]
-fireworks = ["dep:everruns-drivers", "everruns-drivers/fireworks"]
-groq = ["dep:everruns-drivers", "everruns-drivers/groq"]
-meta = ["dep:everruns-drivers", "everruns-drivers/meta"]
-mai = ["dep:everruns-drivers", "everruns-drivers/mai"]
-vercel = ["dep:everruns-drivers", "everruns-drivers/vercel"]
-cloudflare = ["dep:everruns-drivers", "everruns-drivers/cloudflare"]
+anthropic = ["dep:agentskit-drivers", "agentskit-drivers/anthropic"]
+gemini = ["dep:agentskit-drivers", "agentskit-drivers/gemini"]
+mistral = ["dep:agentskit-drivers", "agentskit-drivers/mistral"]
+fireworks = ["dep:agentskit-drivers", "agentskit-drivers/fireworks"]
+groq = ["dep:agentskit-drivers", "agentskit-drivers/groq"]
+meta = ["dep:agentskit-drivers", "agentskit-drivers/meta"]
+mai = ["dep:agentskit-drivers", "agentskit-drivers/mai"]
+vercel = ["dep:agentskit-drivers", "agentskit-drivers/vercel"]
+cloudflare = ["dep:agentskit-drivers", "agentskit-drivers/cloudflare"]
 
 # AWS Bedrock (`providers::bedrock::Bedrock`): static keys or the AWS default
 # credential chain (IAM roles: ECS/AgentCore container credentials, instance
 # profile, SSO/profile, env). Pulls in the AWS SDK and aws-config, so it is its
 # own opt-in rather than part of any default.
-bedrock = ["dep:everruns-drivers", "everruns-drivers/bedrock-default-credentials"]
+bedrock = ["dep:agentskit-drivers", "agentskit-drivers/bedrock-default-credentials"]
 # Typed decision: the TypeSafe-backed `DecisionsService` behind
 # `Decisions`, re-exported so one import reaches both halves.
-typesafe = ["dep:everruns-integrations", "everruns-integrations/typesafe", "dep:everruns-drivers", "everruns-drivers/typesafe"]
+typesafe = ["dep:agentskit-integrations", "agentskit-integrations/typesafe", "dep:agentskit-drivers", "agentskit-drivers/typesafe"]
 # Serve an AG-UI 1.0 run from any session (`everruns::ag_ui`): the protocol
 # types, the shared runtime-event projection, and an interrupt gate for
 # `ask_user` and tool approvals. Off by default; it enables core's
 # transport-free AG-UI types and projection without an HTTP server.
-ag-ui = ["builtins", "everruns-core/ag-ui", "everruns-core/ag-ui-projection", "dep:futures"]
+ag-ui = ["builtins", "agentskit-core/ag-ui", "agentskit-core/ag-ui-projection", "dep:futures"]
 # A ready-made axum handler for `ag-ui` (`everruns::ag_ui::AgUiHandler`):
 # authorizer, thread resolution, SSE framing and keepalive. A separate opt-in
 # so `ag-ui` alone stays free of an HTTP server dependency.
@@ -210,17 +209,17 @@ ag-ui-axum = ["ag-ui", "dep:axum"]
 # Credential verification for agent endpoints (`everruns::channel_auth`):
 # OIDC/JWKS, OAuth 2.0 introspection and claim requirements, the verifier the
 # everruns server's channels use. It fetches identity-provider documents.
-channel-auth = ["everruns-core/channel-auth"]
+channel-auth = ["agentskit-core/channel-auth"]
 # Messaging channels (`everruns::channels`): put an agent on a platform with
 # the shared core channel host (session binding, duplicate check, reply
 # delivery, recovery). Brings the webhook and Slack drivers; no HTTP server.
 channels = [
-    "everruns-core/channels",
-    "everruns-core/direct-egress",
+    "agentskit-core/channels",
+    "agentskit-core/direct-egress",
     "dep:futures",
-    "dep:everruns-integrations",
-    "everruns-integrations/webhook-channel",
-    "everruns-integrations/slack-channel",
+    "dep:agentskit-integrations",
+    "agentskit-integrations/webhook-channel",
+    "agentskit-integrations/slack-channel",
 ]
 # Local control plane (`everruns::control`, Unix only): a host serves its
 # running sessions on a private Unix socket so a second process of the same
@@ -229,34 +228,35 @@ control = ["dep:libc", "dep:rand", "tokio/net", "tokio/io-util"]
 # Voice channels (`everruns::voice`): talk to a session through a
 # speech-to-speech provider and hear its answers, on the shared core voice
 # loop. Pair with `openai` for `OpenAI::realtime`.
-voice = ["everruns-core/voice", "dep:thiserror"]
+voice = ["agentskit-core/voice", "dep:thiserror"]
 # Framework observability is opt-in. Each feature enables only its host
 # exporter and leaves default and no-default builds offline.
-otel = ["everruns-core/otel"]
-braintrust = ["everruns-core/braintrust"]
+otel = ["agentskit-core/otel"]
+braintrust = ["agentskit-core/braintrust"]
 
 [dependencies]
+agentskit-runner = { path = "../runner" }
 url = { workspace = true, optional = true }
 hmac = { workspace = true, optional = true }
 sha2 = { workspace = true, optional = true }
 hex = { workspace = true, optional = true }
-everruns-integrations = { workspace = true, optional = true, default-features = false }
+agentskit-integrations = { workspace = true, optional = true, default-features = false }
 
 # Neutral capability contract (EVE-873): `CapabilityId`/`CapabilityRef`,
 # `CapabilitySpec`/`IntoCapability`, and (behind `capabilities`) the
 # code-defined authoring surface. The facade re-exports this contract as its
 # application capability API.
-everruns-contracts = { workspace = true, default-features = false }
+agentskit-contracts = { workspace = true, default-features = false }
 # Production-safe deterministic in-process simulator backing
 # `Model::simulated`; no dependency on testing/demo helpers.
 
-everruns-capabilities = { workspace = true, optional = true, features = ["portable-builtins"] }
+agentskit-capabilities = { workspace = true, optional = true, features = ["portable-builtins"] }
 # Optional real-provider edge: one crate, with the vendor features above turning
-# on the matching `everruns-drivers` features. Re-exported as `everruns::drivers`.
-everruns-drivers = { workspace = true, optional = true }
+# on the matching `agentskit-drivers` features. Re-exported as `everruns::drivers`.
+agentskit-drivers = { workspace = true, optional = true }
 # Client + framework surface only: the workspace dependency leaves the crate's
 # `hosted` feature off, so enabling `typesafe` on the facade does not drag in
-# everruns-capabilities. Guarded by scripts/lib/check-portable-builtins-isolation.sh.
+# agentskit-capabilities. Guarded by scripts/lib/check-portable-builtins-isolation.sh.
 # The `AgUiHandler` route and SSE response. Activated by `ag-ui-axum`.
 axum = { workspace = true, optional = true }
 async-trait.workspace = true
@@ -268,12 +268,12 @@ serde_json.workspace = true
 tokio = { version = "1.50", default-features = false, features = ["sync", "macros", "rt", "time"] }
 # `CancellationToken` backs the facade's public cancellation handle without
 # leaking the tokio-util type onto the public surface. Matches the pin used by
-# everruns-core.
+# agentskit-core.
 tokio-util.workspace = true
-# Activated by `macros` and/or `capabilities`. `everruns-macros` provides the
+# Activated by `macros` and/or `capabilities`. `agentskit-macros` provides the
 # `#[everruns::tool]` attribute; `schemars` and `serde` back generated and
 # advanced typed protocol schemas.
-everruns-macros = { workspace = true, optional = true }
+agentskit-macros = { workspace = true, optional = true }
 schemars = { workspace = true, optional = true }
 serde.workspace = true
 # SQLite for the `local` feature. `everruns::sqlite` owns connection opening
@@ -292,10 +292,10 @@ parking_lot = { workspace = true, optional = true }
 thiserror = { workspace = true, optional = true }
 tracing.workspace = true
 
-everruns-core = { workspace = true, default-features = false, features = ["actor-runtime", "agent-package"] }
+agentskit-core = { workspace = true, default-features = false, features = ["actor-runtime", "agent-package"] }
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-everruns-core = { workspace = true, default-features = false, features = ["host"] }
-everruns-llmsim.workspace = true
+agentskit-core = { workspace = true, default-features = false, features = ["host"] }
+agentskit-llmsim.workspace = true
 
 [dev-dependencies]
 hmac.workspace = true
@@ -307,13 +307,13 @@ chrono.workspace = true
 rusqlite = { version = "0.43.0", features = ["bundled"] }
 # Version-less path dev-dependencies: stripped on publish, so these test-only
 # edges do not force the facade to package before same-cycle sibling releases
-# (e.g. everruns-test-support) reach crates.io.
-everruns-llmsim = { path = "../drivers/llmsim", features = ["host"] }
+# (e.g. agentskit-test-support) reach crates.io.
+agentskit-llmsim = { path = "../llmsim", features = ["host"] }
 # Gateway drivers live outside the facade's provider features; the Vercel
 # example reaches them directly, which is also how an embedding host would.
-everruns-drivers = { path = "../drivers/drivers", features = ["cloudflare", "vercel"] }
-everruns-test-support = { path = "../test-support", features = ["fixtures"] }
-everruns-integrations = { path = "../integrations", default-features = false, features = ["brave-search"] }
+agentskit-drivers = { path = "../drivers", features = ["cloudflare", "vercel"] }
+agentskit-test-support = { path = "../test-support", features = ["fixtures"] }
+agentskit-integrations = { path = "../integrations", default-features = false, features = ["brave-search"] }
 tokio = { workspace = true, features = ["macros", "net", "process", "rt-multi-thread", "time", "test-util"] }
 # `ServiceExt::oneshot` drives the `ag-ui-axum` router in tests.
 tower = { workspace = true, features = ["util"] }
@@ -354,10 +354,6 @@ name = "github_monitor"
 required-features = ["openai"]
 
 [[example]]
-name = "hello"
-required-features = ["openai"]
-
-[[example]]
 name = "image_generation"
 required-features = ["openai", "images", "local"]
 
@@ -384,10 +380,6 @@ required-features = ["mistral"]
 [[example]]
 name = "observe_and_cancel"
 required-features = ["openai"]
-
-[[example]]
-name = "session_history"
-required-features = ["local", "openai"]
 
 [[example]]
 name = "workspace_heads"
@@ -533,3 +525,6 @@ required-features = ["openai", "local"]
 [[example]]
 name = "python_code_mode"
 required-features = ["monty", "openai"]
+
+# Retain the imported packages’ existing Clippy policy during extraction.
+[lints]

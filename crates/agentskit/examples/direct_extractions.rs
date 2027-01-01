@@ -1,14 +1,14 @@
 //! Native field extraction, no agent or chat conversion.
-//! OPENROUTER_API_KEY=... cargo run -p everruns --features utility-llm --example direct_extractions
+//! OPENROUTER_API_KEY=... cargo run -p agentskit --features utility-llm --example direct_extractions
 //! Uses synthetic invoice text only. This calls a paid provider; review its pricing first.
-use everruns::{ExtractionField, Extractions};
+use agentskit::{ExtractionField, Extractions};
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let key = std::env::var("OPENROUTER_API_KEY")?;
     let model = std::env::var("EXTRACTION_MODEL").unwrap_or_else(|_| "cloudflare/clairic".into());
     let extraction = Extractions::new(
         model,
-        everruns_drivers::openrouter::provider("openrouter", key),
+        agentskit_drivers::openrouter::provider("openrouter", key),
     );
     // Optional output of a separate local converter such as Markkit. Review it
     // before opting in: this file is sent to the configured provider.

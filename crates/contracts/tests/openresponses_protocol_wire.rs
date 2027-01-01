@@ -14,14 +14,14 @@
 // exercised by the OpenRouter wire tests), so the fixtures stay readable while
 // still driving the driver's real stream-conversion path end to end.
 
-use everruns_contracts::OpenResponsesProtocolChatDriver;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::OpenResponsesProtocolChatDriver;
+use agentskit_contracts::driver_registry::{
     LlmCallConfig, LlmCompletionMetadata, LlmResponseStream, LlmStreamEvent, Message, MessageRole,
     ProviderOpaqueContext,
 };
-use everruns_contracts::error::LlmErrorKind;
-use everruns_contracts::user_facing_error::UserFacingErrorContext;
-use everruns_contracts::{BearerAuth, CompactContent, CompactOutputItem, Provider};
+use agentskit_contracts::error::LlmErrorKind;
+use agentskit_contracts::user_facing_error::UserFacingErrorContext;
+use agentskit_contracts::{BearerAuth, CompactContent, CompactOutputItem, Provider};
 use futures::StreamExt;
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -338,7 +338,7 @@ async fn reasoning_request_opts_into_encrypted_content() {
     .await;
 
     let mut call_config = config("gpt-5.2");
-    call_config.reasoning_effort = Some(everruns_contracts::model::ReasoningEffort::High);
+    call_config.reasoning_effort = Some(agentskit_contracts::model::ReasoningEffort::High);
     let stream = driver(&server)
         .chat_completion_stream(vec![Message::text(MessageRole::User, "hi")], &call_config)
         .await
@@ -397,15 +397,15 @@ async fn reasoning_items_replay_under_their_provider_ids() {
 
     let mut assistant = Message::text(MessageRole::Assistant, "working on it");
     assistant.reasoning = vec![
-        everruns_contracts::reasoning::ReasoningContentPart::opaque("openai")
+        agentskit_contracts::reasoning::ReasoningContentPart::opaque("openai")
             .with_item_id("rs_first")
             .with_encrypted("blob-one"),
-        everruns_contracts::reasoning::ReasoningContentPart::opaque("openai")
+        agentskit_contracts::reasoning::ReasoningContentPart::opaque("openai")
             .with_item_id("rs_second")
             .with_encrypted("blob-two"),
         // No id and no payload: not replayable, and must be dropped rather
         // than reconstructed under a made-up id.
-        everruns_contracts::reasoning::ReasoningContentPart::opaque("openai"),
+        agentskit_contracts::reasoning::ReasoningContentPart::opaque("openai"),
     ];
 
     let stream = driver(&server)
@@ -455,10 +455,10 @@ async fn reasoning_items_replay_under_their_provider_ids() {
 }
 
 fn astra_state(
-    pending: Option<everruns_contracts::ReasoningEffort>,
-) -> everruns_contracts::reasoning_updates::ReasoningState {
-    use everruns_contracts::ReasoningEffort::{High, Low};
-    everruns_contracts::reasoning_updates::ReasoningState {
+    pending: Option<agentskit_contracts::ReasoningEffort>,
+) -> agentskit_contracts::reasoning_updates::ReasoningState {
+    use agentskit_contracts::ReasoningEffort::{High, Low};
+    agentskit_contracts::reasoning_updates::ReasoningState {
         epoch: "test-epoch".into(),
         baseline: Some(Low),
         effective: Some(High),
@@ -478,7 +478,7 @@ fn astra_driver(server: &MockServer) -> Provider {
 
 #[tokio::test]
 async fn astra_update_keeps_baseline_and_replays_after_response_id_rejection() {
-    use everruns_contracts::ReasoningEffort::{High, Low, Max};
+    use agentskit_contracts::ReasoningEffort::{High, Low, Max};
     use wiremock::matchers::body_partial_json;
     for error_message in [
         "No tool output found for function call call_1",
@@ -547,8 +547,8 @@ async fn astra_update_keeps_baseline_and_replays_after_response_id_rejection() {
 
 #[tokio::test]
 async fn astra_explicit_compaction_preserves_output_and_reasserts_effort() {
-    use everruns_contracts::ReasoningEffort::{High, Low, Max};
-    use everruns_contracts::compact::{CompactInputItem, CompactRequest, ConfigurationReasoning};
+    use agentskit_contracts::ReasoningEffort::{High, Low, Max};
+    use agentskit_contracts::compact::{CompactInputItem, CompactRequest, ConfigurationReasoning};
     use wiremock::matchers::body_partial_json;
     let server = MockServer::start().await;
     Mock::given(method("POST")).and(path("/v1/responses"))
@@ -569,7 +569,7 @@ async fn astra_explicit_compaction_preserves_output_and_reasserts_effort() {
     let compacted = astra_driver(&server)
         .into_boxed_driver()
         .compact(
-            &everruns_contracts::ProviderEndpoint::default(),
+            &agentskit_contracts::ProviderEndpoint::default(),
             CompactRequest {
                 model: "gpt-6-astra".into(),
                 reasoning_state: Some(astra_state(None)),
@@ -644,7 +644,7 @@ async fn astra_explicit_compaction_preserves_output_and_reasserts_effort() {
 
 #[tokio::test]
 async fn astra_explicit_compaction_rejects_missing_or_incomplete_replacement() {
-    use everruns_contracts::compact::{CompactInputItem, CompactRequest};
+    use agentskit_contracts::compact::{CompactInputItem, CompactRequest};
     for (status, output) in [
         (
             "completed",
@@ -667,7 +667,7 @@ async fn astra_explicit_compaction_rejects_missing_or_incomplete_replacement() {
         let result = astra_driver(&server)
             .into_boxed_driver()
             .compact(
-                &everruns_contracts::ProviderEndpoint::default(),
+                &agentskit_contracts::ProviderEndpoint::default(),
                 CompactRequest {
                     model: "gpt-6-astra".into(),
                     reasoning_state: Some(astra_state(None)),
@@ -1059,7 +1059,7 @@ async fn completed_call_does_not_dispatch_partial_sibling() {
 
 #[tokio::test]
 async fn astra_cache_wire_and_usage_buckets() {
-    use everruns_contracts::driver_registry::{PromptCacheConfig, PromptCacheStrategy};
+    use agentskit_contracts::driver_registry::{PromptCacheConfig, PromptCacheStrategy};
     use serde_json::json;
     // Missing sequence_number exercises the generic parser; the complete shape
     // exercises the typed parser. Both must preserve identical billing buckets.
@@ -1085,8 +1085,10 @@ async fn astra_cache_wire_and_usage_buckets() {
         .base_url(format!("{}/v1/responses", server.uri()));
         let mut cfg = config("gpt-6-astra");
         cfg.previous_response_id = Some("resp_previous".into());
-        cfg.reasoning_effort = Some(everruns_contracts::ReasoningEffort::Low);
-        cfg.reasoning_state = Some(astra_state(Some(everruns_contracts::ReasoningEffort::High)));
+        cfg.reasoning_effort = Some(agentskit_contracts::ReasoningEffort::Low);
+        cfg.reasoning_state = Some(astra_state(Some(
+            agentskit_contracts::ReasoningEffort::High,
+        )));
         cfg.prompt_cache = Some(PromptCacheConfig {
             retention: Default::default(),
             enabled: true,
@@ -1132,8 +1134,8 @@ async fn astra_cache_wire_and_usage_buckets() {
 async fn astra_invalid_effort_fails_before_http() {
     let server = MockServer::start().await;
     for effort in [
-        everruns_contracts::ReasoningEffort::None,
-        everruns_contracts::ReasoningEffort::Minimal,
+        agentskit_contracts::ReasoningEffort::None,
+        agentskit_contracts::ReasoningEffort::Minimal,
     ] {
         let mut cfg = config("gpt-6-astra");
         cfg.reasoning_effort = Some(effort);

@@ -9,18 +9,18 @@ use crate::session_sandbox::{
     create_session_sandbox_provider, delete_session_sandbox, ensure_session_sandbox_running,
     load_session_sandbox_state, pause_session_sandbox, session_sandbox_tool_hints,
 };
-use async_trait::async_trait;
-use everruns_core::capabilities::{Capability, CapabilityLocalization, CapabilityStatus};
-use everruns_core::host::compute::{
+use agentskit_core::capabilities::{Capability, CapabilityLocalization, CapabilityStatus};
+use agentskit_core::host::compute::{
     ComputeCapabilities, ComputeKind, Containment, Durability, NetworkPolicy,
 };
-use everruns_core::host::environment_preamble::{EnvironmentFacts, environment_preamble};
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tool_output_sanitizer::{
+use agentskit_core::host::environment_preamble::{EnvironmentFacts, environment_preamble};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tool_output_sanitizer::{
     READ_FILE_DEFAULT_LIMIT, build_text_read_file_result, parse_read_file_window_args,
 };
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::truncation_info::TruncationInfo;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::truncation_info::TruncationInfo;
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::sync::LazyLock;
 
@@ -355,13 +355,13 @@ impl SandboxExecTool {
 impl Tool for SandboxExecTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         let fallback = self.display_name().unwrap_or("Sandbox");
-        Some(everruns_core::tool_narration::narrate_shell_exec(
+        Some(agentskit_core::tool_narration::narrate_shell_exec(
             &tool_call.arguments,
             fallback,
             phase,
@@ -398,7 +398,7 @@ impl Tool for SandboxExecTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints()
     }
 
@@ -490,12 +490,12 @@ impl SandboxReadFileTool {
 impl Tool for SandboxReadFileTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_read_file(
+        Some(agentskit_core::tool_narration::narrate_read_file(
             &tool_call.arguments,
             phase,
             locale,
@@ -537,7 +537,7 @@ impl Tool for SandboxReadFileTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints().with_readonly(true)
     }
 
@@ -601,12 +601,12 @@ impl SandboxWriteFileTool {
 impl Tool for SandboxWriteFileTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_write_file(
+        Some(agentskit_core::tool_narration::narrate_write_file(
             &tool_call.arguments,
             phase,
             locale,
@@ -637,7 +637,7 @@ impl Tool for SandboxWriteFileTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints()
     }
 
@@ -711,12 +711,12 @@ impl SandboxStatusTool {
 impl Tool for SandboxStatusTool {
     fn narrate(
         &self,
-        _tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        _tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_sandbox_status(
+        Some(agentskit_core::tool_narration::narrate_sandbox_status(
             phase, locale,
         ))
     }
@@ -740,7 +740,7 @@ impl Tool for SandboxStatusTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints()
             .with_readonly(true)
             .with_idempotent(true)
@@ -809,12 +809,12 @@ impl SandboxManageTool {
 impl Tool for SandboxManageTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_sandbox_manage(
+        Some(agentskit_core::tool_narration::narrate_sandbox_manage(
             &tool_call.arguments,
             phase,
             locale,
@@ -849,7 +849,7 @@ impl Tool for SandboxManageTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints().with_destructive(true)
     }
 
@@ -916,8 +916,8 @@ impl Tool for SandboxManageTool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_core::capabilities::Capability;
-    use everruns_core::tool_context::ToolContext;
+    use agentskit_core::capabilities::Capability;
+    use agentskit_core::tool_context::ToolContext;
 
     /// EVE-1042: the Sandbox half of this prompt is derived from the facts
     /// above, so it cannot drift from what the sandbox actually is.
@@ -981,7 +981,7 @@ mod tests {
     #[tokio::test]
     async fn sandbox_exec_rejects_zero_timeout() {
         let tool = SandboxExecTool::new(json!({ "provider": "missing-provider" }));
-        let context = ToolContext::new(everruns_contracts::typed_id::SessionId::new());
+        let context = ToolContext::new(agentskit_contracts::typed_id::SessionId::new());
 
         let result = tool
             .execute_with_context(

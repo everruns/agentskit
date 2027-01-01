@@ -1,6 +1,6 @@
 use super::*;
-use everruns_core::Tool;
-use everruns_core::session_task::{TaskMessageDirection, TaskMessagePart, task_result_path};
+use agentskit_core::Tool;
+use agentskit_core::session_task::{TaskMessageDirection, TaskMessagePart, task_result_path};
 
 // Metadata/tool-list constants covered by builtin_capabilities_satisfy_registry_invariants
 // and by subagent_test.rs::test_subagent_capability_registration (features()).
@@ -20,16 +20,16 @@ use std::sync::Arc;
 use crate::capabilities::session_tasks::tests::InMemorySessionTaskRegistry;
 use crate::platform_store::tests::MockPlatformStore;
 use crate::{PlatformStore, PlatformStoreSubagentDelegate};
+use agentskit_core::session_file::SessionFile;
+use agentskit_core::session_files::SessionFileSystem;
+use agentskit_core::session_task::SessionTaskRegistry;
 use chrono::Utc;
-use everruns_core::session_file::SessionFile;
-use everruns_core::session_files::SessionFileSystem;
-use everruns_core::session_task::SessionTaskRegistry;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
 fn delegate(
     store: Arc<MockPlatformStore>,
-) -> Arc<dyn everruns_core::subagent_delegation::SubagentSessionDelegate> {
+) -> Arc<dyn agentskit_core::subagent_delegation::SubagentSessionDelegate> {
     Arc::new(PlatformStoreSubagentDelegate(store))
 }
 
@@ -37,20 +37,22 @@ fn delegate(
 struct MockSessionStore(Arc<MockPlatformStore>);
 
 struct MockSessionCreationAuthority {
-    root: everruns_contracts::typed_id::SessionId,
+    root: agentskit_contracts::typed_id::SessionId,
     allowed: bool,
 }
 
 #[async_trait]
-impl everruns_core::delegation_services::SessionCreationAuthority for MockSessionCreationAuthority {
+impl agentskit_core::delegation_services::SessionCreationAuthority
+    for MockSessionCreationAuthority
+{
     async fn authorize_session_creation(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
-    ) -> everruns_contracts::error::Result<everruns_contracts::typed_id::SessionId> {
+        _session_id: agentskit_contracts::typed_id::SessionId,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::typed_id::SessionId> {
         if self.allowed {
             Ok(self.root)
         } else {
-            Err(everruns_contracts::error::AgentLoopError::tool(
+            Err(agentskit_contracts::error::AgentLoopError::tool(
                 "org:sessions:manage is required",
             ))
         }
@@ -58,11 +60,11 @@ impl everruns_core::delegation_services::SessionCreationAuthority for MockSessio
 }
 
 #[async_trait]
-impl everruns_core::execution_loading::SessionStore for MockSessionStore {
+impl agentskit_core::execution_loading::SessionStore for MockSessionStore {
     async fn get_session(
         &self,
-        session_id: everruns_contracts::typed_id::SessionId,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::session::ExecutionSession>> {
+        session_id: agentskit_contracts::typed_id::SessionId,
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::session::ExecutionSession>> {
         self.0.get_session_by_id(session_id).await
     }
 }
@@ -77,7 +79,7 @@ fn spawn_context(
 fn spawn_context_for_session(
     store: &Arc<MockPlatformStore>,
     registry: Option<Arc<InMemorySessionTaskRegistry>>,
-    session_id: everruns_contracts::typed_id::SessionId,
+    session_id: agentskit_contracts::typed_id::SessionId,
 ) -> ToolContext {
     let mut context = ToolContext::new(session_id);
     context.subagent_delegate = Some(delegate(store.clone()));
@@ -108,10 +110,10 @@ async fn spawn(context: &ToolContext, args: Value) -> ToolExecutionResult {
 /// background watcher settles it from a detached tokio task).
 async fn wait_for_task_state(
     registry: &InMemorySessionTaskRegistry,
-    session_id: everruns_contracts::typed_id::SessionId,
+    session_id: agentskit_contracts::typed_id::SessionId,
     task_id: &str,
-    state: everruns_core::session_task::SessionTaskState,
-) -> everruns_core::session_task::SessionTask {
+    state: agentskit_core::session_task::SessionTaskState,
+) -> agentskit_core::session_task::SessionTask {
     for _ in 0..200 {
         let task = registry
             .get(session_id, task_id)
@@ -139,9 +141,9 @@ impl SessionFileSystem for MemoryFileStore {
 
     async fn read_file(
         &self,
-        session_id: everruns_contracts::typed_id::SessionId,
+        session_id: agentskit_contracts::typed_id::SessionId,
         path: &str,
-    ) -> everruns_contracts::error::Result<Option<SessionFile>> {
+    ) -> agentskit_contracts::error::Result<Option<SessionFile>> {
         let content = self
             .files
             .lock()
@@ -165,11 +167,11 @@ impl SessionFileSystem for MemoryFileStore {
 
     async fn write_file(
         &self,
-        session_id: everruns_contracts::typed_id::SessionId,
+        session_id: agentskit_contracts::typed_id::SessionId,
         path: &str,
         content: &str,
         _encoding: &str,
-    ) -> everruns_contracts::error::Result<SessionFile> {
+    ) -> agentskit_contracts::error::Result<SessionFile> {
         self.files
             .lock()
             .unwrap()
@@ -191,10 +193,10 @@ impl SessionFileSystem for MemoryFileStore {
 
     async fn delete_file(
         &self,
-        session_id: everruns_contracts::typed_id::SessionId,
+        session_id: agentskit_contracts::typed_id::SessionId,
         path: &str,
         _recursive: bool,
-    ) -> everruns_contracts::error::Result<bool> {
+    ) -> agentskit_contracts::error::Result<bool> {
         Ok(self
             .files
             .lock()
@@ -205,17 +207,17 @@ impl SessionFileSystem for MemoryFileStore {
 
     async fn list_directory(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
+        _session_id: agentskit_contracts::typed_id::SessionId,
         _path: &str,
-    ) -> everruns_contracts::error::Result<Vec<everruns_core::session_file::FileInfo>> {
+    ) -> agentskit_contracts::error::Result<Vec<agentskit_core::session_file::FileInfo>> {
         Ok(vec![])
     }
 
     async fn stat_file(
         &self,
-        session_id: everruns_contracts::typed_id::SessionId,
+        session_id: agentskit_contracts::typed_id::SessionId,
         path: &str,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::session_file::FileStat>> {
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::session_file::FileStat>> {
         let content = self
             .files
             .lock()
@@ -223,7 +225,7 @@ impl SessionFileSystem for MemoryFileStore {
             .get(&(session_id.uuid(), path.to_string()))
             .cloned();
         Ok(
-            content.map(|content| everruns_core::session_file::FileStat {
+            content.map(|content| agentskit_core::session_file::FileStat {
                 path: path.to_string(),
                 name: path.rsplit('/').next().unwrap_or(path).to_string(),
                 is_directory: false,
@@ -237,19 +239,19 @@ impl SessionFileSystem for MemoryFileStore {
 
     async fn grep_files(
         &self,
-        _session_id: everruns_contracts::typed_id::SessionId,
+        _session_id: agentskit_contracts::typed_id::SessionId,
         _pattern: &str,
         _path_pattern: Option<&str>,
-    ) -> everruns_contracts::error::Result<Vec<everruns_core::session_file::GrepMatch>> {
+    ) -> agentskit_contracts::error::Result<Vec<agentskit_core::session_file::GrepMatch>> {
         Ok(vec![])
     }
 
     async fn create_directory(
         &self,
-        session_id: everruns_contracts::typed_id::SessionId,
+        session_id: agentskit_contracts::typed_id::SessionId,
         path: &str,
-    ) -> everruns_contracts::error::Result<everruns_core::session_file::FileInfo> {
-        Ok(everruns_core::session_file::FileInfo {
+    ) -> agentskit_contracts::error::Result<agentskit_core::session_file::FileInfo> {
+        Ok(agentskit_core::session_file::FileInfo {
             id: uuid::Uuid::new_v4(),
             session_id: session_id.uuid(),
             path: path.to_string(),
@@ -350,7 +352,7 @@ async fn detached_spawn_creates_peer_session_task_with_goal_and_lineage() {
     let ToolExecutionResult::Success(value) = result else {
         panic!("expected success, got {result:?}");
     };
-    let child_id: everruns_contracts::typed_id::SessionId = value["subagent_id"]
+    let child_id: agentskit_contracts::typed_id::SessionId = value["subagent_id"]
         .as_str()
         .expect("subagent_id")
         .parse()
@@ -445,7 +447,7 @@ async fn detached_spawn_bypasses_subagent_depth_guard() {
     let store = Arc::new(MockPlatformStore::new());
     let registry = Arc::new(InMemorySessionTaskRegistry::default());
     let context = spawn_context(&store, Some(registry)).with_subagent_nesting_policy(
-        everruns_core::delegation_services::SubagentNestingPolicy::default()
+        agentskit_core::delegation_services::SubagentNestingPolicy::default()
             .with_agent_override(Some(0)),
     );
 
@@ -476,7 +478,7 @@ async fn detached_spawn_bypasses_subagent_depth_guard() {
 // origin root so a loop of detached spawns cannot run unbounded (TM-DOS).
 
 fn session_task_under(
-    root: everruns_contracts::typed_id::SessionId,
+    root: agentskit_contracts::typed_id::SessionId,
     kind: &str,
     state: SessionTaskState,
 ) -> CreateSessionTask {
@@ -554,7 +556,7 @@ async fn detached_spawn_rejected_at_cap_and_allowed_under_cap() {
     let store = Arc::new(MockPlatformStore::new());
     let registry = Arc::new(InMemorySessionTaskRegistry::default());
     let context = spawn_context(&store, Some(registry.clone())).with_subagent_nesting_policy(
-        everruns_core::delegation_services::SubagentNestingPolicy::default()
+        agentskit_core::delegation_services::SubagentNestingPolicy::default()
             .with_agent_detached_task_caps_override(Some(1), Some(4)),
     );
 
@@ -592,7 +594,7 @@ async fn detached_cap_does_not_affect_linked_subagent_spawn() {
     let store = Arc::new(MockPlatformStore::new());
     let registry = Arc::new(InMemorySessionTaskRegistry::default());
     let context = spawn_context(&store, Some(registry.clone())).with_subagent_nesting_policy(
-        everruns_core::delegation_services::SubagentNestingPolicy::default()
+        agentskit_core::delegation_services::SubagentNestingPolicy::default()
             .with_agent_detached_task_caps_override(Some(1), Some(4)),
     );
     let root = store.session.id;
@@ -780,7 +782,7 @@ async fn spawn_agent_subagent_allows_depth_two_and_rejects_depth_three_by_defaul
     let ToolExecutionResult::Success(first_value) = first else {
         panic!("expected first spawn success, got {first:?}");
     };
-    let b_id: everruns_contracts::typed_id::SessionId = first_value["subagent_id"]
+    let b_id: agentskit_contracts::typed_id::SessionId = first_value["subagent_id"]
         .as_str()
         .expect("subagent_id")
         .parse()
@@ -795,7 +797,7 @@ async fn spawn_agent_subagent_allows_depth_two_and_rejects_depth_three_by_defaul
     let ToolExecutionResult::Success(second_value) = second else {
         panic!("expected second spawn success, got {second:?}");
     };
-    let c_id: everruns_contracts::typed_id::SessionId = second_value["subagent_id"]
+    let c_id: agentskit_contracts::typed_id::SessionId = second_value["subagent_id"]
         .as_str()
         .expect("subagent_id")
         .parse()
@@ -821,7 +823,7 @@ async fn spawn_agent_subagent_allows_depth_two_and_rejects_depth_three_by_defaul
 async fn spawn_agent_subagent_depth_zero_restores_hard_block() {
     let store = Arc::new(MockPlatformStore::new());
     let mut context = spawn_context(&store, None).with_subagent_nesting_policy(
-        everruns_core::delegation_services::SubagentNestingPolicy::default()
+        agentskit_core::delegation_services::SubagentNestingPolicy::default()
             .with_agent_override(Some(0)),
     );
     context.session_task_registry = Some(Arc::new(InMemorySessionTaskRegistry::default()));
@@ -847,16 +849,16 @@ async fn spawn_agent_subagent_depth_zero_restores_hard_block() {
 /// "parent session ... was not found").
 struct OwnSessionOnly {
     inner: Arc<MockPlatformStore>,
-    own: everruns_contracts::typed_id::SessionId,
-    lineage: Option<Vec<everruns_contracts::typed_id::SessionId>>,
+    own: agentskit_contracts::typed_id::SessionId,
+    lineage: Option<Vec<agentskit_contracts::typed_id::SessionId>>,
 }
 
 #[async_trait]
-impl everruns_core::execution_loading::SessionStore for OwnSessionOnly {
+impl agentskit_core::execution_loading::SessionStore for OwnSessionOnly {
     async fn get_session(
         &self,
-        session_id: everruns_contracts::typed_id::SessionId,
-    ) -> everruns_contracts::error::Result<Option<everruns_core::session::ExecutionSession>> {
+        session_id: agentskit_contracts::typed_id::SessionId,
+    ) -> agentskit_contracts::error::Result<Option<agentskit_core::session::ExecutionSession>> {
         if session_id != self.own {
             return Ok(None);
         }
@@ -865,8 +867,8 @@ impl everruns_core::execution_loading::SessionStore for OwnSessionOnly {
 
     async fn session_lineage(
         &self,
-        session_id: everruns_contracts::typed_id::SessionId,
-    ) -> everruns_contracts::error::Result<Option<Vec<everruns_contracts::typed_id::SessionId>>>
+        session_id: agentskit_contracts::typed_id::SessionId,
+    ) -> agentskit_contracts::error::Result<Option<Vec<agentskit_contracts::typed_id::SessionId>>>
     {
         Ok((session_id == self.own)
             .then(|| self.lineage.clone())
@@ -888,7 +890,7 @@ async fn a_helper_whose_parent_is_on_another_shard_spawns_by_its_lineage() {
     let ToolExecutionResult::Success(first_value) = first else {
         panic!("expected first spawn success, got {first:?}");
     };
-    let b: everruns_contracts::typed_id::SessionId = first_value["subagent_id"]
+    let b: agentskit_contracts::typed_id::SessionId = first_value["subagent_id"]
         .as_str()
         .unwrap()
         .parse()
@@ -928,7 +930,7 @@ async fn a_helper_whose_parent_is_on_another_shard_spawns_by_its_lineage() {
     // The lineage still enforces the depth cap (default 2).
     let deep = spawn(
         &helper(Some(vec![
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             root,
         ])),
         json!({"name": "D", "instructions": "go", "mode": "background"}),

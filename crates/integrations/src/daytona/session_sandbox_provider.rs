@@ -1,16 +1,16 @@
 //! Daytona implementation of the provider-neutral session_sandbox contract.
 
-use everruns_contracts::runtime::computer_use::{ComputerSession, ComputerUseConfig, DisplaySize};
-use everruns_contracts::runtime::exec_tool_result::ExecToolResultPayload;
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::runtime::computer_use::{ComputerSession, ComputerUseConfig, DisplaySize};
+use agentskit_contracts::runtime::exec_tool_result::ExecToolResultPayload;
+use agentskit_contracts::session_sandbox::{
     DesktopRecording, OwnedSandbox, ProviderSandboxView, SandboxAdminError, SessionSandboxConfig,
     SessionSandboxContext, SessionSandboxExecRequest, SessionSandboxExecResponse,
     SessionSandboxInstance, SessionSandboxProvider, SessionSandboxReadFileResponse,
     SessionSandboxState, SessionSandboxStatus, SessionSandboxStatusResponse,
     SessionSandboxWriteFileResponse,
 };
-use everruns_contracts::tools::ToolExecutionResult;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::tools::ToolExecutionResult;
+use agentskit_contracts::typed_id::SessionId;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::time::Duration;
@@ -1051,7 +1051,7 @@ impl SessionSandboxProvider for DaytonaSessionSandboxProvider {
         )
         .await?;
 
-        let (content, encoding) = everruns_contracts::runtime::SessionFile::encode_content(&bytes);
+        let (content, encoding) = agentskit_contracts::runtime::SessionFile::encode_content(&bytes);
         Ok(SessionSandboxReadFileResponse {
             path: path.to_string(),
             content,

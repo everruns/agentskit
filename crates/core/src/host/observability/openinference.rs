@@ -12,7 +12,7 @@
 
 use crate::message::{ContentPart, RuntimeMessage};
 use crate::telemetry::content;
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::tool_types::ToolCall;
 use opentelemetry::KeyValue;
 
 /// The OpenInference span kind attribute.

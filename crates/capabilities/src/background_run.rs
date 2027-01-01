@@ -20,18 +20,18 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::monitor_probe::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::monitor_probe::{
     MONITOR_PROBE_TOOLS, WAKE_WHEN_SPEC_KEY, WakeCondition, is_monitor_probe_tool,
 };
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::background::{BackgroundEventSink, BackgroundOutcome, BackgroundProgress};
-use everruns_core::session_task::{SessionTask, TaskOwnership};
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tool_hooks::NestedToolPolicy;
-use everruns_core::tools::{Tool, ToolExecutionResult, ToolRegistry, validate_tool_arguments};
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::background::{BackgroundEventSink, BackgroundOutcome, BackgroundProgress};
+use agentskit_core::session_task::{SessionTask, TaskOwnership};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tool_hooks::NestedToolPolicy;
+use agentskit_core::tools::{Tool, ToolExecutionResult, ToolRegistry, validate_tool_arguments};
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 
@@ -161,7 +161,7 @@ struct BackgroundScheduleRequest {
     cron_expression: Option<String>,
     scheduled_at: Option<chrono::DateTime<chrono::Utc>>,
     timezone: String,
-    bounds: everruns_core::session_schedule::ScheduleBounds,
+    bounds: agentskit_core::session_schedule::ScheduleBounds,
     wake_when: Option<WakeCondition>,
 }
 
@@ -221,7 +221,7 @@ fn parse_background_schedule(
         .unwrap_or("UTC")
         .to_string();
 
-    let bounds = everruns_core::session_schedule::ScheduleBounds::from_tool_args(schedule)?;
+    let bounds = agentskit_core::session_schedule::ScheduleBounds::from_tool_args(schedule)?;
     let wake_when = schedule
         .get("wake_when")
         .filter(|value| !value.is_null())
@@ -340,12 +340,12 @@ const WITHHELD_OUTPUT_LOG: &str = "[output withheld by tool policy]\n";
 impl Tool for SpawnBackgroundTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_spawn_background(
+        Some(agentskit_core::tool_narration::narrate_spawn_background(
             &tool_call.arguments,
             phase,
             locale,
@@ -356,9 +356,9 @@ impl Tool for SpawnBackgroundTool {
         "spawn_background"
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         // Shapes the turn, so it never runs from a shell script.
-        everruns_contracts::tool_types::ToolHints::default().with_stays_direct(true)
+        agentskit_contracts::tool_types::ToolHints::default().with_stays_direct(true)
     }
 
     fn display_name(&self) -> Option<&str> {
@@ -370,7 +370,7 @@ impl Tool for SpawnBackgroundTool {
     }
 
     fn parameters_schema(&self) -> Value {
-        let bounds = everruns_core::session_schedule::ScheduleBounds::tool_schema_properties();
+        let bounds = agentskit_core::session_schedule::ScheduleBounds::tool_schema_properties();
         json!({
             "type": "object",
             "properties": {
@@ -580,17 +580,17 @@ impl Tool for SpawnBackgroundTool {
                             spec[WAKE_WHEN_SPEC_KEY] = json!(wake_when);
                         }
                         match task_registry
-                            .create(everruns_core::session_task::CreateSessionTask {
+                            .create(agentskit_core::session_task::CreateSessionTask {
                                 session_id: context.session_id,
                                 id: None,
-                                kind: everruns_core::session_task::TASK_KIND_MONITOR.to_string(),
+                                kind: agentskit_core::session_task::TASK_KIND_MONITOR.to_string(),
                                 display_name: title.clone(),
                                 spec,
-                                state: everruns_core::session_task::SessionTaskState::Running,
-                                links: everruns_core::session_task::TaskLinks::default(),
+                                state: agentskit_core::session_task::SessionTaskState::Running,
+                                links: agentskit_core::session_task::TaskLinks::default(),
                                 // Silent: the schedule's injected prompt message already
                                 // wakes the session; a second wake on every fire would be noise.
-                                wake_policy: everruns_core::session_task::TaskWakePolicy::Silent,
+                                wake_policy: agentskit_core::session_task::TaskWakePolicy::Silent,
                             })
                             .await
                         {
@@ -627,10 +627,10 @@ impl Tool for SpawnBackgroundTool {
                         "task_id": monitor_task_id,
                     }))
                 }
-                Err(everruns_core::session_schedule::ScheduleLimitError::Store(err)) => {
+                Err(agentskit_core::session_schedule::ScheduleLimitError::Store(err)) => {
                     ToolExecutionResult::internal_error(err)
                 }
-                Err(everruns_core::session_schedule::ScheduleLimitError::Rejected(msg)) => {
+                Err(agentskit_core::session_schedule::ScheduleLimitError::Rejected(msg)) => {
                     ToolExecutionResult::tool_error(msg)
                 }
             };
@@ -660,10 +660,10 @@ impl Tool for SpawnBackgroundTool {
         // Create the session task tracking this run (knowledge/runtime-resources/session-tasks.md).
         // task_registry is guaranteed Some above.
         let task = match task_registry
-            .create(everruns_core::session_task::CreateSessionTask {
+            .create(agentskit_core::session_task::CreateSessionTask {
                 session_id: context.session_id,
                 id: None,
-                kind: everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
+                kind: agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
                 display_name: title.clone(),
                 spec: json!({
                     "tool": tool_name,
@@ -675,9 +675,9 @@ impl Tool for SpawnBackgroundTool {
                     // Persisted so re-attach can restore the original signaling behavior.
                     "signal_on_completion": signal_on_completion,
                 }),
-                state: everruns_core::session_task::SessionTaskState::Running,
-                links: everruns_core::session_task::TaskLinks::default(),
-                wake_policy: everruns_core::session_task::TaskWakePolicy::Silent,
+                state: agentskit_core::session_task::SessionTaskState::Running,
+                links: agentskit_core::session_task::TaskLinks::default(),
+                wake_policy: agentskit_core::session_task::TaskWakePolicy::Silent,
             })
             .await
         {
@@ -878,7 +878,7 @@ impl SessionBackgroundSink {
     }
 
     /// Mirror an update onto the session task (best-effort).
-    async fn mirror_task(&self, mut update: everruns_core::session_task::SessionTaskUpdate) {
+    async fn mirror_task(&self, mut update: agentskit_core::session_task::SessionTaskUpdate) {
         update.expected_attempt = Some(self.task_attempt);
         let (Some(registry), Some(task_id)) = (&self.context.session_task_registry, &self.task_id)
         else {
@@ -906,8 +906,8 @@ impl SessionBackgroundSink {
         state.status_text = "Canceled".to_string();
         drop(state);
 
-        self.mirror_task(everruns_core::session_task::SessionTaskUpdate {
-            state: Some(everruns_core::session_task::SessionTaskState::Canceled),
+        self.mirror_task(agentskit_core::session_task::SessionTaskUpdate {
+            state: Some(agentskit_core::session_task::SessionTaskState::Canceled),
             summary: Some("Canceled by request.".to_string()),
             result_path: Some(self.result_path.clone()),
             ..Default::default()
@@ -941,8 +941,8 @@ impl SessionBackgroundSink {
                 let mut state = self.state.lock().await;
                 state.status_text = "Completed".to_string();
                 drop(state);
-                self.mirror_task(everruns_core::session_task::SessionTaskUpdate {
-                    state: Some(everruns_core::session_task::SessionTaskState::Succeeded),
+                self.mirror_task(agentskit_core::session_task::SessionTaskUpdate {
+                    state: Some(agentskit_core::session_task::SessionTaskState::Succeeded),
                     summary: Some(outcome.summary.clone()),
                     result_path: Some(self.result_path.clone()),
                     ..Default::default()
@@ -974,11 +974,11 @@ impl SessionBackgroundSink {
                 let mut state = self.state.lock().await;
                 state.status_text = "Failed".to_string();
                 drop(state);
-                self.mirror_task(everruns_core::session_task::SessionTaskUpdate {
-                    state: Some(everruns_core::session_task::SessionTaskState::Failed),
+                self.mirror_task(agentskit_core::session_task::SessionTaskUpdate {
+                    state: Some(agentskit_core::session_task::SessionTaskState::Failed),
                     summary: Some(message.clone()),
                     result_path: Some(self.result_path.clone()),
-                    error: Some(everruns_core::session_task::TaskError {
+                    error: Some(agentskit_core::session_task::TaskError {
                         kind: "error".to_string(),
                         message: message.clone(),
                     }),
@@ -1006,7 +1006,7 @@ impl SessionBackgroundSink {
                 session_id = %self.context.session_id,
                 %status,
                 "background run finished but no platform store is configured; \
-                 the session will not be woken (see everruns::local wake routing)"
+                 the session will not be woken (see agentskit::local wake routing)"
             );
             return Ok(());
         };
@@ -1052,7 +1052,7 @@ impl BackgroundEventSink for SessionBackgroundSink {
         let mut state = self.state.lock().await;
         state.status_text = message.to_string();
         drop(state);
-        self.mirror_task(everruns_core::session_task::SessionTaskUpdate {
+        self.mirror_task(agentskit_core::session_task::SessionTaskUpdate {
             state_detail: Some(message.to_string()),
             ..Default::default()
         })
@@ -1086,7 +1086,7 @@ impl BackgroundEventSink for SessionBackgroundSink {
         let mut state = self.state.lock().await;
         state.progress = Some(progress.clone());
         drop(state);
-        self.mirror_task(everruns_core::session_task::SessionTaskUpdate {
+        self.mirror_task(agentskit_core::session_task::SessionTaskUpdate {
             progress: Some(progress),
             ..Default::default()
         })
@@ -1266,18 +1266,18 @@ fn is_canceled_outcome(
 /// - the tool's current hints are not `idempotent` or `readonly`
 /// - per-worker or per-session background concurrency caps are exhausted
 pub async fn reattach_background_run(
-    task: &everruns_core::session_task::SessionTask,
-    context: &everruns_core::tool_context::ToolContext,
-) -> everruns_contracts::error::Result<()> {
+    task: &agentskit_core::session_task::SessionTask,
+    context: &agentskit_core::tool_context::ToolContext,
+) -> agentskit_contracts::error::Result<()> {
     reattach_background_run_with_registry(task, context, Arc::new(ToolRegistry::with_defaults()))
         .await
 }
 
 async fn reattach_background_run_with_registry(
-    task: &everruns_core::session_task::SessionTask,
-    context: &everruns_core::tool_context::ToolContext,
+    task: &agentskit_core::session_task::SessionTask,
+    context: &agentskit_core::tool_context::ToolContext,
     registry: Arc<ToolRegistry>,
-) -> everruns_contracts::error::Result<()> {
+) -> agentskit_contracts::error::Result<()> {
     // Fail fast before spawning a tokio task so the reaper can fall back to
     // orphaned-fail rather than leaving the task stuck in Running forever.
     if context.runtime_artifact_file_store().is_none() {
@@ -1431,8 +1431,8 @@ async fn reattach_background_run_with_registry(
 }
 
 async fn ensure_directory(
-    file_store: &dyn everruns_core::session_files::SessionFileSystem,
-    session_id: everruns_contracts::typed_id::SessionId,
+    file_store: &dyn agentskit_core::session_files::SessionFileSystem,
+    session_id: agentskit_contracts::typed_id::SessionId,
     path: &str,
 ) -> Result<()> {
     if let Some(entry) = file_store.stat_file(session_id, path).await? {

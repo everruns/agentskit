@@ -9,13 +9,13 @@
 //!   endpoints could carry script. They are written to the session
 //!   filesystem only and returned as a path.
 
+use agentskit_contracts::ToolResultImage;
+use agentskit_contracts::images::{ImageResponse, ImageUsage};
+use agentskit_contracts::runtime::background::BackgroundOutcome;
+use agentskit_contracts::runtime::image_services::CreateStoredImage;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
 use base64::Engine;
-use everruns_contracts::ToolResultImage;
-use everruns_contracts::images::{ImageResponse, ImageUsage};
-use everruns_contracts::runtime::background::BackgroundOutcome;
-use everruns_contracts::runtime::image_services::CreateStoredImage;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::ToolExecutionResult;
 use serde_json::{Value, json};
 
 const DEFAULT_OUTPUT_DIR: &str = "/workspace/.outputs/images";

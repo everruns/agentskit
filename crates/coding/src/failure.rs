@@ -6,7 +6,7 @@
 //! speaks `anyhow`) carries them as a [`Passthrough`] and the tool boundary
 //! unwraps them again with [`into_tool_result`].
 
-use everruns_contracts::runtime::tools::ToolExecutionResult;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
 use std::sync::Mutex;
 
 /// A tool result travelling inside an [`anyhow::Error`].

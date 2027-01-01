@@ -2,10 +2,10 @@
 //!
 //! Requires OPENAI_API_KEY:
 //! ```text
-//! cargo run -p everruns --features openai --example model_catalog
+//! cargo run -p agentskit --features openai --example model_catalog
 //! ```
 
-use everruns::{OpenAI, Provider, models};
+use agentskit::{OpenAI, Provider, models};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

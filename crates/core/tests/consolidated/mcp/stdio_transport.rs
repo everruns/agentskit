@@ -5,8 +5,8 @@
 
 #![cfg(feature = "mcp-stdio")]
 
-use everruns_core::mcp::{McpConnection, McpEndpoint, McpTransport, StdioTransport};
-use everruns_core::{McpProtocolMode, McpServerAuthMode};
+use agentskit_core::mcp::{McpConnection, McpEndpoint, McpTransport, StdioTransport};
+use agentskit_core::{McpProtocolMode, McpServerAuthMode};
 use serde_json::json;
 use std::collections::HashMap;
 
@@ -57,16 +57,16 @@ async fn calls_tool_over_stdio() {
         .unwrap();
     assert!(!result.is_error);
 
-    let everruns_core::McpContent::Text { text, .. } = &result.content[0] else {
+    let agentskit_core::McpContent::Text { text, .. } = &result.content[0] else {
         panic!("expected text content");
     };
     assert_eq!(text, "round-trip");
 }
 
-fn fixture_client() -> everruns_core::mcp::McpClient {
-    everruns_core::mcp::McpClient::new(
-        std::sync::Arc::new(everruns_core::DisabledEgressService),
-        std::sync::Arc::new(everruns_core::mcp::NoAuthProvider),
+fn fixture_client() -> agentskit_core::mcp::McpClient {
+    agentskit_core::mcp::McpClient::new(
+        std::sync::Arc::new(agentskit_core::DisabledEgressService),
+        std::sync::Arc::new(agentskit_core::mcp::NoAuthProvider),
     )
 }
 
@@ -125,7 +125,7 @@ async fn unknown_resource_is_a_typed_not_found_error() {
         .await
         .unwrap_err();
     let rpc = err
-        .downcast_ref::<everruns_core::mcp::McpRpcError>()
+        .downcast_ref::<agentskit_core::mcp::McpRpcError>()
         .expect("JSON-RPC error");
     assert_eq!(rpc.code, -32002);
     assert_eq!(
@@ -134,18 +134,18 @@ async fn unknown_resource_is_a_typed_not_found_error() {
     );
 }
 
-fn fixture_executor() -> everruns_core::mcp::McpExecutor {
-    everruns_core::mcp::McpExecutor::new(
+fn fixture_executor() -> agentskit_core::mcp::McpExecutor {
+    agentskit_core::mcp::McpExecutor::new(
         std::sync::Arc::new(fixture_client()),
         std::sync::Arc::new(
-            everruns_core::mcp::StaticConnectionResolver::new().with(fixture_connection()),
+            agentskit_core::mcp::StaticConnectionResolver::new().with(fixture_connection()),
         ),
     )
 }
 
 #[tokio::test]
 async fn executor_lists_resources_with_templates_on_the_first_page() {
-    use everruns_core::{McpResourceOutcome, McpToolInvoker};
+    use agentskit_core::{McpResourceOutcome, McpToolInvoker};
     let executor = fixture_executor();
     let Some(McpResourceOutcome::Done(listing)) =
         executor.list_resources("echo", None).await.unwrap()
@@ -171,7 +171,7 @@ async fn executor_lists_resources_with_templates_on_the_first_page() {
 
 #[tokio::test]
 async fn executor_reads_resources_and_reports_unknown_ones() {
-    use everruns_core::{McpResourceOutcome, McpToolInvoker};
+    use agentskit_core::{McpResourceOutcome, McpToolInvoker};
     let executor = fixture_executor();
     let Some(McpResourceOutcome::Done(read)) = executor
         .read_resource("echo", "file:///readme.md")

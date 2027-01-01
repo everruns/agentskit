@@ -17,7 +17,7 @@
 //! // In an embedder's `main`, before anything else runs:
 //! let mut arguments = std::env::args().skip(1);
 //! if arguments.next().as_deref() == Some("__sandbox-exec") {
-//!     everruns_core::host::containment::worker::run_from_args(arguments)?;
+//!     agentskit_core::host::containment::worker::run_from_args(arguments)?;
 //! }
 //! # Ok::<(), anyhow::Error>(())
 //! ```

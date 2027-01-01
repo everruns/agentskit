@@ -1,12 +1,12 @@
 //! SQLite maintenance state, shared across processes using a local profile.
 use super::db::SqliteDb;
 use crate::sqlite::OptionalExtension;
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     error::{AgentLoopError, Result},
     typed_id::SessionId,
 };
-use everruns_core::dreaming::{DreamStateRow, DreamingStore};
+use agentskit_core::dreaming::{DreamStateRow, DreamingStore};
+use async_trait::async_trait;
 use std::sync::Arc;
 #[derive(Clone)]
 pub struct LocalDreamingStore(pub SqliteDb);

@@ -1,6 +1,6 @@
 //! External embedding host (EVE-1296): a curated host capability with a
 //! pre-tool guard and a model-view contribution, composed into an Engine
-//! Session through `everruns::hosting::services` only. It also hot-installs
+//! Session through `agentskit::hosting::services` only. It also hot-installs
 //! an extension and drives it through the Session control surface (EVE-1297),
 //! including an explicit completion-review request (EVE-1303), and attaches
 //! Yolop-style request metadata and OpenRouter attribution that must reach the
@@ -9,7 +9,7 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use everruns::hosting::services::{
+use agentskit::hosting::services::{
     BeforeToolDecision, BeforeToolHook, Capability, CommandDescriptor, CommandExecutionContext,
     CommandResult, CommandSource, ExecuteCommandRequest, HostServices, ModelInputContext,
     ModelInputTransform, PolicyGate, RequestMetadata, Result, RuntimeMessage, Tool, ToolCall,
@@ -196,11 +196,11 @@ pub fn yolop_metadata() -> RequestMetadata {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns::{Agent, Engine, LlmSimConfig, Model};
+    use agentskit::{Agent, Engine, LlmSimConfig, Model};
 
     #[test]
     fn narration_and_completion_need_only_the_hosting_facade() {
-        use everruns::hosting::services::{
+        use agentskit::hosting::services::{
             FinishAction, ToolNarrationContext, ToolNarrationHook, ToolNarrationPhase,
             TurnCompletionGate, TurnFinishingContext,
         };
@@ -310,7 +310,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_hot_installed_extension_runs_through_session_controls() {
-        use everruns::{CapabilityRef, ReasoningEffort, SessionControlError};
+        use agentskit::{CapabilityRef, ReasoningEffort, SessionControlError};
 
         let agent = Agent::builder()
             .instructions("Help.")
@@ -367,10 +367,10 @@ mod tests {
         use std::collections::{BTreeMap, HashMap};
         use std::sync::{Arc, Mutex};
 
-        use everruns::hosting::services::{HostServices, async_trait};
-        use everruns::hosting::spi::HostBackends;
-        use everruns::llm::Message;
-        use everruns::{
+        use agentskit::hosting::services::{HostServices, async_trait};
+        use agentskit::hosting::spi::HostBackends;
+        use agentskit::llm::Message;
+        use agentskit::{
             Agent, AgentLoopError, ChatDriver, Engine, LlmCallConfig, LlmResponseStream,
             LlmStreamEvent, Provider, ProviderEndpoint, Session,
         };
@@ -496,8 +496,8 @@ mod tests {
     // A completion controller's explicit review request (EVE-1303)
     // -----------------------------------------------------------------------
 
-    use everruns::llm::{Message, MessageRole};
-    use everruns::{
+    use agentskit::llm::{Message, MessageRole};
+    use agentskit::{
         AgentLoopError, ChatDriver, CompletionRequest, LlmCallConfig, LlmResponseStream,
         LlmStreamEvent, Provider, ProviderEndpoint,
     };
@@ -552,7 +552,7 @@ mod tests {
     }
 
     /// The host's own reduction of session context to bounded evidence.
-    fn review_evidence(context: &everruns::SessionContext) -> String {
+    fn review_evidence(context: &agentskit::SessionContext) -> String {
         let mut evidence = format!("messages={}", context.messages.len());
         evidence.truncate(256);
         evidence
@@ -568,7 +568,7 @@ mod tests {
                 .provider(Provider::new("acme", driver.clone()))
                 .model("acme-1");
             if legacy {
-                builder = builder.backends(everruns::hosting::spi::HostBackends::in_memory());
+                builder = builder.backends(agentskit::hosting::spi::HostBackends::in_memory());
             }
             let session = Engine::new().create(builder.build().expect("valid agent"));
             assert!(session.run("ship the fix").await.expect("turn").success);
@@ -607,7 +607,7 @@ mod tests {
                             .metadata("session_id", "spoof")
                     )
                     .await,
-                Err(everruns::SessionControlError::Rejected(_))
+                Err(agentskit::SessionControlError::Rejected(_))
             ));
             session
                 .complete(

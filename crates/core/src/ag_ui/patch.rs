@@ -25,7 +25,7 @@ pub enum JsonPatchOperation {
 /// that differs is replaced. Equal values give an empty patch.
 ///
 /// ```
-/// use everruns_core::ag_ui::{JsonPatchOperation, diff};
+/// use agentskit_core::ag_ui::{JsonPatchOperation, diff};
 /// use serde_json::json;
 ///
 /// let patch = diff(&json!({ "a": [1, 2] }), &json!({ "a": [1, 3, 4] }));

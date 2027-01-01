@@ -1,9 +1,9 @@
-//! Run with: `cargo run -p everruns --features openai --example session_work`
+//! Run with: `cargo run -p agentskit --features openai --example session_work`
 
 use std::time::Duration;
 
-use everruns::work::{TaskOutcome, TaskRequest, WakePolicy, WakeReason, WorkQueue};
-use everruns::{Agent, Engine, OpenAI};
+use agentskit::work::{TaskOutcome, TaskRequest, WakePolicy, WakeReason, WorkQueue};
+use agentskit::{Agent, Engine, OpenAI};
 use serde_json::json;
 
 #[tokio::main]

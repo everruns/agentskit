@@ -9,8 +9,8 @@
 //!   parsed between markers the caller picks per request and is bounded: a
 //!   repository cannot forge another repository's section or flood the reply.
 
-use everruns_contracts::runtime::sandbox_workspace::SandboxWorkspace;
-use everruns_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::sandbox_workspace::SandboxWorkspace;
+use agentskit_contracts::runtime::tool_context::ToolContext;
 use serde_json::{Value, json};
 
 use super::repositories::{

@@ -2,10 +2,10 @@
 //! The server inventory guard regenerates the portable schema artifact; workers
 //! need no dependency on server records, services or command implementations.
 
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
 use async_trait::async_trait;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
 use serde::Deserialize;
 use serde_json::Value;
 use std::sync::LazyLock;

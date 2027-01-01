@@ -15,8 +15,8 @@ explicitly.
 ## Quick Example
 
 ```rust
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::web_fetch::WebFetchCapability;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::web_fetch::WebFetchCapability;
 
 assert_eq!(WebFetchCapability::new(None).id(), "web_fetch");
 ```

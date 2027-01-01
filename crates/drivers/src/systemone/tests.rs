@@ -1,5 +1,5 @@
 use super::*;
-use everruns_contracts::{Provider, ProviderAuth, ProviderAuthRequest};
+use agentskit_contracts::{Provider, ProviderAuth, ProviderAuthRequest};
 use serde_json::json;
 use std::sync::{
     Arc,
@@ -149,7 +149,7 @@ async fn jev_1_14_and_latest_use_exact_account_wire_ids() {
         let provider = Provider::services("router")
             .with_decisions(OpenRouterDecisionDriver::default())
             .base_url(format!("{}/v1", server.uri()))
-            .auth(everruns_contracts::BearerAuth::new("test-key"));
+            .auth(agentskit_contracts::BearerAuth::new("test-key"));
         let outcome = provider
             .evaluate_decisions(request().model(model))
             .await
@@ -168,7 +168,7 @@ async fn jev_1_14_and_latest_use_exact_account_wire_ids() {
     let provider = Provider::services("direct")
         .with_decisions(SystemOneDecisionDriver::default())
         .base_url(format!("{}/v1", server.uri()))
-        .auth(everruns_contracts::BearerAuth::new("test-key"));
+        .auth(agentskit_contracts::BearerAuth::new("test-key"));
     provider
         .evaluate_decisions(request().model("jev-1.14.0"))
         .await

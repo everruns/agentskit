@@ -16,12 +16,12 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::runtime::web_search::{
     AUTOMATIC_HOSTED, SearchContext, SearchDriver, SearchDriverCapabilities, SearchFailure,
     SearchFailureKind, SearchRequest, SearchResponse,
 };
-use everruns_contracts::typed_id::{OrgId, SessionId};
+use agentskit_contracts::typed_id::{OrgId, SessionId};
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
 /// Engine identity, stable across resume, supplied only by the host context.
@@ -142,7 +142,7 @@ impl HostedWebSearch {
 
     pub(super) fn driver_for_context(
         &self,
-        context: Option<&everruns_contracts::runtime::tool_context::ToolContext>,
+        context: Option<&agentskit_contracts::runtime::tool_context::ToolContext>,
     ) -> Arc<HostedSearchInvocation> {
         let call = context.and_then(|context| {
             Some(HostedSearchCall {
@@ -409,7 +409,7 @@ impl SearchDriver for HostedDriver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::runtime::web_search::{SearchExchange, SearchFailureKind, SearchHit};
+    use agentskit_contracts::runtime::web_search::{SearchExchange, SearchFailureKind, SearchHit};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     #[derive(Default)]

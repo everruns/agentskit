@@ -20,7 +20,7 @@ use async_trait::async_trait;
 use serde_json::{Value, json};
 use tracing::info;
 
-use everruns_contracts::runtime::channel::{
+use agentskit_contracts::runtime::channel::{
     ChannelDeliveryAdapter, ChannelDriver, ChannelError, ChannelRequest, DeliveryContext,
     DeliveryResult, DeliveryTarget, ExternalActor, Inbound, InboundChannelEvent, InboundMessage,
     OutboundChannelMessage,
@@ -206,7 +206,7 @@ mod tests {
             .await;
         let hook = Webhook::new().callback(server.uri());
         let message = OutboundChannelMessage {
-            session_id: everruns_contracts::typed_id::SessionId::new(),
+            session_id: agentskit_contracts::typed_id::SessionId::new(),
             text: "hello".into(),
             thread_ref: "t1".into(),
             correlation_id: None,

@@ -11,12 +11,12 @@
 use std::sync::Arc;
 
 use crate::native_async_store::{NativeAsyncLease, NativeAsyncStore};
-use async_trait::async_trait;
-use everruns_contracts::background_call::{
+use agentskit_contracts::background_call::{
     BackgroundCallContext, BackgroundResponseJournal, BackgroundResponseRecord,
 };
-use everruns_contracts::error::Result;
-use everruns_contracts::typed_id::{SessionId, TurnId};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::typed_id::{SessionId, TurnId};
+use async_trait::async_trait;
 
 pub(crate) struct CheckpointBackgroundJournal {
     store: Arc<dyn NativeAsyncStore>,
@@ -81,8 +81,8 @@ pub(crate) fn context<A: crate::host::RuntimeHostAdapter>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::error::AgentLoopError;
-    use everruns_contracts::native_async::NativeAsyncCheckpoint;
+    use agentskit_contracts::error::AgentLoopError;
+    use agentskit_contracts::native_async::NativeAsyncCheckpoint;
     use std::sync::Mutex;
 
     /// One turn's row with the same fencing rule as the database store: a live

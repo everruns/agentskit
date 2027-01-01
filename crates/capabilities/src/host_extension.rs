@@ -1,14 +1,14 @@
 //! Adapter from hosted platform services to the neutral execution-host seams.
 
+use agentskit_contracts::error::Result;
+use agentskit_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::execution_loading::SessionStore;
+use agentskit_core::host::HostToolAugmentor;
+use agentskit_core::session_files::SessionFileSystem;
+use agentskit_core::session_task::SessionTaskRegistry;
+use agentskit_core::tools::{Tool, ToolRegistry};
 use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::tool_types::ToolDefinition;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::execution_loading::SessionStore;
-use everruns_core::host::HostToolAugmentor;
-use everruns_core::session_files::SessionFileSystem;
-use everruns_core::session_task::SessionTaskRegistry;
-use everruns_core::tools::{Tool, ToolRegistry};
 use std::sync::Arc;
 
 use crate::PlatformStore;
@@ -16,14 +16,14 @@ use crate::capabilities::threads::{
     PARENT_TOOL_NAMES, open_assignment_for_thread, parent_tool_definitions, parent_tools,
 };
 use crate::capabilities::{finish_tool_for_child_session, report_progress_tool_for_child_session};
-use everruns_contracts::capability::delegation::{
+use agentskit_contracts::capability::delegation::{
     COORDINATOR_CAPABILITY_ID, THREADS_CAPABILITY_ID,
 };
 
 /// Factory producing a platform store scoped to one organization and session.
 pub type PlatformStoreFactory = Arc<dyn Fn(i64, SessionId) -> Arc<dyn PlatformStore> + Send + Sync>;
 
-/// Hosted tool policy installed into `everruns_core::host` by platform compositions.
+/// Hosted tool policy installed into `agentskit_core::host` by platform compositions.
 #[derive(Debug, Default)]
 pub struct PlatformToolAugmentor;
 
@@ -36,14 +36,14 @@ pub trait PlatformHostBackendsExt: Sized {
 }
 
 fn attach_platform_store(
-    backends: everruns_core::host::HostBackends,
+    backends: agentskit_core::host::HostBackends,
     factory: PlatformStoreFactory,
-) -> everruns_core::host::HostBackends {
+) -> agentskit_core::host::HostBackends {
     let context_factory = factory.clone();
     let delegate_factory = factory;
     backends
         .with_tool_context_extensions_factory(Arc::new(move |org_id, session_id| {
-            let mut extensions = everruns_core::tool_context::ToolContextExtensions::default();
+            let mut extensions = agentskit_core::tool_context::ToolContextExtensions::default();
             extensions.insert(Arc::new(crate::PlatformStoreExt(context_factory(
                 org_id, session_id,
             ))));
@@ -57,7 +57,7 @@ fn attach_platform_store(
         .with_tool_augmentor(Arc::new(PlatformToolAugmentor))
 }
 
-impl PlatformHostBackendsExt for everruns_core::host::HostBackends {
+impl PlatformHostBackendsExt for agentskit_core::host::HostBackends {
     fn with_platform_store_factory(self, factory: PlatformStoreFactory) -> Self {
         attach_platform_store(self, factory)
     }

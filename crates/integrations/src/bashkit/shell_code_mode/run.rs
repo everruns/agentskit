@@ -21,8 +21,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, Weak};
 
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::typed_id::SessionId;
 use serde_json::{Map, Value, json};
 
 /// Longest result text a `done` entry keeps.

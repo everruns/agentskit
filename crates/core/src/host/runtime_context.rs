@@ -18,18 +18,18 @@ use crate::runtime_context::{
     resolve_snapshot_capabilities,
 };
 use crate::session_files::SessionFileSystem;
-use everruns_contracts::driver_registry::{ChatDriver, DriverRegistry};
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::hosted_mcp::{HostedMcpDriver, HostedMcpResolver};
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::native_web_search::NATIVE_WEB_SEARCH_OPTION;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::runtime::connection_services::UserConnectionResolver;
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::driver_registry::{ChatDriver, DriverRegistry};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::hosted_mcp::{HostedMcpDriver, HostedMcpResolver};
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::native_web_search::NATIVE_WEB_SEARCH_OPTION;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::runtime::connection_services::UserConnectionResolver;
+use agentskit_contracts::runtime::web_search::{
     cached_web_search_settings, resolve_native_web_search,
 };
-use everruns_contracts::tool_types::ToolDefinition;
-use everruns_contracts::typed_id::{AgentId, HarnessId, ModelId, SessionId};
+use agentskit_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, ModelId, SessionId};
 
 use crate::host::execution_snapshot::load_execution_snapshot;
 
@@ -411,7 +411,7 @@ async fn assemble_from_snapshot(
         .flatten()
         .and_then(|budget| {
             model.driver.provider_managed_reduction_option(
-                &everruns_contracts::ProviderEndpoint::default(),
+                &agentskit_contracts::ProviderEndpoint::default(),
                 &model.model,
                 budget,
             )
@@ -497,8 +497,8 @@ async fn resolve_model(
     provider_store: &dyn ProviderStore,
     controls_model_id: Option<ModelId>,
     snapshot_model_id: Option<ModelId>,
-    snapshot_binding: Option<&everruns_contracts::ModelBinding>,
-) -> Result<(everruns_contracts::ModelBinding, Option<ModelId>)> {
+    snapshot_binding: Option<&agentskit_contracts::ModelBinding>,
+) -> Result<(agentskit_contracts::ModelBinding, Option<ModelId>)> {
     let mut baseline = snapshot_binding
         .cloned()
         .map(|binding| (binding, snapshot_model_id));
@@ -527,7 +527,7 @@ async fn resolve_model(
             .and_then(|(binding, _)| binding.defaults_for(&spec))
             .unwrap_or_default();
         return Ok((
-            everruns_contracts::ModelBinding::from(spec).with_request_defaults(defaults),
+            agentskit_contracts::ModelBinding::from(spec).with_request_defaults(defaults),
             Some(model_id),
         ));
     }
@@ -558,7 +558,7 @@ pub(crate) async fn resolve_model_execution_for_session(
         None => provider_store.get_provider_config(&spec.provider).await?,
     }
     .unwrap_or_else(|| {
-        everruns_contracts::driver_registry::ProviderConfig::for_provider(
+        agentskit_contracts::driver_registry::ProviderConfig::for_provider(
             spec.provider.clone(),
             DriverId::external(spec.provider.as_str()),
         )
@@ -570,7 +570,7 @@ pub(crate) async fn resolve_model_execution_for_session(
         provider: spec.provider,
         provider_type,
         driver,
-        request_defaults: everruns_contracts::ModelRequestDefaults::default(),
+        request_defaults: agentskit_contracts::ModelRequestDefaults::default(),
         provider_managed_reduction_option: None,
     })
 }
@@ -582,7 +582,7 @@ mod tests {
 
     #[tokio::test]
     async fn message_model_selection_preserves_defaults_only_for_the_bound_account_and_model() {
-        use everruns_contracts::{ModelBinding, ModelRequestDefaults, ReasoningEffort};
+        use agentskit_contracts::{ModelBinding, ModelRequestDefaults, ReasoningEffort};
         let store = InMemoryProviderStore::new();
         let defaults = ModelRequestDefaults::default().with_reasoning_effort(ReasoningEffort::Low);
         let base =

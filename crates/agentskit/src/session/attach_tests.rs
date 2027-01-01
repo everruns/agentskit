@@ -1,12 +1,12 @@
 use std::sync::{Arc, Mutex};
 
-use everruns_core::{ContentPart, InputMessage};
+use agentskit_core::{ContentPart, InputMessage};
 
 use super::AttachError;
 use crate::{Agent, InMemoryEngine, Model};
 
 fn capturing_agent(
-    capture: Arc<Mutex<Vec<Vec<everruns_contracts::driver_registry::Message>>>>,
+    capture: Arc<Mutex<Vec<Vec<agentskit_contracts::driver_registry::Message>>>>,
 ) -> Agent {
     Agent::builder()
         .instructions("You are concise.")

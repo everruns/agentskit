@@ -7,8 +7,8 @@ use crate::engine::test_fixtures::NoopEventEmitter;
 use crate::engine::tool_types::{ConnectionRequired, ToolCall, ToolDefinition};
 use crate::engine::tools::ToolRegistry;
 use crate::engine::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
+use agentskit_contracts::BuiltinTool;
 use async_trait::async_trait;
-use everruns_contracts::BuiltinTool;
 use serde_json::json;
 
 struct NeedsConnectionTool;

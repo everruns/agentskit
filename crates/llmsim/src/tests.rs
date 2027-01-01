@@ -6,10 +6,10 @@ impl LlmSimDriver {
         &self,
         messages: Vec<Message>,
         config: &LlmCallConfig,
-    ) -> Result<everruns_contracts::driver_registry::LlmResponse> {
+    ) -> Result<agentskit_contracts::driver_registry::LlmResponse> {
         ChatDriver::chat_completion(
             self,
-            &everruns_contracts::runtime_provider::ProviderEndpoint::default(),
+            &agentskit_contracts::runtime_provider::ProviderEndpoint::default(),
             messages,
             config,
         )
@@ -23,7 +23,7 @@ impl LlmSimDriver {
     ) -> Result<LlmResponseStream> {
         ChatDriver::chat_completion_stream(
             self,
-            &everruns_contracts::runtime_provider::ProviderEndpoint::default(),
+            &agentskit_contracts::runtime_provider::ProviderEndpoint::default(),
             messages,
             config,
         )
@@ -535,7 +535,7 @@ async fn test_register_driver() {
     assert!(registry.has_driver(&DriverId::LlmSim));
 
     // Creating a driver should work (with any API key since it's simulated)
-    let config = everruns_contracts::driver_registry::ProviderConfig::new(DriverId::LlmSim)
+    let config = agentskit_contracts::driver_registry::ProviderConfig::new(DriverId::LlmSim)
         .with_api_key("fake-key");
     let driver = registry.create_chat_driver(&config);
     assert!(driver.is_ok());

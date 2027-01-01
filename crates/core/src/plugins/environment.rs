@@ -25,7 +25,7 @@ use crate::capabilities::DeclarativeCapabilityDefinition;
 /// Vendor extension key in `plugin.json`'s `extensions`.
 pub const EVERRUNS_EXTENSION: &str = "com.everruns";
 
-use everruns_contracts::runtime::capabilities::PluginEnvironment;
+use agentskit_contracts::runtime::capabilities::PluginEnvironment;
 
 /// A plugin's requirement: what it declares, raised to what its contents
 /// need.

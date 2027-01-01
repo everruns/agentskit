@@ -4,7 +4,7 @@ use crate::command_host::{CommandHost, SessionCompletionRequest};
 use crate::events::{CompletionVerdict, EventContext};
 use crate::host::{RuntimeHostAdapter, StoreCommandHost};
 use crate::{RuntimeMessage, RuntimeMessageRole};
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use std::time::Duration;
 
 /// Provider metadata `purpose` of the review call.
@@ -69,7 +69,7 @@ pub(super) async fn review(
         controls: None,
         metadata: [("purpose".to_string(), COMPLETION_REVIEW_PURPOSE.to_string())].into(),
     };
-    let completion = everruns_contracts::rt::timeout(REVIEW_TIMEOUT, host.completion(request))
+    let completion = agentskit_contracts::rt::timeout(REVIEW_TIMEOUT, host.completion(request))
         .await
         .map_err(|_| format!("completion review timed out after {REVIEW_TIMEOUT:?}"))?
         .map_err(|error| {

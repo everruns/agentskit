@@ -2,20 +2,20 @@ use super::*;
 use crate::PlatformStoreSubagentDelegate;
 use crate::capabilities::session_tasks::tests::InMemorySessionTaskRegistry;
 use crate::platform_store::tests::MockPlatformStore;
-use everruns_contracts::error::Result;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::connection_services::UserConnectionResolver;
-use everruns_core::session_task::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::connection_services::UserConnectionResolver;
+use agentskit_core::session_task::{
     CreateSessionTask, SessionTaskRegistry, TaskLinks, TaskMessagePart,
 };
-use everruns_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
 use std::collections::HashSet;
 use std::sync::Arc;
 use uuid::Uuid;
 
 fn delegate(
     store: Arc<MockPlatformStore>,
-) -> Arc<dyn everruns_core::subagent_delegation::SubagentSessionDelegate> {
+) -> Arc<dyn agentskit_core::subagent_delegation::SubagentSessionDelegate> {
     Arc::new(PlatformStoreSubagentDelegate(store))
 }
 
@@ -411,12 +411,12 @@ async fn spawn_agent_handoff_invite_rejects_inherited_harness_capability_conflic
     // definition, so a capability inherited from a parent harness arrives
     // already folded into the child's configuration.
     let mut child_harness = store_value.harness.clone();
-    child_harness.capabilities = vec![everruns_contracts::CapabilityRef::with_config(
+    child_harness.capabilities = vec![agentskit_contracts::CapabilityRef::with_config(
         "web_fetch",
         json!({"max_bytes": 1024}),
     )];
     store_value.session.harness_id = child_harness_id;
-    store_value.agent.capabilities = vec![everruns_contracts::CapabilityRef::with_config(
+    store_value.agent.capabilities = vec![agentskit_contracts::CapabilityRef::with_config(
         "web_fetch",
         json!({"max_bytes": 2048}),
     )];
@@ -458,11 +458,11 @@ async fn spawn_agent_handoff_invite_rejects_inherited_harness_capability_conflic
 #[tokio::test]
 async fn spawn_agent_handoff_invite_rejects_capability_conflict() {
     let mut store_value = MockPlatformStore::new();
-    store_value.session.capabilities = vec![everruns_contracts::CapabilityRef::with_config(
+    store_value.session.capabilities = vec![agentskit_contracts::CapabilityRef::with_config(
         "web_fetch",
         json!({"max_bytes": 1024}),
     )];
-    store_value.agent.capabilities = vec![everruns_contracts::CapabilityRef::with_config(
+    store_value.agent.capabilities = vec![agentskit_contracts::CapabilityRef::with_config(
         "web_fetch",
         json!({"max_bytes": 2048}),
     )];
@@ -635,7 +635,7 @@ async fn agent_handoff_task_executor_delivers_followup() {
     let message = TaskMessage {
         id: "msg_1".to_string(),
         task_id: task.id.clone(),
-        direction: everruns_core::session_task::TaskMessageDirection::Inbound,
+        direction: agentskit_core::session_task::TaskMessageDirection::Inbound,
         content: vec![TaskMessagePart::text("List RDS databases")],
         in_reply_to: None,
         created_at: chrono::Utc::now(),

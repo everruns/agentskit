@@ -1,5 +1,5 @@
 //! `everruns-sandbox-guest`: the agent inside a sandbox image. Serves the
-//! guest protocol (`everruns_contracts::sandbox_guest`) on port 8080.
+//! guest protocol (`agentskit_contracts::sandbox_guest`) on port 8080.
 //!
 //! Environment: `EVERRUNS_GUEST_TOKEN_FILE` (or `EVERRUNS_GUEST_TOKEN`),
 //! `EVERRUNS_GUEST_WORKSPACE`, `EVERRUNS_GUEST_EXEC_ENV_FILE`,
@@ -9,9 +9,9 @@
 //! own entrypoint) and keeps serving while it runs.
 
 #[cfg(unix)]
-use everruns_contracts::sandbox_guest::GUEST_PORT;
+use agentskit_contracts::sandbox_guest::GUEST_PORT;
 #[cfg(unix)]
-use everruns_integrations::sandbox_guest::server::{config_from_env, router};
+use agentskit_integrations::sandbox_guest::server::{config_from_env, router};
 
 // The guest runs inside a Linux sandbox; see `sandbox_guest::server`.
 #[cfg(not(unix))]

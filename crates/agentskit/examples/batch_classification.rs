@@ -1,6 +1,6 @@
 //! Submit offline classification, then resume in another process.
 //!
-//! ANTHROPIC_API_KEY=... cargo run -p everruns --features anthropic \
+//! ANTHROPIC_API_KEY=... cargo run -p agentskit --features anthropic \
 //!   --example batch_classification -- submit /tmp/classification-001
 //! Repeat with `poll`, `collect` or `cancel` and the same directory.
 //! Set BATCH_SCOPE to the same trusted tenant/account on every invocation.
@@ -14,7 +14,7 @@ mod batch_support;
 
 use std::{error::Error, fs::OpenOptions, io::Write, path::Path};
 
-use everruns::{
+use agentskit::{
     Model,
     batch::{Batch, BatchTicket},
 };

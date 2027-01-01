@@ -5,11 +5,11 @@
 //! reuses Engine admission identities, including after an uncertain response.
 use crate::{Engine, MessageId, SessionId, hosting::AgentBuild};
 /// Filter conditions use the same semantics as Server triggers.
-pub use everruns_contracts::runtime::triggers::{
+pub use agentskit_contracts::runtime::triggers::{
     TriggerChangesOnly as ChangesOnly, TriggerEventFilter as Filter,
     TriggerFilterCondition as Condition,
 };
-use everruns_core::triggers::{
+use agentskit_core::triggers::{
     change_miss, filter_miss, render_message_template_bounded, template_lookup,
 };
 use serde::{Deserialize, Serialize};

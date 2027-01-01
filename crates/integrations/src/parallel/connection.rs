@@ -5,11 +5,11 @@
 // storing any credential. The same key works for the Search API, so an
 // organization Parallel account is also a `web_search` search account.
 
-use async_trait::async_trait;
-use everruns_contracts::connector::{
+use agentskit_contracts::connector::{
     Connector, ConnectorFormSchema, ConnectorType, ConnectorValidation, FormField,
 };
-use everruns_contracts::runtime::{McpToolsListRequest, McpToolsListResponse};
+use agentskit_contracts::runtime::{McpToolsListRequest, McpToolsListResponse};
+use async_trait::async_trait;
 
 use crate::parallel::{PARALLEL_MCP_URL, PARALLEL_PROVIDER_ID};
 
@@ -19,7 +19,7 @@ pub struct ParallelConnector;
 impl Connector for ParallelConnector {
     /// Organization Parallel accounts answer the provider-neutral `web_search`.
     fn capabilities(&self) -> &'static [&'static str] {
-        &[everruns_contracts::runtime::web_search::WEB_SEARCH_CONNECTOR_CAPABILITY]
+        &[agentskit_contracts::runtime::web_search::WEB_SEARCH_CONNECTOR_CAPABILITY]
     }
 
     fn provider_id(&self) -> &str {

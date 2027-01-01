@@ -88,7 +88,7 @@ fn the_package_mapping_hydrates_a_definition() {
     assert!(PackageHydrator::default().hydrate(&definition).is_err());
     let services = crate::hosting::services::HostServices::new().providers(
         crate::hosting::services::HostProviders::new(
-            everruns_core::host::InMemoryProviderStore::default(),
+            agentskit_core::host::InMemoryProviderStore::default(),
             crate::hosting::services::DriverRegistry::new(),
         ),
     );
@@ -244,7 +244,7 @@ async fn concurrent_agents_over_a_small_cache_never_suspend() {
 #[test]
 fn a_member_build_resolves_through_its_lead() {
     let lead = AgentBuild::new("support:agent:tier-1", "r1");
-    let member = everruns_contracts::typed_id::AgentId::new();
+    let member = agentskit_contracts::typed_id::AgentId::new();
     let build = lead.member(member);
     assert_eq!(build.lead(), Some((lead.clone(), member)));
     assert_eq!(build.defined_agent(), lead.agent);

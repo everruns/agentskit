@@ -16,7 +16,7 @@
 
 use std::sync::Arc;
 
-use everruns_contracts::session_sandbox::DesktopRecording;
+use agentskit_contracts::session_sandbox::DesktopRecording;
 use futures::FutureExt;
 use reqwest::Method;
 use serde::Deserialize;

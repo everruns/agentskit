@@ -5,10 +5,10 @@ edition = "2024"
 publish = false
 
 # A third-party capability package built against the neutral capability
-# contract ALONE (EVE-873): no everruns, no everruns-core, no everruns-host,
+# contract ALONE (EVE-873): no everruns, no agentskit-core, no everruns-host,
 # no Tokio. The `external-consumer-app` installs it through the `everruns`
 # facade, proving the open `IntoCapability`/`Definition` seams need no
 # central enum or Everruns source edit.
 [dependencies]
-everruns-contracts = { path = "../../../../../../crates/contracts", default-features = false, features = ["definition"] }
+agentskit-contracts = { path = "../../../../../../crates/contracts", default-features = false, features = ["definition"] }
 serde_json = "1"

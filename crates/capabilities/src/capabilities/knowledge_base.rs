@@ -14,8 +14,8 @@ use serde_json::{Value, json};
 
 use super::{Capability, CapabilityLocalization, CapabilityStatus, RiskLevel};
 use crate::knowledge_store::KnowledgeStoreExt;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
 
 /// Stable string id for the knowledge base capability.
 pub const KNOWLEDGE_BASE_CAPABILITY_ID: &str = "knowledge_base";
@@ -88,12 +88,12 @@ impl SearchKnowledgeTool {
 impl Tool for SearchKnowledgeTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_search_knowledge(
+        Some(agentskit_core::tool_narration::narrate_search_knowledge(
             &tool_call.arguments,
             phase,
             locale,
@@ -211,11 +211,11 @@ impl Tool for SearchKnowledgeTool {
         true
     }
 
-    fn deferrable_policy(&self) -> everruns_contracts::tool_types::DeferrablePolicy {
+    fn deferrable_policy(&self) -> agentskit_contracts::tool_types::DeferrablePolicy {
         // "Consult-first" tool: keep its full schema directly callable so the
         // model invokes it rather than routing through tool-search. See
         // knowledge/execution/tool-search.md (never-defer) and knowledge/runtime-resources/okf-adoption.md.
-        everruns_contracts::tool_types::DeferrablePolicy::Never
+        agentskit_contracts::tool_types::DeferrablePolicy::Never
     }
 }
 
@@ -456,8 +456,8 @@ mod tests {
     // --- search_knowledge tool ---
 
     use crate::knowledge_store::{KnowledgeSearchHit, KnowledgeStore, KnowledgeStoreExt};
-    use everruns_contracts::typed_id::{DEFAULT_ORG_ID, SessionId};
-    use everruns_core::tool_context::ToolContext;
+    use agentskit_contracts::typed_id::{DEFAULT_ORG_ID, SessionId};
+    use agentskit_core::tool_context::ToolContext;
     use std::sync::Arc;
 
     struct MockKnowledgeStore {
@@ -468,13 +468,13 @@ mod tests {
     impl KnowledgeStore for MockKnowledgeStore {
         async fn search_knowledge(
             &self,
-            _org_id: everruns_contracts::typed_id::OrgId,
+            _org_id: agentskit_contracts::typed_id::OrgId,
             kb_public_ids: &[String],
             _query: &str,
             _kind: Option<&str>,
             _tags: &[String],
             _limit: usize,
-        ) -> everruns_contracts::error::Result<Vec<KnowledgeSearchHit>> {
+        ) -> agentskit_contracts::error::Result<Vec<KnowledgeSearchHit>> {
             if kb_public_ids.is_empty() {
                 Ok(Vec::new())
             } else {

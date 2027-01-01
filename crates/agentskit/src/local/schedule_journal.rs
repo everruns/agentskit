@@ -25,15 +25,15 @@
 use std::collections::HashMap;
 use std::str::FromStr;
 
-use chrono::{DateTime, Utc};
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::events::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::events::{
     EventContext, EventData, EventRequest, TimerCancelledData, TimerFiredData, TimerPurpose,
     TimerSetData,
 };
-use everruns_contracts::typed_id::{PrincipalId, ScheduleId, SessionId};
-use everruns_core::host::{EventLog, EventReadLimit, EventReadRequest, MAX_EVENT_PAGE_SIZE};
-use everruns_core::session_schedule::SessionSchedule;
+use agentskit_contracts::typed_id::{PrincipalId, ScheduleId, SessionId};
+use agentskit_core::host::{EventLog, EventReadLimit, EventReadRequest, MAX_EVENT_PAGE_SIZE};
+use agentskit_core::session_schedule::SessionSchedule;
+use chrono::{DateTime, Utc};
 use serde_json::Value;
 
 /// Append one timer entry to `session_id`'s log.

@@ -62,8 +62,8 @@ impl Gate {
             ),
             lost: outcome.tool_calls_dropped,
             finish_reason: match outcome.completion_outcome {
-                everruns_contracts::CompletionOutcome::OutputLimit => "length".to_owned(),
-                everruns_contracts::CompletionOutcome::ToolCalls => "tool_calls".to_owned(),
+                agentskit_contracts::CompletionOutcome::OutputLimit => "length".to_owned(),
+                agentskit_contracts::CompletionOutcome::ToolCalls => "tool_calls".to_owned(),
                 _ => outcome.finish_reason.clone(),
             },
             consecutive: self.prior.saturating_add(1),
@@ -96,10 +96,10 @@ impl Decision {
         }
     }
 
-    /// One `everruns::llm_telemetry` line when the gate acted.
+    /// One `agentskit::llm_telemetry` line when the gate acted.
     pub(super) fn log(&self, provider: &str, model: &str) {
         if let Some(action) = self.label() {
-            everruns_contracts::llm_telemetry::warn_truncation_gate(
+            agentskit_contracts::llm_telemetry::warn_truncation_gate(
                 provider,
                 model,
                 action,
@@ -114,14 +114,14 @@ impl Decision {
     /// The turn-ending error for [`OutputTruncationAction::Fail`]. Not
     /// transient, so no host retries it.
     pub(super) fn failure(&self) -> AgentLoopError {
-        let cause =
-            if everruns_contracts::CompletionOutcome::from_finish_reason(Some(&self.finish_reason))
-                == everruns_contracts::CompletionOutcome::OutputLimit
-            {
-                "was cut off at its output limit"
-            } else {
-                "had tool-call arguments that were not valid JSON"
-            };
+        let cause = if agentskit_contracts::CompletionOutcome::from_finish_reason(Some(
+            &self.finish_reason,
+        )) == agentskit_contracts::CompletionOutcome::OutputLimit
+        {
+            "was cut off at its output limit"
+        } else {
+            "had tool-call arguments that were not valid JSON"
+        };
         let attempts = if self.consecutive > 1 {
             format!(" in {} consecutive responses", self.consecutive)
         } else {
@@ -168,9 +168,9 @@ fn note(stamp: &Value) -> String {
         .get("tool_calls_lost")
         .and_then(Value::as_u64)
         .unwrap_or(1);
-    if everruns_contracts::CompletionOutcome::from_finish_reason(
+    if agentskit_contracts::CompletionOutcome::from_finish_reason(
         stamp.get("finish_reason").and_then(Value::as_str),
-    ) == everruns_contracts::CompletionOutcome::OutputLimit
+    ) == agentskit_contracts::CompletionOutcome::OutputLimit
     {
         format!(
             "[Runtime notice] Your previous response hit the output token limit before it \
@@ -330,7 +330,7 @@ mod tests {
             assert_eq!(gate.decide(&outcome).retries(), retries, "{raw:?}");
             assert_ne!(
                 metadata.outcome(),
-                everruns_contracts::CompletionOutcome::Complete
+                agentskit_contracts::CompletionOutcome::Complete
             );
         }
     }

@@ -6,4 +6,4 @@ publish = false
 
 [dependencies]
 async-trait = "0.1"
-everruns-core = { path = "../../../../../core", default-features = false, features = ["host"] }
+agentskit-core = { path = "../../../../../core", default-features = false, features = ["host"] }

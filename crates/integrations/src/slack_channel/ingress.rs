@@ -27,7 +27,7 @@ impl HttpIngress<'_> {
     pub async fn receive(
         &self,
         request: &ChannelRequest,
-        egress: Option<Arc<dyn everruns_contracts::runtime::egress::EgressService>>,
+        egress: Option<Arc<dyn agentskit_contracts::runtime::egress::EgressService>>,
     ) -> Result<VerifiedHttpIngress, ChannelError> {
         if self.signing_secret.trim().is_empty() {
             return Err(ChannelError::Unauthorized(
@@ -197,15 +197,15 @@ impl Slack {
             } if self.advanced.pane => {
                 let action = match action {
                     Control::Stop if actor.is_some() => {
-                        everruns_contracts::runtime::channel::ControlAction::Cancel
+                        agentskit_contracts::runtime::channel::ControlAction::Cancel
                     }
                     Control::Title(title) => {
-                        everruns_contracts::runtime::channel::ControlAction::Rename {
+                        agentskit_contracts::runtime::channel::ControlAction::Rename {
                             title: title.chars().take(250).collect(),
                         }
                     }
                     Control::View(value) => {
-                        everruns_contracts::runtime::channel::ControlAction::Context {
+                        agentskit_contracts::runtime::channel::ControlAction::Context {
                             key: "channel_view_context".into(),
                             value: serde_json::to_value(value).unwrap_or_default(),
                         }
@@ -215,8 +215,8 @@ impl Slack {
                 let user = actor.map(|a| a.id).unwrap_or_default();
                 let thread = conversation.thread.unwrap_or_default();
                 Ok(Inbound::Control(Box::new(
-                    everruns_contracts::runtime::channel::InboundControl {
-                        route: everruns_contracts::runtime::channel::InboundRoute {
+                    agentskit_contracts::runtime::channel::InboundControl {
+                        route: agentskit_contracts::runtime::channel::InboundRoute {
                             actor: ExternalActor {
                                 actor_id: user.clone(),
                                 actor_name: None,

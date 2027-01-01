@@ -3,18 +3,17 @@
 # Decision: Use async_trait for trait definitions to support async operations
 # Decision: Core owns transport- and persistence-neutral execution contracts.
 # Decision: Provider identity, typed IDs, LLM wire types, and driver contracts
-# are imported privately from everruns-contracts, never re-exported by core.
+# are imported privately from agentskit-contracts, never re-exported by core.
 
 [package]
-name = "everruns-core"
+publish = false
+name = "agentskit-core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-homepage.workspace = true
 repository.workspace = true
-documentation = "https://docs.rs/everruns-core"
 description = "Transport-neutral agent execution contracts for Everruns"
 readme = "README.md"
 keywords = ["agent", "agentic", "llm", "ai", "framework"]
@@ -27,7 +26,7 @@ exclude = ["testdata/", "src/ag_ui/spec/1.0/fixtures", "src/ag_ui/spec/1.0/confo
 # Provider/LLM abstraction foundation (typed IDs, credential schema, user-facing
 # error taxonomy, capability identity, compact contracts, URL validation). Core
 # enables no concrete provider transport or provider-owned module re-exports.
-everruns-contracts = { workspace = true, default-features = false, features = ["runtime"] }
+agentskit-contracts = { workspace = true, default-features = false, features = ["runtime"] }
 
 # Core dependencies
 anyhow.workspace = true
@@ -79,11 +78,11 @@ url.workspace = true
 # OpenAPI schema generation (optional, enabled by everruns-server)
 utoipa = { workspace = true, optional = true }
 
-# Default core is a portable kernel over everruns-contracts, with no database
+# Default core is a portable kernel over agentskit-contracts, with no database
 # driver or concrete provider transport.
 
-# Note: LLM simulation (`llmsim`) lives in `everruns-llmsim`; testing/demo
-# helpers live in `everruns-test-support` (EVE-875). Core carries neither
+# Note: LLM simulation (`llmsim`) lives in `agentskit-llmsim`; testing/demo
+# helpers live in `agentskit-test-support` (EVE-875). Core carries neither
 # dependency or feature; the architecture
 # guard in scripts/lib/check-test-support-isolation.sh enforces it.
 
@@ -139,17 +138,17 @@ session-token = ["mcp", "dep:jsonwebtoken", "dep:ed25519-dalek"]
 voice = []
 # Shared channel host: reply delivery, session binding, recovery
 # (knowledge/integrations/channels.md). Transport-free: platform drivers live
-# in everruns-integrations.
+# in agentskit-integrations.
 channels = []
 ag-ui = []
 ag-ui-projection = ["ag-ui"]
-ag-ui-client = ["ag-ui", "dep:reqwest", "dep:futures-util", "everruns-contracts/http-body"]
+ag-ui-client = ["ag-ui", "dep:reqwest", "dep:futures-util", "agentskit-contracts/http-body"]
 a2a = ["dep:a2a-wire", "dep:a2a-client", "dep:reqwest"]
 # Credential verification for agent endpoints (OIDC/JWKS, OAuth 2.0
 # introspection, claim requirements), shared by the server's channels and
 # serve. It fetches identity-provider documents, so it is never a default.
 channel-auth = ["dep:reqwest", "dep:jsonwebtoken", "dep:moka", "tokio/net", "tokio/time"]
-otel = ["dep:opentelemetry-http", "dep:http", "dep:bytes", "dep:reqwest", "reqwest/blocking", "host", "tokio/time", "everruns-contracts/tls-aws-lc-rs", "dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-otlp", "dep:tracing-opentelemetry", "dep:tracing-subscriber"]
+otel = ["dep:opentelemetry-http", "dep:http", "dep:bytes", "dep:reqwest", "reqwest/blocking", "host", "tokio/time", "agentskit-contracts/tls-aws-lc-rs", "dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-otlp", "dep:tracing-opentelemetry", "dep:tracing-subscriber"]
 braintrust = ["direct-egress", "tokio/time"]
 observability = ["otel", "braintrust"]
 
@@ -157,8 +156,8 @@ observability = ["otel", "braintrust"]
 agent-package = ["dep:zip"]
 # Native filesystem effects are a separate opt-in; codec-only hosts use entries.
 agent-package-fs = ["agent-package"]
-openapi = ["dep:utoipa", "everruns-contracts/openapi"]
-tree-sitter-outlines = ["everruns-contracts/tree-sitter-outlines"]
+openapi = ["dep:utoipa", "agentskit-contracts/openapi"]
+tree-sitter-outlines = ["agentskit-contracts/tree-sitter-outlines"]
 
 [dev-dependencies]
 # ES256 test keys for `channel-auth`, generated per test.
@@ -199,3 +198,6 @@ features = ["agent-package-fs"]
 name = "compaction_semantics"
 harness = false
 required-features = ["builtins", "direct-egress"]
+
+# Retain the imported packages’ existing Clippy policy during extraction.
+[lints]

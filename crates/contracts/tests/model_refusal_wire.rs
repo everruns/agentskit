@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 #![cfg(feature = "http")]
 
-use everruns_contracts::user_facing_error::{ErrorDisclosure, UserFacingErrorContext};
-use everruns_contracts::{BearerAuth, LlmCallConfig, OpenResponsesProtocolChatDriver, Provider};
+use agentskit_contracts::user_facing_error::{ErrorDisclosure, UserFacingErrorContext};
+use agentskit_contracts::{BearerAuth, LlmCallConfig, OpenResponsesProtocolChatDriver, Provider};
 use serde_json::{Value, json};
 use wiremock::{
     Mock, MockServer, ResponseTemplate,
@@ -93,7 +93,7 @@ async fn streaming_and_json_refusals_have_the_same_non_retryable_classification(
 
 #[tokio::test]
 async fn refusal_terminal_shapes_do_not_leak_text_or_success() {
-    use everruns_contracts::LlmStreamEvent;
+    use agentskit_contracts::LlmStreamEvent;
     use futures::StreamExt;
     for frame in [
         json!({"type":"response.completed","response":resource()}),
@@ -130,7 +130,7 @@ async fn refusal_terminal_shapes_do_not_leak_text_or_success() {
         }
         assert_eq!(errors.len(), 1, "{frame}");
         assert_eq!(errors[0].message, REASON);
-        assert!(!everruns_contracts::llm_retry::is_transient_stream_error(
+        assert!(!agentskit_contracts::llm_retry::is_transient_stream_error(
             &errors[0]
         ));
         server.verify().await;
@@ -240,7 +240,7 @@ fn refusal_fixture_survives_another_test_runtime_shutting_down() {
             .unwrap_err();
         assert_eq!(
             error.llm_error_kind(),
-            Some(everruns_contracts::LlmErrorKind::Refusal)
+            Some(agentskit_contracts::LlmErrorKind::Refusal)
         );
         server.reset().await;
         let response = ResponseTemplate::new(200).set_body_raw(
@@ -290,7 +290,7 @@ fn refusal_fixture_survives_another_test_runtime_shutting_down() {
     let error = caller.join().unwrap();
     assert_eq!(
         error.llm_error_kind(),
-        Some(everruns_contracts::LlmErrorKind::Refusal)
+        Some(agentskit_contracts::LlmErrorKind::Refusal)
     );
     assert!(!error.is_transient_llm_error());
     futures::executor::block_on(server.verify());
@@ -298,7 +298,7 @@ fn refusal_fixture_survives_another_test_runtime_shutting_down() {
 
 #[tokio::test]
 async fn observed_refusal_is_not_reconnected_after_a_body_transport_failure() {
-    use everruns_contracts::http_transport::{
+    use agentskit_contracts::http_transport::{
         HeaderMap, HttpError, HttpRequest, HttpResponse, HttpTransport, StatusCode,
     };
     use std::sync::{
@@ -336,7 +336,7 @@ async fn observed_refusal_is_not_reconnected_after_a_body_transport_failure() {
     .unwrap_err();
     assert_eq!(
         error.llm_error_kind(),
-        Some(everruns_contracts::LlmErrorKind::Refusal)
+        Some(agentskit_contracts::LlmErrorKind::Refusal)
     );
     assert!(error.to_string().contains(REASON));
     assert!(!error.is_transient_llm_error());

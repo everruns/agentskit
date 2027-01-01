@@ -7,25 +7,25 @@ use super::tools::{
     GenerateVideoArgs, api_model_id, build_request, clip_cost, resolve_video_model, safe_file_stem,
 };
 use super::*;
-use async_trait::async_trait;
-use base64::Engine;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::background::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::background::{
     BackgroundEventSink, BackgroundExecutableTool, BackgroundProgress,
 };
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_contracts::runtime::connection_services::{
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_contracts::runtime::connection_services::{
     ProviderCredentialStore, ProviderCredentials,
 };
-use everruns_contracts::runtime::session_files::SessionFileSystem;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::session_files::SessionFileSystem;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::{
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
 };
-use everruns_contracts::typed_id::SessionId;
-use everruns_contracts::videos::{MediaInput, VideoJob, VideoStatus, VideoUsage};
-use everruns_core::host::InMemorySessionFileStore;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_contracts::videos::{MediaInput, VideoJob, VideoStatus, VideoUsage};
+use agentskit_core::host::InMemorySessionFileStore;
+use async_trait::async_trait;
+use base64::Engine;
 use futures::StreamExt;
 use serde_json::{Value, json};
 use std::collections::VecDeque;
@@ -634,7 +634,7 @@ async fn ships_its_skill_and_a_short_prompt() {
             "skill misses {needle}"
         );
     }
-    let ctx = everruns_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
+    let ctx = agentskit_contracts::runtime::capabilities::SystemPromptContext::without_file_store(
         SessionId::new(),
     );
     let prompt = capability

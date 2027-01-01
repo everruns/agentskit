@@ -46,9 +46,9 @@ use crate::engine::message::{RuntimeMessage, RuntimeMessageRole};
 use crate::engine::session_services::SessionScheduleStore;
 use crate::engine::typed_id::{MessageId, ScheduleId, SessionId, TurnId};
 use crate::engine::{UserFacingError, UserFacingErrorContext, user_facing_error_codes};
-use everruns_contracts::message_origin::MessageOriginKind;
-use everruns_contracts::provider_limit::CreditStatus;
-use everruns_contracts::runtime::session_schedule::SessionSchedule;
+use agentskit_contracts::message_origin::MessageOriginKind;
+use agentskit_contracts::provider_limit::CreditStatus;
+use agentskit_contracts::runtime::session_schedule::SessionSchedule;
 
 /// Smallest balance, in output tokens, worth a smaller retry.
 pub const SHRINK_MIN_TOKENS: u64 = 4096;

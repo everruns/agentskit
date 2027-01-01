@@ -10,12 +10,12 @@
 
 // Every mock answers with `Connection: close` (see anthropic_computer_toolset_wire.rs).
 
-use everruns_contracts::BearerAuth;
-use everruns_contracts::Provider;
-use everruns_contracts::driver_registry::{LlmCallConfig, LlmStreamEvent, Message, MessageRole};
-use everruns_contracts::web_citation::WebCitation;
-use everruns_drivers::openai::OpenAIChatDriver;
-use everruns_drivers::openrouter::OpenRouterChatDriver;
+use agentskit_contracts::BearerAuth;
+use agentskit_contracts::Provider;
+use agentskit_contracts::driver_registry::{LlmCallConfig, LlmStreamEvent, Message, MessageRole};
+use agentskit_contracts::web_citation::WebCitation;
+use agentskit_drivers::openai::OpenAIChatDriver;
+use agentskit_drivers::openrouter::OpenRouterChatDriver;
 use futures::StreamExt;
 use serde_json::{Value, json};
 use wiremock::matchers::method;

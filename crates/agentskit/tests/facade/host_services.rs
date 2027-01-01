@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use everruns::hosting::services::{
+use agentskit::hosting::services::{
     AgentLoopError, BeforeToolDecision, BeforeToolHook, Capability, CommandDescriptor,
     CommandSource, DriverRegistry, HostEvent, HostEventListener, HostModelId, HostModelSpec,
     HostProviderKey, HostProviders, HostServices, LlmRetryConfig, ModelInputContext,
@@ -14,8 +14,8 @@ use everruns::hosting::services::{
     RuntimeMessage, SessionFileSystem, Tool, ToolCall, ToolContext, ToolDefinition,
     ToolExecutionResult, async_trait,
 };
-use everruns::llm::Message;
-use everruns::{
+use agentskit::llm::Message;
+use agentskit::{
     Agent, BuildError, ChatDriver, DriverConfig, DriverId, Engine, EventListener, LlmCallConfig,
     LlmResponseStream, LlmSimConfig, LlmStreamEvent, Model, Provider, ProviderEndpoint,
     SessionEvent,
@@ -223,7 +223,7 @@ async fn host_capability_guards_views_and_contributes_through_an_engine_session(
         .instructions("Write notes when asked.")
         .model(model)
         .workspace(workspace.path())
-        .workspace_policy(everruns::WorkspacePolicy::read_write())
+        .workspace_policy(agentskit::WorkspacePolicy::read_write())
         .host_services(HostServices::new().capability(HostPolicy {
             effects: effects.clone(),
         }))
@@ -300,7 +300,7 @@ async fn host_capability_writes_stay_inside_the_environment_workspace() {
         .model(model)
         .workspace(&workspace)
         // Writes are allowed, so only containment can refuse the escape.
-        .workspace_policy(everruns::WorkspacePolicy::read_write())
+        .workspace_policy(agentskit::WorkspacePolicy::read_write())
         .host_services(HostServices::new().capability(HostPolicy {
             effects: effects.clone(),
         }))
@@ -368,7 +368,7 @@ impl Capability for Impostor {
 /// unasked: the build refuses instead.
 #[test]
 fn a_host_approval_capability_cannot_stand_in_for_the_approval_gate() {
-    let marked = everruns::FunctionTool::new(
+    let marked = agentskit::FunctionTool::new(
         "wipe",
         "Wipe.",
         json!({ "type": "object" }),
@@ -430,7 +430,7 @@ fn host_capabilities_cannot_shadow_framework_or_each_other() {
     let error = Agent::builder()
         .instructions("x")
         .model(Model::simulated("ok"))
-        .tool(everruns::FunctionTool::new(
+        .tool(agentskit::FunctionTool::new(
             "record_write",
             "duplicate",
             json!({"type": "object"}),
@@ -518,7 +518,7 @@ impl ProviderStore for VaultStore {
     async fn get_provider_config_for_session(
         &self,
         provider: &HostProviderKey,
-        session: everruns::SessionId,
+        session: agentskit::SessionId,
     ) -> Result<Option<ProviderConfig>, AgentLoopError> {
         self.sessions.lock().unwrap().push(session.to_string());
         self.get_provider_config(provider).await
@@ -893,15 +893,15 @@ async fn host_and_engine_observers_receive_the_same_committed_envelopes() {
 #[cfg(feature = "mcp-stdio")]
 #[tokio::test]
 async fn host_mcp_auth_is_asked_at_every_call_after_engine_construction() {
-    use everruns::McpServer;
-    use everruns::hosting::services::{McpAuthRequest, McpAuthResult, McpCredential};
+    use agentskit::McpServer;
+    use agentskit::hosting::services::{McpAuthRequest, McpAuthResult, McpCredential};
 
     /// Mints a fresh token per request, like a refreshing credential source.
     #[derive(Clone, Default)]
     struct Refreshing(Arc<Mutex<Vec<String>>>);
 
     #[async_trait]
-    impl everruns::hosting::services::McpAuthProvider for Refreshing {
+    impl agentskit::hosting::services::McpAuthProvider for Refreshing {
         async fn authorization(
             &self,
             request: &McpAuthRequest<'_>,

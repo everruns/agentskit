@@ -1,6 +1,6 @@
 //! In-memory MCP resource and OAuth authorization server for integration tests.
 //!
-//! The harness implements [`EgressService`](everruns_core::EgressService) instead of opening a socket. Tests
+//! The harness implements [`EgressService`](agentskit_core::EgressService) instead of opening a socket. Tests
 //! exercise the production egress boundary without DNS, credentials, fixed
 //! ports, shared global state, or ordering constraints.
 
@@ -8,10 +8,10 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_core::{
+use agentskit_core::{
     EgressError, EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;

@@ -5,9 +5,9 @@
 //! checked by the [consumer pipeline](crate::ag_ui::consumer) as they arrive.
 //!
 //! ```no_run
-//! # async fn demo() -> Result<(), everruns_core::ag_ui::client::ClientError> {
-//! use everruns_core::ag_ui::client::AgUiClient;
-//! use everruns_core::ag_ui::{Message, RunAgentInput};
+//! # async fn demo() -> Result<(), agentskit_core::ag_ui::client::ClientError> {
+//! use agentskit_core::ag_ui::client::AgUiClient;
+//! use agentskit_core::ag_ui::{Message, RunAgentInput};
 //!
 //! let client = AgUiClient::new("https://agent.example.com/ag-ui")
 //!     .with_bearer_token("secret-token");
@@ -146,7 +146,7 @@ impl AgUiClient {
     /// so they stay out of debug output.
     ///
     /// ```
-    /// use everruns_core::ag_ui::client::AgUiClient;
+    /// use agentskit_core::ag_ui::client::AgUiClient;
     ///
     /// let client = AgUiClient::new("https://agent.example.com")
     ///     .with_header("x-tenant", "acme")
@@ -193,7 +193,7 @@ impl AgUiClient {
         let response = request.send().await.map_err(ClientError::Http)?;
         let status = response.status();
         if !status.is_success() {
-            let body = everruns_contracts::http_body::error_text(response).await;
+            let body = agentskit_contracts::http_body::error_text(response).await;
             return Err(ClientError::Status {
                 status: status.as_u16(),
                 body: body.chars().take(2048).collect(),

@@ -27,7 +27,7 @@ async fn a_call_speaks_the_greeting_and_the_agents_answer() {
         .expect("call placed");
     assert_eq!(
         call.answer_sdp(),
-        everruns_llmsim::realtime::SIMULATED_ANSWER_SDP
+        agentskit_llmsim::realtime::SIMULATED_ANSWER_SDP
     );
     let caller = SimulatedCall::find(call.call_id()).expect("simulated call");
     assert_eq!(caller.session().map(|s| s.voice.as_str()), Some("cedar"));

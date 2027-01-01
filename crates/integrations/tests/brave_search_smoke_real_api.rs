@@ -9,7 +9,7 @@
 
 #![cfg(feature = "brave-search-integration")]
 
-use everruns_integrations::brave_search::client::BraveSearchClient;
+use agentskit_integrations::brave_search::client::BraveSearchClient;
 
 macro_rules! require_api_key {
     () => {

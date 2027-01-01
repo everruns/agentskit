@@ -254,7 +254,7 @@ impl RuntimeHostAdapter for InProcessRuntime {
         _: SessionId,
         agent: Option<AgentId>,
         input: MessageId,
-    ) -> Option<Arc<dyn everruns_contracts::hosted_mcp::HostedMcpResolver>> {
+    ) -> Option<Arc<dyn agentskit_contracts::hosted_mcp::HostedMcpResolver>> {
         self.extensions
             .hooks
             .hosted_mcp

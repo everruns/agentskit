@@ -7,21 +7,21 @@
 // cwd-relative resolution all agree on the same root — and that repointing the
 // host root (the worktree-switch scenario) moves every surface together.
 
-use everruns_contracts::tool_types::{
+use agentskit_contracts::tool_types::{
     BuiltinTool, DeferrablePolicy, ToolCall, ToolDefinition, ToolHints, ToolPolicy, ToolResult,
 };
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::builtins::{DistillOutputHook, PersistOutputHook};
-use everruns_core::host::{InMemorySessionFileStore, RealDiskFileStore, multi_root_file_system};
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tool_hooks::AfterToolHook;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::builtins::{DistillOutputHook, PersistOutputHook};
+use agentskit_core::host::{InMemorySessionFileStore, RealDiskFileStore, multi_root_file_system};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tool_hooks::AfterToolHook;
 #[cfg(any(feature = "bashkit", feature = "filesystem"))]
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{MountFs, WorkspaceRootSet, session_files::SessionFileSystem};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{MountFs, WorkspaceRootSet, session_files::SessionFileSystem};
 #[cfg(feature = "bashkit")]
-use everruns_integrations::bashkit::BashTool;
+use agentskit_integrations::bashkit::BashTool;
 #[cfg(feature = "filesystem")]
-use everruns_integrations::filesystem::WriteFileTool;
+use agentskit_integrations::filesystem::WriteFileTool;
 use serde_json::json;
 use std::sync::Arc;
 use tempfile::TempDir;

@@ -2,8 +2,8 @@
 //! `/attachments/<id>/<name>`, read-only, and sent to the model by reference,
 //! so the agent can open them again after compaction.
 
-use everruns_contracts::runtime::attachments::verified_media_type;
-use everruns_core::ContentPart;
+use agentskit_contracts::runtime::attachments::verified_media_type;
+use agentskit_core::ContentPart;
 use tokio::sync::oneshot;
 
 use super::{Command, RunError, Session, SessionActor};
@@ -54,8 +54,8 @@ impl Session {
     /// next to it. `media_type` is what the sender declared; the bytes decide.
     ///
     /// ```no_run
-    /// # async fn demo(session: everruns::Session) -> Result<(), Box<dyn std::error::Error>> {
-    /// use everruns::{ContentPart, InputMessage};
+    /// # async fn demo(session: agentskit::Session) -> Result<(), Box<dyn std::error::Error>> {
+    /// use agentskit::{ContentPart, InputMessage};
     ///
     /// let report = session
     ///     .attach("report.pdf", Some("application/pdf"), std::fs::read("report.pdf")?)
@@ -86,11 +86,11 @@ impl Session {
             let head = self
                 .workspace_head()
                 .ok_or_else(|| AttachError::Refused("retained workspace unavailable".into()))?;
-            let files = everruns_contracts::runtime::mount_fs::scoped_prompt_file_store(
+            let files = agentskit_contracts::runtime::mount_fs::scoped_prompt_file_store(
                 head.file_system(),
                 head.workspace_id(),
             );
-            return everruns_core::host::stage_attachment(
+            return agentskit_core::host::stage_attachment(
                 files.as_ref(),
                 self.session_id(),
                 &request.name,

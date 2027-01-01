@@ -1,6 +1,6 @@
 //! Canonical input handoff for the local thread runner.
 use super::*;
-use everruns_core::event_emitter::EventEmitter;
+use agentskit_core::event_emitter::EventEmitter;
 
 impl Session {
     #[cfg(feature = "local")]
@@ -48,7 +48,7 @@ impl Session {
     #[cfg(feature = "local")]
     pub(crate) async fn record_thread_input(
         &self,
-        message: everruns_core::RuntimeMessage,
+        message: agentskit_core::RuntimeMessage,
     ) -> Result<(), RunError> {
         let (response, result) = oneshot::channel();
         self.command_sender()
@@ -59,10 +59,10 @@ impl Session {
         let runtime = result.await.map_err(|_| RunError::SessionClosed)??;
         runtime
             .host_event_emitter()
-            .emit(everruns_core::events::EventRequest::new(
+            .emit(agentskit_core::events::EventRequest::new(
                 self.session_id(),
-                everruns_core::events::EventContext::empty(),
-                everruns_core::events::InputMessageData::new(message),
+                agentskit_core::events::EventContext::empty(),
+                agentskit_core::events::InputMessageData::new(message),
             ))
             .await?;
         Ok(())

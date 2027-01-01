@@ -1,5 +1,5 @@
 //! Keep built-in authorities honest against the downstream hosting contract.
-use everruns::hosting::{MemoryHosting, conformance};
+use agentskit::hosting::{MemoryHosting, conformance};
 #[tokio::test]
 async fn memory_authority_contract() {
     conformance::authority(&MemoryHosting::default()).await;
@@ -12,14 +12,14 @@ async fn memory_engine_wait_recovery() {
 #[tokio::test]
 async fn sqlite_authority_contract() {
     let dir = tempfile::tempdir().unwrap();
-    let profile = everruns::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap();
+    let profile = agentskit::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap();
     conformance::authority(&profile).await;
 }
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn sqlite_engine_wait_recovery() {
     let dir = tempfile::tempdir().unwrap();
-    let profile = everruns::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap();
+    let profile = agentskit::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap();
     conformance::engine_wait_recovery(profile).await;
 }
 
@@ -31,7 +31,7 @@ async fn memory_expired_owner() {
 #[tokio::test]
 async fn sqlite_expired_owner() {
     let dir = tempfile::tempdir().unwrap();
-    let profile = everruns::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap();
+    let profile = agentskit::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap();
     conformance::lease_expiry(&profile).await;
 }
 
@@ -39,7 +39,7 @@ async fn sqlite_expired_owner() {
 #[tokio::test]
 async fn sqlite_history_branches() {
     let dir = tempfile::tempdir().unwrap();
-    let profile = everruns::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap();
+    let profile = agentskit::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap();
     conformance::history_branches(&profile).await;
 }
 
@@ -52,7 +52,7 @@ async fn memory_retained_deployment() {
 async fn sqlite_retained_deployment() {
     let dir = tempfile::tempdir().unwrap();
     conformance::retained_build_recovery(
-        everruns::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
+        agentskit::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
     )
     .await;
 }
@@ -66,7 +66,7 @@ async fn memory_agent_definitions() {
 async fn sqlite_agent_definitions() {
     let dir = tempfile::tempdir().unwrap();
     conformance::agent_definitions(
-        everruns::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
+        agentskit::hosting::SqliteHosting::open(dir.path().join("authority.db")).unwrap(),
     )
     .await;
 }

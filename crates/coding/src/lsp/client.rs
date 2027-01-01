@@ -357,7 +357,7 @@ async fn reader_loop(
             Ok(Some(message)) => handle_message(message, &writer, &state).await,
             Ok(None) => break,
             Err(err) => {
-                tracing::debug!(target: "everruns::lsp", "lsp read error: {err:#}");
+                tracing::debug!(target: "agentskit::lsp", "lsp read error: {err:#}");
                 break;
             }
         }
@@ -379,7 +379,7 @@ async fn handle_message(message: Value, writer: &Arc<Mutex<BoxWriter>>, state: &
             let response = server_request_response(method, message.get("params"), id);
             let mut writer = writer.lock().await;
             if let Err(err) = write_message(&mut *writer, &response).await {
-                tracing::debug!(target: "everruns::lsp", "lsp reply failed: {err:#}");
+                tracing::debug!(target: "agentskit::lsp", "lsp reply failed: {err:#}");
             }
         }
         // Notification.

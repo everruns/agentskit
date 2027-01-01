@@ -6,10 +6,10 @@
 
 use std::sync::{Arc, Mutex};
 
-use everruns_contracts::turn::TurnStopReason;
-use everruns_contracts::typed_id::TurnId;
-use everruns_core::events::EventData;
-use everruns_core::host::{
+use agentskit_contracts::turn::TurnStopReason;
+use agentskit_contracts::typed_id::TurnId;
+use agentskit_core::events::EventData;
+use agentskit_core::host::{
     EventHistory, EventHistoryReadLimit, EventHistoryReadRequest, EventReadLimit, EventReadRequest,
     TurnResult,
 };
@@ -152,7 +152,7 @@ fn turn_preserves_failure_and_stop_reason() {
 
 use std::time::Duration;
 
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::tool_types::ToolCall;
 use serde_json::json;
 
 use crate::{CancellationToken, RunOptions, SessionEvent, SessionEventKind};

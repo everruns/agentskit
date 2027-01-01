@@ -10,15 +10,15 @@
 //! binding. The authority records the source boundary and ownership decision
 //! with it, so a retried cutover replays and a conflicting one fails.
 
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::CompactionCheckpoint;
+use agentskit_core::events::Event;
+use agentskit_core::host::WorkspaceBinding;
+use agentskit_core::session::ExecutionSession;
+use agentskit_core::session_commands::history::{self, HistoryBranch};
+use agentskit_core::{SessionTask, TaskMessage};
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::CompactionCheckpoint;
-use everruns_core::events::Event;
-use everruns_core::host::WorkspaceBinding;
-use everruns_core::session::ExecutionSession;
-use everruns_core::session_commands::history::{self, HistoryBranch};
-use everruns_core::{SessionTask, TaskMessage};
 use serde::{Deserialize, Serialize};
 
 use super::{SessionBinding, SessionConfiguration, SessionHosting};
@@ -188,7 +188,7 @@ pub struct LegacySessionImage {
     pub(crate) secrets: Vec<(String, String)>,
     /// Legacy schedules with their journal metadata.
     pub(crate) schedules: Vec<(
-        everruns_core::session_schedule::SessionSchedule,
+        agentskit_core::session_schedule::SessionSchedule,
         serde_json::Value,
     )>,
     pub(crate) workspace: Option<WorkspaceBinding>,
@@ -262,8 +262,8 @@ pub(crate) async fn reopen_binding(
     session: SessionId,
     binding: WorkspaceBinding,
 ) -> Result<crate::Environment> {
-    let store = everruns_core::host::InMemoryEnvironmentBindingStore::default();
-    everruns_core::host::EnvironmentBindingStore::bind(&store, session, &binding)
+    let store = agentskit_core::host::InMemoryEnvironmentBindingStore::default();
+    agentskit_core::host::EnvironmentBindingStore::bind(&store, session, &binding)
         .await
         .map_err(|error| AgentLoopError::config(error.to_string()))?;
     let environment = agent

@@ -1,6 +1,6 @@
 //! Epoch-scoped runtime persistence over the same admission transaction domain.
 use super::*;
-use everruns_core::{
+use agentskit_core::{
     CompactionCheckpoint, CompactionCheckpointPayload, CompactionCheckpointStore, ExecutionSession,
     ProactiveCompactionAttempt,
     execution_loading::SessionStore,

@@ -4,8 +4,8 @@
 //! image and document blocks. Documents carry PDFs a tool returned, such as
 //! an attachment `read_file` reopened after compaction.
 
-use everruns_contracts::driver_helpers::parse_data_url;
-use everruns_contracts::driver_registry::{LlmContentPart, MessageContent};
+use agentskit_contracts::driver_helpers::parse_data_url;
+use agentskit_contracts::driver_registry::{LlmContentPart, MessageContent};
 
 use super::{
     AnthropicDocumentSource, AnthropicImageSource, AnthropicToolResultBlock,

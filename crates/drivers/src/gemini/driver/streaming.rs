@@ -4,7 +4,7 @@ use super::*;
 
 pub(super) struct ContinuationRequest {
     pub(super) driver: GeminiChatDriver,
-    pub(super) endpoint: everruns_contracts::ProviderEndpoint,
+    pub(super) endpoint: agentskit_contracts::ProviderEndpoint,
     pub(super) request: GeminiRequest,
     pub(super) url: String,
     pub(super) model: String,

@@ -1,8 +1,8 @@
 // Task registry invariants + restart-survivability over a file-backed DB.
 
-use everruns::local::{LocalSessionTaskRegistry, SqliteDb};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::session_task::{
+use agentskit::local::{LocalSessionTaskRegistry, SqliteDb};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::session_task::{
     CreateSessionTask, NewTaskMessage, SessionTask, SessionTaskFilter, SessionTaskRegistry,
     SessionTaskState, SessionTaskUpdate, TASK_KIND_BACKGROUND_TOOL, TASK_KIND_SUBAGENT,
     TaskInputRequest, TaskLinks, TaskWakePolicy, apply_task_update, new_session_task,
@@ -205,8 +205,8 @@ async fn input_request_forces_awaiting_input() {
         session_id,
         &task.id,
         NewTaskMessage {
-            direction: everruns_core::session_task::TaskMessageDirection::Inbound,
-            content: vec![everruns_core::session_task::TaskMessagePart::text("yes")],
+            direction: agentskit_core::session_task::TaskMessageDirection::Inbound,
+            content: vec![agentskit_core::session_task::TaskMessagePart::text("yes")],
             in_reply_to: Some("req_1".to_string()),
             expected_attempt: None,
         },
@@ -312,7 +312,7 @@ async fn messages_persist_and_support_after_cursor() {
         .unwrap();
     assert_eq!(all.len(), 2);
     assert_eq!(
-        everruns_core::session_task::task_message_text(&all[0].content),
+        agentskit_core::session_task::task_message_text(&all[0].content),
         "one"
     );
 
@@ -322,7 +322,7 @@ async fn messages_persist_and_support_after_cursor() {
         .unwrap();
     assert_eq!(after.len(), 1, "after-cursor excludes m1");
     assert_eq!(
-        everruns_core::session_task::task_message_text(&after[0].content),
+        agentskit_core::session_task::task_message_text(&after[0].content),
         "two"
     );
 
@@ -448,7 +448,7 @@ fn wait_for_writer_commit(attempt: i32) -> bool {
 
 fn commit_before_registry_write<F, Fut, T>(
     worker_db: SqliteDb,
-    writer: &mut everruns::sqlite::Connection,
+    writer: &mut agentskit::sqlite::Connection,
     committed: &SessionTask,
     operation: F,
 ) -> T
@@ -461,7 +461,7 @@ where
     // operation under test, not registry construction.
     let registry = LocalSessionTaskRegistry::new(worker_db.clone()).unwrap();
     let tx = writer
-        .transaction_with_behavior(everruns::sqlite::TransactionBehavior::Immediate)
+        .transaction_with_behavior(agentskit::sqlite::TransactionBehavior::Immediate)
         .unwrap();
     let mut snapshot = serde_json::to_value(committed).unwrap();
     snapshot["spec"] = committed.spec.clone();
@@ -473,7 +473,7 @@ where
             kind = excluded.kind,
             state = excluded.state,
             snapshot = excluded.snapshot",
-        everruns::sqlite::params![
+        agentskit::sqlite::params![
             committed.id,
             committed.session_id.to_string(),
             committed.kind,
@@ -506,13 +506,13 @@ where
 fn independent_registries() -> (
     tempfile::TempDir,
     SqliteDb,
-    everruns::sqlite::Connection,
+    agentskit::sqlite::Connection,
     LocalSessionTaskRegistry,
 ) {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("tasks.db");
     let worker = SqliteDb::open(&path).unwrap();
-    let writer = everruns::sqlite::open(&path).unwrap();
+    let writer = agentskit::sqlite::open(&path).unwrap();
     let registry = LocalSessionTaskRegistry::new(worker.clone()).unwrap();
     (dir, worker, writer, registry)
 }
@@ -808,8 +808,8 @@ async fn concurrent_reply_preserves_cancellation_and_completion() {
                 session_id,
                 &id,
                 NewTaskMessage {
-                    direction: everruns_core::session_task::TaskMessageDirection::Inbound,
-                    content: vec![everruns_core::session_task::TaskMessagePart::text("yes")],
+                    direction: agentskit_core::session_task::TaskMessageDirection::Inbound,
+                    content: vec![agentskit_core::session_task::TaskMessagePart::text("yes")],
                     in_reply_to: Some("concurrent_req".into()),
                     expected_attempt: None,
                 },
@@ -924,8 +924,8 @@ async fn message_and_resume_roll_back_together() {
             session_id,
             &task.id,
             NewTaskMessage {
-                direction: everruns_core::session_task::TaskMessageDirection::Inbound,
-                content: vec![everruns_core::session_task::TaskMessagePart::text("yes")],
+                direction: agentskit_core::session_task::TaskMessageDirection::Inbound,
+                content: vec![agentskit_core::session_task::TaskMessagePart::text("yes")],
                 in_reply_to: Some("rollback_req".into()),
                 expected_attempt: None,
             },
@@ -946,15 +946,15 @@ async fn message_and_resume_roll_back_together() {
 
 #[tokio::test]
 async fn causal_task_origin_survives_database_reopen_and_reaches_wake_queue() {
-    use everruns_contracts::typed_id::{MessageId, TurnId};
-    use everruns_core::events::EventContext;
-    use everruns_core::session_task::TurnCorrelatedSessionTaskRegistry;
+    use agentskit_contracts::typed_id::{MessageId, TurnId};
+    use agentskit_core::events::EventContext;
+    use agentskit_core::session_task::TurnCorrelatedSessionTaskRegistry;
     use std::sync::Arc;
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("causal-tasks.db");
     let session = SessionId::new();
     let context = EventContext::turn(TurnId::new(), MessageId::new());
-    let expected = everruns::CausalContext::from_traceparents([
+    let expected = agentskit::CausalContext::from_traceparents([
         "00-1234567890abcdef1234567890abcdef-1234567890abcdef-00",
     ]);
     let id = {
@@ -970,13 +970,13 @@ async fn causal_task_origin_survives_database_reopen_and_reaches_wake_queue() {
     };
     let registry = LocalSessionTaskRegistry::new(SqliteDb::open(&path).unwrap()).unwrap();
     let task = registry.get(session, &id).await.unwrap().unwrap();
-    assert_eq!(everruns_core::causal::task_causal_context(&task), expected);
+    assert_eq!(agentskit_core::causal::task_causal_context(&task), expected);
     assert!(
         !serde_json::to_string(&task)
             .unwrap()
             .contains("__everruns_origin_event_context")
     );
-    let queue = everruns_core::SessionWakeQueue::new();
-    assert!(queue.note_transition(&task, everruns_core::TaskTransition::Terminal));
+    let queue = agentskit_core::SessionWakeQueue::new();
+    assert!(queue.note_transition(&task, agentskit_core::TaskTransition::Terminal));
     assert_eq!(queue.drain(session)[0].causal_context, expected);
 }

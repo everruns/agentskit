@@ -28,14 +28,14 @@
 //! `--summary <file>` appends one JSON line per scenario in the shape of
 //! `crates/durable/benches/baseline.jsonl` (`tasks` are turns, `e2e_*` the
 //! per-turn latency), so `scripts/lib/durable-bench-compare.sh` can compare a
-//! run with `crates/everruns/benches/turn_backends_baseline.jsonl`.
+//! run with `crates/agentskit/benches/turn_backends_baseline.jsonl`.
 
 use std::fs::OpenOptions;
 use std::io::Write as _;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use everruns::{Agent, Engine, FunctionTool, LlmSimConfig, Model, ToolCall};
+use agentskit::{Agent, Engine, FunctionTool, LlmSimConfig, Model, ToolCall};
 use serde_json::json;
 
 /// A turn may take this long before the run counts as broken.

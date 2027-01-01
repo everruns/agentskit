@@ -5,19 +5,19 @@
 //! With simulated GitHub checks:
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example github_monitor -- --simulate
+//! cargo run -p agentskit --features openai --example github_monitor -- --simulate
 //! ```
 //!
 //! With an authenticated GitHub CLI:
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example github_monitor -- --live OWNER/REPO PR_NUMBER
+//! cargo run -p agentskit --features openai --example github_monitor -- --live OWNER/REPO PR_NUMBER
 //! ```
 
 use std::process::Stdio;
 use std::time::Duration;
 
-use everruns::{Agent, Engine, FunctionTool, OpenAI, ToolResponse};
+use agentskit::{Agent, Engine, FunctionTool, OpenAI, ToolResponse};
 use serde_json::json;
 use tokio::process::Command;
 use tokio::sync::mpsc;

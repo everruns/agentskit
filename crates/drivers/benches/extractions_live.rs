@@ -5,7 +5,7 @@
     feature = "openrouter",
     feature = "cloudflare"
 ))]
-use everruns_contracts::extractions::{ExtractionField, ExtractionRequest};
+use agentskit_contracts::extractions::{ExtractionField, ExtractionRequest};
 fn request(model: &str) -> ExtractionRequest {
     let mut r =
         ExtractionRequest::new("Invoice INV-42 issued by Example Studio. Total USD 120.00.").field(
@@ -20,7 +20,7 @@ async fn openrouter_extracts_synthetic_invoice() -> Result<(), Box<dyn std::erro
         std::env::var("EVERRUNS_EXTRACTIONS_LIVE").as_deref(),
         Ok("1")
     );
-    let provider = everruns_drivers::openrouter::provider(
+    let provider = agentskit_drivers::openrouter::provider(
         "live-openrouter",
         std::env::var("OPENROUTER_API_KEY")?,
     );
@@ -34,7 +34,7 @@ async fn cloudflare_extracts_synthetic_invoice() -> Result<(), Box<dyn std::erro
         std::env::var("EVERRUNS_EXTRACTIONS_LIVE").as_deref(),
         Ok("1")
     );
-    let provider = everruns_drivers::cloudflare::provider(
+    let provider = agentskit_drivers::cloudflare::provider(
         "live-cloudflare",
         &std::env::var("CLOUDFLARE_ACCOUNT_ID")?,
         std::env::var("CLOUDFLARE_API_TOKEN")?,

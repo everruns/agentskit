@@ -20,13 +20,13 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_contracts::voice::{
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::voice::{
     AUDIO_BYTES_PER_SECOND, BoxedRealtimeConnection, RealtimeCommand, RealtimeConnection,
     RealtimeDriverError, RealtimeEvent, SharedSpeechDriver, SpeechRequest, TranscriptionConfig,
     VoiceChannelConfig,
 };
+use async_trait::async_trait;
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
 use tokio::time::Instant;

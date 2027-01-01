@@ -12,9 +12,9 @@ use super::{
     protected_component, resolve_scope,
 };
 use crate::source::SourceFilter;
+use agentskit_contracts::runtime::tool_context::ToolContext;
 use anyhow::{Context, Result, anyhow, bail};
 use async_trait::async_trait;
-use everruns_contracts::runtime::tool_context::ToolContext;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::Arc;

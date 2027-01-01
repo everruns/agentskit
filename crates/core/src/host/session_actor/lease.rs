@@ -70,14 +70,14 @@
 //!   toward the poison guard). The driven turn is not bounded here: a long
 //!   tool call or model stream is legitimate progress, with its own timeouts.
 
-use everruns_contracts::rt::Instant;
+use agentskit_contracts::rt::Instant;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::time::Duration;
 
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::{MessageId, SessionId, TurnId};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId};
 use tokio::sync::{Notify, watch};
 
 use super::store::{ActorFence, ActorRelease, LeasedActor, SessionActorStore};
@@ -421,7 +421,7 @@ impl Lease {
     /// does too once no renew succeeded for a whole TTL.
     pub(crate) async fn renew(&self) -> Result<()> {
         let started = Instant::now();
-        let renewal = everruns_contracts::rt::timeout(
+        let renewal = agentskit_contracts::rt::timeout(
             self.ttl.saturating_sub(self.since_renewed()),
             self.store.renew_actor_lease(
                 self.session_id,
@@ -481,7 +481,7 @@ impl Lease {
         if !self.timed_out.load(Ordering::SeqCst) || self.check_watchdog() {
             return;
         }
-        let forgiven = everruns_contracts::rt::timeout(
+        let forgiven = agentskit_contracts::rt::timeout(
             self.ttl,
             self.store
                 .forgive_actor_lease(self.session_id, &self.holder, self.fence),
@@ -726,7 +726,7 @@ pub(crate) async fn renew_loop(lease: Arc<Lease>, poke: Arc<Notify>, epoch: Inst
         };
         first = false;
         tokio::select! {
-            _ = everruns_contracts::rt::sleep(wait) => {}
+            _ = agentskit_contracts::rt::sleep(wait) => {}
             _ = poke.notified() => {}
         }
         if lease.check_watchdog() {

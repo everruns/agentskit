@@ -1,9 +1,9 @@
 //! Host-provided indexed retrieval alongside exact filesystem grep.
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     knowledge::{KnowledgeCatalogQuery, KnowledgeQuery, KnowledgeRuntime},
     typed_id::SessionId,
 };
+use async_trait::async_trait;
 use std::sync::Arc;
 pub struct KnowledgeBuiltin {
     pub service: Arc<dyn KnowledgeRuntime>,
@@ -123,7 +123,7 @@ impl bashkit::Builtin for KnowledgeBuiltin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::{knowledge::KnowledgeResults, typed_id::MessageId};
+    use agentskit_contracts::{knowledge::KnowledgeResults, typed_id::MessageId};
     struct Retrieval(
         std::sync::Mutex<Vec<KnowledgeQuery>>,
         std::sync::Mutex<Vec<KnowledgeCatalogQuery>>,
@@ -134,7 +134,7 @@ mod tests {
             &self,
             _: SessionId,
             q: KnowledgeQuery,
-        ) -> everruns_contracts::error::Result<KnowledgeResults> {
+        ) -> agentskit_contracts::error::Result<KnowledgeResults> {
             self.0.lock().unwrap().push(q);
             Ok(KnowledgeResults::default())
         }
@@ -142,10 +142,10 @@ mod tests {
             &self,
             _: SessionId,
             query: KnowledgeCatalogQuery,
-        ) -> everruns_contracts::error::Result<everruns_contracts::knowledge::KnowledgeCatalog>
+        ) -> agentskit_contracts::error::Result<agentskit_contracts::knowledge::KnowledgeCatalog>
         {
             self.1.lock().unwrap().push(query.clone());
-            Ok(everruns_contracts::knowledge::KnowledgeCatalog {
+            Ok(agentskit_contracts::knowledge::KnowledgeCatalog {
                 collection_id: query.collection,
                 files: vec![],
                 next_cursor: None,
@@ -157,7 +157,7 @@ mod tests {
             _: SessionId,
             _: MessageId,
             _: String,
-        ) -> everruns_contracts::error::Result<Option<String>> {
+        ) -> agentskit_contracts::error::Result<Option<String>> {
             Ok(None)
         }
     }

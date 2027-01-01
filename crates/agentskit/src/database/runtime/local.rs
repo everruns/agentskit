@@ -1,8 +1,8 @@
 //! Persistent, session-scoped databases under an application-owned directory.
 use super::{executor, limits::*, validation::validate_database_name};
+use agentskit_contracts::{session_sqldb::*, typed_id::SessionId};
 use async_trait::async_trait;
 use chrono::Utc;
-use everruns_contracts::{session_sqldb::*, typed_id::SessionId};
 use rusqlite::Connection;
 use std::{
     path::{Path, PathBuf},

@@ -1,6 +1,6 @@
 //! TypeSafe provider configuration (`typesafe` feature).
 use crate::Provider;
-use everruns_contracts::credential_provider::EnvCredentialError;
+use agentskit_contracts::credential_provider::EnvCredentialError;
 
 /// Typed TypeSafe connection configuration. Credentials are redacted from Debug.
 #[derive(Clone)]
@@ -18,7 +18,7 @@ impl TypeSafe {
     }
     /// Resolve this driver's declared credential and endpoint variables.
     pub fn from_env() -> Result<Self, EnvCredentialError> {
-        let credentials = super::resolve_env(&everruns_drivers::typesafe::descriptor())?;
+        let credentials = super::resolve_env(&agentskit_drivers::typesafe::descriptor())?;
         Ok(Self {
             api_key: credentials.api_key().unwrap_or_default().into(),
             base_url: credentials.base_url().map(str::to_owned),
@@ -40,7 +40,7 @@ impl std::fmt::Debug for TypeSafe {
 }
 impl From<TypeSafe> for Provider {
     fn from(config: TypeSafe) -> Self {
-        let provider = everruns_drivers::typesafe::provider("typesafe", config.api_key)
+        let provider = agentskit_drivers::typesafe::provider("typesafe", config.api_key)
             .with_driver_id(crate::DriverId::external("typesafe"));
         match config.base_url {
             Some(url) => provider.base_url(url),

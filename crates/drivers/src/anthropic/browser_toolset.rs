@@ -2,7 +2,7 @@
 //! parity).
 //!
 //! When the call asks for native browser use
-//! ([`everruns_contracts::native_computer::NativeBrowserUse`]) and the model
+//! ([`agentskit_contracts::native_computer::NativeBrowserUse`]) and the model
 //! takes `browser_toolset_20260801`, the `browser` function tool is replaced
 //! by the toolset entry. Claude then calls members (`navigate`, `read_page`,
 //! `left_click`, ...) as `tool_use` blocks named after the member and marked
@@ -30,11 +30,11 @@
 //! failure with the browser toolset's own skip text. A failed computer call
 //! does not skip browser calls, so the two toolsets name their batches apart.
 
-use everruns_contracts::driver_registry::LlmCallConfig;
-use everruns_contracts::native_computer::{
+use agentskit_contracts::driver_registry::LlmCallConfig;
+use agentskit_contracts::native_computer::{
     BROWSER_TOOL_NAME, NATIVE_BATCH_KEY, NativeBrowserUse, anthropic_has_browser_toolset,
 };
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::tool_types::ToolCall;
 use serde_json::{Map, Value, json};
 
 /// The toolset's `type`.

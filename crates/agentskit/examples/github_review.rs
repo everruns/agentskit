@@ -2,10 +2,10 @@
 //!
 //! Requires OPENAI_API_KEY and GITHUB_TOKEN (repository read access):
 //! ```text
-//! cargo run -p everruns --features github,openai --example github_review -- OWNER/REPO NUMBER
+//! cargo run -p agentskit --features github,openai --example github_review -- OWNER/REPO NUMBER
 //! ```
 
-use everruns::{Agent, Engine, OpenAI, github::GitHub};
+use agentskit::{Agent, Engine, OpenAI, github::GitHub};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

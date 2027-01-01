@@ -57,7 +57,7 @@ impl HookRunState {
     pub(crate) async fn recovered_tool_failures(
         &self,
         turn: &str,
-    ) -> Result<Vec<HookFailure>, everruns_contracts::error::AgentLoopError> {
+    ) -> Result<Vec<HookFailure>, agentskit_contracts::error::AgentLoopError> {
         let Some(epoch) = &self.epoch else {
             return Ok(Vec::new());
         };
@@ -199,7 +199,7 @@ impl HookRunState {
         input: crate::MessageId,
         turn: &str,
         failure: &HookFailure,
-    ) -> everruns_contracts::error::Result<bool> {
+    ) -> agentskit_contracts::error::Result<bool> {
         let (key, policy) = match failure.point {
             HookPoint::AgentStart => (
                 format!("hook/agent_start/{}/attempt/{input}", failure.handler_index),

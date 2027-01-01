@@ -6,9 +6,9 @@ use crate::groq::GroqChatDriver;
 use crate::native_batch::{BoundedBody, Http, http_error, valid_segment, validate};
 #[cfg(feature = "openai")]
 use crate::openai::{OpenAIChatDriver, OpenAICompletionsChatDriver};
+use agentskit_contracts::batch::*;
+use agentskit_contracts::{LlmResponse, ProviderEndpoint};
 use async_trait::async_trait;
-use everruns_contracts::batch::*;
-use everruns_contracts::{LlmResponse, ProviderEndpoint};
 use reqwest::Method;
 use serde_json::{Value, json};
 use std::{collections::HashSet, io::Write, time::Duration};

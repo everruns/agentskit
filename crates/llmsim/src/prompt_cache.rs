@@ -24,7 +24,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use everruns_contracts::driver_registry::Message;
+use agentskit_contracts::driver_registry::Message;
 use tokio::time::Instant;
 
 /// Time a cached prefix stays warm after its last use.
@@ -163,7 +163,7 @@ impl PromptCache {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::driver_registry::MessageRole;
+    use agentskit_contracts::driver_registry::MessageRole;
 
     fn big(text: &str) -> Message {
         // 2,000 tokens at about 4 characters each.

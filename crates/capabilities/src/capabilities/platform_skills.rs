@@ -1,6 +1,6 @@
 //! Product guidance shared with the public skills, mounted through `platform`.
 
-use everruns_core::capabilities::SkillContribution;
+use agentskit_core::capabilities::SkillContribution;
 use std::sync::LazyLock;
 
 const FILES: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/platform_skills.rs"));
@@ -15,7 +15,7 @@ static SKILLS: LazyLock<Vec<SkillContribution>> = LazyLock::new(|| {
                 clippy::expect_used,
                 reason = "embedded authored skills are validated by tests"
             )]
-            let parsed = everruns_contracts::runtime::skill::parse_skill_md(text)
+            let parsed = agentskit_contracts::runtime::skill::parse_skill_md(text)
                 .expect("valid embedded platform skill");
             let prefix = path.strip_suffix("SKILL.md").unwrap_or_default();
             let files = FILES
@@ -41,9 +41,9 @@ pub(super) fn contributions() -> Vec<SkillContribution> {
 mod tests {
     use super::*;
     use crate::capabilities::platform::PlatformCapability;
-    use everruns_contracts::CapabilityRef;
-    use everruns_contracts::runtime::capability_types::MountSource;
-    use everruns_core::capabilities::{
+    use agentskit_contracts::CapabilityRef;
+    use agentskit_contracts::runtime::capability_types::MountSource;
+    use agentskit_core::capabilities::{
         Capability, CapabilityRegistry, SystemPromptContext, collect_capabilities_with_configs,
         resolve_capability_configs,
     };
@@ -67,10 +67,11 @@ mod tests {
     async fn platform_skills_are_available_on_both_surfaces() {
         let mut registry = CapabilityRegistry::new();
         registry.register(PlatformCapability);
-        registry.register(everruns_core::builtins::skills::SkillsCapability);
+        registry.register(agentskit_core::builtins::skills::SkillsCapability);
         registry.register(FileSystemDependency);
-        let ctx =
-            SystemPromptContext::without_file_store(everruns_contracts::typed_id::SessionId::new());
+        let ctx = SystemPromptContext::without_file_store(
+            agentskit_contracts::typed_id::SessionId::new(),
+        );
         for config in [json!({}), json!({"surface": "shell"})] {
             let configs = resolve_capability_configs(
                 &[CapabilityRef::with_config("platform", config)],
@@ -102,14 +103,14 @@ mod tests {
                 let MountSource::InlineFile { content, .. } = &entries["SKILL.md"].source else {
                     panic!("expected skill text");
                 };
-                let mounted = everruns_contracts::runtime::skill::parse_skill_md(content).unwrap();
+                let mounted = agentskit_contracts::runtime::skill::parse_skill_md(content).unwrap();
                 let source_path = format!("{name}/SKILL.md");
                 let source = FILES
                     .iter()
                     .find(|(path, _)| *path == source_path)
                     .unwrap()
                     .1;
-                let authored = everruns_contracts::runtime::skill::parse_skill_md(source).unwrap();
+                let authored = agentskit_contracts::runtime::skill::parse_skill_md(source).unwrap();
                 assert_eq!(mounted.name, name);
                 assert_eq!(mounted.description, authored.description);
                 assert_eq!(mounted.instructions, authored.instructions);

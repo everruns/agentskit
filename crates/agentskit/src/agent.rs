@@ -24,17 +24,17 @@ use std::future::Future;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::runtime_provider::Provider;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::InitialFile;
-use everruns_core::host::{
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::runtime_provider::Provider;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::InitialFile;
+use agentskit_core::host::{
     AgentBuilder as TurnAgentBuilder, Environment, EnvironmentBindingError,
     EnvironmentBindingStore, EventLogError, EventSink, HarnessBuilder, HostBackends,
     InProcessRuntime, InProcessRuntimeBuilder, SessionBuilder, WorkspaceBackend,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use everruns_llmsim::{LlmSimConfig, LlmSimDriver};
+use agentskit_llmsim::{LlmSimConfig, LlmSimDriver};
 
 use crate::agent_state::AgentState;
 use crate::capability_config::{
@@ -59,7 +59,7 @@ pub struct Model {
     id: String,
     bundled_provider: Option<Provider>,
     /// Provider named by [`Model::on`]; resolved by key rather than carried.
-    provider_key: Option<everruns_contracts::runtime_provider::ProviderKey>,
+    provider_key: Option<agentskit_contracts::runtime_provider::ProviderKey>,
 }
 
 impl Model {
@@ -108,7 +108,7 @@ impl Model {
         Self {
             id: id.into(),
             bundled_provider: None,
-            provider_key: Some(everruns_contracts::runtime_provider::ProviderKey::from(
+            provider_key: Some(agentskit_contracts::runtime_provider::ProviderKey::from(
                 provider.into(),
             )),
         }
@@ -163,7 +163,7 @@ impl Model {
     pub(crate) fn simulated_capturing(
         response: impl Into<String>,
         capture: std::sync::Arc<
-            std::sync::Mutex<Vec<Vec<everruns_contracts::driver_registry::Message>>>,
+            std::sync::Mutex<Vec<Vec<agentskit_contracts::driver_registry::Message>>>,
         >,
     ) -> Self {
         let mut sim = LlmSimConfig::fixed(response);
@@ -202,7 +202,7 @@ impl Model {
     /// end-to-end tool-execution loop for a function tool.
     pub(crate) fn simulated_scripted(
         response: impl Into<String>,
-        tool_call_sequence: Vec<Vec<everruns_contracts::tool_types::ToolCall>>,
+        tool_call_sequence: Vec<Vec<agentskit_contracts::tool_types::ToolCall>>,
     ) -> Self {
         let sim = LlmSimConfig::fixed(response).with_tool_call_sequence(tool_call_sequence);
         Self::bundled(
@@ -391,38 +391,38 @@ pub struct Agent {
     name: String,
     instructions: String,
     model: ModelSpec,
-    request_defaults: everruns_contracts::ModelRequestDefaults,
+    request_defaults: agentskit_contracts::ModelRequestDefaults,
     /// `None` exactly when host provider services resolve the model.
     provider: Option<Provider>,
-    capabilities: Vec<everruns_contracts::CapabilityRef>,
+    capabilities: Vec<agentskit_contracts::CapabilityRef>,
     capability_implementations: Vec<CapabilityImplementation>,
     initial_files: Vec<InitialFile>,
-    network_access: Option<everruns_core::network_access::NetworkAccessList>,
-    package_manifest: Option<everruns_core::agent_package::Manifest>,
+    network_access: Option<agentskit_core::network_access::NetworkAccessList>,
+    package_manifest: Option<agentskit_core::agent_package::Manifest>,
     description: Option<String>,
     /// Agents this one can start; see [`AgentBuilder::spawns`].
     members: Vec<Agent>,
     max_iterations: Option<usize>,
     parallel_tool_calls: Option<bool>,
     communication: crate::conversation::Communication,
-    completion_check: everruns_core::completion_check::CompletionCheck,
-    continuation_limits: Option<everruns_core::completion_check::ContinuationLimits>,
+    completion_check: agentskit_core::completion_check::CompletionCheck,
+    continuation_limits: Option<agentskit_core::completion_check::ContinuationLimits>,
     pub(crate) memory_directories: Vec<(String, PathBuf, bool)>,
     workspace_root: Option<PathBuf>,
     #[cfg(feature = "local")]
     pub(crate) thread_workspaces: Option<Arc<dyn crate::threads::ThreadWorkspaceProvider>>,
     default_workspace: crate::default_workspace::DefaultWorkspace,
-    workspace_policy: everruns_core::WorkspacePolicy,
+    workspace_policy: agentskit_core::WorkspacePolicy,
     #[cfg(feature = "native-services")]
     native_services: crate::native::NativeServices,
-    mcp_servers: everruns_core::ScopedMcpServers,
+    mcp_servers: agentskit_core::ScopedMcpServers,
     #[cfg(feature = "mcp-auth")]
     mcp_auth: Option<crate::mcp::auth::McpAuth>,
     plugin_warnings: Vec<String>,
     #[cfg(feature = "local")]
     local: Option<crate::LocalConfig>,
     lifecycle_hooks: crate::hooks::LifecycleHooks,
-    client_tools: Vec<everruns_contracts::tool_types::ClientSideTool>,
+    client_tools: Vec<agentskit_contracts::tool_types::ClientSideTool>,
     client_questions: bool,
     /// See [`AgentBuilder::host_services`]. Shared so cloning an Agent into
     /// session and activation futures stays pointer-sized.
@@ -437,7 +437,7 @@ impl fmt::Debug for Agent {
         let capability_ids = self
             .capabilities
             .iter()
-            .map(everruns_contracts::CapabilityRef::capability_id)
+            .map(agentskit_contracts::CapabilityRef::capability_id)
             .collect::<Vec<_>>();
         f.debug_struct("Agent")
             .field("name", &self.name)
@@ -464,14 +464,14 @@ impl fmt::Debug for Agent {
 #[allow(dead_code)] // Only constructed by the optional local persistence edge.
 pub(crate) enum BackendInitError {
     Event(EventLogError),
-    Host(everruns_contracts::error::AgentLoopError),
+    Host(agentskit_contracts::error::AgentLoopError),
 }
 
 impl BackendInitError {
-    pub(crate) fn into_agent_loop(self) -> everruns_contracts::error::AgentLoopError {
+    pub(crate) fn into_agent_loop(self) -> agentskit_contracts::error::AgentLoopError {
         match self {
             Self::Event(error) => {
-                everruns_contracts::error::AgentLoopError::store(error.to_string())
+                agentskit_contracts::error::AgentLoopError::store(error.to_string())
             }
             Self::Host(error) => error,
         }
@@ -493,8 +493,8 @@ impl BackendInitError {
 }
 
 impl Agent {
-    pub(crate) fn model_binding(&self) -> everruns_contracts::ModelBinding {
-        everruns_contracts::ModelBinding::from(self.model.clone())
+    pub(crate) fn model_binding(&self) -> agentskit_contracts::ModelBinding {
+        agentskit_contracts::ModelBinding::from(self.model.clone())
             .with_request_defaults(self.request_defaults)
     }
     pub(crate) fn requires_hosted_workspace(&self) -> bool {
@@ -521,7 +521,7 @@ impl Agent {
     /// # Example
     ///
     /// ```
-    /// use everruns::{Agent, Model};
+    /// use agentskit::{Agent, Model};
     ///
     /// let agent = Agent::builder()
     ///     .instructions("You are concise.")
@@ -530,7 +530,7 @@ impl Agent {
     ///     .capability("test_math")
     ///     .parallel_tool_calls(true)
     ///     .build()?;
-    /// # Ok::<(), everruns::BuildError>(())
+    /// # Ok::<(), agentskit::BuildError>(())
     /// ```
     pub fn builder() -> AgentBuilder {
         AgentBuilder::default()
@@ -576,7 +576,7 @@ impl Agent {
                     .default_session_environment(session)
                     .await
                     .map_err(|error| {
-                        everruns_contracts::error::AgentLoopError::config(error.to_string())
+                        agentskit_contracts::error::AgentLoopError::config(error.to_string())
                     })
             }
         }
@@ -636,7 +636,7 @@ impl Agent {
             .open_workspace_from_binding(&binding)
             .await
             .map_err(map_workspace_resume_error)?;
-        let workspace = everruns_core::host::Workspace::from_descriptor(backend, descriptor);
+        let workspace = agentskit_core::host::Workspace::from_descriptor(backend, descriptor);
         let head = workspace
             .reopen(&binding)
             .await
@@ -682,7 +682,7 @@ impl Agent {
         // Catalog identity is intentionally independent from event presence.
         // A zero-message session becomes resumable without inventing a history
         // event or treating orphan events as a session record.
-        let session = SessionBuilder::new(everruns_contracts::typed_id::HarnessId::new())
+        let session = SessionBuilder::new(agentskit_contracts::typed_id::HarnessId::new())
             .id(session_id)
             .build();
         backends
@@ -710,7 +710,7 @@ impl Agent {
         event_sink: Arc<dyn EventSink>,
         hook_state: Arc<crate::hooks::HookRunState>,
         live: Option<&crate::session::LiveControls>,
-    ) -> Result<InProcessRuntime, everruns_contracts::error::AgentLoopError> {
+    ) -> Result<InProcessRuntime, agentskit_contracts::error::AgentLoopError> {
         self.runtime_builder(
             backends,
             session_id,
@@ -790,7 +790,7 @@ impl Agent {
         bound_harness: Option<&crate::Harness>,
         event_sink: Option<Arc<dyn EventSink>>,
         hook_state: Option<Arc<crate::hooks::HookRunState>>,
-    ) -> Result<InProcessRuntime, everruns_contracts::error::AgentLoopError> {
+    ) -> Result<InProcessRuntime, agentskit_contracts::error::AgentLoopError> {
         self.runtime_builder(
             backends,
             session_id,
@@ -812,7 +812,7 @@ impl Agent {
         environment: Environment,
         harness: Option<&crate::Harness>,
         live: Option<&crate::session::LiveControls>,
-    ) -> Result<InProcessRuntime, everruns_contracts::error::AgentLoopError> {
+    ) -> Result<InProcessRuntime, agentskit_contracts::error::AgentLoopError> {
         self.runtime_builder(
             backends,
             session,
@@ -839,8 +839,8 @@ impl Agent {
         hook_state: Option<Arc<crate::hooks::HookRunState>>,
         live: Option<&crate::session::LiveControls>,
     ) -> Result<
-        everruns_core::host::InProcessRuntimeBuilder,
-        everruns_contracts::error::AgentLoopError,
+        agentskit_core::host::InProcessRuntimeBuilder,
+        agentskit_contracts::error::AgentLoopError,
     > {
         backends = crate::batteries::runtime_backends(backends);
         #[cfg(feature = "native-services")]
@@ -869,20 +869,20 @@ impl Agent {
         }
         #[cfg(target_arch = "wasm32")]
         if !self.memory_directories.is_empty() {
-            return Err(everruns_contracts::error::AgentLoopError::config(
+            return Err(agentskit_contracts::error::AgentLoopError::config(
                 "Wasm hosts must supply Memory through authorized filesystem ports, not native directories",
             ));
         }
         #[cfg(not(target_arch = "wasm32"))]
         for (mount, path, readonly) in &self.memory_directories {
-            let disk = everruns_core::host::RealDiskFileStore::new(path)?;
+            let disk = agentskit_core::host::RealDiskFileStore::new(path)?;
             let store = Arc::new(if *readonly { disk.read_only() } else { disk });
             let identity = std::fs::canonicalize(path)
-                .map_err(|e| everruns_contracts::error::AgentLoopError::config(e.to_string()))?;
+                .map_err(|e| agentskit_contracts::error::AgentLoopError::config(e.to_string()))?;
             backends.memory_mounts.push((
                 mount.clone(),
                 store,
-                everruns_core::dreaming::DreamMemoryScope {
+                agentskit_core::dreaming::DreamMemoryScope {
                     key: format!("directory:{}", identity.display()),
                     private: true,
                 },
@@ -895,7 +895,7 @@ impl Agent {
             capabilities.retain(|capability| {
                 capability.capability_id() != crate::hooks::LIFECYCLE_HOOK_CAPABILITY_ID
             });
-            capabilities.push(everruns_contracts::CapabilityRef::new(
+            capabilities.push(agentskit_contracts::CapabilityRef::new(
                 crate::hooks::LIFECYCLE_HOOK_CAPABILITY_ID,
             ));
         }
@@ -932,7 +932,7 @@ impl Agent {
                         .any(|cap| cap.capability_id() == "native_async_tools")
                     {
                         harness = harness
-                            .capability(everruns_contracts::CapabilityRef::new("compaction"));
+                            .capability(agentskit_contracts::CapabilityRef::new("compaction"));
                     }
                 }
                 harness = harness.capabilities(capabilities.clone());
@@ -942,7 +942,7 @@ impl Agent {
                 for file in &self.initial_files {
                     harness = harness.initial_file(file.clone());
                 }
-                harness = harness.id(everruns_contracts::typed_id::HarnessId::from_uuid(
+                harness = harness.id(agentskit_contracts::typed_id::HarnessId::from_uuid(
                     session_scoped_id(session_id, b"synthetic-harness"),
                 ));
                 harness.build()
@@ -980,7 +980,7 @@ impl Agent {
         if let Some(access) = &self.network_access {
             agent = agent.network_access(access.clone());
         }
-        agent = agent.id(everruns_contracts::typed_id::AgentId::from_uuid(
+        agent = agent.id(agentskit_contracts::typed_id::AgentId::from_uuid(
             session_scoped_id(session_id, b"agent-definition"),
         ));
         let agent_id = agent.agent_id();
@@ -994,7 +994,7 @@ impl Agent {
             .agent(agent_id)
             .mcp_servers(self.mcp_servers.clone());
         for tool in &self.client_tools {
-            session = session.tool(everruns_contracts::tool_types::ToolDefinition::ClientSide(
+            session = session.tool(agentskit_contracts::tool_types::ToolDefinition::ClientSide(
                 tool.clone(),
             ));
         }
@@ -1029,11 +1029,11 @@ impl Agent {
         }
         let mut builder = InProcessRuntimeBuilder::new()
             .host_composition(
-                everruns_core::host::HostComposition::builder()
+                agentskit_core::host::HostComposition::builder()
                     .capability_registry(framework_capability_registry(false))
                     .egress_service(egress.clone())
                     .session_file_system_factory(Arc::new(
-                        everruns_core::host::InMemorySessionFileSystemFactory,
+                        agentskit_core::host::InMemorySessionFileSystemFactory,
                     ))
                     .build(),
             )
@@ -1041,7 +1041,7 @@ impl Agent {
             .agent(agent)
             .session(session)
             .model_binding(
-                everruns_contracts::ModelBinding::from(self.model.clone())
+                agentskit_contracts::ModelBinding::from(self.model.clone())
                     .with_request_defaults(self.request_defaults),
             )
             .workspace_policy(self.workspace_policy.clone());
@@ -1085,12 +1085,12 @@ impl Agent {
                     framework_capability_registry(false)
                 }
             };
-            let platform = everruns_core::host::HostComposition::builder()
+            let platform = agentskit_core::host::HostComposition::builder()
                 .capability_registry(registry)
-                .driver_registry(everruns_contracts::driver_registry::DriverRegistry::new())
+                .driver_registry(agentskit_contracts::driver_registry::DriverRegistry::new())
                 .egress_service(egress.clone())
                 .session_file_system_factory(Arc::new(
-                    everruns_core::host::FixedSessionFileSystemFactory::new(
+                    agentskit_core::host::FixedSessionFileSystemFactory::new(
                         environment.workspace_head().file_system(),
                     ),
                 ))
@@ -1098,7 +1098,7 @@ impl Agent {
             builder = builder.host_composition(platform);
         } else if let Some(root) = workspace_root {
             #[cfg(target_arch = "wasm32")]
-            return Err(everruns_contracts::error::AgentLoopError::config(format!(
+            return Err(agentskit_contracts::error::AgentLoopError::config(format!(
                 "native workspace unavailable: {}",
                 root.display()
             )));
@@ -1122,12 +1122,12 @@ impl Agent {
                         framework_capability_registry(false)
                     }
                 };
-                let platform = everruns_core::host::HostComposition::builder()
+                let platform = agentskit_core::host::HostComposition::builder()
                     .capability_registry(registry)
-                    .driver_registry(everruns_contracts::DriverRegistry::new())
+                    .driver_registry(agentskit_contracts::DriverRegistry::new())
                     .egress_service(egress.clone())
                     .session_file_system_factory(Arc::new(
-                        everruns_core::host::RealDiskSessionFileSystemFactory::new(root),
+                        agentskit_core::host::RealDiskSessionFileSystemFactory::new(root),
                     ))
                     .build();
                 builder = builder.host_composition(platform);
@@ -1212,15 +1212,15 @@ pub struct AgentBuilder {
     /// See [`AgentBuilder::allow_blank_instructions`].
     blank_instructions_allowed: bool,
     model: Option<Model>,
-    request_defaults: Option<everruns_contracts::ModelRequestDefaults>,
+    request_defaults: Option<agentskit_contracts::ModelRequestDefaults>,
     providers: Vec<Provider>,
     capabilities: Vec<crate::CapabilitySpec>,
     tools: Vec<Tool>,
-    client_tools: Vec<everruns_contracts::tool_types::ClientSideTool>,
+    client_tools: Vec<agentskit_contracts::tool_types::ClientSideTool>,
     client_questions: bool,
     initial_files: Vec<InitialFile>,
-    network_access: Option<everruns_core::network_access::NetworkAccessList>,
-    package_manifest: Option<everruns_core::agent_package::Manifest>,
+    network_access: Option<agentskit_core::network_access::NetworkAccessList>,
+    package_manifest: Option<agentskit_core::agent_package::Manifest>,
     description: Option<String>,
     members: Vec<Agent>,
     /// Bundled agents from a package, built with this agent's providers.
@@ -1236,13 +1236,13 @@ pub struct AgentBuilder {
     max_iterations: Option<usize>,
     parallel_tool_calls: Option<bool>,
     communication: crate::conversation::Communication,
-    completion_check: everruns_core::completion_check::CompletionCheck,
-    continuation_limits: Option<everruns_core::completion_check::ContinuationLimits>,
+    completion_check: agentskit_core::completion_check::CompletionCheck,
+    continuation_limits: Option<agentskit_core::completion_check::ContinuationLimits>,
     pub(crate) memory_directories: Vec<(String, PathBuf, bool)>,
     workspace_root: Option<PathBuf>,
     #[cfg(feature = "local")]
     pub(crate) thread_workspaces: Option<Arc<dyn crate::threads::ThreadWorkspaceProvider>>,
-    workspace_policy: everruns_core::WorkspacePolicy,
+    workspace_policy: agentskit_core::WorkspacePolicy,
     workspace_backends: Vec<Arc<dyn WorkspaceBackend>>,
     #[cfg(feature = "native-services")]
     pub(crate) native_services: crate::native::NativeServices,
@@ -1251,9 +1251,9 @@ pub struct AgentBuilder {
     mcp_auth: Option<crate::mcp::auth::McpAuth>,
     plugin_warnings: Vec<String>,
     #[cfg(feature = "builtins")]
-    ask_user: Option<everruns_core::builtins::AskUserCapability>,
+    ask_user: Option<agentskit_core::builtins::AskUserCapability>,
     #[cfg(feature = "builtins")]
-    approver: Option<Arc<dyn everruns_core::builtins::ToolApprover>>,
+    approver: Option<Arc<dyn agentskit_core::builtins::ToolApprover>>,
     #[cfg(feature = "local")]
     local: Option<crate::LocalConfig>,
     lifecycle_hooks: crate::hooks::LifecycleHooks,
@@ -1282,19 +1282,19 @@ impl fmt::Debug for AgentBuilder {
 }
 
 #[allow(deprecated)]
-fn map_workspace_resume_error(error: everruns_core::host::WorkspaceError) -> crate::ResumeError {
+fn map_workspace_resume_error(error: agentskit_core::host::WorkspaceError) -> crate::ResumeError {
     match error {
-        everruns_core::host::WorkspaceError::BindingMismatch => {
+        agentskit_core::host::WorkspaceError::BindingMismatch => {
             crate::ResumeError::WorkspaceMismatch
         }
-        everruns_core::host::WorkspaceError::NotFound
-        | everruns_core::host::WorkspaceError::Archived
-        | everruns_core::host::WorkspaceError::BackendUnavailable(_)
-        | everruns_core::host::WorkspaceError::ProviderUnavailable(_)
-        | everruns_core::host::WorkspaceError::Backend(_)
-        | everruns_core::host::WorkspaceError::Provider(_)
-        | everruns_core::host::WorkspaceError::Conflict
-        | everruns_core::host::WorkspaceError::InvalidRequest(_) => {
+        agentskit_core::host::WorkspaceError::NotFound
+        | agentskit_core::host::WorkspaceError::Archived
+        | agentskit_core::host::WorkspaceError::BackendUnavailable(_)
+        | agentskit_core::host::WorkspaceError::ProviderUnavailable(_)
+        | agentskit_core::host::WorkspaceError::Backend(_)
+        | agentskit_core::host::WorkspaceError::Provider(_)
+        | agentskit_core::host::WorkspaceError::Conflict
+        | agentskit_core::host::WorkspaceError::InvalidRequest(_) => {
             crate::ResumeError::WorkspaceUnavailable
         }
         _ => crate::ResumeError::WorkspaceUnavailable,

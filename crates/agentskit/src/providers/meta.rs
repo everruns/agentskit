@@ -1,6 +1,6 @@
 //! Meta provider configuration (`meta` feature).
 use crate::Provider;
-use everruns_contracts::credential_provider::EnvCredentialError;
+use agentskit_contracts::credential_provider::EnvCredentialError;
 
 /// Typed Meta connection configuration. Credentials are redacted from Debug.
 #[derive(Clone)]
@@ -18,7 +18,7 @@ impl Meta {
     }
     /// Resolve this driver's declared credential and endpoint variables.
     pub fn from_env() -> Result<Self, EnvCredentialError> {
-        let credentials = super::resolve_env(&everruns_drivers::meta::descriptor())?;
+        let credentials = super::resolve_env(&agentskit_drivers::meta::descriptor())?;
         Ok(Self {
             api_key: credentials.api_key().unwrap_or_default().into(),
             base_url: credentials.base_url().map(str::to_owned),
@@ -40,7 +40,7 @@ impl std::fmt::Debug for Meta {
 }
 impl From<Meta> for Provider {
     fn from(config: Meta) -> Self {
-        let provider = everruns_drivers::meta::provider("meta", config.api_key)
+        let provider = agentskit_drivers::meta::provider("meta", config.api_key)
             .with_driver_id(crate::DriverId::Meta);
         match config.base_url {
             Some(url) => provider.base_url(url),

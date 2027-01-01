@@ -1,15 +1,15 @@
 //! Managed continuity through the public reason/act host, including a fresh runtime.
-use everruns_contracts::{CapabilityRef, tool_types::ToolCall};
-use everruns_core::compaction_checkpoint::{
+use agentskit_contracts::{CapabilityRef, tool_types::ToolCall};
+use agentskit_core::compaction_checkpoint::{
     PORTABLE_COMPACTION_FORMAT_VERSION as FORMAT, PORTABLE_COMPACTION_MODEL as MODEL,
     PORTABLE_COMPACTION_PROVIDER as PROVIDER,
 };
-use everruns_core::host::HostBackends;
-use everruns_core::{
+use agentskit_core::host::HostBackends;
+use agentskit_core::{
     EventData, RuntimeMessage,
     events::{EventContext, EventRequest, InputMessageData},
 };
-use everruns_llmsim::{LlmSimConfig, LlmSimRuntimeExt};
+use agentskit_llmsim::{LlmSimConfig, LlmSimRuntimeExt};
 use serde_json::json;
 
 const CURRENT_INPUT: &str = "Inspect the original evidence; never delete anything.";
@@ -17,15 +17,15 @@ const CURRENT_INPUT: &str = "Inspect the original evidence; never delete anythin
 struct ScopedReasoningDriver;
 
 #[async_trait::async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for ScopedReasoningDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for ScopedReasoningDriver {
     async fn chat_completion_stream(
         &self,
-        _: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        messages: Vec<everruns_contracts::driver_registry::Message>,
-        config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::driver_registry::Message>,
+        config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
-        use everruns_contracts::driver_registry::{LlmCompletionMetadata, LlmResponse};
+        use agentskit_contracts::driver_registry::{LlmCompletionMetadata, LlmResponse};
         let summary = config
             .metadata
             .get("purpose")
@@ -38,7 +38,7 @@ impl everruns_contracts::driver_registry::ChatDriver for ScopedReasoningDriver {
         }
         let reasoning = if config.model == "model-a" && !summary {
             vec![
-                everruns_contracts::reasoning::ReasoningContentPart::opaque("openai")
+                agentskit_contracts::reasoning::ReasoningContentPart::opaque("openai")
                     .with_item_id("rs_router")
                     .with_encrypted("router-credential-only"),
             ]
@@ -59,9 +59,9 @@ impl everruns_contracts::driver_registry::ChatDriver for ScopedReasoningDriver {
 
 #[tokio::test]
 async fn portable_resume_does_not_replay_another_route_or_models_encrypted_reasoning() {
-    use everruns_contracts::runtime_provider::Provider;
+    use agentskit_contracts::runtime_provider::Provider;
     let backends = HostBackends::in_memory();
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .backends(backends.clone())
         .provider_with_default_model(Provider::new("router", ScopedReasoningDriver), "model-a")
         .single_session(|s| {
@@ -109,7 +109,7 @@ async fn portable_resume_does_not_replay_another_route_or_models_encrypted_reaso
         .await
         .unwrap()
         .unwrap();
-    let restarted = everruns::batteries::runtime_builder()
+    let restarted = agentskit::batteries::runtime_builder()
         .backends(backends.clone())
         .provider_with_default_model(Provider::new("openai", ScopedReasoningDriver), "model-b")
         .single_session(|s| {
@@ -153,19 +153,19 @@ async fn portable_resume_does_not_replay_another_route_or_models_encrypted_reaso
 struct ParallelHistoryDriver(std::sync::Arc<std::sync::atomic::AtomicUsize>);
 
 #[async_trait::async_trait]
-impl everruns_contracts::driver_registry::ChatDriver for ParallelHistoryDriver {
+impl agentskit_contracts::driver_registry::ChatDriver for ParallelHistoryDriver {
     fn effective_context_window(&self, _: &str) -> Option<usize> {
         Some(128_000)
     }
 
     async fn chat_completion_stream(
         &self,
-        _: &everruns_contracts::runtime_provider::ProviderEndpoint,
-        messages: Vec<everruns_contracts::driver_registry::Message>,
-        config: &everruns_contracts::driver_registry::LlmCallConfig,
-    ) -> everruns_contracts::error::Result<everruns_contracts::driver_registry::LlmResponseStream>
+        _: &agentskit_contracts::runtime_provider::ProviderEndpoint,
+        messages: Vec<agentskit_contracts::driver_registry::Message>,
+        config: &agentskit_contracts::driver_registry::LlmCallConfig,
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::driver_registry::LlmResponseStream>
     {
-        use everruns_contracts::driver_registry::{
+        use agentskit_contracts::driver_registry::{
             LlmCompletionMetadata, LlmResponse, MessageContent, MessageRole,
         };
         let summary = config
@@ -216,14 +216,14 @@ impl everruns_contracts::driver_registry::ChatDriver for ParallelHistoryDriver {
 
 #[tokio::test]
 async fn a_large_parallel_history_batch_compacts_without_losing_the_current_instruction() {
-    use everruns_contracts::runtime_provider::Provider;
+    use agentskit_contracts::runtime_provider::Provider;
     use std::sync::{
         Arc,
         atomic::{AtomicUsize, Ordering},
     };
     let calls = Arc::new(AtomicUsize::new(0));
     let backends = HostBackends::in_memory();
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .backends(backends.clone())
         .provider_with_default_model(
             Provider::new("test", ParallelHistoryDriver(calls.clone())),
@@ -295,7 +295,7 @@ async fn a_large_parallel_history_batch_compacts_without_losing_the_current_inst
 #[tokio::test]
 async fn compaction_alone_restores_continuity_and_retrieves_original_history_after_restart() {
     let backends = HostBackends::in_memory();
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .backends(backends.clone())
         .llm_sim_as_default(
             LlmSimConfig::fixed("continuity retained").with_tool_call_sequence(vec![
@@ -361,7 +361,7 @@ async fn compaction_alone_restores_continuity_and_retrieves_original_history_aft
     let summaries = before.iter().filter(|e| matches!(&e.data, EventData::LlmGeneration(d)
         if d.metadata.request_options.as_ref().is_some_and(|o| o.metadata.get("purpose").is_some_and(|p| p == "continuity_summary")))).count();
     assert_eq!(summaries, 1);
-    let restarted = everruns::batteries::runtime_builder()
+    let restarted = agentskit::batteries::runtime_builder()
         .backends(backends.clone())
         .llm_sim_as_default(LlmSimConfig::fixed("resumed"))
         .single_session(|s| {

@@ -10,8 +10,8 @@ use crate::llm_error::LlmErrorKind;
 /// gateway sends inside a `200` stream arrives the same way:
 ///
 /// ```
-/// use everruns_contracts::driver_registry::LlmStreamError;
-/// use everruns_contracts::LlmErrorKind;
+/// use agentskit_contracts::driver_registry::LlmStreamError;
+/// use agentskit_contracts::LlmErrorKind;
 ///
 /// // What `{"error":{"message":"upstream died","code":502}}` becomes.
 /// let error = LlmStreamError::provider(None::<String>, Some(502), "upstream died");

@@ -43,11 +43,11 @@
 //!
 //! ```
 //! use std::sync::Arc;
-//! use everruns::hosting::services::{
+//! use agentskit::hosting::services::{
 //!     Capability, HostServices, PolicyGate, BeforeToolDecision, BeforeToolHook, ToolCall,
 //!     ToolContext, ToolDefinition, async_trait,
 //! };
-//! use everruns::{Agent, Model};
+//! use agentskit::{Agent, Model};
 //!
 //! struct NoDeletes;
 //!
@@ -90,7 +90,7 @@
 //!     .host_services(HostServices::new().capability(Policy))
 //!     .build()?;
 //! # let _ = agent;
-//! # Ok::<(), everruns::BuildError>(())
+//! # Ok::<(), agentskit::BuildError>(())
 //! ```
 
 use std::collections::HashSet;
@@ -98,51 +98,51 @@ use std::fmt;
 use std::sync::Arc;
 use std::time::Duration;
 
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::runtime_provider::ProviderKey;
+use agentskit_contracts::typed_id::{ModelId, SessionId};
 use async_trait::async_trait as derive_async_trait;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::runtime_provider::ProviderKey;
-use everruns_contracts::typed_id::{ModelId, SessionId};
 use serde_json::Value;
 
 pub use super::request_metadata::{
     MAX_REQUEST_METADATA_ENTRIES, OPENROUTER_HTTP_REFERER_KEY, OPENROUTER_X_TITLE_KEY,
     RequestMetadata,
 };
-pub use async_trait::async_trait;
-pub use everruns_contracts::ModelBinding as HostModelBinding;
-pub use everruns_contracts::driver_registry::{DriverRegistry, ProviderConfig, ProviderMetadata};
-pub use everruns_contracts::error::{AgentLoopError, Result};
-pub use everruns_contracts::llm_retry::LlmRetryConfig;
-pub use everruns_contracts::model_spec::ModelSpec as HostModelSpec;
-pub use everruns_contracts::runtime_provider::ProviderKey as HostProviderKey;
-pub use everruns_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
-pub use everruns_contracts::typed_id::ModelId as HostModelId;
-pub use everruns_core::capabilities::{
+pub use agentskit_contracts::ModelBinding as HostModelBinding;
+pub use agentskit_contracts::driver_registry::{DriverRegistry, ProviderConfig, ProviderMetadata};
+pub use agentskit_contracts::error::{AgentLoopError, Result};
+pub use agentskit_contracts::llm_retry::LlmRetryConfig;
+pub use agentskit_contracts::model_spec::ModelSpec as HostModelSpec;
+pub use agentskit_contracts::runtime_provider::ProviderKey as HostProviderKey;
+pub use agentskit_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
+pub use agentskit_contracts::typed_id::ModelId as HostModelId;
+pub use agentskit_core::capabilities::{
     Capability, CapabilityStatus, FinishAction, ModelInputContext, ModelInputTransform, RiskLevel,
     SystemPromptContext, ToolDefinitionHook, ToolNarrationHook, TurnCompletionGate, TurnEndContext,
     TurnEndListener, TurnFinishingContext,
 };
-pub use everruns_core::command::{
+pub use agentskit_core::command::{
     CommandArg, CommandDescriptor, CommandExecutionContext, CommandResult, CommandSource,
     ExecuteCommandRequest,
 };
-pub use everruns_core::events::Event as HostEvent;
+pub use agentskit_core::events::Event as HostEvent;
 #[cfg(feature = "mcp")]
-pub use everruns_core::mcp::{McpAuthProvider, McpAuthRequest, McpCredential};
-pub use everruns_core::output_guardrail::{
+pub use agentskit_core::mcp::{McpAuthProvider, McpAuthRequest, McpCredential};
+pub use agentskit_core::output_guardrail::{
     GuardrailDecision, OutputGuardrail, OutputGuardrailContext, StreamGuardrail,
     StreamGuardrailContext, StreamGuardrailRun,
 };
-pub use everruns_core::provider_resolution::ProviderStore;
-pub use everruns_core::tool_context::ToolContext;
-pub use everruns_core::tool_hooks::{
+pub use agentskit_core::provider_resolution::ProviderStore;
+pub use agentskit_core::tool_context::ToolContext;
+pub use agentskit_core::tool_hooks::{
     AfterToolHook, AfterToolHookPriority, BeforeToolDecision, BeforeToolHook, GateDecision,
     PolicyGate, ToolPolicyGate,
 };
-pub use everruns_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
-pub use everruns_core::tools::{Tool, ToolExecutionResult};
-pub use everruns_core::{EventListener as HostEventListener, RuntimeMessage, RuntimeMessageRole};
-pub use everruns_core::{SessionFile, SessionFileSystem};
+pub use agentskit_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
+pub use agentskit_core::tools::{Tool, ToolExecutionResult};
+pub use agentskit_core::{EventListener as HostEventListener, RuntimeMessage, RuntimeMessageRole};
+pub use agentskit_core::{SessionFile, SessionFileSystem};
+pub use async_trait::async_trait;
 
 /// Error type of [`McpAuthProvider::authorization`]; build one with
 /// `McpAuthError::msg(..)` or convert any standard error with `?`.
@@ -168,8 +168,8 @@ pub struct HostServices {
     #[cfg(feature = "mcp")]
     pub(crate) mcp_auth: Option<Arc<dyn McpAuthProvider>>,
     #[cfg(feature = "mcp")]
-    pub(crate) mcp_discovery_cache: Option<Arc<everruns_core::host::McpDiscoveryCache>>,
-    pub(crate) egress: Option<Arc<dyn everruns_core::EgressService>>,
+    pub(crate) mcp_discovery_cache: Option<Arc<agentskit_core::host::McpDiscoveryCache>>,
+    pub(crate) egress: Option<Arc<dyn agentskit_core::EgressService>>,
 }
 
 #[derive(Clone)]
@@ -185,7 +185,7 @@ impl HostServices {
     #[cfg(feature = "mcp")]
     pub fn mcp_readiness_budget(mut self, budget: Duration) -> Self {
         self.mcp_discovery_cache = Some(Arc::new(
-            everruns_core::host::McpDiscoveryCache::with_readiness_budget(Some(budget)),
+            agentskit_core::host::McpDiscoveryCache::with_readiness_budget(Some(budget)),
         ));
         self
     }
@@ -313,7 +313,7 @@ impl HostServices {
     /// capabilities) through `egress` instead of the Framework's direct,
     /// policy-aware transport. A host that routes traffic through its own
     /// boundary, or a test host that answers some addresses itself, sets it.
-    pub fn egress(mut self, egress: Arc<dyn everruns_core::EgressService>) -> Self {
+    pub fn egress(mut self, egress: Arc<dyn agentskit_core::EgressService>) -> Self {
         self.egress = Some(egress);
         self
     }
@@ -361,7 +361,7 @@ impl HostServices {
     /// Check identities, configs and tool names before an Agent is built.
     pub(crate) fn validate(
         &self,
-        framework: &everruns_core::CapabilityRegistry,
+        framework: &agentskit_core::CapabilityRegistry,
         seen_tool_names: &mut HashSet<String>,
     ) -> std::result::Result<(), crate::BuildError> {
         self.request_metadata.validate()?;
@@ -369,7 +369,7 @@ impl HostServices {
         for capability in &self.capabilities {
             let implementation = capability.implementation.as_ref();
             let id = implementation.id().to_string();
-            everruns_contracts::validate_capability_id(&id).map_err(|error| {
+            agentskit_contracts::validate_capability_id(&id).map_err(|error| {
                 crate::BuildError::InvalidCapability {
                     id: id.clone(),
                     reason: error.reason(),
@@ -386,7 +386,7 @@ impl HostServices {
                 }
             }
             if let Some(config) = &capability.activation {
-                everruns_contracts::validate_capability_config(&id, config).map_err(|error| {
+                agentskit_contracts::validate_capability_config(&id, config).map_err(|error| {
                     crate::BuildError::InvalidCapability {
                         id: id.clone(),
                         reason: error.reason(),
@@ -509,7 +509,7 @@ fn unconfigured(provider: &ProviderKey) -> AgentLoopError {
 /// everything else is the host's.
 pub(crate) struct HostProviderStore {
     providers: HostProviders,
-    default_model: tokio::sync::RwLock<Option<everruns_contracts::ModelBinding>>,
+    default_model: tokio::sync::RwLock<Option<agentskit_contracts::ModelBinding>>,
 }
 
 impl HostProviderStore {
@@ -551,7 +551,7 @@ impl ProviderStore for HostProviderStore {
             .map(|binding| binding.spec.clone()))
     }
 
-    async fn get_default_model_binding(&self) -> Result<Option<everruns_contracts::ModelBinding>> {
+    async fn get_default_model_binding(&self) -> Result<Option<agentskit_contracts::ModelBinding>> {
         Ok(self.default_model.read().await.clone())
     }
 
@@ -575,7 +575,7 @@ impl ProviderStore for HostProviderStore {
 }
 
 #[derive_async_trait]
-impl everruns_core::host::RuntimeProviderStore for HostProviderStore {
+impl agentskit_core::host::RuntimeProviderStore for HostProviderStore {
     async fn set_default_model_spec(&self, model: ModelSpec) -> Result<()> {
         *self.default_model.write().await = Some(model.into());
         Ok(())
@@ -583,7 +583,7 @@ impl everruns_core::host::RuntimeProviderStore for HostProviderStore {
 
     async fn set_default_model_binding(
         &self,
-        binding: everruns_contracts::ModelBinding,
+        binding: agentskit_contracts::ModelBinding,
     ) -> Result<()> {
         *self.default_model.write().await = Some(binding);
         Ok(())

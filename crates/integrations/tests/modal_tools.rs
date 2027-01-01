@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_contracts::runtime::leased_resource::LeasedResourceStatus;
-use everruns_contracts::runtime::session_services::SessionStorageStore;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::ToolExecutionResult;
-use everruns_integrations::modal::ModalCapability;
-use everruns_integrations::modal::state::ModalServerUrlOverride;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_contracts::runtime::leased_resource::LeasedResourceStatus;
+use agentskit_contracts::runtime::session_services::SessionStorageStore;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
+use agentskit_integrations::modal::ModalCapability;
+use agentskit_integrations::modal::state::ModalServerUrlOverride;
 use serde_json::{Value, json};
 
 mod common;

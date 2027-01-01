@@ -1,6 +1,6 @@
 use super::*;
 use crate::hosting::AgentBuild;
-use everruns_core::session_task::{CreateSessionTask, TaskLinks, TaskWakePolicy};
+use agentskit_core::session_task::{CreateSessionTask, TaskLinks, TaskWakePolicy};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 #[tokio::test]
@@ -67,7 +67,7 @@ async fn hosted_thread_reopen_reuses_finished_admission_and_settles_once() {
             .await
             .unwrap();
         let id = format!("brief:{}", task.id);
-        let content = everruns_capabilities::capabilities::threads::frame_brief("recover", "work");
+        let content = agentskit_capabilities::capabilities::threads::frame_brief("recover", "work");
         let work = hosting
             .for_session(parent)
             .unwrap()
@@ -293,7 +293,7 @@ async fn native_stale_closed_scan_preserves_reopened_commands_and_admissions() {
             interrupted: false,
         })
         .unwrap();
-        let mut input = everruns_core::RuntimeMessage::user("new work");
+        let mut input = agentskit_core::RuntimeMessage::user("new work");
         input.id = MessageId::from_uuid(uuid::Uuid::new_v5(
             &uuid::Uuid::NAMESPACE_OID,
             id.as_bytes(),

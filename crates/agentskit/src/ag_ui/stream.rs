@@ -12,7 +12,7 @@ pub(super) async fn next_event(mut state: RunState) -> Option<(Event, RunState)>
         let session_id = state.session.session_id();
         tokio::select! {
             () = async {
-                if state.session.has_hosted_execution() {everruns_contracts::rt::sleep(std::time::Duration::from_millis(50)).await;} else {std::future::pending().await}
+                if state.session.has_hosted_execution() {agentskit_contracts::rt::sleep(std::time::Duration::from_millis(50)).await;} else {std::future::pending().await}
             } => {
                 if let Err(error)=state.session.refresh_hosted_calls().await {state.projector.fail(RunErrorEvent::new(error.to_string()));}
                 state.interrupt_if_parked().await;

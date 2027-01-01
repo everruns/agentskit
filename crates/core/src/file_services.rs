@@ -5,8 +5,8 @@
 //! input). Files are uploaded via the `/files` API, stored by ID, and
 //! resolved to base64 data URLs at prompt-build time.
 
+use agentskit_contracts::error::Result;
 use async_trait::async_trait;
-use everruns_contracts::error::Result;
 use std::collections::HashMap;
 use uuid::Uuid;
 

@@ -62,11 +62,11 @@ use super::{
 use crate::builtins::tool_types::{DeferrablePolicy, ToolDefinition, ToolHints};
 use crate::builtins::tools::{Tool, ToolExecutionResult};
 use crate::tool_context::ToolContext;
+use agentskit_contracts::runtime::capabilities::ToolDisclosure;
+use agentskit_contracts::runtime::message::{ContentPart, RuntimeMessage, RuntimeMessageRole};
+use agentskit_contracts::runtime::tool_catalog::ToolSearchSourceKind;
+use agentskit_contracts::tool_changes::ToolChanges;
 use async_trait::async_trait;
-use everruns_contracts::runtime::capabilities::ToolDisclosure;
-use everruns_contracts::runtime::message::{ContentPart, RuntimeMessage, RuntimeMessageRole};
-use everruns_contracts::runtime::tool_catalog::ToolSearchSourceKind;
-use everruns_contracts::tool_changes::ToolChanges;
 use serde_json::{Value, json};
 use std::collections::HashSet;
 use std::sync::Arc;
@@ -309,18 +309,18 @@ impl Capability for ToolSearchCapability {
         &self,
         config: &Value,
         _definitions: &[ToolDefinition],
-    ) -> Option<everruns_contracts::runtime::tool_surface::NativeToolDisclosurePolicy> {
+    ) -> Option<agentskit_contracts::runtime::tool_surface::NativeToolDisclosurePolicy> {
         CatalogLimits::from_config(config)?;
         let (_, never_defer) = self.resolve_config(config);
         Some(
-            everruns_contracts::runtime::tool_surface::NativeToolDisclosurePolicy {
-                default: everruns_contracts::runtime::tool_surface::NativeToolDisclosure::Deferred,
+            agentskit_contracts::runtime::tool_surface::NativeToolDisclosurePolicy {
+                default: agentskit_contracts::runtime::tool_surface::NativeToolDisclosure::Deferred,
                 overrides: never_defer
                     .iter()
                     .map(|name| {
                         (
                             name.clone(),
-                            everruns_contracts::runtime::tool_surface::NativeToolDisclosure::Eager,
+                            agentskit_contracts::runtime::tool_surface::NativeToolDisclosure::Eager,
                         )
                     })
                     .collect(),
@@ -448,7 +448,7 @@ pub(crate) struct DeferSchemaHook {
 impl DeferSchemaHook {
     fn eager(&self, tool: &ToolDefinition) -> bool {
         tool.name() == TOOL_SEARCH_TOOL_NAME
-            || everruns_contracts::runtime::tool_surface::NATIVE_ONLY_TOOL_NAMES
+            || agentskit_contracts::runtime::tool_surface::NATIVE_ONLY_TOOL_NAMES
                 .contains(&tool.name())
             || self.never_defer.contains(tool.name())
             || matches!(tool, ToolDefinition::ClientSide(_))
@@ -521,15 +521,17 @@ impl ToolDefinitionHook for DeferSchemaHook {
     fn model_tool_budget(
         &self,
         tools: &[ToolDefinition],
-    ) -> Option<everruns_contracts::runtime::capabilities::ModelToolBudget> {
+    ) -> Option<agentskit_contracts::runtime::capabilities::ModelToolBudget> {
         let limits = self.limits?;
         let eager: Vec<_> = tools.iter().filter(|tool| self.eager(tool)).collect();
-        Some(everruns_contracts::runtime::capabilities::ModelToolBudget {
-            max_tools: eager.len().saturating_add(limits.active_tools),
-            max_bytes: serialized_size(&eager, usize::MAX)
-                .unwrap_or(usize::MAX)
-                .saturating_add(limits.active_bytes),
-        })
+        Some(
+            agentskit_contracts::runtime::capabilities::ModelToolBudget {
+                max_tools: eager.len().saturating_add(limits.active_tools),
+                max_bytes: serialized_size(&eager, usize::MAX)
+                    .unwrap_or(usize::MAX)
+                    .saturating_add(limits.active_bytes),
+            },
+        )
     }
 
     fn transform(&self, tools: Vec<ToolDefinition>) -> Vec<ToolDefinition> {
@@ -1149,7 +1151,7 @@ fn recorded_stub(message: &RuntimeMessage) -> bool {
     let Some(changes) = message
         .metadata
         .as_ref()
-        .and_then(|metadata| metadata.get(everruns_contracts::tool_changes::METADATA_KEY))
+        .and_then(|metadata| metadata.get(agentskit_contracts::tool_changes::METADATA_KEY))
         .and_then(|value| serde_json::from_value::<ToolChanges>(value.clone()).ok())
     else {
         return false;

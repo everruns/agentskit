@@ -1,5 +1,5 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use everruns_core::agent_package::{AgentPackage, Format};
+use agentskit_core::agent_package::{AgentPackage, Format};
 
 #[test]
 fn localizations_survive_every_agent_file_format_and_zip() {
@@ -478,7 +478,7 @@ fn empty_directory_trees_have_bounded_nesting() {
 #[test]
 fn folder_text_exports_preserve_embedded_skill_frontmatter() {
     let root =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/agents/triage");
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/agents/triage");
     let package = AgentPackage::load(root).unwrap();
     for format in [Format::Markdown, Format::Yaml, Format::Toml, Format::Json] {
         let text = package.to_string(format).unwrap();
@@ -861,7 +861,7 @@ fn bundled_agent_problems_are_reported_where_they_are() {
 }
 
 fn portrait_package() -> AgentPackage {
-    use everruns_core::agent_package::{Avatar, AvatarImage};
+    use agentskit_core::agent_package::{Avatar, AvatarImage};
     let mut package =
         AgentPackage::parse("name = 'portrait'\ninstructions = 'Help.'", Format::Toml).unwrap();
     package.manifest.avatar = Some(Avatar::Image(
@@ -903,7 +903,7 @@ fn portraits_survive_text_zip_folders_and_team_exports_without_becoming_workspac
 
 #[test]
 fn portrait_sources_are_selected_safely_and_edits_preserve_unrelated_repository_files() {
-    use everruns_core::agent_package::{Avatar, AvatarImage};
+    use agentskit_core::agent_package::{Avatar, AvatarImage};
     use std::collections::BTreeMap;
     for path in [
         "../secret.png",
@@ -969,7 +969,7 @@ fn portrait_sources_are_selected_safely_and_edits_preserve_unrelated_repository_
 
 #[test]
 fn portraits_are_bounded_and_source_symlinks_cannot_escape_the_package() {
-    use everruns_core::agent_package::{AvatarImage, MAX_AVATAR_BYTES};
+    use agentskit_core::agent_package::{AvatarImage, MAX_AVATAR_BYTES};
     assert!(AvatarImage::new("image/svg+xml", b"<svg/>").is_err());
     assert!(AvatarImage::new("image/png", &[]).is_err());
     assert!(AvatarImage::new("image/png", &vec![0; MAX_AVATAR_BYTES + 1]).is_err());
@@ -1001,7 +1001,7 @@ fn portraits_are_bounded_and_source_symlinks_cannot_escape_the_package() {
 
 #[test]
 fn github_team_portrait_edits_keep_the_child_folder_and_unrelated_assets() {
-    use everruns_core::agent_package::{Avatar, AvatarImage};
+    use agentskit_core::agent_package::{Avatar, AvatarImage};
     let mut package = portrait_package();
     let mut child = portrait_package().manifest;
     child.name = "helper".into();
@@ -1022,7 +1022,7 @@ fn github_team_portrait_edits_keep_the_child_folder_and_unrelated_assets() {
 
 #[test]
 fn github_single_markdown_team_members_keep_portrait_edits_self_contained() {
-    use everruns_core::agent_package::{Avatar, AvatarImage};
+    use agentskit_core::agent_package::{Avatar, AvatarImage};
     use std::collections::BTreeMap;
     let entries = BTreeMap::from([
         (
@@ -1159,7 +1159,7 @@ fn triggers_never_carry_credentials_targets_or_unknown_channels() {
 fn housekeeping_template_materializes_a_complete_team() {
     let package = AgentPackage::load(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../examples/agents/housekeeping-template"),
+            .join("../../tests/fixtures/agents/housekeeping-template"),
     )
     .unwrap();
     assert_eq!(package.manifest.agents.len(), 1);
@@ -1179,7 +1179,7 @@ fn housekeeping_template_materializes_a_complete_team() {
 fn housekeeping_template_can_link_an_existing_worker_without_creating_a_fallback() {
     let package = AgentPackage::load(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../examples/agents/housekeeping-template"),
+            .join("../../tests/fixtures/agents/housekeeping-template"),
     )
     .unwrap();
     let configured = package.configure(&serde_json::json!({"repositories":["acme/api"],"owner":"U123","slack_channel":"C123","timezone":"UTC","existing_worker":["existing-developer"]})).unwrap();

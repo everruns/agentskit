@@ -1,10 +1,10 @@
 use crate::channelkit_bridge::EgressTransport;
+use agentskit_contracts::runtime::egress::*;
 use async_trait::async_trait;
 use channelkit::{
     Error,
     http::{Request, Transport},
 };
-use everruns_contracts::runtime::egress::*;
 use std::{
     collections::BTreeMap,
     sync::{Arc, Mutex},

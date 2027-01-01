@@ -22,7 +22,7 @@
 //! ```
 //! # #[tokio::main]
 //! # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! use everruns::Model;
+//! use agentskit::Model;
 //!
 //! let answer = Model::simulated("4").complete("What is 2 + 2?").await?;
 //! assert_eq!(answer, "4");
@@ -39,27 +39,27 @@ use std::fmt;
 
 use std::time::Duration;
 
-use everruns_contracts::driver_registry::{LlmCallConfig, LlmResponse, LlmResponseStream};
-use everruns_contracts::error::AgentLoopError;
-use everruns_contracts::model::ReasoningEffort;
-use everruns_contracts::runtime_provider::Provider;
-use everruns_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::driver_registry::{LlmCallConfig, LlmResponse, LlmResponseStream};
+use agentskit_contracts::error::AgentLoopError;
+use agentskit_contracts::model::ReasoningEffort;
+use agentskit_contracts::runtime_provider::Provider;
+use agentskit_contracts::tool_types::ToolDefinition;
 use serde_json::Value;
 
 /// How a driver retries `429` and transient `5xx` responses before the first
 /// stream event. Pass [`LlmRetryConfig::no_retry`] to a driver's
 /// `with_retry_config` when the application owns retries itself.
-pub use everruns_contracts::llm_retry::LlmRetryConfig;
+pub use agentskit_contracts::llm_retry::LlmRetryConfig;
 
 /// The provider-facing message and role a direct model call carries.
 ///
 /// Re-exported here rather than at the crate root: the root's `MessageRole`
 /// belongs to stored session messages, which is the path most applications are
-/// on. `use everruns::llm::{Message, MessageRole}` keeps both plain-named.
-pub use everruns_contracts::driver_registry::{Message, MessageContent, MessageRole};
+/// on. `use agentskit::llm::{Message, MessageRole}` keeps both plain-named.
+pub use agentskit_contracts::driver_registry::{Message, MessageContent, MessageRole};
 
 /// A JSON Schema the model's reply must satisfy; see [`Completion::response_format`].
-pub use everruns_contracts::structured_output::{JsonSchemaFormat, ResponseFormat};
+pub use agentskit_contracts::structured_output::{JsonSchemaFormat, ResponseFormat};
 
 use crate::Model;
 
@@ -124,7 +124,7 @@ impl From<AgentLoopError> for CompletionError {
 /// ```
 /// # #[tokio::main]
 /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// use everruns::Model;
+/// use agentskit::Model;
 ///
 /// let response = Model::simulated("Paris.")
 ///     .completion()
@@ -211,7 +211,7 @@ impl Completion {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// use everruns::Model;
+    /// use agentskit::Model;
     /// use serde_json::json;
     ///
     /// let response = Model::simulated("checking")
@@ -246,7 +246,7 @@ impl Completion {
     ///
     /// For callers that already hold definitions — read from their own
     /// configuration, or converted from OpenAI-shaped JSON with
-    /// [`openai_wire`](everruns_contracts::openai_wire).
+    /// [`openai_wire`](agentskit_contracts::openai_wire).
     pub fn tools(mut self, tools: impl IntoIterator<Item = ToolDefinition>) -> Self {
         self.config.tools.extend(tools);
         self
@@ -269,8 +269,8 @@ impl Completion {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// use everruns::Model;
-    /// use everruns::llm::ResponseFormat;
+    /// use agentskit::Model;
+    /// use agentskit::llm::ResponseFormat;
     /// use serde_json::json;
     ///
     /// let schema = json!({
@@ -412,7 +412,7 @@ impl Model {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// use everruns::Model;
+    /// use agentskit::Model;
     ///
     /// let answer = Model::simulated("4").complete("What is 2 + 2?").await?;
     /// assert_eq!(answer, "4");
@@ -432,7 +432,7 @@ impl Model {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_llmsim::LlmSimConfig;
+    use agentskit_llmsim::LlmSimConfig;
     use futures::StreamExt;
 
     #[tokio::test]
@@ -571,7 +571,7 @@ mod tests {
     async fn an_explicit_provider_answers_for_a_bare_model_id() {
         let provider = Provider::new(
             "llmsim",
-            everruns_llmsim::LlmSimDriver::new(LlmSimConfig::fixed("attached")),
+            agentskit_llmsim::LlmSimDriver::new(LlmSimConfig::fixed("attached")),
         );
         let answer = Model::from("any-model")
             .completion()

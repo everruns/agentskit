@@ -12,12 +12,12 @@
 // hosted-call event. Replay: the call and its screenshot go back as
 // `computer_call` / `computer_call_output`.
 
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     LlmCallConfig, LlmContentPart, LlmStreamEvent, Message, MessageContent, MessageRole,
 };
-use everruns_contracts::native_computer::NativeComputerUse;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::{OpenResponsesProtocolChatDriver, Provider, ToolDefinition};
+use agentskit_contracts::native_computer::NativeComputerUse;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::{OpenResponsesProtocolChatDriver, Provider, ToolDefinition};
 use futures::StreamExt;
 use serde_json::{Value, json};
 use wiremock::matchers::{method, path};

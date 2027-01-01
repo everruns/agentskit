@@ -7,17 +7,17 @@
 // Credential shape: typed credential fields (see credential.rs).
 // base_url is unused.
 
-use async_trait::async_trait;
-use base64::prelude::*;
-use everruns_contracts::credential_schema::{CredentialFormSchema, FormField};
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::credential_schema::{CredentialFormSchema, FormField};
+use agentskit_contracts::driver_registry::{
     BoxedChatDriver, ChatDriver, DiscoveredModel, DriverConfig, DriverDescriptor, DriverId,
     DriverRegistry, LlmCallConfig, LlmCompletionMetadata, LlmContentPart, LlmResponseStream,
     LlmStreamEvent, Message, MessageContent, MessageRole,
 };
-use everruns_contracts::error::{AgentLoopError, LlmErrorKind, Result};
-use everruns_contracts::llm_telemetry;
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition};
+use agentskit_contracts::error::{AgentLoopError, LlmErrorKind, Result};
+use agentskit_contracts::llm_telemetry;
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition};
+use async_trait::async_trait;
+use base64::prelude::*;
 use futures::StreamExt;
 use serde_json::{Map, Value, json};
 use std::collections::{HashMap, HashSet};
@@ -63,7 +63,7 @@ impl BedrockAuth {
     /// paths use [`from_config`](Self::from_config).
     ///
     /// ```no_run
-    /// use everruns_drivers::bedrock::BedrockAuth;
+    /// use agentskit_drivers::bedrock::BedrockAuth;
     ///
     /// let auth = BedrockAuth::default_chain(Some("us-west-2".to_string()));
     /// # let _ = auth;
@@ -98,10 +98,10 @@ impl std::fmt::Debug for BedrockAuth {
 }
 
 #[async_trait]
-impl everruns_contracts::ProviderAuth for BedrockAuth {
+impl agentskit_contracts::ProviderAuth for BedrockAuth {
     async fn headers(
         &self,
-        _request: everruns_contracts::ProviderAuthRequest<'_>,
+        _request: agentskit_contracts::ProviderAuthRequest<'_>,
     ) -> Result<Vec<(String, String)>> {
         Ok(Vec::new())
     }
@@ -123,10 +123,10 @@ impl BedrockChatDriver {
 
 /// Ready-to-use AWS Bedrock provider assembly.
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     credential: BedrockCredential,
-) -> everruns_contracts::Provider {
-    everruns_contracts::Provider::new(id, BedrockChatDriver::new())
+) -> agentskit_contracts::Provider {
+    agentskit_contracts::Provider::new(id, BedrockChatDriver::new())
         .auth(BedrockAuth::new(credential))
 }
 
@@ -134,10 +134,10 @@ pub fn provider(
 /// [`BedrockAuth::default_chain`] for the chain and region resolution.
 #[cfg(feature = "bedrock-default-credentials")]
 pub fn provider_from_default_chain(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     region: Option<String>,
-) -> everruns_contracts::Provider {
-    everruns_contracts::Provider::new(id, BedrockChatDriver::new())
+) -> agentskit_contracts::Provider {
+    agentskit_contracts::Provider::new(id, BedrockChatDriver::new())
         .auth(BedrockAuth::default_chain(region))
 }
 
@@ -159,8 +159,8 @@ fn call_error(operation: &str, message: String) -> AgentLoopError {
 /// that declares its own environment variables.
 /// Curated model recommendations for this provider. Refresh when the vendor
 /// rotates flagships; keep every role default inside `recommended_models`.
-pub const BEDROCK_RECOMMENDED: everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+pub const BEDROCK_RECOMMENDED: agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         // Bedrock hosts Anthropic Claude (among others); the driver maps these
         // canonical IDs to Bedrock wire IDs on sync.
         provider: "bedrock",
@@ -219,7 +219,7 @@ pub fn descriptor() -> DriverDescriptor {
         recommended_models: Some(BEDROCK_RECOMMENDED),
         ..DriverDescriptor::chat_only(DriverId::Bedrock, |config| {
             match BedrockAuth::from_config(config) {
-                Ok(auth) => everruns_contracts::Provider::new(
+                Ok(auth) => agentskit_contracts::Provider::new(
                     config.provider.clone(),
                     BedrockChatDriver::new(),
                 )
@@ -241,12 +241,12 @@ pub fn register_driver(registry: &mut DriverRegistry) {
 /// Standalone/CLI/dev only: server paths resolve credentials from storage and
 /// must never read the environment.
 pub fn from_env(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
 ) -> std::result::Result<
-    everruns_contracts::Provider,
-    everruns_contracts::credential_provider::EnvCredentialError,
+    agentskit_contracts::Provider,
+    agentskit_contracts::credential_provider::EnvCredentialError,
 > {
-    everruns_contracts::credential_provider::provider_from_env(&descriptor(), id)
+    agentskit_contracts::credential_provider::provider_from_env(&descriptor(), id)
 }
 
 /// Driver that immediately fails with a credential error.
@@ -256,7 +256,7 @@ struct FailDriver(String);
 impl ChatDriver for FailDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
         _messages: Vec<Message>,
         _config: &LlmCallConfig,
     ) -> Result<LlmResponseStream> {
@@ -268,11 +268,11 @@ impl ChatDriver for FailDriver {
 impl ChatDriver for BedrockChatDriver {
     fn tool_request_projection(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
         _messages: &[Message],
         _config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
-        everruns_contracts::ToolRequestProjection::Current
+    ) -> agentskit_contracts::ToolRequestProjection {
+        agentskit_contracts::ToolRequestProjection::Current
     }
 
     fn supports_native_non_streaming(&self) -> bool {
@@ -285,10 +285,10 @@ impl ChatDriver for BedrockChatDriver {
 
     async fn chat_completion_non_streaming(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
-    ) -> Result<everruns_contracts::driver_registry::LlmResponse> {
+    ) -> Result<agentskit_contracts::driver_registry::LlmResponse> {
         let mut config = config.clone();
         config.prefer_non_streaming = true;
         self.chat_completion(endpoint, messages, &config).await
@@ -296,7 +296,7 @@ impl ChatDriver for BedrockChatDriver {
 
     async fn chat_completion_stream(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponseStream> {
@@ -441,7 +441,7 @@ impl ChatDriver for BedrockChatDriver {
 
     async fn list_models(
         &self,
-        _endpoint: &everruns_contracts::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::ProviderEndpoint,
     ) -> Result<Option<Vec<DiscoveredModel>>> {
         // Converse-compatible model set is seeded statically; skip discovery.
         Ok(None)
@@ -1049,7 +1049,7 @@ mod tests {
             .expect(1)
             .mount(&server)
             .await;
-        let service = everruns_contracts::Provider::new("bedrock", BedrockChatDriver::new())
+        let service = agentskit_contracts::Provider::new("bedrock", BedrockChatDriver::new())
             .auth(auth(&server, Some("synthetic-session")));
         let arguments = json!({"values":[null,true,"hé🙂",42,-1,1.5,18446744073709551615_u64],"nested":{"id":9223372036854775809_u64}});
         let mut message = Message::text(MessageRole::Assistant, "");
@@ -1113,7 +1113,7 @@ mod tests {
             )
             .mount(&server)
             .await;
-        let service = everruns_contracts::Provider::new("bedrock", BedrockChatDriver::new())
+        let service = agentskit_contracts::Provider::new("bedrock", BedrockChatDriver::new())
             .auth(auth(&server, None));
         let error = service
             .chat_completion(

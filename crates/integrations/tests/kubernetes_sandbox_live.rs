@@ -12,13 +12,13 @@
 
 use std::sync::Arc;
 
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::session_sandbox::{
     SessionSandboxConfig, SessionSandboxCredential, SessionSandboxCredentialSource,
     SessionSandboxExecRequest, SessionSandboxProvider,
 };
-use everruns_contracts::typed_id::{OrgId, SessionId};
-use everruns_integrations::kubernetes_sandbox::{
+use agentskit_contracts::typed_id::{OrgId, SessionId};
+use agentskit_integrations::kubernetes_sandbox::{
     EgressRoute, GuestRoute, KubernetesSandboxProvider, KubernetesSandboxSettings,
 };
 use serde_json::json;
@@ -45,7 +45,7 @@ async fn a_real_pod_runs_commands_keeps_files_across_pause_and_cleans_up() {
         .expect("KUBERNETES_SANDBOX_IMAGE must name an image with the sandbox guest");
     settings.guest_route = GuestRoute::ApiProxy;
     settings.egress = EgressRoute::None;
-    let client = everruns_integrations::kubernetes_sandbox::client::KubeClient::try_default()
+    let client = agentskit_integrations::kubernetes_sandbox::client::KubeClient::try_default()
         .await
         .expect("a kubeconfig for the live cluster");
     let provider = KubernetesSandboxProvider::new(client, settings);

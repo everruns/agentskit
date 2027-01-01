@@ -1,10 +1,10 @@
 //! Mistral Responses through the typed connection configuration.
 //!
 //! Set MISTRAL_API_KEY, then run:
-//! `cargo run -p everruns --features mistral --example mistral_responses -- "Say hello"`
+//! `cargo run -p agentskit --features mistral --example mistral_responses -- "Say hello"`
 //! Running this example makes a real, billable provider request.
 
-use everruns::{Mistral, MistralApi, Model};
+use agentskit::{Mistral, MistralApi, Model};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use everruns_core::host::{InMemorySessionFileStore, InMemorySessionStorageStore};
-use everruns_core::session_files::SessionFileSystem;
-use everruns_core::tools::Tool;
+use agentskit_core::host::{InMemorySessionFileStore, InMemorySessionStorageStore};
+use agentskit_core::session_files::SessionFileSystem;
+use agentskit_core::tools::Tool;
 
 use super::super::environment_tools::{EnvironmentWriteFileTool, shell_escape};
 use super::*;
@@ -20,7 +20,7 @@ fn unique_dir() -> String {
 fn sandbox_context() -> (ToolContext, Arc<InMemorySessionFileStore>) {
     let files = Arc::new(InMemorySessionFileStore::new());
     let context = ToolContext::with_stores(
-        everruns_contracts::typed_id::SessionId::new(),
+        agentskit_contracts::typed_id::SessionId::new(),
         files.clone(),
         Arc::new(InMemorySessionStorageStore::new()),
     );
@@ -258,7 +258,7 @@ fn list_command_pages_a_real_directory_sorted_by_name() {
 
 #[tokio::test]
 async fn list_directory_rejects_bad_paging_before_touching_the_sandbox() {
-    let context = ToolContext::new(everruns_contracts::typed_id::SessionId::new());
+    let context = ToolContext::new(agentskit_contracts::typed_id::SessionId::new());
     let tool = EnvironmentListDirectoryTool::new(json!({"provider": "missing-provider"}));
     for arguments in [json!({"limit": 0}), json!({"offset": -1})] {
         let result = tool.execute_with_context(arguments, &context).await;

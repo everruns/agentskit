@@ -28,19 +28,21 @@ use crate::local::{
     LocalPlatformStore, LocalScheduleRunner, LocalScheduleRunnerHandle, LocalScheduleStore,
     LocalSessionRunner, LocalSessionTaskRegistry, LocalTaskRecovery, SqliteDb,
 };
-use everruns_capabilities::capabilities::threads::{
+use agentskit_capabilities::capabilities::threads::{
     THREAD_RESOLVED_DETAIL, ThreadTurn, settle_thread_assignment, settle_thread_turn,
 };
-use everruns_capabilities::{PlatformHostBackendsExt, PlatformMessage, PlatformStore};
-use everruns_contracts::turn::TurnStopReason;
-use everruns_contracts::typed_id::{AgentId, HarnessId};
-use everruns_core::host::SessionBuilder;
-use everruns_core::session::ExecutionSession;
-use everruns_core::session_task::{
+use agentskit_capabilities::{PlatformHostBackendsExt, PlatformMessage, PlatformStore};
+use agentskit_contracts::turn::TurnStopReason;
+use agentskit_contracts::typed_id::{AgentId, HarnessId};
+use agentskit_core::host::SessionBuilder;
+use agentskit_core::session::ExecutionSession;
+use agentskit_core::session_task::{
     SessionTask, SessionTaskFilter, SessionTaskRegistry, SessionTaskState, SessionTaskUpdate,
     TASK_KIND_ASSIGNMENT, TaskOwnership, find_task_executor,
 };
-use everruns_core::{ObservingTaskRegistry, TaskTransition, TaskTransitionObserver, wake_text_for};
+use agentskit_core::{
+    ObservingTaskRegistry, TaskTransition, TaskTransitionObserver, wake_text_for,
+};
 
 /// Re-attach attempts before a lost task is failed instead.
 const MAX_REATTACH_ATTEMPTS: i32 = 3;
@@ -48,11 +50,11 @@ const MAX_REATTACH_ATTEMPTS: i32 = 3;
 const WAKE_NAMESPACE: uuid::Uuid = uuid::Uuid::from_u128(0x6576_6572_7275_6e73_7461_736b_7761_6b65);
 
 /// Internal org of hosted sessions; the runtime scopes schedules by it.
-pub(crate) const AUTHORITY_ORG: i64 = everruns_contracts::runtime::organization::DEFAULT_ORG_ID;
+pub(crate) const AUTHORITY_ORG: i64 = agentskit_contracts::runtime::organization::DEFAULT_ORG_ID;
 
 /// Principal stamped on schedules, as for the default local profile.
-fn schedule_owner() -> everruns_contracts::typed_id::PrincipalId {
-    everruns_contracts::typed_id::PrincipalId::from_seed(1)
+fn schedule_owner() -> agentskit_contracts::typed_id::PrincipalId {
+    agentskit_contracts::typed_id::PrincipalId::from_seed(1)
 }
 
 /// Task and schedule services sharing the authority database file.
@@ -85,7 +87,7 @@ impl AuthorityServices {
     pub(super) fn schedules(
         &self,
         org: i64,
-        journal: Option<Arc<dyn everruns_core::host::EventLog>>,
+        journal: Option<Arc<dyn agentskit_core::host::EventLog>>,
     ) -> LocalScheduleStore {
         let store = LocalScheduleStore::scoped(self.db.clone(), org, schedule_owner());
         match journal {
@@ -167,7 +169,7 @@ impl SqliteHosting {
             .with_platform_store_factory(Arc::new(move |_, _| store.clone()))
             .with_schedule_store_factory(Arc::new(move |org| {
                 Arc::new(services.schedules(org, Some(journal.clone())))
-                    as Arc<dyn everruns_core::session_services::SessionScheduleStore>
+                    as Arc<dyn agentskit_core::session_services::SessionScheduleStore>
             })))
     }
 
@@ -243,18 +245,18 @@ impl SqliteHosting {
             else {
                 continue;
             };
-            let mut context = everruns_core::tool_context::ToolContext::with_file_store(
+            let mut context = agentskit_core::tool_context::ToolContext::with_file_store(
                 session,
                 environment.workspace_head().file_system(),
             )
             .with_session_task_registry(registry.clone())
             .with_subagent_delegate(Arc::new(
-                everruns_capabilities::PlatformStoreSubagentDelegate(store.clone()),
+                agentskit_capabilities::PlatformStoreSubagentDelegate(store.clone()),
             ));
             context.bind_to_turn_with_causal_context(
-                everruns_core::session_task::task_origin_event_context(&claimed)
-                    .unwrap_or_else(everruns_core::events::EventContext::empty),
-                everruns_core::causal::task_causal_context(&claimed),
+                agentskit_core::session_task::task_origin_event_context(&claimed)
+                    .unwrap_or_else(agentskit_core::events::EventContext::empty),
+                agentskit_core::causal::task_causal_context(&claimed),
             );
             if let Err(error) = executor.start(&claimed, &context).await {
                 tracing::warn!(%session, task = %claimed.id, %error, "task re-attach failed");
@@ -267,7 +269,7 @@ impl SqliteHosting {
                             expected_attempt: Some(attempt),
                             state: Some(SessionTaskState::Failed),
                             state_detail: Some("Re-attach after process loss failed.".into()),
-                            error: Some(everruns_core::session_task::TaskError {
+                            error: Some(agentskit_core::session_task::TaskError {
                                 kind: "orphaned_execution".into(),
                                 message: "The task could not be resumed after its owner was lost. Inspect partial artifacts before starting new work.".into(),
                             }),
@@ -369,14 +371,14 @@ impl TaskTransitionObserver for HostedWaker {
             "{}:{}:{}:{:?}:{}",
             task.session_id, task.id, task.attempt, transition, task.state
         );
-        let mut message = everruns_core::RuntimeMessage::user(text);
+        let mut message = agentskit_core::RuntimeMessage::user(text);
         message.id = MessageId::from_uuid(uuid::Uuid::new_v5(&WAKE_NAMESPACE, identity.as_bytes()));
-        message.metadata = Some(everruns_core::message::task_wake_message_metadata());
-        everruns_core::causal::task_causal_context(task).write_metadata(&mut message.metadata);
+        message.metadata = Some(agentskit_core::message::task_wake_message_metadata());
+        agentskit_core::causal::task_causal_context(task).write_metadata(&mut message.metadata);
         self.hosting.admit(task.session_id, message, false).await?;
         if let Some(engine) = self.engine.upgrade() {
             let session = task.session_id;
-            everruns_contracts::rt::spawn(async move {
+            agentskit_contracts::rt::spawn(async move {
                 if let Err(error) = engine.activate(session).await {
                     tracing::warn!(%session, %error, "task wake activation failed");
                 }
@@ -508,7 +510,7 @@ impl LocalSessionRunner for HostedSessionRunner {
                 .clone();
             let _guard = work.lifecycle(thread).await?;
             #[cfg(feature = "host-shell")]
-            everruns_core::host::capabilities::shell::reopen_session_commands(thread)
+            agentskit_core::host::capabilities::shell::reopen_session_commands(thread)
                 .map_err(error)?;
         }
         Ok(())
@@ -573,8 +575,8 @@ impl LocalSessionRunner for HostedSessionRunner {
         &self,
         session_id: SessionId,
         content: &str,
-        occurrence: everruns_contracts::typed_id::MessageId,
-        origin: &everruns_contracts::message_origin::MessageOrigin,
+        occurrence: agentskit_contracts::typed_id::MessageId,
+        origin: &agentskit_contracts::message_origin::MessageOrigin,
     ) -> Result<()> {
         let session = self
             .engine()?
@@ -662,7 +664,7 @@ impl LocalSessionRunner for HostedSessionRunner {
 mod tests {
     use super::*;
     use crate::hosting::AgentBuild;
-    use everruns_core::execution_loading::SessionStore;
+    use agentskit_core::execution_loading::SessionStore;
 
     /// Child sessions created through the hosted platform store are ordinary
     /// hosted sessions of the parent's build, with a durable parent link.
@@ -801,8 +803,8 @@ mod tests {
 mod occurrence_tests {
     use super::*;
     use crate::hosting::AgentBuild;
-    use everruns_contracts::runtime::session_services::SessionScheduleStore;
-    use everruns_llmsim::{LlmSimConfig, ToolCallConfig};
+    use agentskit_contracts::runtime::session_services::SessionScheduleStore;
+    use agentskit_llmsim::{LlmSimConfig, ToolCallConfig};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     const DESCRIPTION: &str = "Run the hourly check.";
@@ -827,7 +829,7 @@ mod occurrence_tests {
                 }
             },
         );
-        let call = everruns_contracts::tool_types::ToolCall {
+        let call = agentskit_contracts::tool_types::ToolCall {
             id: "call_effect".into(),
             name: "effect".into(),
             arguments: serde_json::json!({}),
@@ -958,7 +960,7 @@ mod occurrence_tests {
         // present the same input to reopen the admission.
         let mut input = crate::InputMessage::user(DESCRIPTION);
         crate::local::fire_origin(&claim[0].schedule).write(&mut input.metadata);
-        let mut message = everruns_core::host::AcceptedTurnInput::new(input).into_message();
+        let mut message = agentskit_core::host::AcceptedTurnInput::new(input).into_message();
         message.id = second;
         hosting.admit(session, message, false).await.unwrap();
         drop(hosting);
@@ -999,9 +1001,9 @@ mod occurrence_tests {
     /// scheduled (a credit check is only read as one under that origin).
     #[tokio::test]
     async fn a_locally_fired_schedule_carries_its_schedule_origin() {
-        use everruns_contracts::message_origin::MessageOriginKind;
-        use everruns_core::events::EventData;
-        use everruns_core::host::{EventReadLimit, EventReadRequest};
+        use agentskit_contracts::message_origin::MessageOriginKind;
+        use agentskit_core::events::EventData;
+        use agentskit_core::host::{EventReadLimit, EventReadRequest};
 
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("authority.db");
@@ -1066,7 +1068,7 @@ mod occurrence_tests {
 mod outcome_tests {
     use super::*;
     use crate::hosting::AgentBuild;
-    use everruns_contracts::typed_id::MessageId;
+    use agentskit_contracts::typed_id::MessageId;
 
     fn engine_with(
         profile: &SqliteHosting,
@@ -1142,7 +1144,7 @@ mod outcome_tests {
         let engine = engine_with(
             &profile,
             &failing,
-            crate::Model::simulated_with_config(everruns_llmsim::LlmSimConfig::error(
+            crate::Model::simulated_with_config(agentskit_llmsim::LlmSimConfig::error(
                 "provider unavailable",
             )),
         );
@@ -1155,8 +1157,8 @@ mod outcome_tests {
 #[cfg(test)]
 mod causal_tests {
     use super::*;
-    use everruns_core::host::{EventReadLimit, EventReadRequest};
-    use everruns_core::session_task::{CreateSessionTask, TaskWakePolicy};
+    use agentskit_core::host::{EventReadLimit, EventReadRequest};
+    use agentskit_core::session_task::{CreateSessionTask, TaskWakePolicy};
 
     #[tokio::test]
     async fn causal_authority_recovery_wake_keeps_first_causes_across_restart_and_retry() {

@@ -1,15 +1,15 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 //! The runtime-event projection keeps 1.0 sequencing on every path.
 
-use everruns_contracts::typed_id::{MessageId, TurnId};
-use everruns_core::ag_ui::projection::{ProjectionPolicy, Projector, latest_todos};
-use everruns_core::ag_ui::{
+use agentskit_contracts::typed_id::{MessageId, TurnId};
+use agentskit_core::ag_ui::projection::{ProjectionPolicy, Projector, latest_todos};
+use agentskit_core::ag_ui::{
     Event, RunErrorEvent, RunFinishedOutcome, SCHEMA_JSON, SubagentFinishedOutcome,
 };
-use everruns_core::events::{
+use agentskit_core::events::{
     OutputMessageCompletedData, OutputMessageDeltaData, OutputMessageStartedData, ToolCompletedData,
 };
-use everruns_core::{ContentPart, RuntimeMessage, ToolCallContentPart, ToolResultContentPart};
+use agentskit_core::{ContentPart, RuntimeMessage, ToolCallContentPart, ToolResultContentPart};
 use serde_json::{Value, json};
 
 fn policy() -> ProjectionPolicy {
@@ -267,7 +267,7 @@ fn interrupt_closes_open_messages_and_ends_the_run() {
     // Nothing to answer is not an interrupt.
     projector.interrupt(Vec::new());
     assert!(!projector.is_finished());
-    projector.interrupt(vec![everruns_core::ag_ui::Interrupt::new(
+    projector.interrupt(vec![agentskit_core::ag_ui::Interrupt::new(
         "call_1",
         "everruns.ask_user",
     )]);
@@ -290,7 +290,7 @@ fn interrupt_closes_open_messages_and_ends_the_run() {
 fn frontend_tool_calls_stream_under_their_message_and_end_in_success() {
     let mut projector = Projector::new("t", "r", policy());
     let carrier = MessageId::new();
-    let call = everruns_contracts::tool_types::ToolCall {
+    let call = agentskit_contracts::tool_types::ToolCall {
         id: "call_1".into(),
         name: "confirm".into(),
         arguments: json!({ "text": "ok?" }),
@@ -308,7 +308,7 @@ fn frontend_tool_calls_stream_under_their_message_and_end_in_success() {
         "a tool-call carrier is not the answer"
     );
     projector.park(
-        vec![everruns_core::ag_ui::ToolCall::function(
+        vec![agentskit_core::ag_ui::ToolCall::function(
             "call_1",
             "confirm",
             r#"{"text":"ok?"}"#,
@@ -351,10 +351,10 @@ fn frontend_tool_calls_stream_under_their_message_and_end_in_success() {
 fn frontend_tool_calls_beside_an_interrupt_end_in_the_interrupt() {
     let mut projector = Projector::new("t", "r", policy());
     projector.park(
-        vec![everruns_core::ag_ui::ToolCall::function(
+        vec![agentskit_core::ag_ui::ToolCall::function(
             "call_2", "confirm", "",
         )],
-        vec![everruns_core::ag_ui::Interrupt::new(
+        vec![agentskit_core::ag_ui::Interrupt::new(
             "call_1",
             "everruns.ask_user",
         )],
@@ -378,7 +378,7 @@ fn frontend_tool_calls_beside_an_interrupt_end_in_the_interrupt() {
 fn task(id: &str, kind: &str, mode: &str, state: &str, extra: Value) -> Value {
     let mut task = json!({
         "id": id,
-        "session_id": everruns_contracts::typed_id::SessionId::new().to_string(),
+        "session_id": agentskit_contracts::typed_id::SessionId::new().to_string(),
         "kind": kind,
         "display_name": "Researcher",
         "spec": { "instructions": "secret instructions", "mode": mode },

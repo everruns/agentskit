@@ -66,8 +66,8 @@ pub use spawn_agent::*;
 ///
 /// ```ignore
 /// // In crates/integrations/src/daytona/lib.rs:
-/// pub const CAPABILITY_PLUGINS: &[everruns_contracts::runtime::capabilities::IntegrationPlugin] =
-///     &[everruns_contracts::runtime::capabilities::IntegrationPlugin {
+/// pub const CAPABILITY_PLUGINS: &[agentskit_contracts::runtime::capabilities::IntegrationPlugin] =
+///     &[agentskit_contracts::runtime::capabilities::IntegrationPlugin {
 ///         feature_flag: None,
 ///         factory: || Box::new(DaytonaCapability),
 ///     }];
@@ -113,7 +113,7 @@ pub const AG_UI_DELEGATION_CAPABILITY_ID: &str = "ag_ui_delegation";
 /// against forged attachments) holds even when the `a2a` feature is compiled out.
 pub const AGENT_RUN_KEY_PREFIX: &str = "agent_run:";
 /// KV key prefix for durable tool-approval decisions (EVE-1140). Owned by the
-/// `tool_approval` capability in `everruns_contracts::runtime::builtins`; defined here so the
+/// `tool_approval` capability in `agentskit_contracts::runtime::builtins`; defined here so the
 /// session-storage internal-prefix reservation holds without enabling `builtins`.
 pub use crate::tool_approval_types::TOOL_APPROVAL_KV_PREFIX;
 /// KV key prefix for a person's consent to an MCP URL mode elicitation
@@ -252,7 +252,7 @@ impl SystemPromptContext {
 /// # Example
 ///
 /// ```ignore
-/// use everruns_contracts::runtime::capabilities::Capability;
+/// use agentskit_contracts::runtime::capabilities::Capability;
 ///
 /// struct CurrentTimeCapability;
 ///

@@ -1,16 +1,16 @@
 #![cfg(feature = "chatgpt")]
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
-use async_trait::async_trait;
-use base64::Engine as _;
-use everruns_contracts::{
+use agentskit_contracts::{
     BearerAuth, LlmCallConfig, LlmStreamEvent, Message, MessageRole, Provider,
 };
-use everruns_drivers::chatgpt::{
+use agentskit_drivers::chatgpt::{
     ChatGptChatDriver, CodexAuth, OpenSourceGrant,
     auth::{RotatingAuth, TokenRoute, TokenStore},
     login::LoginAttempt,
     oauth::{self, Endpoints},
 };
+use async_trait::async_trait;
+use base64::Engine as _;
 use futures::StreamExt;
 use serde_json::{Value, json};
 use std::sync::{
@@ -23,8 +23,8 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 #[tokio::test]
 async fn codex_omits_body_metadata_and_preserves_session_header() {
-    use everruns_contracts::ChatDriver;
-    use everruns_drivers::codex::CodexChatDriver;
+    use agentskit_contracts::ChatDriver;
+    use agentskit_drivers::codex::CodexChatDriver;
 
     let server = MockServer::start().await;
     Mock::given(method("POST"))
@@ -78,8 +78,8 @@ async fn codex_omits_body_metadata_and_preserves_session_header() {
 
 #[tokio::test]
 async fn codex_compaction_cooldown_is_account_scoped_and_preserves_opaque_output() {
-    use everruns_contracts::{ChatDriver, CompactRequest};
-    use everruns_drivers::codex::CodexChatDriver;
+    use agentskit_contracts::{ChatDriver, CompactRequest};
+    use agentskit_drivers::codex::CodexChatDriver;
     use wiremock::matchers::header;
     let server = MockServer::start().await;
     Mock::given(method("POST"))
@@ -305,7 +305,7 @@ async fn declined_scope_and_failed_refresh_keep_credentials() {
 async fn collect(
     sse: &str,
 ) -> (
-    Vec<everruns_contracts::error::Result<LlmStreamEvent>>,
+    Vec<agentskit_contracts::error::Result<LlmStreamEvent>>,
     Value,
 ) {
     let server = MockServer::start().await;
@@ -350,7 +350,7 @@ async fn foreground_preserves_store_false_and_requires_response_completed() {
             .iter()
             .any(|e| matches!(e, Ok(LlmStreamEvent::Error(_))))
     );
-    for field in everruns_drivers::chatgpt::REJECTED_FIELDS {
+    for field in agentskit_drivers::chatgpt::REJECTED_FIELDS {
         assert!(body.get(*field).is_none(), "{field}");
     }
     let (events,_)=collect("event: response.completed\ndata: {\"type\":\"response.completed\",\"response\":{\"id\":\"r1\",\"status\":\"completed\",\"output\":[],\"usage\":{\"input_tokens\":1,\"output_tokens\":1}}}\n\n").await;
@@ -460,7 +460,7 @@ async fn in_band_quota_errors_keep_their_code_and_are_non_transient() {
     );
     assert_eq!(
         error.kind(),
-        everruns_contracts::LlmErrorKind::QuotaExhausted
+        agentskit_contracts::LlmErrorKind::QuotaExhausted
     );
 }
 #[tokio::test]
@@ -518,7 +518,7 @@ async fn local_tools_are_namespaced_and_only_supported_hosted_tools_are_sent() {
     let mut config = LlmCallConfig::new("model");
     config
         .tools
-        .push(everruns_contracts::ToolDefinition::function(
+        .push(agentskit_contracts::ToolDefinition::function(
             "read_file",
             "Read a file",
             json!({"type":"object","properties":{}}),

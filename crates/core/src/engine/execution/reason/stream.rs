@@ -12,8 +12,8 @@ pub(super) struct Streamed<'a> {
     pub pending_delta: String,
     pub tripped: Option<crate::engine::output_guardrail::TrippedGuardrail>,
     pub native_calls:
-        std::collections::BTreeMap<String, everruns_contracts::native_async::NativeToolCall>,
-    pub streamed_phase: Option<everruns_contracts::ExecutionPhase>,
+        std::collections::BTreeMap<String, agentskit_contracts::native_async::NativeToolCall>,
+    pub streamed_phase: Option<agentskit_contracts::ExecutionPhase>,
     pub compaction_started_at: Option<Instant>,
     pub compaction_info: Option<LlmCompactionInfo>,
     pub compaction_lifecycle: provider_managed_compaction::Lifecycle<'a>,
@@ -52,7 +52,7 @@ impl ReasonAtom {
         // what people see arrives as `conversation.message` from send_message.
         let explicit_communication = turn_agent.communication.is_explicit();
         let notes_phase =
-            explicit_communication.then_some(everruns_contracts::ExecutionPhase::Commentary);
+            explicit_communication.then_some(agentskit_contracts::ExecutionPhase::Commentary);
 
         let mut armed_guardrails = request.output_hooks.arm(&turn_agent.system_prompt);
         // A blocking post-generation check must see the whole answer before
@@ -236,7 +236,7 @@ impl ReasonAtom {
         // classified — treat as assistant text") and is refined monotonically
         // once a provider reveals a native phase mid-stream. Declared outside the
         // retry loop so it is available to the post-loop guarded delta emission.
-        let mut streamed_phase: Option<everruns_contracts::ExecutionPhase> = notes_phase;
+        let mut streamed_phase: Option<agentskit_contracts::ExecutionPhase> = notes_phase;
         let mut native_calls = std::collections::BTreeMap::new();
         let mut compaction_started_at: Option<Instant> = None;
         'stream_attempt: loop {
@@ -254,7 +254,7 @@ impl ReasonAtom {
                     drop(open_stream);
                     None
                 } else {
-                    everruns_contracts::rt::timeout(remaining, open_stream)
+                    agentskit_contracts::rt::timeout(remaining, open_stream)
                         .await
                         .ok()
                 };
@@ -443,8 +443,8 @@ impl ReasonAtom {
                         "ReasonAtom: transient provider failure before stream, retrying"
                     );
                     stream_retry_metadata.record_retry(wait_duration, None);
-                    last_failure = everruns_contracts::retry_failure::retained(&e);
-                    everruns_contracts::rt::sleep(wait_duration).await;
+                    last_failure = agentskit_contracts::retry_failure::retained(&e);
+                    agentskit_contracts::rt::sleep(wait_duration).await;
                     continue 'stream_attempt;
                 }
                 Err(error) => {
@@ -496,7 +496,7 @@ impl ReasonAtom {
             let stall_timeout = self.stream_stall_timeout(chat_driver.as_ref(), llm_config);
             let initial_stall_timeout = remaining_retry_time(&retry_config, retry_started_at)
                 .map_or(stall_timeout, |remaining| remaining.min(stall_timeout));
-            let mut stall_sleep = Box::pin(everruns_contracts::rt::sleep(initial_stall_timeout));
+            let mut stall_sleep = Box::pin(agentskit_contracts::rt::sleep(initial_stall_timeout));
 
             loop {
                 let event = tokio::select! {
@@ -572,7 +572,7 @@ impl ReasonAtom {
                                 "ReasonAtom: provider stream stall, retrying"
                             );
                             stream_retry_metadata.record_retry(wait_duration, None);
-                            everruns_contracts::rt::sleep(wait_duration).await;
+                            agentskit_contracts::rt::sleep(wait_duration).await;
                             stream_state::restart(&self.event_emitter, &started, &text).await;
                             continue 'stream_attempt;
                         }
@@ -594,7 +594,7 @@ impl ReasonAtom {
                 replay_state.observe(&event);
                 let advanced_stall_deadline = advances_stall_deadline(&event);
                 if advanced_stall_deadline {
-                    stall_sleep = Box::pin(everruns_contracts::rt::sleep(stall_timeout));
+                    stall_sleep = Box::pin(agentskit_contracts::rt::sleep(stall_timeout));
                 }
                 match event {
                     LlmStreamEvent::TextDelta(delta) => {
@@ -775,7 +775,7 @@ impl ReasonAtom {
                         if self.native_async.is_some() {
                             for call in &calls {
                                 native_calls.entry(call.id.clone()).or_insert_with(|| {
-                                    everruns_contracts::native_async::NativeToolCall::Function {
+                                    agentskit_contracts::native_async::NativeToolCall::Function {
                                         call_id: call.id.clone(),
                                         name: call.name.clone(),
                                         arguments: call.arguments.to_string(),
@@ -803,7 +803,7 @@ impl ReasonAtom {
                         // from later tool-call presence (EVE-448 anti-pattern).
                         if !explicit_communication {
                             streamed_phase =
-                                everruns_contracts::ExecutionPhase::refine_streamed_hint(
+                                agentskit_contracts::ExecutionPhase::refine_streamed_hint(
                                     streamed_phase,
                                     phase,
                                 );
@@ -992,8 +992,9 @@ impl ReasonAtom {
                                 "ReasonAtom: transient stream error before output, retrying"
                             );
                             stream_retry_metadata.record_retry(wait_duration, None);
-                            last_failure = everruns_contracts::retry_failure::retained_stream(&err);
-                            everruns_contracts::rt::sleep(wait_duration).await;
+                            last_failure =
+                                agentskit_contracts::retry_failure::retained_stream(&err);
+                            agentskit_contracts::rt::sleep(wait_duration).await;
                             stream_state::restart(&self.event_emitter, &started, &text).await;
                             continue 'stream_attempt;
                         }

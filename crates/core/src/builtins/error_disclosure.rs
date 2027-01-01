@@ -21,7 +21,7 @@
 
 use crate::builtins::capabilities::{Capability, CapabilityLocalization};
 use crate::builtins::user_facing_error::ErrorDisclosure;
-use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
+use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
 
 pub const ERROR_DISCLOSURE_CAPABILITY_ID: &str = "error_disclosure";
 

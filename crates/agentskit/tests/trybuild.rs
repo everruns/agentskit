@@ -1,4 +1,4 @@
-//! Compile-pass and compile-fail coverage for `#[everruns::tool]` (EVE-829).
+//! Compile-pass and compile-fail coverage for `#[agentskit::tool]` (EVE-829).
 //!
 //! Pass fixtures prove supported signatures expand and compile; fail fixtures
 //! pin the macro's own diagnostics for rejected signatures. The fail fixtures

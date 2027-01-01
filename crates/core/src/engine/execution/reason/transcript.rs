@@ -63,7 +63,7 @@ fn scope_reasoning(
 #[cfg(test)]
 mod replay_scope_tests {
     use super::*;
-    use everruns_contracts::reasoning::{ReasoningContentPart, ReasoningText};
+    use agentskit_contracts::reasoning::{ReasoningContentPart, ReasoningText};
 
     #[test]
     fn opaque_reasoning_requires_the_same_route_model_and_account() {
@@ -137,9 +137,9 @@ pub(super) fn label_speaker(llm_msg: &mut crate::driver_registry::Message, msg: 
     // so they never read as part of what the person typed. A reaction-origin
     // message already is the note.
     if origin.is_none_or(|origin| {
-        origin.kind != everruns_contracts::message_origin::MessageOriginKind::Reaction
+        origin.kind != agentskit_contracts::message_origin::MessageOriginKind::Reaction
     }) && let Some(note) =
-        everruns_contracts::message_reactions::ReactionNote::from_message_metadata(
+        agentskit_contracts::message_reactions::ReactionNote::from_message_metadata(
             msg.metadata.as_ref(),
         )
     {
@@ -370,7 +370,7 @@ pub(super) async fn repair_dangling_tool_calls(
                     RuntimeMessage::tool_result(
                         &tool_call.id,
                         None,
-                        Some(everruns_contracts::runtime::UNKNOWN_TOOL_OUTCOME.to_string()),
+                        Some(agentskit_contracts::runtime::UNKNOWN_TOOL_OUTCOME.to_string()),
                     ),
                     TranscriptRepairAction::Synthesize,
                 )
@@ -413,10 +413,10 @@ mod native_tests {
         llm.content_as_text()
     }
 
-    fn reaction_note() -> everruns_contracts::message_reactions::ReactionNote {
-        everruns_contracts::message_reactions::ReactionNote {
+    fn reaction_note() -> agentskit_contracts::message_reactions::ReactionNote {
+        agentskit_contracts::message_reactions::ReactionNote {
             through_sequence: 9,
-            items: vec![everruns_contracts::message_reactions::ReactionNoteItem {
+            items: vec![agentskit_contracts::message_reactions::ReactionNoteItem {
                 message_id: "message_1".into(),
                 emoji: "👍".into(),
                 actor_name: "Mykhailo".into(),
@@ -455,8 +455,8 @@ mod native_tests {
     fn a_reaction_message_is_the_note_alone() {
         let note = reaction_note();
         let mut msg = RuntimeMessage::user(note.render());
-        let mut metadata = everruns_contracts::message_origin::MessageOrigin::new(
-            everruns_contracts::message_origin::MessageOriginKind::Reaction,
+        let mut metadata = agentskit_contracts::message_origin::MessageOrigin::new(
+            agentskit_contracts::message_origin::MessageOriginKind::Reaction,
         )
         .into_metadata();
         note.write(&mut metadata);
@@ -465,7 +465,7 @@ mod native_tests {
     }
     #[test]
     fn early_native_result_replays_after_its_call_without_synthetic_failure() {
-        let native = everruns_contracts::native_async::NativeToolCall::Function {
+        let native = agentskit_contracts::native_async::NativeToolCall::Function {
             call_id: "original".into(),
             name: "lookup".into(),
             arguments: "{}".into(),

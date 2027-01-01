@@ -4,10 +4,10 @@
 // Decision: Validate by asking the cheapest possible real question — a one-noul
 //   evaluation — because the API has no dedicated auth probe. 401 means invalid.
 
-use async_trait::async_trait;
-use everruns_contracts::connector::{
+use agentskit_contracts::connector::{
     Connector, ConnectorFormSchema, ConnectorType, ConnectorValidation, FormField,
 };
+use async_trait::async_trait;
 
 use crate::typesafe::client::{Error, Evaluation, Question, RetryPolicy, TypeSafeAIClient};
 

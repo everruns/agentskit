@@ -1,5 +1,5 @@
 use super::*;
-use everruns_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tool_context::ToolContext;
 use serde_json::json;
 
 use crate::local::LocalSessionTaskRegistry;
@@ -393,8 +393,8 @@ async fn executor_proof_overrides_pid_probe_and_live_pid_remains_unknown() {
 
 #[tokio::test]
 async fn only_guarded_winner_notifies_existing_wake_queue() {
-    use everruns_core::SessionWakeQueue;
-    use everruns_core::session_task::TaskWakePolicy;
+    use agentskit_core::SessionWakeQueue;
+    use agentskit_core::session_task::TaskWakePolicy;
 
     for policy in [
         TaskWakePolicy::OnTerminal,
@@ -442,8 +442,8 @@ async fn only_guarded_winner_notifies_existing_wake_queue() {
 
 #[tokio::test]
 async fn cancel_recovery_notifies_once_and_stale_guard_does_not_notify() {
-    use everruns_core::SessionWakeQueue;
-    use everruns_core::session_task::TaskWakePolicy;
+    use agentskit_core::SessionWakeQueue;
+    use agentskit_core::session_task::TaskWakePolicy;
 
     let (registry, recovery) = recovery(
         SqliteDb::open_in_memory().unwrap(),
@@ -591,7 +591,7 @@ async fn a_dead_owner_does_not_confirm_cancellation_of_surviving_execution() {
 
 #[tokio::test]
 async fn inconsistent_attempt_fence_cannot_create_a_recovery_wake() {
-    use everruns_contracts::runtime::session_task::SessionTaskRecoveryGuard;
+    use agentskit_contracts::runtime::session_task::SessionTaskRecoveryGuard;
     let (registry, recovery) = recovery(
         SqliteDb::open_in_memory().unwrap(),
         TaskOwnership::Lost,
@@ -636,9 +636,9 @@ async fn inconsistent_attempt_fence_cannot_create_a_recovery_wake() {
 
 #[tokio::test]
 async fn causal_recovery_outbox_retains_task_origin_after_reopen() {
-    use everruns_contracts::typed_id::{MessageId, TurnId};
-    use everruns_core::events::EventContext;
-    use everruns_core::session_task::set_task_origin_event_context;
+    use agentskit_contracts::typed_id::{MessageId, TurnId};
+    use agentskit_core::events::EventContext;
+    use agentskit_core::session_task::set_task_origin_event_context;
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("causal.sqlite");
     let session = SessionId::new();
@@ -667,7 +667,7 @@ async fn causal_recovery_outbox_retains_task_origin_after_reopen() {
             .contains("PRIVATE_WEBHOOK_SECRET")
     );
     assert_eq!(
-        everruns_core::causal::task_causal_context(&pending[0]),
+        agentskit_core::causal::task_causal_context(&pending[0]),
         causes
     );
 }

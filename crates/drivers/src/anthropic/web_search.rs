@@ -1,5 +1,5 @@
 //! Anthropic's web search server tool as native web search
-//! ([`everruns_contracts::native_web_search`]).
+//! ([`agentskit_contracts::native_web_search`]).
 //!
 //! When the call asks for native search, the model takes the tool and
 //! Anthropic can apply the agent's domain filters, the `web_search` function
@@ -39,13 +39,13 @@
 
 use std::collections::HashSet;
 
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     HostedToolCall, HostedToolCallStatus, LlmCallConfig, LlmStreamEvent,
 };
-use everruns_contracts::native_web_search::{
+use agentskit_contracts::native_web_search::{
     NativeWebSearch, WEB_SEARCH_FUNCTION_TOOL, anthropic_has_native_web_search,
 };
-use everruns_contracts::web_citation::{CitedSpan, WebCitation};
+use agentskit_contracts::web_citation::{CitedSpan, WebCitation};
 use serde_json::Value;
 
 const SERVER_TOOL_USE: &str = "server_tool_use";

@@ -8,17 +8,17 @@ use crate::failure::{blocking, into_tool_result};
 use crate::host::{CodeHost, SourceTree, resolve_scope};
 use crate::narration::stable_labeled;
 use crate::source::SourceFilter;
-use anyhow::{Context, Result, bail};
-use async_trait::async_trait;
-use everruns_contracts::narration::ToolNarrationPhase;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::narration::ToolNarrationPhase;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityStatus, SystemPromptContext,
 };
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tool_narration::{arg_str, truncate};
-use everruns_contracts::runtime::tools::Tool;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::tools::ToolExecutionResult;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tool_narration::{arg_str, truncate};
+use agentskit_contracts::runtime::tools::Tool;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::tools::ToolExecutionResult;
+use anyhow::{Context, Result, bail};
+use async_trait::async_trait;
 use serde::Serialize;
 use serde_json::{Value, json};
 use std::cmp::Ordering;
@@ -132,7 +132,7 @@ impl Tool for RepoMapTool {
         tool_call: &ToolCall,
         phase: ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         let _ = locale;
         let query = scan_narration_query(&tool_call.arguments);
@@ -194,7 +194,7 @@ impl Tool for RepoSymbolsTool {
         tool_call: &ToolCall,
         phase: ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         let _ = locale;
         let query = scan_narration_query(&tool_call.arguments);

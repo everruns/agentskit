@@ -35,7 +35,7 @@ impl RunAgentInput {
     /// Declares [`PROTOCOL_VERSION`] as the consumer's version.
     ///
     /// ```
-    /// use everruns_core::ag_ui::RunAgentInput;
+    /// use agentskit_core::ag_ui::RunAgentInput;
     ///
     /// let input = RunAgentInput::default().with_protocol_version();
     /// assert_eq!(input.protocol_version.as_deref(), Some("1.0"));

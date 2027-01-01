@@ -235,8 +235,8 @@ impl PrependTransform for ExcludedNoticeTransform {
 /// # Example
 ///
 /// ```
-/// use everruns_contracts::runtime::message_filter::{MessageQuery, MessageFilter};
-/// use everruns_contracts::typed_id::SessionId;
+/// use agentskit_contracts::runtime::message_filter::{MessageQuery, MessageFilter};
+/// use agentskit_contracts::typed_id::SessionId;
 /// use chrono::Utc;
 ///
 /// let query = MessageQuery::new(SessionId::new())
@@ -634,7 +634,7 @@ pub fn anchored_window(
 /// # Example
 ///
 /// ```ignore
-/// use everruns_contracts::runtime::message_filter::{MessageFilterProvider, MessageQuery, MessageFilter};
+/// use agentskit_contracts::runtime::message_filter::{MessageFilterProvider, MessageQuery, MessageFilter};
 ///
 /// struct RecentMessagesProvider;
 ///

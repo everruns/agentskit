@@ -1,5 +1,5 @@
 use super::*;
-use everruns_contracts::{BuiltinTool, typed_id::SessionId};
+use agentskit_contracts::{BuiltinTool, typed_id::SessionId};
 
 fn schema() -> Value {
     json!({
@@ -215,7 +215,7 @@ fn cache_is_bounded_and_keyed_by_schema_not_tool_name() {
 #[tokio::test]
 async fn act_validates_deferred_schema_after_argument_rewrites() {
     use crate::engine::{ActAtom, ActInput, ExecutionContext};
-    use everruns_contracts::typed_id::{AgentId, EventId, HarnessId, MessageId, TurnId};
+    use agentskit_contracts::typed_id::{AgentId, EventId, HarnessId, MessageId, TurnId};
 
     #[derive(Clone)]
     struct Emitter;
@@ -224,7 +224,7 @@ async fn act_validates_deferred_schema_after_argument_rewrites() {
         async fn emit(
             &self,
             request: crate::events::EventRequest,
-        ) -> everruns_contracts::error::Result<crate::events::Event> {
+        ) -> agentskit_contracts::error::Result<crate::events::Event> {
             Ok(request.into_event(EventId::new(), 0))
         }
     }

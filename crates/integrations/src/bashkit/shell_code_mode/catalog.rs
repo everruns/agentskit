@@ -10,16 +10,16 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use everruns_contracts::runtime::mcp_deferred::deferred_mcp_server_prefix;
-use everruns_contracts::runtime::mcp_server::parse_mcp_tool_name;
-use everruns_contracts::runtime::tool_catalog::{ToolSearchIndex, ToolSearchSource};
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::Tool;
-use everruns_contracts::tool_types::{ToolDefinition, ToolHints};
+use agentskit_contracts::runtime::mcp_deferred::deferred_mcp_server_prefix;
+use agentskit_contracts::runtime::mcp_server::parse_mcp_tool_name;
+use agentskit_contracts::runtime::tool_catalog::{ToolSearchIndex, ToolSearchSource};
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::Tool;
+use agentskit_contracts::tool_types::{ToolDefinition, ToolHints};
 use serde_json::Value;
 use std::collections::HashSet;
 
-use everruns_contracts::runtime::tool_surface::{ToolSurface, ToolSurfacePlan};
+use agentskit_contracts::runtime::tool_surface::{ToolSurface, ToolSurfacePlan};
 
 /// Bound aggregate catalog work for one shell call to the same session-wide
 /// discovery limits used by the host.
@@ -628,7 +628,7 @@ fn json_type(property: &Value) -> String {
 /// The synthetic narration argument is the model's to fill on a direct call;
 /// nothing in a script should be asked for it.
 pub(crate) fn strip_human_intent(mut schema: Value) -> Value {
-    const HUMAN_INTENT: &str = everruns_contracts::tool_types::HUMAN_INTENT_ARGUMENT;
+    const HUMAN_INTENT: &str = agentskit_contracts::tool_types::HUMAN_INTENT_ARGUMENT;
     if let Some(object) = schema.as_object_mut() {
         if let Some(properties) = object.get_mut("properties").and_then(Value::as_object_mut) {
             properties.remove(HUMAN_INTENT);
@@ -665,13 +665,13 @@ pub(crate) fn first_sentence(description: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use async_trait::async_trait;
-    use everruns_contracts::runtime::ToolExecutionResult;
-    use everruns_contracts::runtime::mcp_deferred::{
+    use agentskit_contracts::runtime::ToolExecutionResult;
+    use agentskit_contracts::runtime::mcp_deferred::{
         DeferredMcpServerTool, deferred_mcp_server_definition,
     };
-    use everruns_contracts::runtime::tool_surface::ToolSurfaceMode;
-    use everruns_contracts::tool_types::ToolDefinition;
+    use agentskit_contracts::runtime::tool_surface::ToolSurfaceMode;
+    use agentskit_contracts::tool_types::ToolDefinition;
+    use async_trait::async_trait;
 
     fn catalog_for_source(count: usize) -> Catalog {
         let entries: Vec<_> = (0..count)

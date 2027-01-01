@@ -12,8 +12,8 @@
 
 use super::SessionFileSystemAdapter;
 use crate::bashkit::session_file::FileInfo;
+use agentskit_contracts::runtime::session_files::SessionFileSystem;
 use bashkit::{DirEntry, FileType, Metadata};
-use everruns_contracts::runtime::session_files::SessionFileSystem;
 use std::path::Path;
 use std::time::SystemTime;
 
@@ -194,7 +194,7 @@ impl SessionFileSystemAdapter {
     pub(super) async fn list_dir(
         &self,
         session_path: &str,
-    ) -> everruns_contracts::error::Result<Vec<DirEntry>> {
+    ) -> agentskit_contracts::error::Result<Vec<DirEntry>> {
         if let Some(entries) = self.listing_from_tree(session_path).await {
             return Ok(entries);
         }

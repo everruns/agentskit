@@ -5,9 +5,9 @@ use std::sync::{
     atomic::{AtomicUsize, Ordering},
 };
 
-use everruns::approval::{ApprovalDecision, ToolApprover, async_trait};
-use everruns::hosting::services::HostServices;
-use everruns::{
+use agentskit::approval::{ApprovalDecision, ToolApprover, async_trait};
+use agentskit::hosting::services::HostServices;
+use agentskit::{
     Agent, CapabilityRef, FunctionTool, InMemoryEngine, LlmSimConfig, Model, SessionEventKind,
     ToolArgumentValidation, ToolCall,
 };
@@ -20,9 +20,9 @@ struct Reject;
 impl ToolApprover for Reject {
     async fn approve(
         &self,
-        _session: everruns::SessionId,
+        _session: agentskit::SessionId,
         _call: &ToolCall,
-        _definition: &everruns::ToolDefinition,
+        _definition: &agentskit::ToolDefinition,
     ) -> ApprovalDecision {
         ApprovalDecision::Reject
     }

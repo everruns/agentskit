@@ -28,18 +28,18 @@
 
 use std::collections::BTreeMap;
 
-use async_trait::async_trait;
-use everruns_contracts::capability::json_schema_for;
-use everruns_contracts::capability::schemars::JsonSchema;
-use everruns_contracts::runtime::GitHubAccess;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::capability::json_schema_for;
+use agentskit_contracts::capability::schemars::JsonSchema;
+use agentskit_contracts::runtime::GitHubAccess;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, SystemPromptContext,
 };
-use everruns_contracts::runtime::sandbox_workspace::{SandboxWorkspace, SandboxWorkspaceExt};
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolHints;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::runtime::sandbox_workspace::{SandboxWorkspace, SandboxWorkspaceExt};
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_contracts::typed_id::SessionId;
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -70,7 +70,7 @@ const CREDENTIAL_HELPER: &str = r#"!f() { test "$1" = get || exit 0; ok=0; while
 /// What the session may do with a repository.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
-#[schemars(crate = "everruns_contracts::capability::schemars")]
+#[schemars(crate = "agentskit_contracts::capability::schemars")]
 pub enum RepositoryAccess {
     /// Clone and fetch.
     #[default]
@@ -91,7 +91,7 @@ impl RepositoryAccess {
 /// Whether the agent may bring in repositories the config does not list.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
-#[schemars(crate = "everruns_contracts::capability::schemars")]
+#[schemars(crate = "agentskit_contracts::capability::schemars")]
 pub enum AddRepositories {
     /// Only the listed repositories.
     Off,
@@ -105,7 +105,7 @@ pub enum AddRepositories {
 /// One repository of the session's set.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-#[schemars(crate = "everruns_contracts::capability::schemars")]
+#[schemars(crate = "agentskit_contracts::capability::schemars")]
 pub struct RepositoryEntry {
     /// Repository in owner/repo format.
     #[schemars(regex(pattern = super::REPO_PATTERN))]
@@ -123,7 +123,7 @@ pub struct RepositoryEntry {
 /// that set instead.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, default)]
-#[schemars(crate = "everruns_contracts::capability::schemars")]
+#[schemars(crate = "agentskit_contracts::capability::schemars")]
 pub struct RepositoriesConfig {
     /// Whose GitHub identity clones and pushes. Only a GitHub App installation
     /// can be narrowed to the repositories below, so `agent` (default) is the
@@ -595,7 +595,7 @@ pub(super) async fn code_folder(
 async fn sandbox_token(
     context: &ToolContext,
     access: &GitHubAccess,
-    admit: impl Fn(&everruns_contracts::runtime::GitHubInstallationScope) -> bool,
+    admit: impl Fn(&agentskit_contracts::runtime::GitHubInstallationScope) -> bool,
 ) -> Result<String, ToolExecutionResult> {
     enforce_github_network_access(context)?;
     if let Some(resolver) = &context.connection_resolver {
@@ -1326,10 +1326,10 @@ impl Tool for RepoTool {
 
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         let (labels, labels_uk) = match self.action {
             RepoAction::Status => (
@@ -1362,7 +1362,7 @@ impl Tool for RepoTool {
             ),
         };
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,

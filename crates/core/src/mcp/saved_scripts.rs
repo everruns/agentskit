@@ -1,7 +1,7 @@
 //! SavedScriptStore backed by a declared MCP runtime service.
+use agentskit_contracts::runtime::mcp_saved_scripts::{SavedScriptsRequest, SavedScriptsResponse};
+use agentskit_contracts::runtime::saved_scripts::{SavedScript, SavedScriptStore};
 use async_trait::async_trait;
-use everruns_contracts::runtime::mcp_saved_scripts::{SavedScriptsRequest, SavedScriptsResponse};
-use everruns_contracts::runtime::saved_scripts::{SavedScript, SavedScriptStore};
 use std::sync::Arc;
 
 /// Session-bound transport supplied by a host. The input is trusted runtime

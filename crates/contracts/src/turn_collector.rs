@@ -14,9 +14,9 @@
 //! through it, so an agent turn and a direct call enforce the same limits.
 //!
 //! ```no_run
-//! # use everruns_contracts::turn_collector::{collect_turn, TurnLimits};
-//! # use everruns_contracts::driver_registry::{LlmResponseStream, LlmStreamEvent};
-//! # async fn run(stream: LlmResponseStream) -> everruns_contracts::error::Result<()> {
+//! # use agentskit_contracts::turn_collector::{collect_turn, TurnLimits};
+//! # use agentskit_contracts::driver_registry::{LlmResponseStream, LlmStreamEvent};
+//! # async fn run(stream: LlmResponseStream) -> agentskit_contracts::error::Result<()> {
 //! let limits = TurnLimits::default()
 //!     .with_total(std::time::Duration::from_secs(120))
 //!     .with_max_response_bytes(4 * 1024 * 1024);

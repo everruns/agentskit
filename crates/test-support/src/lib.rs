@@ -21,7 +21,7 @@
 //!   `.llm_sim(...)` and explicit `.llm_sim_as_default(...)` (`sim` / `host`
 //!   features)
 //!
-//! Production code should use `everruns::Model::simulated` or depend on
+//! Production code should use `agentskit::Model::simulated` or depend on
 //! `everruns-llmsim` directly. Do not add a production dependency on this
 //! crate or register its fixture capabilities.
 //!
@@ -30,7 +30,7 @@
 //! ```
 //! # #[tokio::main]
 //! # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! use everruns_test_support::{InMemoryAgenticLoop, TestMathCapability};
+//! use agentskit_test_support::{InMemoryAgenticLoop, TestMathCapability};
 //!
 //! let agent = InMemoryAgenticLoop::builder()
 //!     .with_simulated_response("2 + 2 = 4")
@@ -46,10 +46,10 @@
 /// Compatibility module preserving the 0.17 simulator path during the 0.18
 /// migration.
 ///
-/// New production code should import these items from `everruns_llmsim`.
+/// New production code should import these items from `agentskit_llmsim`.
 #[cfg(feature = "sim")]
 pub mod llmsim_driver {
-    pub use everruns_llmsim::*;
+    pub use agentskit_llmsim::*;
 }
 
 // In-memory agentic loop built on the llmsim driver.
@@ -70,13 +70,13 @@ pub mod capabilities;
 #[cfg(feature = "host")]
 mod store_reason_atom;
 
-pub use doubles::{
-    EchoToolExecutor, FailingToolExecutor, MockLlmResponse, MockProvider, MockToolExecutor,
-};
 #[cfg(feature = "sim")]
-pub use everruns_llmsim::{
+pub use agentskit_llmsim::{
     LlmSimConfig, LlmSimDriver, OnExhausted, ResponseConfig, SimError, SimToolCall, SimTurn,
     ToolCallConfig, ToolCallPattern,
+};
+pub use doubles::{
+    EchoToolExecutor, FailingToolExecutor, MockLlmResponse, MockProvider, MockToolExecutor,
 };
 pub use in_memory::{InMemoryEventEmitter, InMemoryMessageRetriever};
 #[cfg(all(feature = "sim", feature = "host"))]
@@ -96,7 +96,7 @@ pub use capabilities::{
 };
 
 #[cfg(feature = "host")]
-pub use everruns_llmsim::{LLMSIM_MODEL_ID, LLMSIM_PROVIDER, LlmSimRuntimeExt, llm_sim_provider};
+pub use agentskit_llmsim::{LLMSIM_MODEL_ID, LLMSIM_PROVIDER, LlmSimRuntimeExt, llm_sim_provider};
 
 #[cfg(feature = "host")]
 pub use store_reason_atom::reason_atom_with_stores;

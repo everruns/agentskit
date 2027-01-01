@@ -1,8 +1,8 @@
 //! Evaluation without Server records. Stability: alpha.
 use crate::{Agent, Decisions, Engine, Model, SessionEvent};
 /// The shared Server scoring vocabulary and result.
-pub use everruns_contracts::runtime::evaluation::{Score, Scorer};
-use everruns_contracts::runtime::message::TextAnnotation;
+pub use agentskit_contracts::runtime::evaluation::{Score, Scorer};
+use agentskit_contracts::runtime::message::TextAnnotation;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, sync::Arc, time::Duration};
 mod online;
@@ -72,7 +72,7 @@ impl Evidence {
             }
             "output.message.completed" => {
                 if let Some(text) =
-                    everruns_core::conversation::said_in_event(event.event_type(), data)
+                    agentskit_core::conversation::said_in_event(event.event_type(), data)
                 {
                     self.answer = text;
                     self.final_message = data["message"]["id"].as_str().map(str::to_string);
@@ -127,8 +127,8 @@ impl Evidence {
             && data["llm_call_count"].as_u64() == Some(self.generations)
             && data["final_message_id"].as_str() == self.final_message.as_deref()
     }
-    fn input(&self) -> everruns_core::evaluation::GradeInput<'_> {
-        everruns_core::evaluation::GradeInput {
+    fn input(&self) -> agentskit_core::evaluation::GradeInput<'_> {
+        agentskit_core::evaluation::GradeInput {
             input_message: &self.input,
             final_answer: &self.answer,
             annotations: &self.annotations,
@@ -213,7 +213,7 @@ impl Evaluator {
         }
         let mut out = vec![];
         for scorer in &self.scorers {
-            if let Some(score) = everruns_core::evaluation::score_rule(scorer, &evidence.input()) {
+            if let Some(score) = agentskit_core::evaluation::score_rule(scorer, &evidence.input()) {
                 out.push(score);
                 continue;
             }
@@ -225,7 +225,7 @@ impl Evaluator {
                         min_citations,
                         pass_threshold,
                         ..
-                    } => everruns_core::evaluation::score_citation_faithful(
+                    } => agentskit_core::evaluation::score_citation_faithful(
                         &evidence.annotations,
                         *min_citations,
                         *pass_threshold,
@@ -235,7 +235,7 @@ impl Evaluator {
                             .files
                             .get(path)
                             .ok_or_else(|| Error(format!("File evidence unavailable: {path}")))?;
-                        everruns_core::evaluation::score_file_contains(path, text, Some(file))
+                        agentskit_core::evaluation::score_file_contains(path, text, Some(file))
                     }
                     Scorer::Judge {
                         rubric,
@@ -268,7 +268,7 @@ impl Evaluator {
                             continue;
                         }
                         let citation_evidence = Evidence {
-                            answer: everruns_core::evaluation::build_citation_pairs(
+                            answer: agentskit_core::evaluation::build_citation_pairs(
                                 &evidence.answer,
                                 &evidence.annotations,
                             ),
@@ -277,7 +277,7 @@ impl Evaluator {
                         self.judge_score(
                             rubric
                                 .as_deref()
-                                .unwrap_or(everruns_core::evaluation::CITATION_JUDGE_RUBRIC),
+                                .unwrap_or(agentskit_core::evaluation::CITATION_JUDGE_RUBRIC),
                             *pass_threshold,
                             &citation_evidence,
                         )
@@ -325,7 +325,7 @@ impl Evaluator {
         threshold: f64,
         evidence: &Evidence,
     ) -> Result<Score, Error> {
-        use everruns_core::evaluation_judge::{
+        use agentskit_core::evaluation_judge::{
             TurnEvidence, build_judge_messages, parse_judge_output,
         };
         let model = self

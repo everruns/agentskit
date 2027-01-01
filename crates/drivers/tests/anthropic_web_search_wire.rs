@@ -9,13 +9,13 @@
 // Replay: the raw blocks go back verbatim (encrypted content and citation
 // indexes included), and are stripped when the request has no server tool.
 
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     HostedToolCallStatus, LlmCallConfig, LlmContentPart, LlmStreamEvent, Message, MessageContent,
     MessageRole,
 };
-use everruns_contracts::native_web_search::NativeWebSearch;
-use everruns_contracts::{Provider, ProviderOpaqueContent, StaticHeaderAuth, ToolDefinition};
-use everruns_drivers::anthropic::AnthropicChatDriver;
+use agentskit_contracts::native_web_search::NativeWebSearch;
+use agentskit_contracts::{Provider, ProviderOpaqueContent, StaticHeaderAuth, ToolDefinition};
+use agentskit_drivers::anthropic::AnthropicChatDriver;
 use futures::StreamExt;
 use serde_json::{Value, json};
 use wiremock::matchers::{method, path};

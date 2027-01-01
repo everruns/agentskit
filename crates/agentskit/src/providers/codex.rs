@@ -8,9 +8,9 @@ pub struct Codex {
 }
 impl Codex {
     /// Attach authentication supplied by the host. No environment or browser is read.
-    pub fn new(auth: impl everruns_contracts::ProviderAuth + 'static) -> Self {
+    pub fn new(auth: impl agentskit_contracts::ProviderAuth + 'static) -> Self {
         Self {
-            provider: everruns_drivers::codex::provider("codex", auth)
+            provider: agentskit_drivers::codex::provider("codex", auth)
                 .with_driver_id(crate::DriverId::external("openai-codex")),
         }
     }

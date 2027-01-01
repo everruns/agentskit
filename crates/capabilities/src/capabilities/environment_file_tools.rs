@@ -2,18 +2,18 @@
 //! paths the sandbox read tools still reach.
 //!
 //! A managed sandbox owns every model-facing file tool (see
-//! `everruns_core::capabilities::SESSION_FILE_TOOL_NAMES`), so these keep the
+//! `agentskit_core::capabilities::SESSION_FILE_TOOL_NAMES`), so these keep the
 //! VFS tools' names and parameter shapes: prompts and skills that name them
 //! keep working, now against the sandbox checkout.
 
-use async_trait::async_trait;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tool_output_sanitizer::{
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tool_output_sanitizer::{
     READ_FILE_BATCH_MAX_OUTPUT_BYTES, READ_FILE_BATCH_MAX_PATH_BYTES, READ_FILE_BATCH_MAX_PATHS,
     READ_FILE_DEFAULT_LIMIT,
 };
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::truncation_info::{TruncationInfo, TruncationReason};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::truncation_info::{TruncationInfo, TruncationReason};
+use async_trait::async_trait;
 use serde_json::{Map, Value, json};
 
 use super::environment_tools::{
@@ -145,12 +145,12 @@ fn parse_batch_paths(arguments: &Value) -> Result<Vec<String>, ToolExecutionResu
 impl Tool for EnvironmentReadManyFilesTool {
     fn narrate(
         &self,
-        _tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        _tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_read_many_files(
+        Some(agentskit_core::tool_narration::narrate_read_many_files(
             phase, locale,
         ))
     }
@@ -184,7 +184,7 @@ impl Tool for EnvironmentReadManyFilesTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints()
             .with_readonly(true)
             .with_idempotent(true)
@@ -391,12 +391,12 @@ async fn list_session_vfs_fallback(
 impl Tool for EnvironmentListDirectoryTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_list_directory(
+        Some(agentskit_core::tool_narration::narrate_list_directory(
             &tool_call.arguments,
             phase,
             locale,
@@ -433,7 +433,7 @@ impl Tool for EnvironmentListDirectoryTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints()
             .with_readonly(true)
             .with_idempotent(true)

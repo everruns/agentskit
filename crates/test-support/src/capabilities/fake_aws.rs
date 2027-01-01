@@ -18,15 +18,15 @@
 //! - `aws_list_security_groups`: List security groups
 //! - `aws_get_cloudwatch_metrics`: Get CloudWatch metrics
 
-use async_trait::async_trait;
-use everruns_contracts::connector::{
+use agentskit_contracts::connector::{
     Connector, ConnectorFormSchema, ConnectorPlugin, ConnectorType, ConnectorValidation, FormField,
 };
-use everruns_contracts::tool_types::ToolHints;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::capabilities::{Capability, CapabilityLocalization, CapabilityStatus};
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{session_files::SessionFileSystem, tool_context::ToolContext};
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::capabilities::{Capability, CapabilityLocalization, CapabilityStatus};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{session_files::SessionFileSystem, tool_context::ToolContext};
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::OnceLock;
@@ -191,7 +191,7 @@ async fn persist<T: Serialize>(
     Ok(())
 }
 
-use everruns_core::capabilities::util::require_file_store;
+use agentskit_core::capabilities::util::require_file_store;
 
 // ============================================================================
 // Data model structs

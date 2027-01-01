@@ -1,7 +1,7 @@
 //! Assistant-prefill guard.
 
-use everruns_contracts::driver_registry::{Message, MessageRole};
-use everruns_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::driver_registry::{Message, MessageRole};
+use agentskit_contracts::error::{AgentLoopError, Result};
 
 use crate::anthropic::driver::uses_adaptive_thinking;
 

@@ -1,8 +1,8 @@
 //! Optional Slack conversation affordances. No control-plane state is required.
 use super::{Slack, bridge, strip_mentions, surfaces::*, unix_now};
+use agentskit_contracts::{runtime::channel::*, typed_id::SessionId};
 use async_trait::async_trait;
 use channelkit::Adapter;
-use everruns_contracts::{runtime::channel::*, typed_id::SessionId};
 use serde_json::{Value, json};
 use std::{
     collections::HashMap,

@@ -21,10 +21,10 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_core::events::EventData;
+use agentskit_core::host::{EventReadLimit, EventReadRequest, SessionLease, SessionLeases};
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_core::events::EventData;
-use everruns_core::host::{EventReadLimit, EventReadRequest, SessionLease, SessionLeases};
 
 use super::legacy_metadata::{CutoverState, LegacyCutoverMarker, LegacyCutoverStore};
 use super::*;
@@ -473,11 +473,11 @@ impl Engine {
                     .any(|capability| capability.capability_id() == "dreaming")
             });
         let retained = if let Some(record) = &record {
-            let org = everruns_core::host::in_process_internal_org_id(&record.organization_id);
+            let org = agentskit_core::host::in_process_internal_org_id(&record.organization_id);
             host.dreaming_store
                 .get(
                     org,
-                    &everruns_core::engine::dreaming::runner::job_key(session),
+                    &agentskit_core::engine::dreaming::runner::job_key(session),
                 )
                 .await?
                 .is_some()
@@ -586,7 +586,7 @@ impl Engine {
         let mut schedules = Vec::new();
         #[cfg(not(target_arch = "wasm32"))]
         if let (Some(factory), Some(record)) = (&host.schedule_store_factory, &record) {
-            let org = everruns_core::host::in_process_internal_org_id(&record.organization_id);
+            let org = agentskit_core::host::in_process_internal_org_id(&record.organization_id);
             for schedule in factory(org).list_schedules(session).await? {
                 let metadata = events
                     .iter()
@@ -626,8 +626,8 @@ impl Engine {
         let mut seen = HashSet::new();
         for (provider, model) in pairs {
             for format in [
-                everruns_core::COMPACTION_CHECKPOINT_FORMAT_VERSION,
-                everruns_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
+                agentskit_core::COMPACTION_CHECKPOINT_FORMAT_VERSION,
+                agentskit_core::ANTHROPIC_COMPACTION_CHECKPOINT_FORMAT_VERSION,
             ] {
                 if let Some(checkpoint) = host
                     .compaction_checkpoint_store

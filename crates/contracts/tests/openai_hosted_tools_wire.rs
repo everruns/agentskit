@@ -10,15 +10,15 @@
 // citations) streams as answer text plus hosted-call progress events, never
 // as an agent tool call or a parse error.
 
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     HostedToolCall, HostedToolCallStatus, LlmCallConfig, LlmStreamEvent, Message, MessageRole,
 };
-use everruns_contracts::hosted_mcp::{HostedMcpDriver, HostedMcpResolver, ResolvedHostedMcp};
-use everruns_contracts::openai_hosted_tools::{
+use agentskit_contracts::hosted_mcp::{HostedMcpDriver, HostedMcpResolver, ResolvedHostedMcp};
+use agentskit_contracts::openai_hosted_tools::{
     McpServerTool, OPENAI_MCP_APPROVAL_TOOL, OpenAiHostedTools, SearchContextSize, WebSearchTool,
 };
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::{OpenResponsesProtocolChatDriver, Provider, ToolDefinition};
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::{OpenResponsesProtocolChatDriver, Provider, ToolDefinition};
 use futures::StreamExt;
 use serde_json::{Value, json};
 use wiremock::matchers::{method, path};
@@ -375,7 +375,7 @@ struct RegisteredServers;
 
 #[async_trait::async_trait]
 impl HostedMcpResolver for RegisteredServers {
-    async fn resolve(&self, server: &str) -> everruns_contracts::error::Result<ResolvedHostedMcp> {
+    async fn resolve(&self, server: &str) -> agentskit_contracts::error::Result<ResolvedHostedMcp> {
         assert_eq!(server, "github");
         Ok(ResolvedHostedMcp {
             url: "https://mcp.github.example/mcp".into(),
@@ -455,7 +455,7 @@ fn web_search_function() -> ToolDefinition {
 
 fn native_search_config(
     model: &str,
-    native: everruns_contracts::native_web_search::NativeWebSearch,
+    native: agentskit_contracts::native_web_search::NativeWebSearch,
 ) -> LlmCallConfig {
     let mut config = LlmCallConfig::new(model);
     config.tools = vec![
@@ -492,7 +492,7 @@ fn tool_entries(body: &Value) -> Vec<(String, Option<String>)> {
 async fn native_search_replaces_the_web_search_function_tool() {
     let server = server().await;
     mount(&server, completed_only()).await;
-    let native = everruns_contracts::native_web_search::NativeWebSearch {
+    let native = agentskit_contracts::native_web_search::NativeWebSearch {
         provider: "auto".into(),
         allowed_domains: vec!["docs.rs".into()],
         ..Default::default()
@@ -521,7 +521,7 @@ async fn native_search_replaces_the_web_search_function_tool() {
 
 #[tokio::test]
 async fn native_search_declines_and_keeps_the_function_tool() {
-    use everruns_contracts::native_web_search::NativeWebSearch;
+    use agentskit_contracts::native_web_search::NativeWebSearch;
     let blocked = NativeWebSearch {
         blocked_domains: vec!["pinterest.com".into()],
         ..Default::default()

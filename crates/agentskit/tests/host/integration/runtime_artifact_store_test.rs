@@ -6,21 +6,21 @@
 //! model-facing store while those writes go through the runtime's confined
 //! artifact store, and that the model can read, never write, what lands there.
 
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::typed_id::{HarnessId, SessionId};
-use everruns_core::host::{
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::typed_id::{HarnessId, SessionId};
+use agentskit_core::host::{
     HarnessBuilder, HostComposition, RuntimeHostAdapter, SessionBuilder, ToolContextRequest,
 };
-use everruns_core::session_files::RuntimeArtifactFileSystem;
-use everruns_core::{CapabilityRegistry, ExecutionSession, ToolContext, WorkspacePolicy};
-use everruns_llmsim::{LlmSimConfig, LlmSimRuntimeExt};
+use agentskit_core::session_files::RuntimeArtifactFileSystem;
+use agentskit_core::{CapabilityRegistry, ExecutionSession, ToolContext, WorkspacePolicy};
+use agentskit_llmsim::{LlmSimConfig, LlmSimRuntimeExt};
 use std::sync::Arc;
 
 fn platform() -> HostComposition {
     HostComposition::new(CapabilityRegistry::new(), DriverRegistry::new())
 }
 
-fn harness(harness_id: HarnessId) -> everruns_core::host::SeededHarness {
+fn harness(harness_id: HarnessId) -> agentskit_core::host::SeededHarness {
     HarnessBuilder::new("plain", "You are terse.")
         .id(harness_id)
         .build()
@@ -31,9 +31,9 @@ fn session(session_id: SessionId, harness_id: HarnessId) -> ExecutionSession {
 }
 
 fn extensions(
-    runtime: &everruns_core::host::InProcessRuntime,
+    runtime: &agentskit_core::host::InProcessRuntime,
     session_id: SessionId,
-) -> everruns_core::tool_context::ToolContextExtensions {
+) -> agentskit_core::tool_context::ToolContextExtensions {
     runtime.tool_context_extensions(ToolContextRequest {
         org_id: 0,
         session_id,
@@ -49,7 +49,7 @@ fn extensions(
 async fn read_only_policy_keeps_runtime_artifact_writes_off_the_model_store() {
     let harness_id = "harness_00000000000000000000000000000055".parse().unwrap();
     let session_id = "session_00000000000000000000000000000055".parse().unwrap();
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform())
         .workspace_policy(WorkspacePolicy::read_only())
         .llm_sim_as_default(LlmSimConfig::fixed("ok"))
@@ -147,7 +147,7 @@ async fn read_only_policy_keeps_runtime_artifact_writes_off_the_model_store() {
 async fn no_policy_installs_no_runtime_artifact_store() {
     let harness_id = "harness_00000000000000000000000000000056".parse().unwrap();
     let session_id = "session_00000000000000000000000000000056".parse().unwrap();
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform())
         .llm_sim_as_default(LlmSimConfig::fixed("ok"))
         .harness(harness(harness_id))
@@ -171,10 +171,10 @@ struct EmbedderMarker;
 async fn policy_keeps_the_embedders_tool_context_extensions() {
     let harness_id = "harness_00000000000000000000000000000057".parse().unwrap();
     let session_id = "session_00000000000000000000000000000057".parse().unwrap();
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform())
         .with_tool_context_extensions_factory(Arc::new(|_, _| {
-            let mut extensions = everruns_core::tool_context::ToolContextExtensions::default();
+            let mut extensions = agentskit_core::tool_context::ToolContextExtensions::default();
             extensions.insert(Arc::new(EmbedderMarker));
             extensions
         }))

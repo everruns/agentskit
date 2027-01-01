@@ -25,7 +25,7 @@ impl FailedGeneration<'_> {
         config: &LlmRetryConfig,
     ) {
         if !error.rejected_provider_capability(
-            everruns_contracts::RejectedProviderCapability::AnthropicServerCompaction,
+            agentskit_contracts::RejectedProviderCapability::AnthropicServerCompaction,
         ) {
             self.emit(error, None, retry).await;
         }

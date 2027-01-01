@@ -32,7 +32,7 @@ pub(super) fn move_directory(
     session: SessionId,
     from: &str,
     to: &str,
-) -> everruns_contracts::error::Result<()> {
+) -> agentskit_contracts::error::Result<()> {
     let mut files = store.files.lock().unwrap();
     let mut dirs = store.directories.lock().unwrap();
     let prefix = format!("{from}/");

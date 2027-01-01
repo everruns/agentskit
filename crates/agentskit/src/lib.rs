@@ -1,6 +1,6 @@
 #![deny(missing_docs)]
 
-//! The application-facing crate for the [Everruns Framework](https://everruns.com/docs/framework/).
+//! Build and run agents in an application with Agentskit.
 //!
 //! Build agents, attach provider configuration, select model ids, add typed
 //! tools, run isolated multi-turn sessions, bind backend-owned workspace heads
@@ -12,25 +12,23 @@
 //! knowledge, delegation, task, hook, and platform-management implementations
 //! require an explicit Everruns Platform host.
 //!
-//! `everruns` is the primary Rust library in the
-//! [Everruns](https://everruns.com) ecosystem. Ordinary applications begin
-//! here. Engine hosting adapters use [`hosting::SessionHosting`] and
+//! Applications start with `agentskit`. Engine hosting adapters use [`hosting::SessionHosting`] and
 //! [`hosting::spi`] without a direct Core dependency. Embedding hosts that keep
 //! their own capabilities, provider resolution, recovery budgets, MCP
 //! credentials and observers compose them with [`hosting::services`]. Separately composed
 //! low-level execution hosts select the `host`, `engine`, `builtins`, MCP
-//! or AG-UI features of [`everruns-core`](https://docs.rs/everruns-core), with
-//! [`everruns-contracts`](https://docs.rs/everruns-contracts) for neutral extension
-//! types and `everruns::batteries` for concrete integration presets.
+//! or AG-UI features of `agentskit-core`, with
+//! `agentskit-contracts` for neutral extension
+//! types and `agentskit::batteries` for concrete integration presets.
 //!
 //! # Example
 //!
-//! Run one simulated turn, importing only `everruns`:
+//! Run one simulated turn, importing only `agentskit`:
 //!
 //! ```
 //! # #[tokio::main]
 //! # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! use everruns::{Agent, Engine, Model};
+//! use agentskit::{Agent, Engine, Model};
 //!
 //! let agent = Agent::builder()
 //!     .instructions("You are a helpful assistant.")
@@ -45,9 +43,11 @@
 //! # }
 //! ```
 
-// Let code emitted by `#[everruns::tool]` resolve `::everruns::…` paths even
+// Let code emitted by `#[agentskit::tool]` resolve `::agentskit::…` paths even
 // inside this crate's own tests and doctests.
-extern crate self as everruns;
+extern crate self as agentskit;
+
+pub use agentskit_runner::{RunError as BudgetError, run_with_budget};
 
 // --- Value-first agent description and execution -------------------------
 /// Serve a session over AG-UI 1.0.
@@ -83,7 +83,7 @@ pub mod slack;
 /// Stability: experimental — outside the [`stability`] promises.
 #[cfg(feature = "channel-auth")]
 pub mod channel_auth {
-    pub use everruns_core::channel_auth::*;
+    pub use agentskit_core::channel_auth::*;
 }
 #[cfg(feature = "channels")]
 pub mod channels;
@@ -98,10 +98,10 @@ pub mod control;
 /// Stability: experimental — outside the [`stability`] promises.
 #[cfg(feature = "poppy")]
 pub mod poppy {
-    pub use everruns_capabilities::capabilities::poppy_client::protocol::{AGENT_PATH, JWKS_PATH};
-    pub use everruns_capabilities::capabilities::{PoppyKey, PoppyPersonalAgent};
+    pub use agentskit_capabilities::capabilities::poppy_client::protocol::{AGENT_PATH, JWKS_PATH};
+    pub use agentskit_capabilities::capabilities::{PoppyKey, PoppyPersonalAgent};
     /// What [`PoppyPersonalAgent::with_egress`] sends requests through.
-    pub use everruns_core::{
+    pub use agentskit_core::{
         EgressError, EgressRequest, EgressResponse, EgressResult, EgressService,
         EgressStreamResponse,
     };
@@ -111,7 +111,7 @@ pub mod poppy {
 ///
 /// Stability: alpha — may change without a major bump; see [`stability`].
 pub mod conversation {
-    pub use everruns_core::conversation::*;
+    pub use agentskit_core::conversation::*;
 }
 /// When a finishing turn is checked for unfinished work, and how far the
 /// automatic continuations it adds may go; see
@@ -119,23 +119,23 @@ pub mod conversation {
 ///
 /// Stability: alpha — may change without a major bump; see [`stability`].
 pub mod completion_check {
-    pub use everruns_core::completion_check::*;
+    pub use agentskit_core::completion_check::*;
 }
 /// Stability: alpha — may change without a major bump; see [`stability`].
 pub mod decisions;
 pub mod extractions;
-pub use everruns_contracts::extractions::{
+pub use agentskit_contracts::extractions::{
     ExtractionField, ExtractionOutcome, ExtractionRequest, ExtractionType, ExtractionsService,
 };
 pub use extractions::{Extraction, Extractions};
 /// Phrasing helpers for application-authored tool narration
-/// ([`FunctionTool::narrate`], `#[everruns::tool(narrate = …)]`, and
+/// ([`FunctionTool::narrate`], `#[agentskit::tool(narrate = …)]`, and
 /// `capability::Handler::narrate`). They bound and redact model-supplied
 /// argument values and localize the built-in verbs the same way the
 /// engine's own tools do.
 ///
 /// ```
-/// use everruns::{FunctionTool, narration};
+/// use agentskit::{FunctionTool, narration};
 /// use serde_json::json;
 ///
 /// let lookup = FunctionTool::new(
@@ -161,8 +161,8 @@ pub use extractions::{Extraction, Extractions};
 ///
 /// Stability: alpha — may change without a major bump; see [`stability`].
 pub mod narration {
-    pub use everruns_contracts::narration::{ToolNarration, ToolNarrationPhase};
-    pub use everruns_contracts::runtime::tool_narration::{
+    pub use agentskit_contracts::narration::{ToolNarration, ToolNarrationPhase};
+    pub use agentskit_contracts::runtime::tool_narration::{
         arg_str, narrate_labeled_action, narration_detail, safe_arg_str, truncate,
     };
 }
@@ -176,13 +176,13 @@ pub mod hosting;
 /// everruns server and serve both expose.
 ///
 /// Stability: experimental — outside the [`stability`] promises.
-pub use everruns_contracts::execution_api;
+pub use agentskit_contracts::execution_api;
 /// GitHub tools with application-owned credentials.
 ///
 /// Stability: alpha — enabled by the `github` feature.
 #[cfg(feature = "github")]
 pub mod github {
-    pub use everruns_integrations::github::{GitHub, GitHubTokenProvider, GitHubTokenRequest};
+    pub use agentskit_integrations::github::{GitHub, GitHubTokenProvider, GitHubTokenRequest};
 }
 mod harness;
 mod history;
@@ -219,6 +219,11 @@ pub mod voice;
 /// Session-owned background work, scheduling, cancellation, and wakes.
 pub mod work;
 pub use agent::{Agent, AgentBuilder, BuildError, Model, SpawnAgents};
+#[cfg(feature = "builtins")]
+pub use agentskit_core::builtins::{
+    AgentInstructionsConfig, CompactionConfig, CompactionStrategy, Skills, StatelessTodoList,
+    ToolArgumentValidationCapability as ToolArgumentValidation, ToolSearch,
+};
 pub use capability_config::{CapabilityRef, CapabilitySpec, IntoCapability};
 pub use context::{CommandArgument, CommandInfo, ContextMessage, SessionContext, ToolInfo};
 pub use decisions::{Answers, Decision, Decisions, DecisionsError};
@@ -227,30 +232,24 @@ pub use events::{
     CancellationToken, EVENT_STREAM_CAPACITY, EventStream, EventStreamError, RunOptions,
     SessionEvent, SessionEventKind,
 };
-#[cfg(feature = "builtins")]
-pub use everruns_core::builtins::{
-    AgentInstructionsConfig, CompactionConfig, CompactionStrategy, Skills, StatelessTodoList,
-    ToolArgumentValidationCapability as ToolArgumentValidation, ToolSearch,
-};
 mod compaction_observation;
-pub use compaction_observation::observe_compaction;
-pub use everruns_core::compaction_observation::{CompactionObservation, CompactionVerdict};
-pub use everruns_core::compaction_status::{
+pub use agentskit_core::compaction_observation::{CompactionObservation, CompactionVerdict};
+pub use agentskit_core::compaction_status::{
     CompactionEventSummary, CompactionStatus, ContextCheckpoint,
 };
-pub use everruns_core::decision_driver::{
+pub use agentskit_core::decision_driver::{
     DecisionDriver, DecisionDriverCapabilities, NativePrimitives, SingleDriverService,
 };
-pub use everruns_core::decisions::{
+pub use agentskit_core::decisions::{
     DecisionAnswer, DecisionOutcome, DecisionQuestion, DecisionRequest, DecisionUsage,
     DecisionsService,
 };
 #[deprecated(note = "use WorkspaceBackend")]
-pub use everruns_core::host::WorkspaceBackend as WorkspaceProvider;
+pub use agentskit_core::host::WorkspaceBackend as WorkspaceProvider;
 #[deprecated(note = "use WorkspaceBackendId")]
-pub use everruns_core::host::WorkspaceBackendId as WorkspaceProviderId;
+pub use agentskit_core::host::WorkspaceBackendId as WorkspaceProviderId;
 #[cfg(feature = "host-shell")]
-pub use everruns_core::host::capabilities::shell::{
+pub use agentskit_core::host::capabilities::shell::{
     ApprovalPolicy, HostShell, HostShellApproval, ShellApprovalGate, ShellApprovalRequest,
 };
 /// The host shell capability, its approval policy, and the seam a host fills to
@@ -262,41 +261,42 @@ pub use everruns_core::host::capabilities::shell::{
 /// own routing flag, and names the same flag through
 /// [`SandboxLauncher::ReexecSelf`]. It never returns on success.
 #[cfg(feature = "host-shell")]
-pub use everruns_core::host::containment::worker::run_from_args as containment_worker;
+pub use agentskit_core::host::containment::worker::run_from_args as containment_worker;
 /// Containment for the host shell: what a command may touch, and the boundary
 /// `HostCompute::contained` applies.
 #[cfg(feature = "host-shell")]
-pub use everruns_core::host::containment::{
+pub use agentskit_core::host::containment::{
     ContainmentMode, SandboxLauncher, SandboxOptions, SandboxProvider,
     configure_stdio as configure_contained_stdio, danger_warning, network_access,
     provider as containment_provider,
 };
-pub use everruns_core::host::{
+pub use agentskit_core::host::{
     Compute, ComputeCapabilities, ComputeError, ComputeKind, ComputeSession, Containment,
     ContainmentLevel, Durability, EnvironmentError, ExecRequest, ExecResult, HostBackends,
     NetworkPolicy,
 };
-pub use everruns_core::host::{DecisionRouter, LlmDecisionDriver};
+pub use agentskit_core::host::{DecisionRouter, LlmDecisionDriver};
 #[cfg(feature = "host-compute")]
-pub use everruns_core::host::{HostCompute, HostComputeSession};
+pub use agentskit_core::host::{HostCompute, HostComputeSession};
 #[cfg(feature = "bashkit")]
-pub use everruns_integrations::bashkit::BashkitShell;
+pub use agentskit_integrations::bashkit::BashkitShell;
 #[cfg(feature = "duckduckgo")]
-pub use everruns_integrations::duckduckgo::DuckDuckGo;
+pub use agentskit_integrations::duckduckgo::DuckDuckGo;
 #[cfg(feature = "filesystem")]
-pub use everruns_integrations::filesystem::FileSystem;
+pub use agentskit_integrations::filesystem::FileSystem;
 /// The TypeSafe decisions provider, for [`Decisions::new`], and the
 /// capability that hands the same tool to an agent.
 #[cfg(feature = "typesafe")]
-pub use everruns_integrations::typesafe::{Jev, TypeSafeAI};
+pub use agentskit_integrations::typesafe::{Jev, TypeSafeAI};
+pub use compaction_observation::observe_compaction;
 #[cfg(feature = "images")]
 pub mod images;
 #[cfg(feature = "videos")]
 pub mod videos;
 #[cfg(feature = "web-fetch")]
-pub use everruns_integrations::web_fetch::WebFetch;
+pub use agentskit_integrations::web_fetch::WebFetch;
 #[cfg(feature = "web-search")]
-pub use everruns_integrations::web_search::WebSearch;
+pub use agentskit_integrations::web_search::WebSearch;
 pub use harness::{
     Harness, HarnessBuildError, HarnessBuilder, HarnessEnvironmentSessionBuilder,
     HarnessSessionBuilder,
@@ -350,13 +350,13 @@ mod tool_macro_tests;
 // --- Function-tool procedural macro (feature-gated) ---------------------
 /// Turn a typed async function into an agent tool.
 ///
-/// `#[everruns::tool]` generates the argument JSON Schema and adapter for a
+/// `#[agentskit::tool]` generates the argument JSON Schema and adapter for a
 /// plain async function so it can be handed to
 /// [`AgentBuilder::tool`](crate::AgentBuilder::tool) without writing either by
 /// hand. See the [`macro@tool`] documentation for supported signatures and
 /// options. Requires the default-enabled `macros` feature.
 #[cfg(feature = "macros")]
-pub use everruns_macros::tool;
+pub use agentskit_macros::tool;
 
 /// Runtime support for code emitted by [`macro@tool`]. Not a stable API — the
 /// expansion references these items by path so the calling crate needs no
@@ -413,7 +413,7 @@ pub mod providers;
     feature = "chatgpt",
     feature = "codex"
 ))]
-pub use everruns_drivers as drivers;
+pub use agentskit_drivers as drivers;
 #[cfg(feature = "anthropic")]
 pub use providers::anthropic::{Anthropic, AnthropicError};
 #[cfg(feature = "bedrock")]
@@ -452,7 +452,7 @@ pub use providers::vercel::Vercel;
 // Note: the value-first `AgentBuilder` above intentionally replaces the
 // low-level host `AgentBuilder` at the facade root. Advanced hosts that need
 // the low-level builders select `everruns-core/host` and import its host module.
-pub use everruns_core::host::{
+pub use agentskit_core::host::{
     Environment, EnvironmentBuilder, Workspace, WorkspaceBackend, WorkspaceBackendId,
     WorkspaceBinding, WorkspaceCheckpoint, WorkspaceDescriptor, WorkspaceDiff, WorkspaceError,
     WorkspaceHead, WorkspaceHeadAccess, WorkspaceHeadBuilder, WorkspaceHeadDescriptor,
@@ -460,38 +460,38 @@ pub use everruns_core::host::{
 };
 
 // --- Portable message, model, and platform types ------------------------
-pub use everruns_contracts::turn::TurnStopReason;
+pub use agentskit_contracts::turn::TurnStopReason;
 // `MessageRole` is the role on stored and inspected session messages
 // (`SessionMessage`, `ContextMessage`) — the common path. The wire message and
 // role that travel on a direct model call live in [`llm`], so both keep the
 // plain name on their own surface.
-pub use everruns_contracts::driver_registry::{
+pub use agentskit_contracts::driver_registry::{
     ChatDriver, CompletionOutcome, LlmCallConfig, LlmCallConfigBuilder, LlmCompletionMetadata,
     LlmContentPart, LlmResponse, LlmResponseStream, LlmStreamEvent, ToolRequestProjection,
 };
-pub use everruns_core::{
+pub use agentskit_core::{
     ContentPart, Controls, ImageContentPart, InitialFile, InputMessage, ReasoningConfig,
     RuntimeMessageRole as MessageRole, WorkspacePolicy, WorkspacePolicyBuilder,
     WorkspacePolicyError,
 };
 // Reasoning is part of the public surface: `ReasoningConfig` above carries a
 // `ReasoningEffort`, and the artifact types appear on assistant messages.
-pub use everruns_contracts::ModelRequestDefaults;
-pub use everruns_contracts::model::ReasoningEffort;
+pub use agentskit_contracts::ModelRequestDefaults;
+pub use agentskit_contracts::model::ReasoningEffort;
 // Model identity and capability metadata: what a picker renders next to an id,
 // and what an application checks before selecting one.
-pub use everruns_contracts::model::{
+pub use agentskit_contracts::model::{
     CostTier, Modality, ModelCost, ModelLimits, ModelModalities, ModelProfile, ModelVendor,
 };
-pub use everruns_contracts::reasoning::{ReasoningContentPart, ReasoningText};
-pub use everruns_contracts::{ExecutionPhase, PhaseSource};
+pub use agentskit_contracts::reasoning::{ReasoningContentPart, ReasoningText};
+pub use agentskit_contracts::{ExecutionPhase, PhaseSource};
 // Required by the public `ChatDriver` SPI and runtime error contract:
 // downstream consumers can inspect provider failures without depending on an
 // implementation crate.
-pub use everruns_contracts::error::{
+pub use agentskit_contracts::error::{
     AgentLoopError, BillingPressureReason, LlmError, LlmErrorKind,
 };
-pub use everruns_contracts::runtime_provider::{
+pub use agentskit_contracts::runtime_provider::{
     BearerAuth, Provider, ProviderAuth, ProviderAuthRequest, ProviderEndpoint, ProviderKey,
     StaticHeaderAuth,
 };
@@ -499,30 +499,30 @@ pub use everruns_contracts::runtime_provider::{
 // on its own descriptor, following its vendor's SDK; `EnvCredentialProvider` is
 // the one place that pairs those declarations with the process environment, and
 // is for standalone/CLI/dev use only.
-pub use everruns_contracts::credential_provider::{
+pub use agentskit_contracts::credential_provider::{
     CredentialProvider, EnvCredentialError, EnvCredentialProvider, ProviderCredentials,
     provider_from_env,
 };
-pub use everruns_contracts::credential_schema::{CredentialFormSchema, FieldType, FormField};
-pub use everruns_contracts::driver_registry::{
+pub use agentskit_contracts::credential_schema::{CredentialFormSchema, FieldType, FormField};
+pub use agentskit_contracts::driver_registry::{
     BoxedChatDriver, DiscoveredModel, DriverConfig, DriverDescriptor, DriverRegistry,
 };
-pub use everruns_contracts::provider::DriverId;
-pub use everruns_contracts::tool_types::{ToolCall, ToolDefinition};
-pub use everruns_contracts::typed_id::{MessageId, SessionId, TurnId, WorkspaceId};
-pub use everruns_contracts::{IdempotencyKey, InvalidIdempotencyKey};
+pub use agentskit_contracts::provider::DriverId;
+pub use agentskit_contracts::tool_types::{ToolCall, ToolDefinition};
+pub use agentskit_contracts::typed_id::{MessageId, SessionId, TurnId, WorkspaceId};
+pub use agentskit_contracts::{IdempotencyKey, InvalidIdempotencyKey};
 
 // --- Deterministic in-process LLM simulator -----------------------------
 // `LlmSimConfig::scripted` takes `SimTurn`s, so the turn, tool-call, and
 // exhaustion types belong here beside it: without them the facade exposes a
 // constructor nothing outside the workspace can call.
 #[cfg(not(target_arch = "wasm32"))]
-pub use everruns_llmsim::{LlmSimConfig, OnExhausted, SimError, SimToolCall, SimTurn};
+pub use agentskit_llmsim::{LlmSimConfig, OnExhausted, SimError, SimToolCall, SimTurn};
 
 /// The common path: everything needed to describe an agent and run turns.
 ///
 /// ```
-/// use everruns::prelude::*;
+/// use agentskit::prelude::*;
 ///
 /// let agent = Agent::builder()
 ///     .instructions("You are concise.")
@@ -589,8 +589,8 @@ pub mod prelude {
     #[allow(deprecated)]
     #[deprecated(note = "use WorkspaceBackend and WorkspaceBackendId")]
     pub use crate::{WorkspaceProvider, WorkspaceProviderId};
-    pub use everruns_contracts::turn::TurnStopReason;
-    pub use everruns_core::{ContentPart, InputMessage, RuntimeMessageRole as MessageRole};
+    pub use agentskit_contracts::turn::TurnStopReason;
+    pub use agentskit_core::{ContentPart, InputMessage, RuntimeMessageRole as MessageRole};
 }
 
 /// Default integration and driver wiring selected by Framework features.
@@ -600,19 +600,19 @@ pub mod batteries;
 pub mod utility_llm;
 
 /// Bounded durable causal identities, independent of any exporter.
-pub use everruns_contracts::runtime::causal::{CausalContext, CausalLink};
+pub use agentskit_contracts::runtime::causal::{CausalContext, CausalLink};
 /// Background memory consolidation configuration.
-pub use everruns_core::dreaming::{
+pub use agentskit_core::dreaming::{
     DreamBudget, DreamCommitMode, DreamDestination, DreamTrigger, DreamTriggerMode, DreamingConfig,
 };
 
 /// MCP discovery readiness reported by a session.
 #[cfg(feature = "mcp")]
-pub use everruns_core::host::McpDiscoveryStatus;
+pub use agentskit_core::host::McpDiscoveryStatus;
 
 /// Per-server MCP readiness snapshot, change watch and probe results.
 #[cfg(feature = "mcp")]
-pub use everruns_core::host::{McpReadiness, McpReadinessWatch, McpServerReadiness};
+pub use agentskit_core::host::{McpReadiness, McpReadinessWatch, McpServerReadiness};
 
 #[cfg(feature = "utility-llm")]
 pub mod utility_extractions;
@@ -641,7 +641,7 @@ mod channel_controls;
 
 /// Python as an optional, durable code execution interface (Monty subprocesses).
 #[cfg(feature = "monty")]
-pub use everruns_integrations::monty::PythonCodeMode;
+pub use agentskit_integrations::monty::PythonCodeMode;
 
 /// ATIF trajectory conversion from Framework session events.
 /// Stability: alpha — may change without a major bump; see [`stability`].

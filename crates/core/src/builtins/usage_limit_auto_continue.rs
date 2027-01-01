@@ -22,8 +22,8 @@
 
 use super::{Capability, CapabilityLocalization, CapabilityStatus, RiskLevel};
 use crate::builtins::llm_error_hook::{LlmErrorContext, LlmErrorHook, LlmErrorHookOutcome};
+use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
 use async_trait::async_trait;
-use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
 use serde_json::{Value, json};
 use std::sync::Arc;
 

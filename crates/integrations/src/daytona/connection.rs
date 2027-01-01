@@ -5,10 +5,10 @@
 // Decision: All Daytona-specific connection config (form schema, instructions, validation)
 //   lives in this crate, not in the server crate.
 
-use async_trait::async_trait;
-use everruns_contracts::connector::{
+use agentskit_contracts::connector::{
     Connector, ConnectorFormSchema, ConnectorType, ConnectorValidation, FormField,
 };
+use async_trait::async_trait;
 
 use crate::daytona::DAYTONA_API_BASE;
 

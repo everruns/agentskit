@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex};
 
-use everruns_core::host::{HostBackends, WorkspaceBackend, WorkspaceBackendId};
+use agentskit_core::host::{HostBackends, WorkspaceBackend, WorkspaceBackendId};
 use tokio::sync::OnceCell;
 
 use crate::agent::{Agent, AgentBuilder};
@@ -92,7 +92,7 @@ impl AgentBuilder {
     /// when both are set.
     ///
     /// Deprecated: this selects the legacy facade lane. Implement a session
-    /// hosting profile (`everruns::hosting::spi`) and pass it to
+    /// hosting profile (`agentskit::hosting::spi`) and pass it to
     /// `Engine::builder().hosting(..)` instead.
     #[deprecated(
         since = "0.48.0",

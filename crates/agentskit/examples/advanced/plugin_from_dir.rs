@@ -8,9 +8,9 @@
 //     plugin contributed (set `OPENAI_API_KEY`)
 //
 // Run with:
-//   cargo run -p everruns --features openai --example plugin_from_dir
+//   cargo run -p agentskit --features openai --example plugin_from_dir
 
-use everruns_contracts::model_spec::ModelSpec;
+use agentskit_contracts::model_spec::ModelSpec;
 use std::path::Path;
 
 #[tokio::main]
@@ -23,8 +23,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     ));
 
     // Load and compile the plugin. Compilation errors surface here.
-    let builder = everruns::batteries::runtime_builder()
-        .provider(everruns::OpenAI::from_env()?.into())
+    let builder = agentskit::batteries::runtime_builder()
+        .provider(agentskit::OpenAI::from_env()?.into())
         .default_model(ModelSpec::on("openai", "gpt-6.2-sol"))
         .with_plugin_dir(plugin_dir)?;
 
@@ -81,7 +81,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // The microsoft-learn MCP server should be declared in the definition.
     if let Some(cap) = plugin_config
-        && let Ok(def) = serde_json::from_value::<everruns_core::DeclarativeCapabilityDefinition>(
+        && let Ok(def) = serde_json::from_value::<agentskit_core::DeclarativeCapabilityDefinition>(
             cap.config_value().clone(),
         )
     {

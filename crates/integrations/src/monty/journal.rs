@@ -1,6 +1,5 @@
 //! Private, immutable checkpoint and effect records. Never use agent-writable KV.
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     error::{AgentLoopError, Result},
     runtime::{
         durability::{
@@ -10,6 +9,7 @@ use everruns_contracts::{
         tool_context::ToolContext,
     },
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{

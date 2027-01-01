@@ -17,7 +17,7 @@ use crate::compaction_checkpoint::{
 };
 use crate::compaction_policy::CompactionPolicy;
 use crate::message_filter::MessageQuery;
-use everruns_contracts::driver_registry::{ChatDriver, LlmCallConfig, LlmResponse};
+use agentskit_contracts::driver_registry::{ChatDriver, LlmCallConfig, LlmResponse};
 use sha2::{Digest, Sha256};
 
 const PAGE_MESSAGES: usize = 256;
@@ -27,7 +27,7 @@ const CANDIDATE_MODEL: &str = "continuity-candidate-v1";
 pub(super) const SUMMARY_MAX_OUTPUT: usize = 16_384;
 /// Most a retried summary may request. Bounds the spend of one retry.
 pub(super) const SUMMARY_RETRY_MAX_OUTPUT: usize = 32_768;
-use everruns_contracts::user_facing_error::CONTEXT_SUMMARY_FAILED_PREFIX as CONTEXT_SUMMARY_FAILED;
+use agentskit_contracts::user_facing_error::CONTEXT_SUMMARY_FAILED_PREFIX as CONTEXT_SUMMARY_FAILED;
 
 pub(super) fn raw_history_allowed(
     driver: &dyn ChatDriver,
@@ -111,12 +111,12 @@ pub(super) fn keep_input(
         message.role == input.role
             && match (&message.content, &input.content) {
                 (
-                    everruns_contracts::driver_registry::MessageContent::Text(a),
-                    everruns_contracts::driver_registry::MessageContent::Text(b),
+                    agentskit_contracts::driver_registry::MessageContent::Text(a),
+                    agentskit_contracts::driver_registry::MessageContent::Text(b),
                 ) => a == b,
                 (
-                    everruns_contracts::driver_registry::MessageContent::Parts(a),
-                    everruns_contracts::driver_registry::MessageContent::Parts(b),
+                    agentskit_contracts::driver_registry::MessageContent::Parts(a),
+                    agentskit_contracts::driver_registry::MessageContent::Parts(b),
                 ) => a == b,
                 _ => false,
             }
@@ -335,7 +335,7 @@ impl Planner<'_> {
         let duration_ms = started.elapsed().as_millis() as u64;
         let usage = super::hosted_tools::completion_usage(
             &response.metadata,
-            &everruns_contracts::DriverId::external(self.provider),
+            &agentskit_contracts::DriverId::external(self.provider),
             &config.model,
         );
         self.emitter
@@ -381,7 +381,7 @@ fn request_text_len(request: &[Message]) -> usize {
     request
         .iter()
         .map(|message| match &message.content {
-            everruns_contracts::driver_registry::MessageContent::Text(text) => text.len(),
+            agentskit_contracts::driver_registry::MessageContent::Text(text) => text.len(),
             _ => 0,
         })
         .sum()
@@ -771,7 +771,7 @@ impl Planner<'_> {
                     .summarization_model
                     .unwrap_or_else(|| self.model.to_string());
                 let mut config = self.driver.history_summary_config(
-                    &everruns_contracts::ProviderEndpoint::default(),
+                    &agentskit_contracts::ProviderEndpoint::default(),
                     self.source_config,
                     &model,
                 )?;

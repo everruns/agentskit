@@ -1,11 +1,11 @@
 // Deterministic-simulator conveniences for the in-process host runtime builder.
 //
-// `everruns_core::host` stays free of simulation code: its builder exposes the
+// `agentskit_core::host` stays free of simulation code: its builder exposes the
 // neutral provider seams, and this extension trait adapts an `LlmSimConfig`
 // into an `llmsim` provider on top of them.
 
 use crate::{LlmSimConfig, LlmSimDriver};
-use everruns_core::host::InProcessRuntimeBuilder;
+use agentskit_core::host::InProcessRuntimeBuilder;
 
 /// Canonical provider name and model id used by simulated runtimes.
 pub const LLMSIM_PROVIDER: &str = "llmsim";
@@ -16,8 +16,8 @@ pub const LLMSIM_MODEL_ID: &str = "llmsim-model";
 ///
 /// Useful with builders that expose a raw provider seam (e.g.
 /// `LocalRuntimeBuilder::provider_with_default_model`).
-pub fn llm_sim_provider(config: LlmSimConfig) -> everruns_contracts::runtime_provider::Provider {
-    everruns_contracts::runtime_provider::Provider::new(LLMSIM_PROVIDER, LlmSimDriver::new(config))
+pub fn llm_sim_provider(config: LlmSimConfig) -> agentskit_contracts::runtime_provider::Provider {
+    agentskit_contracts::runtime_provider::Provider::new(LLMSIM_PROVIDER, LlmSimDriver::new(config))
 }
 
 /// Deterministic-simulation sugar for runtime builders.

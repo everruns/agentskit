@@ -3,7 +3,7 @@ use crate::{Agent, AgentBuilder, Engine, Harness, Session};
 #[cfg(feature = "agent-package-fs")]
 use std::path::Path;
 
-pub use everruns_core::agent_package::{
+pub use agentskit_core::agent_package::{
     Change as PackageChange, Diagnostic as PackageDiagnostic, Format as PackageFormat,
     Manifest as AgentManifest, PackageError,
 };
@@ -12,8 +12,8 @@ pub use everruns_core::agent_package::{
 /// tool implementations and channel transports are supplied by the host.
 #[derive(Clone)]
 pub struct AgentPackage(
-    pub(crate) everruns_core::agent_package::AgentPackage,
-    pub(crate) Option<everruns_core::ScopedMcpServers>,
+    pub(crate) agentskit_core::agent_package::AgentPackage,
+    pub(crate) Option<agentskit_core::ScopedMcpServers>,
 );
 impl std::fmt::Debug for AgentPackage {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -28,21 +28,21 @@ impl AgentPackage {
     /// Load an agent file, directory or ZIP from disk.
     #[cfg(feature = "agent-package-fs")]
     pub fn load(path: impl AsRef<Path>) -> Result<Self, PackageError> {
-        everruns_core::agent_package::AgentPackage::load(path).map(|p| Self(p, None))
+        agentskit_core::agent_package::AgentPackage::load(path).map(|p| Self(p, None))
     }
     /// Parse a self-contained text definition, including legacy Markdown.
     pub fn parse(content: &str, format: PackageFormat) -> Result<Self, PackageError> {
-        let p = everruns_core::agent_package::AgentPackage::parse(content, format)?;
+        let p = agentskit_core::agent_package::AgentPackage::parse(content, format)?;
         p.files()?;
         Ok(Self(p, None))
     }
     /// Load a self-contained archive, for example from `include_bytes!`.
     pub fn from_zip(bytes: &[u8]) -> Result<Self, PackageError> {
-        everruns_core::agent_package::AgentPackage::from_zip(bytes).map(|p| Self(p, None))
+        agentskit_core::agent_package::AgentPackage::from_zip(bytes).map(|p| Self(p, None))
     }
     /// Validate a fully materialized manifest.
     pub fn new(manifest: AgentManifest) -> Result<Self, PackageError> {
-        let p = everruns_core::agent_package::AgentPackage::new(manifest)?;
+        let p = agentskit_core::agent_package::AgentPackage::new(manifest)?;
         p.files()?;
         Ok(Self(p, None))
     }
@@ -50,14 +50,14 @@ impl AgentPackage {
     /// records rather than one a person wrote: it may carry no instructions
     /// (a harness with no prompt and no agent).
     pub fn compiled(manifest: AgentManifest) -> Result<Self, PackageError> {
-        let p = everruns_core::agent_package::AgentPackage::new(manifest)?
+        let p = agentskit_core::agent_package::AgentPackage::new(manifest)?
             .allowing_empty_instructions();
         p.files()?;
         Ok(Self(p, None))
     }
     /// [`Self::parse`] for a compiled declaration ([`Self::compiled`]).
     pub fn parse_compiled(content: &str, format: PackageFormat) -> Result<Self, PackageError> {
-        let p = everruns_core::agent_package::AgentPackage::parse(content, format)?
+        let p = agentskit_core::agent_package::AgentPackage::parse(content, format)?
             .allowing_empty_instructions();
         p.files()?;
         Ok(Self(p, None))

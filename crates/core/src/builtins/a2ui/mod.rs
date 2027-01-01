@@ -10,7 +10,7 @@
 //! [A2UI project](https://github.com/google/a2ui).
 //!
 //! ```
-//! use everruns_core::builtins::a2ui::{PromptOptions, default_catalog, generate_prompt};
+//! use agentskit_core::builtins::a2ui::{PromptOptions, default_catalog, generate_prompt};
 //!
 //! let prompt = generate_prompt(default_catalog(), &PromptOptions::default());
 //! assert!(prompt.contains("```a2ui"));

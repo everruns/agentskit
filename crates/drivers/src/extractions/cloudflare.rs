@@ -1,11 +1,11 @@
 //! Direct Workers AI Clairic extraction. This is not a chat-completions call.
 use super::{client, invalid, json};
-use async_trait::async_trait;
-use everruns_contracts::extraction_driver::{ExtractionDriver, ExtractionDriverCapabilities};
-use everruns_contracts::extractions::{
+use agentskit_contracts::extraction_driver::{ExtractionDriver, ExtractionDriverCapabilities};
+use agentskit_contracts::extractions::{
     ExtractionAssetFormat, ExtractionOutcome, ExtractionRequest, ExtractionType,
 };
-use everruns_contracts::{ProviderEndpoint, error::Result};
+use agentskit_contracts::{ProviderEndpoint, error::Result};
+use async_trait::async_trait;
 
 #[derive(Clone, Debug)]
 pub struct CloudflareExtractionDriver {
@@ -178,12 +178,12 @@ impl ExtractionDriver for CloudflareExtractionDriver {
     async fn list_models(
         &self,
         _endpoint: &ProviderEndpoint,
-    ) -> Result<Option<Vec<everruns_contracts::model_discovery::DiscoveredModel>>> {
+    ) -> Result<Option<Vec<agentskit_contracts::model_discovery::DiscoveredModel>>> {
         let mut profile =
-            everruns_contracts::model::ModelProfile::minimal("@cf/cloudflare/clairic");
+            agentskit_contracts::model::ModelProfile::minimal("@cf/cloudflare/clairic");
         profile.structured_output = true;
         Ok(Some(vec![
-            everruns_contracts::model_discovery::DiscoveredModel {
+            agentskit_contracts::model_discovery::DiscoveredModel {
                 model_id: "@cf/cloudflare/clairic".into(),
                 display_name: Some("Clairic (preview)".into()),
                 created_at: None,
@@ -215,7 +215,7 @@ impl ExtractionDriver for CloudflareExtractionDriver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::{
+    use agentskit_contracts::{
         BearerAuth,
         extractions::{ExtractionAsset, ExtractionField},
     };

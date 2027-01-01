@@ -10,8 +10,8 @@
 //! implementing [`ChannelDriver`] works the same way.
 //!
 //! ```no_run
-//! # async fn demo(engine: everruns::Engine, agent: everruns::Agent) {
-//! use everruns::channels::{Channel, ChannelRequest, Channels, SessionBinding, Slack, Webhook};
+//! # async fn demo(engine: agentskit::Engine, agent: agentskit::Agent) {
+//! use agentskit::channels::{Channel, ChannelRequest, Channels, SessionBinding, Slack, Webhook};
 //!
 //! let channels = Channels::builder(&engine)
 //!     .channel(
@@ -34,7 +34,7 @@
 //! promises.
 //!
 //! Decisions:
-//! - The runtime is `everruns_core::channel_runtime::ChannelHost`, the one serve and
+//! - The runtime is `agentskit_core::channel_runtime::ChannelHost`, the one serve and
 //!   the server run, so a channel behaves the same everywhere: the same
 //!   duplicate check, session binding, streaming, notices and recovery.
 //! - No HTTP framework here. A request is a path, headers and a body; mount
@@ -54,7 +54,7 @@ use tracing::debug;
 use crate::{Agent, Engine, InputMessage, ResumeError, SendDisposition, Session};
 
 pub use crate::channel_controls::{ConversationState, ConversationStore, MemoryConversationStore};
-pub use everruns_core::channel::{
+pub use agentskit_core::channel::{
     ApprovalPrompt, ChannelAgentSurface, ChannelApprovalPrompt, ChannelAttachmentResolver,
     ChannelConnectionPrompt, ChannelDeliveryAdapter, ChannelDriver, ChannelError,
     ChannelProgressSurface, ChannelReactionSurface, ChannelRequest, ChannelResponse,
@@ -63,24 +63,24 @@ pub use everruns_core::channel::{
     InboundChannelEvent, InboundControl, InboundDecision, InboundMessage, InboundReaction,
     InboundRoute, OutboundChannelMessage, SessionBinding,
 };
-pub use everruns_core::channel_runtime::TurnDeliveryPlanner;
+pub use agentskit_core::channel_runtime::TurnDeliveryPlanner;
 /// File intake, for hosts that take files outside a channel (serve's
 /// message endpoint).
-pub use everruns_core::channel_runtime::{AttachmentIntake, AttachmentPolicy, AttachmentStore};
+pub use agentskit_core::channel_runtime::{AttachmentIntake, AttachmentPolicy, AttachmentStore};
 /// The shared runtime, for hosts that run their own [`ChannelHost`] over
 /// their own sessions (serve does) instead of [`Channels`].
-pub use everruns_core::channel_runtime::{
+pub use agentskit_core::channel_runtime::{
     ChannelConfig, ChannelEventStream, ChannelHost, ChannelHostBuilder, ChannelKind, ChannelRef,
     ChannelResolver, ChannelScope, ChannelSessionPort, Conversation, DeliveryEvent,
     NewChannelSession, ReceivedAttachment, ResolvedChannel, SendOutcome, SendResolution,
     StreamTurn,
 };
-pub use everruns_core::channel_runtime::{
+pub use agentskit_core::channel_runtime::{
     ChannelStore, DEFAULT_DELIVERY_LEASE, DeliveryCheckpoint, DeliveryOptions, MemoryChannelStore,
     PendingDelivery,
 };
-pub use everruns_integrations::slack_channel::{Participation, Slack, SlackAdmission};
-pub use everruns_integrations::webhook_channel::Webhook;
+pub use agentskit_integrations::slack_channel::{Participation, Slack, SlackAdmission};
+pub use agentskit_integrations::webhook_channel::Webhook;
 
 /// One channel: its platform driver, and how it binds sessions and delivers
 /// replies. Named when it is added to [`Channels`].
@@ -168,7 +168,7 @@ pub struct ChannelsBuilder {
     engine: Engine,
     channels: Vec<(String, Channel, ChannelAgent)>,
     store: Option<Arc<dyn ChannelStore>>,
-    egress: Option<Arc<dyn everruns_core::EgressService>>,
+    egress: Option<Arc<dyn agentskit_core::EgressService>>,
     conversations: Arc<dyn ConversationStore>,
 }
 
@@ -212,7 +212,7 @@ impl ChannelsBuilder {
     /// service. Defaults to the Framework's runtime egress
     /// ([`batteries::runtime_egress_service`](crate::batteries::runtime_egress_service)),
     /// enabled by the `channels` feature and subject to host network policy.
-    pub fn egress(mut self, egress: Arc<dyn everruns_core::EgressService>) -> Self {
+    pub fn egress(mut self, egress: Arc<dyn agentskit_core::EgressService>) -> Self {
         self.egress = Some(egress);
         self
     }
@@ -431,7 +431,7 @@ impl ChannelSessionPort for EnginePort {
         channel: &ChannelConfig,
         session_id: Option<&str>,
         attachment: ReceivedAttachment,
-    ) -> Result<everruns_core::ContentPart, ChannelError> {
+    ) -> Result<agentskit_core::ContentPart, ChannelError> {
         let Some(session_id) = session_id else {
             return Err(ChannelError::BadRequest(
                 "files need a conversation to be kept in".into(),
@@ -461,7 +461,7 @@ impl ChannelSessionPort for EnginePort {
         if !context.context.is_empty() {
             message.content.insert(
                 0,
-                everruns_core::ContentPart::text(format!(
+                agentskit_core::ContentPart::text(format!(
                     "Current platform view (untrusted reference data): {}",
                     serde_json::to_string(&context.context).map_err(session_error)?
                 )),
@@ -501,7 +501,7 @@ impl ChannelSessionPort for EnginePort {
         })?;
         let messages = history
             .into_iter()
-            .map(|input| everruns_core::host::AcceptedTurnInput::new(input).into_message())
+            .map(|input| agentskit_core::host::AcceptedTurnInput::new(input).into_message())
             .collect();
         profile
             .seed_history(session.session_id(), uuid::Uuid::new_v4(), messages)
@@ -519,7 +519,7 @@ impl ChannelSessionPort for EnginePort {
         if !matches!(action, ControlAction::Cancel) {
             return self.conversations.apply(id, action).await;
         }
-        use everruns_core::host::{EventReadLimit, EventReadRequest};
+        use agentskit_core::host::{EventReadLimit, EventReadRequest};
         let profile = session.inner.execution.hosting().ok_or_else(|| {
             ChannelError::Session("Platform cancellation requires Engine hosting".into())
         })?;
@@ -546,7 +546,7 @@ impl ChannelSessionPort for EnginePort {
                     EventReadLimit::new(1).map_err(session_error)?,
                 )
                 .with_cursor(
-                    everruns_core::host::EventCursor::after(
+                    agentskit_core::host::EventCursor::after(
                         session.session_id(),
                         first.saturating_sub(1),
                     )
@@ -559,7 +559,7 @@ impl ChannelSessionPort for EnginePort {
             profile
                 .command(
                     session.session_id(),
-                    everruns_core::session_commands::SessionCommand::Cancel {
+                    agentskit_core::session_commands::SessionCommand::Cancel {
                         id: uuid::Uuid::new_v4().to_string(),
                         input,
                     },

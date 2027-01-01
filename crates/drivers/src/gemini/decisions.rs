@@ -27,15 +27,15 @@
 // request cap stays at System One's (20 questions, 10 levels) so every
 // decision provider declares one shape. Safety blocks come back as HTTP 400.
 
-use async_trait::async_trait;
-use everruns_contracts::ProviderEndpoint;
-use everruns_contracts::decision_driver::{
+use agentskit_contracts::ProviderEndpoint;
+use agentskit_contracts::decision_driver::{
     DecisionDriver, DecisionDriverCapabilities, NativePrimitives,
 };
-use everruns_contracts::decisions::{
+use agentskit_contracts::decisions::{
     DecisionMediaSource, DecisionOutcome, DecisionQuestion, DecisionRequest,
 };
-use everruns_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use async_trait::async_trait;
 use serde_json::{Map, Value, json};
 
 use crate::systemone::SystemOneDecisionDriver;
@@ -217,7 +217,7 @@ pub fn decode(request: &DecisionRequest, value: &Value) -> Result<DecisionOutcom
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::decisions::DecisionAnswer;
+    use agentskit_contracts::decisions::DecisionAnswer;
     use wiremock::matchers::{header, method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};
 
@@ -310,7 +310,7 @@ mod tests {
 
     #[test]
     fn media_follows_the_text_as_typed_content_parts() {
-        use everruns_contracts::decisions::DecisionMedia;
+        use agentskit_contracts::decisions::DecisionMedia;
         let with_media = request()
             .model("gemini-decision-2")
             .attach(DecisionMedia::bytes("image/png", b"png"))

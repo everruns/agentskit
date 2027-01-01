@@ -5,9 +5,9 @@
 //! selects deployment credentials separately from tenant provider accounts.
 
 use crate::typesafe::client::{RetryPolicy, TypeSafeAIClient, question::DEFAULT_MODEL};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::{DecisionOutcome, DecisionRequest, DecisionsService};
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::{DecisionOutcome, DecisionRequest, DecisionsService};
 
 /// Environment variable used by the deployment-owned judgment client.
 ///
@@ -125,7 +125,7 @@ impl DecisionsService for TypeSafeAI {
             .model
             .or_else(|| self.model.clone())
             .or_else(|| Some(DECISIONS_MODEL.into()));
-        let evaluation = everruns_drivers::systemone::evaluation(&request)?;
+        let evaluation = agentskit_drivers::systemone::evaluation(&request)?;
         let judgment = self.client.evaluate(evaluation).await.map_err(|error| {
             // Keep status actionable without copying a provider body into logs.
             AgentLoopError::llm(match error.status() {
@@ -133,7 +133,7 @@ impl DecisionsService for TypeSafeAI {
                 None => "TypeSafe decision request failed".into(),
             })
         })?;
-        everruns_drivers::systemone::decode(
+        agentskit_drivers::systemone::decode(
             &request,
             serde_json::to_value(judgment)
                 .map_err(|_| AgentLoopError::llm("Invalid decision response"))?,

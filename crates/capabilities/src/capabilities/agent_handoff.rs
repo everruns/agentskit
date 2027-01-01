@@ -20,19 +20,19 @@ use super::util::{get_subagent_delegate, require_str_nonblank as require_str};
 use super::{
     Capability, CapabilityLocalization, CapabilityStatus, RiskLevel, SpawnMode, SystemPromptContext,
 };
-use async_trait::async_trait;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_contracts::typed_id::{AgentId, HarnessId};
-use everruns_core::config_layer::{AgentConfigOverlay, normalize_initial_file_path};
-use everruns_core::session::{SessionSeedMode, SubagentStatus};
-use everruns_core::session_task::{
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_contracts::typed_id::{AgentId, HarnessId};
+use agentskit_core::config_layer::{AgentConfigOverlay, normalize_initial_file_path};
+use agentskit_core::session::{SessionSeedMode, SubagentStatus};
+use agentskit_core::session_task::{
     CreateSessionTask, SessionTask, SessionTaskState, SessionTaskUpdate, TASK_KIND_AGENT_HANDOFF,
     TASK_KIND_SESSION, TaskError, TaskExecutor, TaskExecutorPlugin, TaskLinks, TaskMessage,
     TaskWakePolicy, task_message_text,
 };
-use everruns_core::subagent_delegation::PlatformCreateSessionRequest;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::subagent_delegation::PlatformCreateSessionRequest;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -536,7 +536,7 @@ fn invite_conflict_message(
 }
 
 async fn harness_chain_overlay(
-    store: &dyn everruns_core::subagent_delegation::SubagentSessionDelegate,
+    store: &dyn agentskit_core::subagent_delegation::SubagentSessionDelegate,
     harness_id: HarnessId,
 ) -> Result<AgentConfigOverlay, ToolExecutionResult> {
     // EVE-881: the delegate returns the effective (inheritance-resolved)
@@ -552,8 +552,8 @@ async fn harness_chain_overlay(
 }
 
 async fn invite_mode_overlays(
-    store: &dyn everruns_core::subagent_delegation::SubagentSessionDelegate,
-    parent_session: &everruns_core::session::ExecutionSession,
+    store: &dyn agentskit_core::subagent_delegation::SubagentSessionDelegate,
+    parent_session: &agentskit_core::session::ExecutionSession,
     target: &AgentHandoffTargetConfig,
 ) -> Result<(AgentConfigOverlay, AgentConfigOverlay), ToolExecutionResult> {
     let mut host_layers = vec![harness_chain_overlay(store, parent_session.harness_id).await?];
@@ -588,7 +588,7 @@ async fn invite_mode_overlays(
 
 /// The harness a member runs on: an explicit override, else its own current one.
 async fn target_harness_id(
-    store: &dyn everruns_core::subagent_delegation::SubagentSessionDelegate,
+    store: &dyn agentskit_core::subagent_delegation::SubagentSessionDelegate,
     target: &AgentHandoffTargetConfig,
 ) -> Result<HarnessId, ToolExecutionResult> {
     if let Some(harness_id) = target.harness_id {
@@ -682,8 +682,8 @@ fn handoff_error(status: &str, state: SessionTaskState) -> Option<TaskError> {
 }
 
 async fn handoff_result(
-    store: &dyn everruns_core::subagent_delegation::SubagentSessionDelegate,
-    child_session_id: everruns_contracts::typed_id::SessionId,
+    store: &dyn agentskit_core::subagent_delegation::SubagentSessionDelegate,
+    child_session_id: agentskit_contracts::typed_id::SessionId,
     status: &str,
 ) -> Result<String, ToolExecutionResult> {
     let messages = store
@@ -696,7 +696,7 @@ async fn handoff_result(
 
 fn spawn_handoff_background_watcher(
     context: &ToolContext,
-    child_session_id: everruns_contracts::typed_id::SessionId,
+    child_session_id: agentskit_contracts::typed_id::SessionId,
     first_message: String,
     task_id: String,
     task_attempt: i32,
@@ -843,11 +843,11 @@ fn spawn_handoff_background_watcher(
 /// roster, so either can message the other before it posts. Best effort: the
 /// hand-off goes ahead without a team folder.
 async fn register_in_run_conversation(
-    store: &dyn everruns_core::subagent_delegation::SubagentSessionDelegate,
+    store: &dyn agentskit_core::subagent_delegation::SubagentSessionDelegate,
     context: &ToolContext,
-    parent: &everruns_core::session::ExecutionSession,
+    parent: &agentskit_core::session::ExecutionSession,
     target: &AgentHandoffTargetConfig,
-    child: everruns_contracts::typed_id::SessionId,
+    child: agentskit_contracts::typed_id::SessionId,
 ) {
     use super::sibling_communication::register_agent;
     let agent_name = |agent_id| async move {
@@ -917,12 +917,12 @@ impl SpawnAgentHandoffTool {
 impl Tool for SpawnAgentHandoffTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_subagent_spawn(
+        Some(agentskit_core::tool_narration::narrate_subagent_spawn(
             &tool_call.arguments,
             phase,
             locale,
@@ -1413,14 +1413,14 @@ impl TaskExecutor for AgentHandoffTaskExecutor {
         task: &SessionTask,
         message: &TaskMessage,
         context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let Some(store) = context.subagent_delegate.as_ref() else {
-            return Err(everruns_contracts::error::AgentLoopError::tool(
+            return Err(agentskit_contracts::error::AgentLoopError::tool(
                 "agent handoff task delivery requires platform_store context",
             ));
         };
         let Some(child_id) = task.links.child_session_id else {
-            return Err(everruns_contracts::error::AgentLoopError::tool(format!(
+            return Err(agentskit_contracts::error::AgentLoopError::tool(format!(
                 "agent handoff task {} has no child session link",
                 task.id
             )));
@@ -1433,14 +1433,14 @@ impl TaskExecutor for AgentHandoffTaskExecutor {
         &self,
         task: &SessionTask,
         context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let Some(store) = context.subagent_delegate.as_ref() else {
-            return Err(everruns_contracts::error::AgentLoopError::tool(
+            return Err(agentskit_contracts::error::AgentLoopError::tool(
                 "agent handoff task cancellation requires platform_store context",
             ));
         };
         let Some(child_id) = task.links.child_session_id else {
-            return Err(everruns_contracts::error::AgentLoopError::tool(format!(
+            return Err(agentskit_contracts::error::AgentLoopError::tool(format!(
                 "agent handoff task {} has no child session link",
                 task.id
             )));
@@ -1457,7 +1457,7 @@ impl TaskExecutor for AgentHandoffTaskExecutor {
         &self,
         task: &SessionTask,
         context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         if task.state.is_terminal() {
             return Ok(());
         }

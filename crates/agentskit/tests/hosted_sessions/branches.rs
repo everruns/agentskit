@@ -3,16 +3,16 @@
 //! which branch is context, and checkpoints follow the branch they summarized.
 #![allow(deprecated)] // The lineage import rides the legacy cutover (EVE-1298).
 use super::*;
-use everruns::hosting::spi::{
+use agentskit::hosting::spi::{
     CompactionCheckpoint, CompactionCheckpointPayload, EventReadLimit, EventReadRequest,
     HostBackends,
 };
-use everruns::hosting::{
+use agentskit::hosting::{
     ConversationLineage, CutoverOptions, HistoryBranch, SequenceRange, SessionBinding,
     SqliteHosting,
 };
-use everruns::llm::Message;
-use everruns::{LlmSimConfig, Turn};
+use agentskit::llm::Message;
+use agentskit::{LlmSimConfig, Turn};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -44,7 +44,7 @@ fn last_context(captured: &Captured) -> String {
         .join("\n")
 }
 
-async fn turn(session: &everruns::Session, text: &str) -> Turn {
+async fn turn(session: &agentskit::Session, text: &str) -> Turn {
     let sent = session.send(text).await.unwrap();
     tokio::time::timeout(WAIT, sent.wait())
         .await
@@ -52,7 +52,7 @@ async fn turn(session: &everruns::Session, text: &str) -> Turn {
         .unwrap()
 }
 
-async fn transcript(session: &everruns::Session) -> Vec<String> {
+async fn transcript(session: &agentskit::Session) -> Vec<String> {
     session
         .history()
         .page()
@@ -65,7 +65,7 @@ async fn transcript(session: &everruns::Session) -> Vec<String> {
 }
 
 /// (id, sequence, type) of every event a context/history read returns.
-async fn visible(session: &everruns::Session) -> Vec<(String, i32, String)> {
+async fn visible(session: &agentskit::Session) -> Vec<(String, i32, String)> {
     session
         .events_after(0)
         .await
@@ -279,7 +279,7 @@ async fn branch_changes_refuse_epochs_and_unconsumed_input() {
     profile
         .admit(
             id,
-            everruns::hosting::spi::RuntimeMessage::user("queued"),
+            agentskit::hosting::spi::RuntimeMessage::user("queued"),
             false,
         )
         .await

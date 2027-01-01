@@ -4,8 +4,8 @@ use crate::error::Result;
 use crate::model_spec::ModelSpec;
 use crate::runtime_provider::ProviderKey;
 use crate::typed_id::ModelId;
+use agentskit_contracts::ModelBinding;
 use async_trait::async_trait;
-use everruns_contracts::ModelBinding;
 
 /// Trait for retrieving model identity and LLM provider configurations.
 ///

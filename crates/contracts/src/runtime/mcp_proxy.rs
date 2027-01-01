@@ -42,7 +42,7 @@ pub fn mcp_proxy_call_name(definition: &ToolDefinition) -> Option<&str> {
 }
 
 /// Host-provided backend that executes an MCP tool call against the right
-/// server. Implemented in `everruns_contracts::runtime::mcp` over the shared MCP client; the
+/// server. Implemented in `agentskit_contracts::runtime::mcp` over the shared MCP client; the
 /// implementation owns connection resolution and credentials so the proxy tool
 /// stays host-agnostic.
 #[async_trait]

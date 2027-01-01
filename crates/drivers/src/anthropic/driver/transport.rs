@@ -13,7 +13,7 @@ impl AnthropicChatDriver {
     /// attempt replay from full history; other errors keep their classification.
     pub(super) async fn send_messages_request(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         request: Arc<Mutex<AnthropicRequest>>,
         options: SendMessagesOptions<'_>,
         retries_consumed: u32,
@@ -133,7 +133,7 @@ impl AnthropicChatDriver {
                     } else {
                         resolved
                     };
-                    let mut request_builder = everruns_contracts::http_transport::streaming_request(reqwest::Method::POST, &resolved.url)
+                    let mut request_builder = agentskit_contracts::http_transport::streaming_request(reqwest::Method::POST, &resolved.url)
                         .map_err(|e| SendOutcome::Fatal(AgentLoopError::config(e.to_string())))?;
                     for (name, value) in headers {
                         request_builder = request_builder.header(name, value);
@@ -161,7 +161,7 @@ impl AnthropicChatDriver {
                             None
                         };
 
-                        let error_text = everruns_contracts::http_body::error_text(response).await;
+                        let error_text = agentskit_contracts::http_body::error_text(response).await;
 
                         // Don't retry a request-too-large error (not transient).
                         if is_anthropic_request_too_large(status, &error_text) {
@@ -191,7 +191,7 @@ impl AnthropicChatDriver {
                     }
 
                     // Non-retryable error or max retries exceeded
-                    let error_text = everruns_contracts::http_body::error_text(response).await;
+                    let error_text = agentskit_contracts::http_body::error_text(response).await;
                     let error_msg = format!("Anthropic API error ({}): {}", status, error_text);
                     if crate::anthropic::lock_unpoisoned(thread)
                         .recover(status.as_u16(), &error_text)

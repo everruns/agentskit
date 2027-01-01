@@ -1,7 +1,7 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
-use everruns_contracts::runtime::capabilities::CapabilityRegistry;
+use agentskit_contracts::runtime::capabilities::CapabilityRegistry;
 
-use everruns_integrations::github::CAPABILITY_PLUGINS;
+use agentskit_integrations::github::CAPABILITY_PLUGINS;
 
 #[test]
 fn registry_includes_github_capability_and_blueprint() {

@@ -49,11 +49,11 @@ pub mod user_hooks;
 pub mod user_mcp;
 pub mod util;
 
-pub use everruns_core::capabilities::{
+pub use agentskit_core::capabilities::{
     A2A_AGENT_DELEGATION_CAPABILITY_ID, AG_UI_DELEGATION_CAPABILITY_ID, AGENT_RUN_KEY_PREFIX,
     DelegationTargetProvider, SPAWN_AGENT_CONCURRENCY_CLASS,
 };
-pub(crate) use everruns_core::capabilities::{
+pub(crate) use agentskit_core::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, RiskLevel, SpawnMode, SystemPromptContext,
 };
 pub use sandbox_workspace::{ManagedSandboxWorkspace, install_sandbox_workspace};
@@ -64,6 +64,18 @@ pub use a2a_delegation::{A2aAgentDelegationCapability, SpawnAgentTool};
 pub use ag_ui_delegation::{AgUiAgentTaskExecutor, AgUiDelegationCapability, SpawnAgUiAgentTool};
 pub use agent_handoff::{
     AGENT_HANDOFF_CAPABILITY_ID, AgentHandoffCapability, SpawnAgentHandoffTool,
+};
+pub use agentskit_contracts::capability::delegation::{
+    COORDINATOR_CAPABILITY_ID, PARENT_COMMUNICATION_CAPABILITY_ID, SPAWN_AGENTS_CAPABILITY_ID,
+};
+pub use agentskit_core::host::session_services::capabilities::session::{
+    GetSessionInfoTool, SESSION_CAPABILITY_ID, SessionCapability, SessionCapabilityConfig,
+    SessionTitleMutation, WriteSessionTitleTool, session_title_updated_event,
+    update_session_title_with_event,
+};
+pub use agentskit_core::host::session_services::capabilities::session_storage::{
+    KvStoreTool, SESSION_STORAGE_CAPABILITY_ID, SecretStoreTool, SessionStorageCapability,
+    is_internal_session_kv_key, is_internal_session_secret_name,
 };
 pub use background_execution::{BACKGROUND_EXECUTION_CAPABILITY_ID, BackgroundExecutionCapability};
 pub use citation_retrieval::{
@@ -78,18 +90,6 @@ pub use data_knowledge::{DATA_KNOWLEDGE_CAPABILITY_ID, DataKnowledgeCapability};
 pub use delegation_result::{
     ReportResultTool, ReportTaskProgressTool, finish_tool_for_child_session,
     report_progress_tool_for_child_session,
-};
-pub use everruns_contracts::capability::delegation::{
-    COORDINATOR_CAPABILITY_ID, PARENT_COMMUNICATION_CAPABILITY_ID, SPAWN_AGENTS_CAPABILITY_ID,
-};
-pub use everruns_core::host::session_services::capabilities::session::{
-    GetSessionInfoTool, SESSION_CAPABILITY_ID, SessionCapability, SessionCapabilityConfig,
-    SessionTitleMutation, WriteSessionTitleTool, session_title_updated_event,
-    update_session_title_with_event,
-};
-pub use everruns_core::host::session_services::capabilities::session_storage::{
-    KvStoreTool, SESSION_STORAGE_CAPABILITY_ID, SecretStoreTool, SessionStorageCapability,
-    is_internal_session_kv_key, is_internal_session_secret_name,
 };
 pub use knowledge_base::{
     KNOWLEDGE_BASE_CAPABILITY_ID, KnowledgeBaseCapability, KnowledgeBaseConfig,
@@ -157,25 +157,25 @@ pub use user_mcp::{
 /// Register environment-backed capabilities compiled into the hosted product.
 #[cfg(feature = "environment-capabilities")]
 pub fn register_environment_capabilities(
-    registry: &mut everruns_core::capabilities::CapabilityRegistry,
-    _grade: everruns_core::DeploymentGrade,
+    registry: &mut agentskit_core::capabilities::CapabilityRegistry,
+    _grade: agentskit_core::DeploymentGrade,
 ) {
-    registry.register(everruns_integrations::filesystem::FileSystemCapability);
-    registry.register(everruns_integrations::bashkit::BashkitShellCapability);
+    registry.register(agentskit_integrations::filesystem::FileSystemCapability);
+    registry.register(agentskit_integrations::bashkit::BashkitShellCapability);
     #[cfg(feature = "monty")]
-    registry.register(everruns_integrations::monty::PythonCodeModeCapability::default());
-    registry.register(everruns_integrations::web_fetch::WebFetchCapability::new());
+    registry.register(agentskit_integrations::monty::PythonCodeModeCapability::default());
+    registry.register(agentskit_integrations::web_fetch::WebFetchCapability::new());
     // Hosted search reads Brave keys from the session only, never the
     // process environment.
-    registry.register(everruns_integrations::web_search::WebSearchCapability::default());
-    registry.register(everruns_integrations::openrouter::OpenRouterServerToolsCapability);
-    registry.register(everruns_core::builtins::OpenAiServerToolsCapability);
+    registry.register(agentskit_integrations::web_search::WebSearchCapability::default());
+    registry.register(agentskit_integrations::openrouter::OpenRouterServerToolsCapability);
+    registry.register(agentskit_core::builtins::OpenAiServerToolsCapability);
 }
 
 #[cfg(not(feature = "environment-capabilities"))]
 fn register_environment_capabilities(
-    _registry: &mut everruns_core::capabilities::CapabilityRegistry,
-    _grade: everruns_core::DeploymentGrade,
+    _registry: &mut agentskit_core::capabilities::CapabilityRegistry,
+    _grade: agentskit_core::DeploymentGrade,
 ) {
 }
 
@@ -189,7 +189,7 @@ fn register_environment_capabilities(
 /// unconditionally, and an embedder (the `everruns` framework facade) calls it
 /// directly.
 pub fn register_agent_delegation_capabilities(
-    registry: &mut everruns_core::capabilities::CapabilityRegistry,
+    registry: &mut agentskit_core::capabilities::CapabilityRegistry,
 ) {
     registry.register(SpawnAgentsCapability);
     registry.register(ThreadsCapability);
@@ -205,8 +205,8 @@ pub fn register_agent_delegation_capabilities(
 /// configuration schemas, feature gates, and task-executor registrations:
 /// [`register_node_capabilities`] plus [`register_control_plane_capabilities`].
 pub fn register_hosted_capabilities(
-    registry: &mut everruns_core::capabilities::CapabilityRegistry,
-    grade: everruns_core::DeploymentGrade,
+    registry: &mut agentskit_core::capabilities::CapabilityRegistry,
+    grade: agentskit_core::DeploymentGrade,
 ) {
     register_node_capabilities(registry, grade);
     register_control_plane_capabilities(registry);
@@ -222,8 +222,8 @@ pub fn register_hosted_capabilities(
 /// agentd binary can serve. A capability that reads control-plane data
 /// belongs in the other set, where the control plane injects it.
 pub fn register_node_capabilities(
-    registry: &mut everruns_core::capabilities::CapabilityRegistry,
-    grade: everruns_core::DeploymentGrade,
+    registry: &mut agentskit_core::capabilities::CapabilityRegistry,
+    grade: agentskit_core::DeploymentGrade,
 ) {
     // Session-service capabilities (EVE-886): every one needs a host service —
     // a session store, session key/value + secret storage, a SQL database, or a
@@ -259,11 +259,11 @@ pub fn register_node_capabilities(
     // from each call's context, so it is inert where neither is configured
     // and the gate then asks a person.
     registry.register(
-        everruns_core::builtins::ToolApprovalCapability::new(std::sync::Arc::new(
-            everruns_core::builtins::DurableToolApprover,
+        agentskit_core::builtins::ToolApprovalCapability::new(std::sync::Arc::new(
+            agentskit_core::builtins::DurableToolApprover,
         ))
         .with_reviewer(std::sync::Arc::new(
-            everruns_core::builtins::ModelToolReviewer,
+            agentskit_core::builtins::ModelToolReviewer,
         )),
     );
     registry.register(UserHooksCapability);
@@ -278,7 +278,7 @@ pub fn register_node_capabilities(
 /// [`register_control_plane_native_capabilities`], because the server serves
 /// the rest over MCP.
 pub fn register_control_plane_capabilities(
-    registry: &mut everruns_core::capabilities::CapabilityRegistry,
+    registry: &mut agentskit_core::capabilities::CapabilityRegistry,
 ) {
     register_served_capabilities(registry);
     register_control_plane_native_capabilities(registry);
@@ -291,7 +291,7 @@ pub fn register_control_plane_capabilities(
 /// code. Decision (2026-12-22): kept out of the data-plane registry so a
 /// node needs no Everruns product code for them.
 pub fn register_served_capabilities(
-    registry: &mut everruns_core::capabilities::CapabilityRegistry,
+    registry: &mut agentskit_core::capabilities::CapabilityRegistry,
 ) {
     // First channel adapter to implement `Capability::tools()` (EVE-1024). It
     // is inert outside a Slack-originated session: the invoker seam resolves
@@ -313,7 +313,7 @@ pub fn register_served_capabilities(
 /// tools ask the control plane for data per call (platform commands,
 /// knowledge queries) until the server serves them whole.
 pub fn register_control_plane_native_capabilities(
-    registry: &mut everruns_core::capabilities::CapabilityRegistry,
+    registry: &mut agentskit_core::capabilities::CapabilityRegistry,
 ) {
     registry.register(DataKnowledgeCapability);
     registry.register(CitationRetrievalCapability);
@@ -323,8 +323,8 @@ pub fn register_control_plane_native_capabilities(
     {
         // The model catalog and the org's OpenRouter workspace live on the
         // control plane.
-        registry.register(everruns_integrations::openrouter::ModelScoutCapability);
-        registry.register(everruns_integrations::openrouter::OpenRouterWorkspaceCapability);
+        registry.register(agentskit_integrations::openrouter::ModelScoutCapability);
+        registry.register(agentskit_integrations::openrouter::OpenRouterWorkspaceCapability);
     }
     registry.register(PlatformManagementCapability);
     registry.register(published_views::PublishedViews);
@@ -335,11 +335,11 @@ pub fn register_control_plane_native_capabilities(
 /// Split out so a composer that also registers integrations can interleave
 /// them in the documented order: builtins, then integrations, then hosted
 /// capabilities, so a hosted capability wins a canonical-id collision.
-pub fn portable_capability_registry() -> everruns_core::capabilities::CapabilityRegistry {
+pub fn portable_capability_registry() -> agentskit_core::capabilities::CapabilityRegistry {
     #[allow(unused_mut)]
-    let mut registry = everruns_core::capabilities::CapabilityRegistry::new();
+    let mut registry = agentskit_core::capabilities::CapabilityRegistry::new();
     #[cfg(feature = "portable-builtins")]
-    if let Err(err) = everruns_core::builtins::register_portable_capabilities(&mut registry) {
+    if let Err(err) = agentskit_core::builtins::register_portable_capabilities(&mut registry) {
         panic!("portable built-in catalog must have unique capability IDs: {err}");
     }
     registry
@@ -350,16 +350,16 @@ pub fn portable_capability_registry() -> everruns_core::capabilities::Capability
 /// Integration crates are not included. Enable `hosted-integration-catalog` and use
 /// `integrations_catalog::oss_capability_registry_for_grade` for hosted composition.
 pub fn hosted_capability_registry_for_grade(
-    grade: everruns_core::DeploymentGrade,
-) -> everruns_core::capabilities::CapabilityRegistry {
+    grade: agentskit_core::DeploymentGrade,
+) -> agentskit_core::capabilities::CapabilityRegistry {
     let mut registry = portable_capability_registry();
     register_hosted_capabilities(&mut registry, grade);
     registry
 }
 
 /// [`hosted_capability_registry_for_grade`] using the environment grade.
-pub fn hosted_capability_registry() -> everruns_core::capabilities::CapabilityRegistry {
-    hosted_capability_registry_for_grade(everruns_core::DeploymentGrade::from_env())
+pub fn hosted_capability_registry() -> agentskit_core::capabilities::CapabilityRegistry {
+    hosted_capability_registry_for_grade(agentskit_core::DeploymentGrade::from_env())
 }
 
 /// Unified collection retrieval and browsing capability.
@@ -372,9 +372,9 @@ mod tests {
     #[cfg(feature = "portable-builtins")]
     #[test]
     fn hosted_registry_has_the_hard_tool_approval_gate() {
-        let registry = hosted_capability_registry_for_grade(everruns_core::DeploymentGrade::Prod);
+        let registry = hosted_capability_registry_for_grade(agentskit_core::DeploymentGrade::Prod);
         let capability = registry
-            .get(everruns_core::builtins::TOOL_APPROVAL_CAPABILITY_ID)
+            .get(agentskit_core::builtins::TOOL_APPROVAL_CAPABILITY_ID)
             .expect("hosted registry registers tool_approval");
         assert!(
             !capability
@@ -385,7 +385,7 @@ mod tests {
 
     #[test]
     fn retired_execution_capabilities_are_absent_at_every_grade() {
-        use everruns_core::DeploymentGrade;
+        use agentskit_core::DeploymentGrade;
         for grade in [
             DeploymentGrade::Dev,
             DeploymentGrade::Poc,
@@ -404,15 +404,15 @@ mod tests {
     // client for that protocol at all.
     #[test]
     fn external_delegation_registration_follows_the_cargo_features() {
-        let registry = hosted_capability_registry_for_grade(everruns_core::DeploymentGrade::Prod);
+        let registry = hosted_capability_registry_for_grade(agentskit_core::DeploymentGrade::Prod);
         assert!(registry.has(SPAWN_AGENTS_CAPABILITY_ID));
         assert!(registry.has(THREADS_CAPABILITY_ID));
         assert_eq!(
-            registry.has(everruns_core::capabilities::A2A_AGENT_DELEGATION_CAPABILITY_ID),
+            registry.has(agentskit_core::capabilities::A2A_AGENT_DELEGATION_CAPABILITY_ID),
             cfg!(feature = "a2a"),
         );
         assert_eq!(
-            registry.has(everruns_core::capabilities::AG_UI_DELEGATION_CAPABILITY_ID),
+            registry.has(agentskit_core::capabilities::AG_UI_DELEGATION_CAPABILITY_ID),
             cfg!(feature = "ag-ui"),
         );
     }
@@ -420,7 +420,7 @@ mod tests {
     #[cfg(not(feature = "environment-capabilities"))]
     #[test]
     fn platform_default_does_not_link_environment_capabilities() {
-        let registry = hosted_capability_registry_for_grade(everruns_core::DeploymentGrade::Prod);
+        let registry = hosted_capability_registry_for_grade(agentskit_core::DeploymentGrade::Prod);
         for capability_id in [
             "session_file_system",
             "bashkit_shell",

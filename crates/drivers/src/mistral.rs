@@ -33,19 +33,19 @@ use async_trait::async_trait;
 use chrono::TimeZone;
 use serde::Deserialize;
 
-use everruns_contracts::OpenAIProtocolChatDriver;
-use everruns_contracts::credential_schema::CredentialFormSchema;
-use everruns_contracts::driver_helpers::fetch_models;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::OpenAIProtocolChatDriver;
+use agentskit_contracts::credential_schema::CredentialFormSchema;
+use agentskit_contracts::driver_helpers::fetch_models;
+use agentskit_contracts::driver_registry::{
     ChatDriver, DiscoveredModel, DriverDescriptor, DriverId, DriverRegistry, LlmCallConfig,
     LlmResponse, LlmResponseStream, Message,
 };
-use everruns_contracts::error::Result;
-use everruns_contracts::model::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::model::{
     Modality, ModelLimits, ModelModalities, ModelProfile, ReasoningEffort,
 };
-use everruns_contracts::openai_protocol::{models_url_for_api_url, url_host_eq};
-use everruns_contracts::{BearerAuth, Provider, ProviderEndpoint};
+use agentskit_contracts::openai_protocol::{models_url_for_api_url, url_host_eq};
+use agentskit_contracts::{BearerAuth, Provider, ProviderEndpoint};
 
 /// Mistral La Plateforme API base URL.
 pub const MISTRAL_DEFAULT_API_URL: &str = "https://api.mistral.ai/v1";
@@ -58,7 +58,7 @@ pub const MISTRAL_API_HOST: &str = "api.mistral.ai";
 /// # Example
 ///
 /// ```
-/// use everruns_drivers::mistral::provider;
+/// use agentskit_drivers::mistral::provider;
 ///
 /// let service = provider("mistral", "mistral-key");
 /// assert_eq!(
@@ -67,7 +67,7 @@ pub const MISTRAL_API_HOST: &str = "api.mistral.ai";
 /// );
 /// ```
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     api_key: impl Into<String>,
 ) -> Provider {
     Provider::new(id, MistralChatDriver::new())
@@ -77,7 +77,7 @@ pub fn provider(
 
 /// Assemble a Mistral connection using an explicit chat API.
 pub fn provider_with_api(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     api_key: impl Into<String>,
     api: MistralApi,
 ) -> Provider {
@@ -90,7 +90,7 @@ pub fn provider_with_api(
 #[derive(Clone)]
 pub struct MistralChatDriver {
     pub(crate) inner: OpenAIProtocolChatDriver,
-    responses: everruns_contracts::OpenResponsesProtocolChatDriver,
+    responses: agentskit_contracts::OpenResponsesProtocolChatDriver,
     api: MistralApi,
 }
 
@@ -123,7 +123,7 @@ pub(crate) fn supported_effort(config: &LlmCallConfig) -> std::borrow::Cow<'_, L
         return std::borrow::Cow::Borrowed(config);
     };
     let offered =
-        everruns_contracts::model_profiles::get_model_profile(&DriverId::Mistral, &config.model)
+        agentskit_contracts::model_profiles::get_model_profile(&DriverId::Mistral, &config.model)
             .and_then(|profile| profile.reasoning_effort)
             .map(|efforts| efforts.values);
     let Some(offered) = offered else {
@@ -153,10 +153,10 @@ impl Default for MistralChatDriver {
 impl ChatDriver for MistralChatDriver {
     fn tool_request_projection(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
+    ) -> agentskit_contracts::ToolRequestProjection {
         let config = supported_effort(config);
         if self.api == MistralApi::Responses {
             self.responses
@@ -168,7 +168,7 @@ impl ChatDriver for MistralChatDriver {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn batch_driver(&self) -> Option<&dyn everruns_contracts::batch::BatchDriver> {
+    fn batch_driver(&self) -> Option<&dyn agentskit_contracts::batch::BatchDriver> {
         Some(self)
     }
 
@@ -394,8 +394,8 @@ impl MistralModelInfo {
 /// that declares its own environment variables.
 /// Curated model recommendations for this provider. Refresh when the vendor
 /// rotates flagships; keep every role default inside `recommended_models`.
-pub const MISTRAL_RECOMMENDED: everruns_contracts::recommended_models::ProviderRecommendedModels =
-    everruns_contracts::recommended_models::ProviderRecommendedModels {
+pub const MISTRAL_RECOMMENDED: agentskit_contracts::recommended_models::ProviderRecommendedModels =
+    agentskit_contracts::recommended_models::ProviderRecommendedModels {
         provider: "mistral",
         recommended_models: &[
             "mistral-large-4",
@@ -452,12 +452,12 @@ pub fn descriptor() -> DriverDescriptor {
 /// # Example
 ///
 /// ```
-/// use everruns_contracts::DriverRegistry;
-/// use everruns_drivers::mistral::register_driver;
+/// use agentskit_contracts::DriverRegistry;
+/// use agentskit_drivers::mistral::register_driver;
 ///
 /// let mut registry = DriverRegistry::new();
 /// register_driver(&mut registry);
-/// assert!(registry.has_driver(&everruns_contracts::DriverId::Mistral));
+/// assert!(registry.has_driver(&agentskit_contracts::DriverId::Mistral));
 /// ```
 pub fn register_driver(registry: &mut DriverRegistry) {
     registry.register_descriptor(descriptor());
@@ -468,18 +468,18 @@ pub fn register_driver(registry: &mut DriverRegistry) {
 /// Standalone/CLI/dev only: server paths resolve credentials from storage and
 /// must never read the environment.
 pub fn from_env(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
 ) -> std::result::Result<
-    everruns_contracts::Provider,
-    everruns_contracts::credential_provider::EnvCredentialError,
+    agentskit_contracts::Provider,
+    agentskit_contracts::credential_provider::EnvCredentialError,
 > {
-    everruns_contracts::credential_provider::provider_from_env(&descriptor(), id)
+    agentskit_contracts::credential_provider::provider_from_env(&descriptor(), id)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::driver_registry::{LlmStreamEvent, MessageRole, ProviderConfig};
+    use agentskit_contracts::driver_registry::{LlmStreamEvent, MessageRole, ProviderConfig};
 
     use futures::StreamExt;
     use serde_json::{Value, json};
@@ -603,7 +603,7 @@ mod tests {
             }
             if caching {
                 config.prompt_cache =
-                    Some(everruns_contracts::driver_registry::PromptCacheConfig {
+                    Some(agentskit_contracts::driver_registry::PromptCacheConfig {
                         enabled: true,
                         ..Default::default()
                     });

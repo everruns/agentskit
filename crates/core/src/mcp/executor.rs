@@ -3,7 +3,7 @@
 //! [`McpExecutor`] resolves a tool call's server prefix to a [`McpConnection`]
 //! and executes it via [`McpClient`]. It implements [`McpToolInvoker`] so hosts
 //! register MCP tools as first-class [`crate::tools::Tool`] entries in
-//! the regular `ToolRegistry` (via `everruns_core::build_mcp_proxy_tools`),
+//! the regular `ToolRegistry` (via `agentskit_core::build_mcp_proxy_tools`),
 //! instead of routing `mcp_*` calls through a separate executor.
 
 use crate::capabilities::Capability as _;
@@ -18,13 +18,13 @@ use crate::{
     McpReadResourceResult, McpResourceListing, McpResourceOutcome, McpServerTools, McpToolInvoker,
     parse_mcp_tool_name,
 };
-use anyhow::{Result, anyhow};
-use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result as CoreResult};
-use everruns_contracts::tool_types::{
+use agentskit_contracts::error::{AgentLoopError, Result as CoreResult};
+use agentskit_contracts::tool_types::{
     FORM_ELICITATION_REQUIRED_CODE, FormElicitationRequired, ToolCall, ToolResult,
     URL_ELICITATION_REQUIRED_CODE, UrlElicitationRequired,
 };
+use anyhow::{Result, anyhow};
+use async_trait::async_trait;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -370,12 +370,12 @@ impl McpExecutor {
 fn connection_required_result(
     tool_call_id: String,
     connection: &McpConnection,
-    required: &everruns_contracts::ConnectionRequired,
+    required: &agentskit_contracts::ConnectionRequired,
 ) -> ToolResult {
     let connection_name = &connection.name;
     let subject = match required.subject {
-        Some(everruns_contracts::ConnectionRequiredSubject::Agent) => "agent",
-        Some(everruns_contracts::ConnectionRequiredSubject::User) => "user",
+        Some(agentskit_contracts::ConnectionRequiredSubject::Agent) => "agent",
+        Some(agentskit_contracts::ConnectionRequiredSubject::User) => "user",
         None => "user",
     };
     // Plain words the model can repeat on any surface. A raw provider id
@@ -753,7 +753,7 @@ mod tests {
     async fn listing_a_server_without_its_grant_asks_for_the_connection() {
         let mut connection = McpConnection::http("docs", "https://example.com/mcp");
         connection.pending_oauth_provider = Some(
-            everruns_contracts::ConnectionRequired::provider_only("docs-provider"),
+            agentskit_contracts::ConnectionRequired::provider_only("docs-provider"),
         );
         let listing = executor(connection)
             .list_server_tools("docs", uuid::Uuid::nil())
@@ -784,11 +784,11 @@ mod tests {
         fn sign_in_required(
             &self,
             request: &crate::mcp::McpAuthRequest<'_>,
-        ) -> Option<everruns_contracts::ConnectionRequired> {
+        ) -> Option<agentskit_contracts::ConnectionRequired> {
             (request.server_name == "docs").then(|| {
-                everruns_contracts::ConnectionRequired::with_setup(
+                agentskit_contracts::ConnectionRequired::with_setup(
                     "mcp_oauth_docs",
-                    everruns_contracts::ConnectionRequiredSubject::User,
+                    agentskit_contracts::ConnectionRequiredSubject::User,
                     "/settings/connections",
                 )
             })

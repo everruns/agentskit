@@ -1,12 +1,12 @@
 //! Public-surface session events and cancellation (EVE-833).
 //!
-//! This file imports only `everruns::prelude::*` — no `everruns-core` or
+//! This file imports only `agentskit::prelude::*` — no `everruns-core` or
 //! `everruns-host` — proving library code can render streaming output and
 //! cancel a turn using facade types alone. Behaviors that need the in-process
 //! simulator's scripting/delay knobs (tool events, mid-flight cancellation) are
 //! covered by the crate's unit tests, which reach those internal test helpers.
 
-use everruns::prelude::*;
+use agentskit::prelude::*;
 use std::time::Duration;
 
 /// Collect every event from a stream until it closes (the session is dropped).

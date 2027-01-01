@@ -1,12 +1,12 @@
 //! OpenAI's Decisions API as a standalone `DecisionsService`, for deployments
 //! and applications that use it as their only decision driver.
-use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::{DecisionOutcome, DecisionRequest, DecisionsService};
-use everruns_contracts::{BearerAuth, Provider};
-pub use everruns_drivers::openai::decisions::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::{DecisionOutcome, DecisionRequest, DecisionsService};
+use agentskit_contracts::{BearerAuth, Provider};
+pub use agentskit_drivers::openai::decisions::{
     DEFAULT_BASE_URL, DEFAULT_MODEL, OPENAI_DECISION_DRIVER_ID, wire,
 };
+use async_trait::async_trait;
 #[derive(Clone)]
 pub struct OpenAIDecisions {
     provider: Provider,
@@ -17,7 +17,7 @@ impl OpenAIDecisions {
         Self {
             provider: Provider::services("openai")
                 .with_decisions(
-                    everruns_drivers::openai::decisions::OpenAIDecisionDriver::new()
+                    agentskit_drivers::openai::decisions::OpenAIDecisionDriver::new()
                         .max_attempts(1),
                 )
                 .base_url(DEFAULT_BASE_URL)
@@ -35,7 +35,8 @@ impl OpenAIDecisions {
     }
     pub fn max_attempts(mut self, attempts: u32) -> Self {
         self.provider = self.provider.with_decisions(
-            everruns_drivers::openai::decisions::OpenAIDecisionDriver::new().max_attempts(attempts),
+            agentskit_drivers::openai::decisions::OpenAIDecisionDriver::new()
+                .max_attempts(attempts),
         );
         self
     }

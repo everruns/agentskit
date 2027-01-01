@@ -1,12 +1,12 @@
 //! Private tools for the GitHub Scout blueprint.
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tool_output_sanitizer::{
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tool_output_sanitizer::{
     READ_FILE_DEFAULT_LIMIT, build_text_read_file_result, parse_read_file_window_args,
 };
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolHints;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use tracing::{debug, error};
 
@@ -14,9 +14,9 @@ use crate::github::client::GitHubClient;
 use crate::github::{
     GITHUB_API_BASE, GITHUB_CONNECTION_PROVIDER, GITHUB_TOKEN_SECRET, GitHubActsAs,
 };
-use everruns_contracts::runtime::GitHubAccess;
+use agentskit_contracts::runtime::GitHubAccess;
 #[cfg(test)]
-use everruns_contracts::runtime::mcp_server::McpServerActsAs;
+use agentskit_contracts::runtime::mcp_server::McpServerActsAs;
 
 const DEFAULT_LIMIT: u32 = 10;
 const MAX_LIMIT: u32 = 30;
@@ -172,13 +172,13 @@ pub struct SearchGitHubCodeTool;
 impl Tool for SearchGitHubCodeTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -270,13 +270,13 @@ pub struct ReadGitHubFileTool;
 impl Tool for ReadGitHubFileTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -377,13 +377,13 @@ pub struct SearchGitHubIssuesTool;
 impl Tool for SearchGitHubIssuesTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,
@@ -611,15 +611,15 @@ pub(super) async fn search_issues(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::error::Result;
-    use everruns_contracts::runtime::{ExecutionSession, SessionExecutionState};
-    use everruns_contracts::runtime::{
+    use agentskit_contracts::error::Result;
+    use agentskit_contracts::runtime::{ExecutionSession, SessionExecutionState};
+    use agentskit_contracts::runtime::{
         connection_services::UserConnectionResolver, execution_loading::SessionStore,
         session_services::KeyInfo, session_services::SecretInfo,
         session_services::SessionStorageStore,
     };
-    use everruns_contracts::typed_id::HarnessId;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::HarnessId;
+    use agentskit_contracts::typed_id::SessionId;
     use std::collections::HashMap;
     use std::sync::Arc;
     use tokio::sync::Mutex;
@@ -638,9 +638,9 @@ mod tests {
             &self,
             session_id: SessionId,
             access: &GitHubAccess,
-        ) -> Result<Option<everruns_contracts::runtime::McpResolvedCredential>> {
+        ) -> Result<Option<agentskit_contracts::runtime::McpResolvedCredential>> {
             Ok(self.tokens.get(&session_id).map(|token| {
-                everruns_contracts::runtime::McpResolvedCredential {
+                agentskit_contracts::runtime::McpResolvedCredential {
                     token: token.clone(),
                     acted_as: access.acts_as,
                     github_installation_scope: None,
@@ -776,8 +776,8 @@ mod tests {
             &self,
             _: SessionId,
             _: &GitHubAccess,
-        ) -> Result<Option<everruns_contracts::runtime::McpResolvedCredential>> {
-            Err(everruns_contracts::error::AgentLoopError::store(
+        ) -> Result<Option<agentskit_contracts::runtime::McpResolvedCredential>> {
+            Err(agentskit_contracts::error::AgentLoopError::store(
                 "the credential service could not be reached for this lookup",
             ))
         }
@@ -792,7 +792,7 @@ mod tests {
         match get_github_token(&context, &scout_access()).await {
             Err(ToolExecutionResult::ToolError(message)) => {
                 assert!(
-                    everruns_contracts::dependency_outage::is_outage_error(&message),
+                    agentskit_contracts::dependency_outage::is_outage_error(&message),
                     "{message}"
                 );
                 assert!(message.contains("GitHub could not be reached"), "{message}");
@@ -822,7 +822,9 @@ mod tests {
         ExecutionSession {
             unattended: Default::default(),
             id: session_id,
-            workspace_id: everruns_contracts::typed_id::WorkspaceId::from_uuid((session_id).uuid()),
+            workspace_id: agentskit_contracts::typed_id::WorkspaceId::from_uuid(
+                (session_id).uuid(),
+            ),
             organization_id: "org_00000000000000000000000000000001".to_string(),
             harness_id: HarnessId::new(),
             agent_id: None,

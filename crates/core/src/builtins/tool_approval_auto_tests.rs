@@ -4,8 +4,8 @@ use super::*;
 use crate::builtins::tool_review::{ToolReviewRequest, ToolReviewer};
 use crate::builtins::tool_types::{BuiltinTool, ToolHints};
 use crate::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
-use everruns_contracts::error::Result as StoreResult;
-use everruns_contracts::tool_approval_policy::{OrgToolApprovalPolicy, PersonalToolApproval};
+use agentskit_contracts::error::Result as StoreResult;
+use agentskit_contracts::tool_approval_policy::{OrgToolApprovalPolicy, PersonalToolApproval};
 use serde_json::json;
 use std::sync::atomic::{AtomicUsize, Ordering};
 

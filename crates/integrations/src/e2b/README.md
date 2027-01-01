@@ -20,8 +20,8 @@ integration plugin system.
 ## Quick Example
 
 ```rust
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::e2b::E2BCapability;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::e2b::E2BCapability;
 
 let capability = E2BCapability;
 

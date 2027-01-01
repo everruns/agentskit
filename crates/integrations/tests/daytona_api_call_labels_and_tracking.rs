@@ -6,18 +6,18 @@
 //! Split out of `tool_integration.rs` (which is on the file-size allowlist)
 //! rather than grown in place.
 
-use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::leased_resource::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::leased_resource::{
     LeasedResource, LeasedResourceStatus, UpsertLeasedResource,
 };
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::{
     capabilities::Capability, connection_services::UserConnectionResolver,
     session_services::KeyInfo, session_services::LeasedResourceStore, session_services::SecretInfo,
     session_services::SessionStorageStore, tool_context::ToolContext,
 };
-use everruns_contracts::typed_id::{LeasedResourceId, SessionId};
+use agentskit_contracts::typed_id::{LeasedResourceId, SessionId};
+use async_trait::async_trait;
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -27,10 +27,10 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 // Force linker to include the integration crate.
 #[allow(unused_imports)]
-use everruns_integrations::daytona as _;
+use agentskit_integrations::daytona as _;
 
-use everruns_integrations::daytona::client_test_override::DaytonaBaseUrlOverride;
-use everruns_integrations::daytona::state::SandboxState;
+use agentskit_integrations::daytona::client_test_override::DaytonaBaseUrlOverride;
+use agentskit_integrations::daytona::state::SandboxState;
 
 // ============================================================================
 // Mocks (mirrors tool_integration.rs's; kept self-contained per test binary)
@@ -166,7 +166,7 @@ fn daytona_resolver() -> Arc<dyn UserConnectionResolver> {
 }
 
 fn get_tool(name: &str) -> Box<dyn Tool> {
-    let cap = everruns_integrations::daytona::DaytonaCapability;
+    let cap = agentskit_integrations::daytona::DaytonaCapability;
     // Use tools_with_config to include opt-in tools like daytona_api_call.
     cap.tools_with_config(&json!({"enable_api_calling": true}))
         .into_iter()

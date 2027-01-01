@@ -4,18 +4,18 @@
 //! Responses API. Pass it to [`AgentBuilder::provider`](crate::AgentBuilder::provider)
 //! and select the provider-visible model id separately.
 //!
-//! The existing `everruns_drivers::openai` drivers are re-exported here
+//! The existing `agentskit_drivers::openai` drivers are re-exported here
 //! ([`OpenAIChatDriver`], [`OpenAICompletionsChatDriver`], [`register_driver`])
 //! for embedders who need the low-level driver directly.
 
 use std::fmt;
 
-use everruns_contracts::credential_provider::EnvCredentialProvider;
+use agentskit_contracts::credential_provider::EnvCredentialProvider;
 
 use crate::Provider;
 
-/// Re-exported `everruns_drivers::openai` drivers for direct, low-level use.
-pub use everruns_drivers::openai::{
+/// Re-exported `agentskit_drivers::openai` drivers for direct, low-level use.
+pub use agentskit_drivers::openai::{
     OpenAIApi, OpenAIChatDriver, OpenAICompletionsChatDriver, register_driver,
 };
 
@@ -71,7 +71,7 @@ impl OpenAI {
     /// to pick the key up from `OPENAI_API_KEY` instead.
     ///
     /// ```
-    /// use everruns::providers::openai::OpenAI;
+    /// use agentskit::providers::openai::OpenAI;
     ///
     /// let provider = OpenAI::new("sk-your-key");
     /// # let _ = provider;
@@ -97,7 +97,7 @@ impl OpenAI {
     /// credentials; explicit constructors stay environment-free.
     ///
     /// ```no_run
-    /// use everruns::{Agent, providers::openai::OpenAI};
+    /// use agentskit::{Agent, providers::openai::OpenAI};
     ///
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// // Requires `OPENAI_API_KEY` in the environment.
@@ -121,7 +121,7 @@ impl OpenAI {
     where
         F: Fn(&str) -> Option<String>,
     {
-        let driver = everruns_drivers::openai::descriptor();
+        let driver = agentskit_drivers::openai::descriptor();
         let credentials = EnvCredentialProvider::resolve_with(&driver, lookup)
             .filter(|credentials| credentials.api_key().is_some())
             .ok_or_else(|| OpenAIError::MissingEnvVar {
@@ -137,7 +137,7 @@ impl OpenAI {
     /// Select the chat API for this provider connection.
     ///
     /// ```
-    /// use everruns::{OpenAI, OpenAIApi};
+    /// use agentskit::{OpenAI, OpenAIApi};
     /// let provider = OpenAI::new("key").api(OpenAIApi::Responses);
     /// ```
     pub fn api(mut self, api: OpenAIApi) -> Self {
@@ -176,8 +176,8 @@ impl OpenAI {
     /// feature).
     ///
     /// ```no_run
-    /// use everruns::providers::openai::OpenAI;
-    /// use everruns::voice::VoiceChannel;
+    /// use agentskit::providers::openai::OpenAI;
+    /// use agentskit::voice::VoiceChannel;
     ///
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// let voice = VoiceChannel::delegated(OpenAI::from_env()?.realtime()).voice("marin");
@@ -191,10 +191,10 @@ impl OpenAI {
             .clone()
             .unwrap_or_else(|| "https://api.openai.com/v1".to_string());
         crate::voice::Realtime::new(
-            everruns_drivers::openai::OpenAIRealtimeDriver::new(),
-            everruns_contracts::runtime_provider::ProviderEndpoint::from_parts(
+            agentskit_drivers::openai::OpenAIRealtimeDriver::new(),
+            agentskit_contracts::runtime_provider::ProviderEndpoint::from_parts(
                 base_url,
-                everruns_contracts::runtime_provider::BearerAuth::new(self.api_key.clone()),
+                agentskit_contracts::runtime_provider::BearerAuth::new(self.api_key.clone()),
             ),
         )
     }
@@ -204,8 +204,8 @@ impl OpenAI {
     /// `voice` feature).
     ///
     /// ```no_run
-    /// use everruns::providers::openai::OpenAI;
-    /// use everruns::voice::VoiceChannel;
+    /// use agentskit::providers::openai::OpenAI;
+    /// use agentskit::voice::VoiceChannel;
     ///
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// let voice = VoiceChannel::cascaded(OpenAI::from_env()?.speech())
@@ -221,10 +221,10 @@ impl OpenAI {
             .clone()
             .unwrap_or_else(|| "https://api.openai.com/v1".to_string());
         crate::voice::Speech::new(
-            everruns_drivers::openai::OpenAISpeechDriver::new(),
-            everruns_contracts::runtime_provider::ProviderEndpoint::from_parts(
+            agentskit_drivers::openai::OpenAISpeechDriver::new(),
+            agentskit_contracts::runtime_provider::ProviderEndpoint::from_parts(
                 base_url,
-                everruns_contracts::runtime_provider::BearerAuth::new(self.api_key.clone()),
+                agentskit_contracts::runtime_provider::BearerAuth::new(self.api_key.clone()),
             ),
         )
     }
@@ -233,7 +233,7 @@ impl OpenAI {
 impl From<OpenAI> for Provider {
     fn from(config: OpenAI) -> Self {
         let (api_key, base_url, api) = config.into_parts();
-        let mut provider = everruns_drivers::openai::provider_with_api("openai", api_key, api)
+        let mut provider = agentskit_drivers::openai::provider_with_api("openai", api_key, api)
             .with_driver_id(crate::DriverId::OpenAI);
         if let Some(base_url) = base_url {
             provider = provider.base_url(base_url);

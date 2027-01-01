@@ -119,8 +119,8 @@ impl AnthropicModelInfo {
     ///
     /// This profile contains limits and capability flags discovered from the API.
     /// Cost data is NOT available from the API and remains in hardcoded profiles.
-    pub(super) fn to_discovered_profile(&self) -> everruns_contracts::model::ModelProfile {
-        use everruns_contracts::model::*;
+    pub(super) fn to_discovered_profile(&self) -> agentskit_contracts::model::ModelProfile {
+        use agentskit_contracts::model::*;
 
         let caps = self.capabilities.as_ref();
 
@@ -207,8 +207,8 @@ impl AnthropicModelInfo {
     fn build_reasoning_effort(
         &self,
         caps: Option<&AnthropicModelCapabilities>,
-    ) -> Option<everruns_contracts::model::ReasoningEffortConfig> {
-        use everruns_contracts::model::*;
+    ) -> Option<agentskit_contracts::model::ReasoningEffortConfig> {
+        use agentskit_contracts::model::*;
 
         let thinking = caps?.thinking.as_ref()?;
         if !thinking.supported {

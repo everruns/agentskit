@@ -13,7 +13,7 @@
 //! event lists, assembled messages and state, and the outgoing request.
 //! Those describe the first-party TypeScript client's reducers (it keeps
 //! state, activity messages and a message list; this crate assembles a
-//! narrower [`everruns_core::ag_ui::consumer::RunResult`]), and the corpus README
+//! narrower [`agentskit_core::ag_ui::consumer::RunResult`]), and the corpus README
 //! says they need relaxing for any other client. Accept and reject is the
 //! conformance contract.
 
@@ -21,7 +21,7 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use everruns_core::ag_ui::consumer::{ProtocolError, RunConsumer};
+use agentskit_core::ag_ui::consumer::{ProtocolError, RunConsumer};
 use serde_json::Value;
 
 /// Fixtures whose rejection message is worded differently here. The stream is

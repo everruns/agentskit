@@ -4,7 +4,7 @@ use crate::builtins::ask_user::{
     AskUserAnswer as Answer, AskUserAnsweredBy, AskUserQuestion as Question,
     AskUserQuestionKind as QuestionKind, AskUserRequest, AskUserResult, AskUserStatus,
 };
-use everruns_contracts::error::AgentLoopError;
+use agentskit_contracts::error::AgentLoopError;
 
 /// Execution API command for one retained `ask_user` request.
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -14,7 +14,7 @@ pub struct QuestionAnswersRequest {
     pub command_id: Option<uuid::Uuid>,
     /// Exact turn that asked, rather than whichever turn currently waits.
     #[serde(default)]
-    pub turn_id: Option<everruns_contracts::typed_id::TurnId>,
+    pub turn_id: Option<agentskit_contracts::typed_id::TurnId>,
     /// Canonical question-set identity; required for stable commands.
     #[serde(default)]
     pub tool_call_id: Option<String>,
@@ -41,7 +41,7 @@ pub fn validate_question_answers(
 pub fn validate_tool_resolutions(
     results: &[ToolCompletedData],
     pending: &[ToolCall],
-    now: everruns_contracts::rt::UtcTimestamp,
+    now: agentskit_contracts::rt::UtcTimestamp,
 ) -> Result<()> {
     let mut seen = std::collections::HashSet::new();
     if results.is_empty()
@@ -59,7 +59,7 @@ pub fn validate_tool_resolutions(
             .find(|call| call.id == result.tool_call_id && call.name == result.tool_name)
             .ok_or_else(|| AgentLoopError::config("tool result does not match a pending call"))?;
         if !seen.insert(&result.tool_call_id)
-            || call.name == everruns_contracts::tool_types::APPROVE_TOOL_CALL_TOOL
+            || call.name == agentskit_contracts::tool_types::APPROVE_TOOL_CALL_TOOL
         {
             return Err(AgentLoopError::config("invalid or approval tool result"));
         }
@@ -68,7 +68,7 @@ pub fn validate_tool_resolutions(
                 .map_err(|error| AgentLoopError::config(error.to_string()))?;
             if request.expires_at.as_ref().is_none_or(|expires| {
                 expires
-                    .parse::<everruns_contracts::rt::UtcTimestamp>()
+                    .parse::<agentskit_contracts::rt::UtcTimestamp>()
                     .map_or(true, |expires| expires <= now)
             }) {
                 return Err(AgentLoopError::config("question request expired"));

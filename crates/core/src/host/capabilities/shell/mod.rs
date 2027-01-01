@@ -12,7 +12,7 @@
 //! The boundary itself is [`crate::host::containment`]. This module is the
 //! agent-facing half: the capability, its configuration, and the tool.
 //!
-//! Selected by the `host-shell` feature, it lives in `everruns_core::host`
+//! Selected by the `host-shell` feature, it lives in `agentskit_core::host`
 //! rather than an integration crate because it is
 //! an *embedder* capability, not a hosted-product one. Running arbitrary host
 //! processes is something a CLI host, a CI runner, or an operator's own box
@@ -33,8 +33,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_core::capabilities::Capability;
-//! use everruns_core::host::capabilities::shell::{HostShell, HostShellCapability};
+//! use agentskit_core::capabilities::Capability;
+//! use agentskit_core::host::capabilities::shell::{HostShell, HostShellCapability};
 //!
 //! assert_eq!(HostShellCapability.id(), "host_shell");
 //! assert_eq!(HostShellCapability.tools().len(), 1);
@@ -43,7 +43,7 @@
 //! let shell = HostShell::new();
 //! assert_eq!(
 //!     shell.containment_mode(),
-//!     everruns_core::host::containment::ContainmentMode::WorkspaceWrite
+//!     agentskit_core::host::containment::ContainmentMode::WorkspaceWrite
 //! );
 //! ```
 
@@ -72,8 +72,8 @@ pub const HOST_SHELL_CAPABILITY_ID: &str = "host_shell";
 /// Agent-facing host shell configuration.
 ///
 /// ```
-/// use everruns_core::host::containment::ContainmentMode;
-/// use everruns_core::host::capabilities::shell::{ApprovalPolicy, HostShell};
+/// use agentskit_core::host::containment::ContainmentMode;
+/// use agentskit_core::host::capabilities::shell::{ApprovalPolicy, HostShell};
 ///
 /// let shell = HostShell::new()
 ///     .containment(ContainmentMode::ReadOnly)
@@ -123,12 +123,12 @@ impl HostShell {
     /// names that here.
     ///
     /// ```no_run
-    /// # use everruns_core::host::containment::SandboxLauncher;
-    /// # use everruns_core::host::capabilities::shell::HostShell;
+    /// # use agentskit_core::host::containment::SandboxLauncher;
+    /// # use agentskit_core::host::capabilities::shell::HostShell;
     /// // In `main`, before anything else runs:
     /// let mut arguments = std::env::args().skip(1);
     /// if arguments.next().as_deref() == Some("__sandbox-exec") {
-    ///     everruns_core::host::containment::worker::run_from_args(arguments)?;
+    ///     agentskit_core::host::containment::worker::run_from_args(arguments)?;
     /// }
     ///
     /// let shell = HostShell::new()
@@ -158,8 +158,8 @@ impl HostShell {
     }
 }
 
-impl everruns_contracts::IntoCapability for HostShell {
-    fn into_capability(self) -> everruns_contracts::CapabilitySpec {
+impl agentskit_contracts::IntoCapability for HostShell {
+    fn into_capability(self) -> agentskit_contracts::CapabilitySpec {
         let mut config = serde_json::Map::new();
         if let Some(containment) = self.containment {
             config.insert("containment".into(), containment.as_str().into());
@@ -184,7 +184,7 @@ impl everruns_contracts::IntoCapability for HostShell {
                 },
             );
         }
-        everruns_contracts::CapabilityRef::new(HOST_SHELL_CAPABILITY_ID)
+        agentskit_contracts::CapabilityRef::new(HOST_SHELL_CAPABILITY_ID)
             .config(Value::Object(config))
             .into()
     }
@@ -361,8 +361,8 @@ impl Capability for HostShellCapability {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::IntoCapability;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::IntoCapability;
+    use agentskit_contracts::typed_id::SessionId;
     use serde_json::json;
 
     #[test]

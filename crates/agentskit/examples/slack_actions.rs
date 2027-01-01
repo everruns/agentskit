@@ -1,6 +1,6 @@
 //! Real Slack-native tools. Requires SLACK_BOT_TOKEN, SLACK_CHANNEL_ID and SLACK_THREAD_TS.
-//! cargo run -p everruns --features openai,slack-actions --example slack_actions
-use everruns::{Agent, Engine, Model, OpenAI, slack::SlackActions};
+//! cargo run -p agentskit --features openai,slack-actions --example slack_actions
+use agentskit::{Agent, Engine, Model, OpenAI, slack::SlackActions};
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let channel = std::env::var("SLACK_CHANNEL_ID")?;

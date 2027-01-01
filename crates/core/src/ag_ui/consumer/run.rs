@@ -111,7 +111,7 @@ impl RunResult {
 /// stream ends.
 ///
 /// ```
-/// use everruns_core::ag_ui::consumer::{RunConsumer, RunOutcome};
+/// use agentskit_core::ag_ui::consumer::{RunConsumer, RunOutcome};
 /// use serde_json::json;
 ///
 /// let mut consumer = RunConsumer::new();

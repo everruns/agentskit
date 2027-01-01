@@ -20,7 +20,7 @@
 //! # Example
 //!
 //! ```
-//! use everruns_core::engine::{TurnPlan, TurnState};
+//! use agentskit_core::engine::{TurnPlan, TurnState};
 //!
 //! fn accepts_plan(_state: &TurnState, _plan: &TurnPlan) {}
 //! # let _ = accepts_plan;
@@ -56,11 +56,11 @@ pub(crate) use crate::{
     runtime_context, session_files, session_services, session_task, tool_context, tool_execution,
     tool_fingerprint, tool_narration, tools,
 };
-pub(crate) use everruns_contracts::CapabilityRef;
-pub(crate) use everruns_contracts::user_facing_error::{
+pub(crate) use agentskit_contracts::CapabilityRef;
+pub(crate) use agentskit_contracts::user_facing_error::{
     ErrorDisclosure, UserFacingError, UserFacingErrorContext, codes as user_facing_error_codes,
 };
-pub(crate) use everruns_contracts::{
+pub(crate) use agentskit_contracts::{
     ChatDriver, CompactInputItem, ProviderEndpoint, ProviderOpaqueContext, compact,
     driver_registry, error, llm_retry, model_profiles, tool_types, typed_id,
 };

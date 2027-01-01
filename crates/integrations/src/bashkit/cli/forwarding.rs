@@ -27,8 +27,8 @@ use super::*;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{CliSpelling, Tool};
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{CliSpelling, Tool};
 
 /// How many forwarded invocations one shell execution may make.
 ///
@@ -139,7 +139,7 @@ pub fn forwarding_builtin_for(context: &ToolContext) -> Option<ForwardingBuiltin
             ));
         }
     }
-    let declared = context.extension::<everruns_contracts::runtime::tools::RuntimeCliTools>()?;
+    let declared = context.extension::<agentskit_contracts::runtime::tools::RuntimeCliTools>()?;
     for tool in &declared.0 {
         if let Some(spelling) = tool.cli_spelling() {
             return Some(ForwardingBuiltin::new(

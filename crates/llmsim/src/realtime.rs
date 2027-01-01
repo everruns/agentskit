@@ -14,12 +14,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_contracts::voice::{
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::voice::{
     BoxedRealtimeConnection, RealtimeCall, RealtimeCommand, RealtimeConnection, RealtimeDriver,
     RealtimeDriverError, RealtimeEvent, RealtimeSessionConfig,
 };
+use async_trait::async_trait;
 use tokio::sync::{Notify, mpsc};
 
 /// SDP answer returned for every simulated call.
@@ -253,18 +253,18 @@ impl SimulatedCall {
 /// Name the simulator and add its simulated realtime (voice) service, so a
 /// voice channel can be exercised end to end without a speech provider.
 pub(crate) fn with_simulated_realtime(
-    mut descriptor: everruns_contracts::driver_registry::DriverDescriptor,
-) -> everruns_contracts::driver_registry::DriverDescriptor {
+    mut descriptor: agentskit_contracts::driver_registry::DriverDescriptor,
+) -> agentskit_contracts::driver_registry::DriverDescriptor {
     descriptor.display_name = "LLM Simulator".into();
     let Some(chat) = descriptor.chat.clone() else {
         return descriptor;
     };
     descriptor
         .services
-        .push(everruns_contracts::driver_registry::ServiceKind::Realtime);
+        .push(agentskit_contracts::driver_registry::ServiceKind::Realtime);
     descriptor.provider = Some(Arc::new(move |config| {
-        everruns_contracts::Provider::from_driver(config.provider.clone(), chat(config).into())
-            .with_driver_id(everruns_contracts::driver_registry::DriverId::LlmSim)
+        agentskit_contracts::Provider::from_driver(config.provider.clone(), chat(config).into())
+            .with_driver_id(agentskit_contracts::driver_registry::DriverId::LlmSim)
             .with_realtime(LlmSimRealtimeDriver)
     }));
     descriptor

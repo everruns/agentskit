@@ -2,16 +2,16 @@
 
 use async_trait::async_trait;
 
-use everruns_contracts::OpenAIProtocolChatDriver;
-use everruns_contracts::credential_schema::CredentialFormSchema;
-use everruns_contracts::driver_helpers::fetch_models;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::OpenAIProtocolChatDriver;
+use agentskit_contracts::credential_schema::CredentialFormSchema;
+use agentskit_contracts::driver_helpers::fetch_models;
+use agentskit_contracts::driver_registry::{
     ChatDriver, DiscoveredModel, DriverDescriptor, DriverId, DriverRegistry, LlmCallConfig,
     LlmResponse, LlmResponseStream, Message,
 };
-use everruns_contracts::error::Result;
-use everruns_contracts::openai_protocol::{models_url_for_api_url, url_host_eq};
-use everruns_contracts::{BearerAuth, Provider, ProviderEndpoint};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::openai_protocol::{models_url_for_api_url, url_host_eq};
+use agentskit_contracts::{BearerAuth, Provider, ProviderEndpoint};
 
 /// Groq API base URL.
 pub const GROQ_DEFAULT_API_URL: &str = "https://api.groq.com/openai/v1";
@@ -24,7 +24,7 @@ pub const GROQ_API_HOST: &str = "api.groq.com";
 /// # Example
 ///
 /// ```
-/// use everruns_drivers::groq::provider;
+/// use agentskit_drivers::groq::provider;
 ///
 /// let service = provider("groq", "groq-key");
 /// assert_eq!(
@@ -33,7 +33,7 @@ pub const GROQ_API_HOST: &str = "api.groq.com";
 /// );
 /// ```
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
     api_key: impl Into<String>,
 ) -> Provider {
     Provider::new(id, GroqChatDriver::new())
@@ -66,16 +66,16 @@ impl Default for GroqChatDriver {
 impl ChatDriver for GroqChatDriver {
     fn tool_request_projection(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
+    ) -> agentskit_contracts::ToolRequestProjection {
         self.inner
             .tool_request_projection(endpoint, messages, config)
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn batch_driver(&self) -> Option<&dyn everruns_contracts::batch::BatchDriver> {
+    fn batch_driver(&self) -> Option<&dyn agentskit_contracts::batch::BatchDriver> {
         Some(self)
     }
 
@@ -208,12 +208,12 @@ pub fn descriptor() -> DriverDescriptor {
 /// # Example
 ///
 /// ```
-/// use everruns_contracts::DriverRegistry;
-/// use everruns_drivers::groq::register_driver;
+/// use agentskit_contracts::DriverRegistry;
+/// use agentskit_drivers::groq::register_driver;
 ///
 /// let mut registry = DriverRegistry::new();
 /// register_driver(&mut registry);
-/// assert!(registry.has_driver(&everruns_contracts::DriverId::Groq));
+/// assert!(registry.has_driver(&agentskit_contracts::DriverId::Groq));
 /// ```
 pub fn register_driver(registry: &mut DriverRegistry) {
     registry.register_descriptor(descriptor());
@@ -224,10 +224,10 @@ pub fn register_driver(registry: &mut DriverRegistry) {
 /// Standalone/CLI/dev only: server paths resolve credentials from storage and
 /// must never read the environment.
 pub fn from_env(
-    id: impl Into<everruns_contracts::ProviderKey>,
+    id: impl Into<agentskit_contracts::ProviderKey>,
 ) -> std::result::Result<
-    everruns_contracts::Provider,
-    everruns_contracts::credential_provider::EnvCredentialError,
+    agentskit_contracts::Provider,
+    agentskit_contracts::credential_provider::EnvCredentialError,
 > {
-    everruns_contracts::credential_provider::provider_from_env(&descriptor(), id)
+    agentskit_contracts::credential_provider::provider_from_env(&descriptor(), id)
 }

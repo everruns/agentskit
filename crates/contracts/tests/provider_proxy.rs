@@ -1,6 +1,6 @@
 //! Run environment-driven clients in a child process: never mutate test-process env.
+use agentskit_contracts::http_transport::HttpClient;
 use anyhow::Context;
-use everruns_contracts::http_transport::HttpClient;
 use wiremock::{
     Mock, MockServer, ResponseTemplate,
     matchers::{header, path},

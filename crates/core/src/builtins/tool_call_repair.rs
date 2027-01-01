@@ -14,7 +14,7 @@
 // malformed call that value is either:
 //   * a raw JSON *string* the driver could not parse into an object, or
 //   * an object that does not satisfy the target tool's JSON schema.
-// Individual drivers (`crates/drivers/drivers/src/anthropic`, `.../openai`, ...) are not touched;
+// Individual drivers (`crates/drivers/src/anthropic`, `.../openai`, ...) are not touched;
 // they keep parsing as before. The capability runs only when explicitly enabled,
 // so the default path is byte-for-byte unchanged.
 //
@@ -672,8 +672,8 @@ mod tests {
     use crate::ExecutionContext;
     use crate::event_emitter::EventEmitter;
     use crate::events::{EventData, EventRequest};
-    use everruns_contracts::tool_types::{BuiltinTool, ToolDefinition, ToolPolicy};
-    use everruns_contracts::typed_id::{EventId, MessageId, SessionId, TurnId};
+    use agentskit_contracts::tool_types::{BuiltinTool, ToolDefinition, ToolPolicy};
+    use agentskit_contracts::typed_id::{EventId, MessageId, SessionId, TurnId};
     use serde_json::json;
     use std::sync::Mutex;
 
@@ -684,7 +684,7 @@ mod tests {
 
     #[async_trait]
     impl EventEmitter for RecordingEmitter {
-        async fn emit(&self, request: EventRequest) -> everruns_contracts::error::Result<Event> {
+        async fn emit(&self, request: EventRequest) -> agentskit_contracts::error::Result<Event> {
             let event = request.clone().into_event(EventId::new(), 0);
             self.requests.lock().unwrap().push(request);
             Ok(event)

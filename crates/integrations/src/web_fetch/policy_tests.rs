@@ -1,7 +1,7 @@
 //! System egress policy pre-checks on the fetch path.
 
 use super::*;
-use everruns_contracts::runtime::{EgressPolicyMode, SystemEgressPolicy};
+use agentskit_contracts::runtime::{EgressPolicyMode, SystemEgressPolicy};
 
 #[test]
 fn curated_writes_lets_fetches_through_and_names_denials() {

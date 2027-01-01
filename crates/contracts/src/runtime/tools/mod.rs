@@ -341,7 +341,7 @@ pub trait Tool: Send + Sync {
 /// # Example
 ///
 /// ```ignore
-/// use everruns_contracts::runtime::tools::{Tool, ToolRegistry};
+/// use agentskit_contracts::runtime::tools::{Tool, ToolRegistry};
 ///
 /// // Create registry and add tools
 /// let mut registry = ToolRegistry::new();

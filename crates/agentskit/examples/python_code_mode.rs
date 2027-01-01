@@ -1,7 +1,7 @@
 //! Python as the agent's execution interface, with durable private state.
 //! Set OPENAI_API_KEY, EVERRUNS_MONTY_BIN and EVERRUNS_MONTY_STATE_DIR.
-//! cargo run -p everruns --features monty,openai --example python_code_mode
-use everruns::{Agent, Engine, OpenAI, PythonCodeMode};
+//! cargo run -p agentskit --features monty,openai --example python_code_mode
+use agentskit::{Agent, Engine, OpenAI, PythonCodeMode};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

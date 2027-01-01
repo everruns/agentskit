@@ -16,16 +16,16 @@
 //! `CLOUDFLARE_AI_GATEWAY_ID` to pin a named gateway), then:
 //!
 //! ```text
-//! cargo run -p everruns --features cloudflare --example cloudflare_direct_llm
+//! cargo run -p agentskit --features cloudflare --example cloudflare_direct_llm
 //! ```
 //!
 //! An optional positional argument replaces the model id:
 //!
 //! ```text
-//! cargo run -p everruns --features cloudflare --example cloudflare_direct_llm -- openai/gpt-6-luna
+//! cargo run -p agentskit --features cloudflare --example cloudflare_direct_llm -- openai/gpt-6-luna
 //! ```
 
-use everruns::{Cloudflare, LlmStreamEvent, Model, Provider};
+use agentskit::{Cloudflare, LlmStreamEvent, Model, Provider};
 use futures::StreamExt;
 
 #[tokio::main]

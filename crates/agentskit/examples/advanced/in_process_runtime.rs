@@ -9,15 +9,15 @@
 //! Run it:
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example in_process_runtime
+//! cargo run -p agentskit --features openai --example in_process_runtime
 //! ```
 
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_core::CapabilityRegistry;
-use everruns_core::host::HostComposition;
-use everruns_core::host::{AgentBuilder, HarnessBuilder, SessionBuilder};
-use everruns_test_support::TestMathCapability;
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_core::CapabilityRegistry;
+use agentskit_core::host::HostComposition;
+use agentskit_core::host::{AgentBuilder, HarnessBuilder, SessionBuilder};
+use agentskit_test_support::TestMathCapability;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -49,9 +49,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // The runtime below uses the compact convenience. The OpenAI provider is
     // registered under the provider key `openai`, which the default model
     // spec selects.
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
-        .provider(everruns::OpenAI::from_env()?.into())
+        .provider(agentskit::OpenAI::from_env()?.into())
         .default_model(ModelSpec::on("openai", "gpt-6.2-sol"))
         .single_session(|s| {
             s.harness("math", "You are a math assistant.")

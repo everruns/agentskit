@@ -5,7 +5,7 @@
 // 38 minutes: four sessions, 199 failed calls, each rediscovering the same
 // outage and working around it):
 // - Count only platform outages. A failure counts when its error carries
-//   `everruns_contracts::dependency_outage::OUTAGE_MARKER`, which only
+//   `agentskit_contracts::dependency_outage::OUTAGE_MARKER`, which only
 //   transport failures and failed credential lookups produce. A slow site in
 //   `web_fetch` or a policy-blocked URL never trips a breaker.
 // - One breaker per organization and dependency, keyed by the tool's
@@ -38,9 +38,9 @@ use chrono::{DateTime, Duration, SecondsFormat, SubsecRound, Utc};
 use crate::engine::message::{RuntimeMessage, RuntimeMessageRole};
 use crate::engine::session_services::SessionScheduleStore;
 use crate::engine::typed_id::{MessageId, ScheduleId, SessionId};
-use everruns_contracts::dependency_outage::is_outage_error;
-use everruns_contracts::message_origin::MessageOriginKind;
-use everruns_contracts::runtime::session_schedule::SessionSchedule;
+use agentskit_contracts::dependency_outage::is_outage_error;
+use agentskit_contracts::message_origin::MessageOriginKind;
+use agentskit_contracts::runtime::session_schedule::SessionSchedule;
 
 /// Outage failures within [`WINDOW`] that open a breaker.
 pub const OPEN_AFTER: usize = 3;

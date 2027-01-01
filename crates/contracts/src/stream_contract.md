@@ -63,11 +63,11 @@ failure. The stream here is scripted; a real one comes from
 [`Provider::chat_completion_stream`](crate::runtime_provider::Provider::chat_completion_stream).
 
 ```
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     LlmCompletionMetadata, LlmResponseStream, LlmStreamError, LlmStreamEvent,
 };
-use everruns_contracts::reasoning::{ReasoningContentPart, ReasoningText};
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::reasoning::{ReasoningContentPart, ReasoningText};
+use agentskit_contracts::tool_types::ToolCall;
 use futures::StreamExt;
 
 #[derive(Default)]
@@ -156,7 +156,7 @@ A host that already runs its own retry loop, or wraps calls in a tight
 timeout, turns driver retries off so a `429` reaches it at once:
 
 ```
-use everruns_contracts::{BearerAuth, LlmRetryConfig, OpenAIProtocolChatDriver, Provider};
+use agentskit_contracts::{BearerAuth, LlmRetryConfig, OpenAIProtocolChatDriver, Provider};
 
 let provider = Provider::new(
     "gateway",
@@ -167,5 +167,5 @@ let provider = Provider::new(
 # let _ = provider;
 ```
 
-The vendor drivers (`everruns_drivers::openai`, `everruns_drivers::openrouter`,
-`everruns_drivers::gemini`, `everruns_drivers::anthropic`) take the same `with_retry_config`.
+The vendor drivers (`agentskit_drivers::openai`, `agentskit_drivers::openrouter`,
+`agentskit_drivers::gemini`, `agentskit_drivers::anthropic`) take the same `with_retry_config`.

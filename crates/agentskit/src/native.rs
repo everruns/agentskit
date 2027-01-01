@@ -1,5 +1,5 @@
 //! Private composition of application-owned services into the shared runtime.
-use everruns_core::host::HostBackends;
+use agentskit_core::host::HostBackends;
 #[cfg(any(
     feature = "sql-database",
     feature = "knowledge",
@@ -55,7 +55,7 @@ impl NativeServices {
                 #[cfg(feature = "sql-database")]
                 if let Some(database) = &services.database {
                     extensions.insert(Arc::new(
-                        everruns_contracts::session_sqldb::SessionSqlDbStoreExt(
+                        agentskit_contracts::session_sqldb::SessionSqlDbStoreExt(
                             database.store.clone(),
                         ),
                     ));
@@ -63,7 +63,7 @@ impl NativeServices {
                 #[cfg(feature = "knowledge")]
                 if let Some(knowledge) = &services.knowledge {
                     extensions.insert(Arc::new(
-                        everruns_contracts::knowledge::KnowledgeRuntimeExt(
+                        agentskit_contracts::knowledge::KnowledgeRuntimeExt(
                             knowledge.bind(storage.clone()),
                         ),
                     ));
@@ -71,7 +71,7 @@ impl NativeServices {
                 #[cfg(feature = "slack-actions")]
                 if let Some(slack) = &services.slack {
                     extensions.insert(Arc::new(
-                        everruns_contracts::slack_action::SlackActionInvokerExt(Arc::new(
+                        agentskit_contracts::slack_action::SlackActionInvokerExt(Arc::new(
                             slack.clone(),
                         )),
                     ));

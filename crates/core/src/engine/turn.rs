@@ -9,13 +9,13 @@
 use super::interaction::{ActDecision, InteractionPolicy};
 use crate::engine::{ActInput, ExecutionContext, ReasonResult};
 use crate::events::{TokenUsage, TurnCompletedData};
-use chrono::{DateTime, Utc};
-use everruns_contracts::turn::TurnStopReason;
-use everruns_contracts::typed_id::{AgentId, ExecId, HarnessId, MessageId, SessionId, TurnId};
-use everruns_contracts::user_facing_error::codes as user_facing_error_codes;
-use everruns_contracts::user_facing_error::{
+use agentskit_contracts::turn::TurnStopReason;
+use agentskit_contracts::typed_id::{AgentId, ExecId, HarnessId, MessageId, SessionId, TurnId};
+use agentskit_contracts::user_facing_error::codes as user_facing_error_codes;
+use agentskit_contracts::user_facing_error::{
     ErrorDisclosure, UserFacingError, UserFacingErrorContext, classify_runtime_error_message,
 };
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use tracing::info;
 
@@ -24,7 +24,7 @@ use tracing::info;
 /// A host can persist this between phases or hold it in memory. The type
 /// itself is engine-level and has no host or store coupling.
 ///
-/// Hosts are expected to serialize this however they want. `everruns_core::engine`
+/// Hosts are expected to serialize this however they want. `agentskit_core::engine`
 /// only defines the fields required to resume the next semantic step.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TurnState {

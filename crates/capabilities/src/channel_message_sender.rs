@@ -3,11 +3,11 @@
 
 use crate::slack_action::SlackFile;
 use crate::slack_action::{SlackAction, SlackActionError, SlackActionInvoker, SlackActionOutcome};
+use agentskit_contracts::typed_id::MessageId;
+use agentskit_core::conversation::{ConversationSender, ConversationSenderExt, OutgoingFile};
+use agentskit_core::events::ConversationDelivery;
+use agentskit_core::tools::ToolExecutionResult;
 use async_trait::async_trait;
-use everruns_contracts::typed_id::MessageId;
-use everruns_core::conversation::{ConversationSender, ConversationSenderExt, OutgoingFile};
-use everruns_core::events::ConversationDelivery;
-use everruns_core::tools::ToolExecutionResult;
 use std::sync::Arc;
 
 /// Session-bound Slack delivery for `send_message`.
@@ -67,7 +67,7 @@ impl ConversationSender for SlackConversationSender {
 /// Install Slack delivery and native Slack actions with the same
 /// session-bound identity.
 pub fn install(
-    extensions: &mut everruns_core::tool_context::ToolContextExtensions,
+    extensions: &mut agentskit_core::tool_context::ToolContextExtensions,
     invoker: Arc<dyn SlackActionInvoker>,
 ) {
     extensions.insert(Arc::new(ConversationSenderExt(Arc::new(

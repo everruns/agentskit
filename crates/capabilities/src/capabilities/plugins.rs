@@ -20,15 +20,15 @@
 //!   environment, `extensions["com.everruns"].environment`) is refused with
 //!   what it needs.
 
-use async_trait::async_trait;
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition, ToolHints};
-use everruns_core::capabilities::{Capability, CapabilityLocalization, CapabilityStatus};
-use everruns_core::localization::{BackendLocale, resolve_backend_locale};
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tool_narration::{
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition, ToolHints};
+use agentskit_core::capabilities::{Capability, CapabilityLocalization, CapabilityStatus};
+use agentskit_core::localization::{BackendLocale, resolve_backend_locale};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tool_narration::{
     ToolNarrationContext, ToolNarrationPhase, labeled_phrase, safe_arg_str, truncate,
 };
-use everruns_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -155,7 +155,7 @@ impl Capability for PluginsCapability {
 
     async fn system_prompt_contribution(
         &self,
-        _ctx: &everruns_core::capabilities::SystemPromptContext,
+        _ctx: &agentskit_core::capabilities::SystemPromptContext,
         _config: &Value,
     ) -> Option<String> {
         Some(PROMPT.to_string())
@@ -318,7 +318,7 @@ mod tests {
 
     #[tokio::test]
     async fn without_an_invoker_the_tools_say_so() {
-        let context = ToolContext::new(everruns_contracts::typed_id::SessionId::new());
+        let context = ToolContext::new(agentskit_contracts::typed_id::SessionId::new());
         let result = PluginsTool::Search
             .execute_with_context(json!({}), &context)
             .await;

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use web_time::{Duration, Instant};
 
-use everruns_contracts::driver_registry::LlmCallConfig;
+use agentskit_contracts::driver_registry::LlmCallConfig;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -296,7 +296,7 @@ mod tests {
         assert!(Exchange::new(&config, false).enabled());
         assert!(!Exchange::new(&config, true).enabled());
         config.provider_opaque_context = Some(
-            everruns_contracts::ProviderOpaqueContext::AnthropicMessagesPrefix {
+            agentskit_contracts::ProviderOpaqueContext::AnthropicMessagesPrefix {
                 messages_json: "[]".into(),
             },
         );

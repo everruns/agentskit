@@ -8,12 +8,12 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use async_trait::async_trait;
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_contracts::voice::{
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::voice::{
     RealtimeDriverError, RealtimeEvent, SpeechAudio, SpeechDriver, SpeechRequest,
     TranscriptionConfig, TranscriptionStream,
 };
+use async_trait::async_trait;
 use tokio::sync::mpsc;
 
 /// The simulated speech service of the `llmsim` provider.
@@ -76,7 +76,7 @@ impl SpeechDriver for LlmSimSpeechDriver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::voice::VoiceChannelConfig;
+    use agentskit_contracts::voice::VoiceChannelConfig;
 
     #[tokio::test]
     async fn each_frame_is_one_utterance_and_speech_is_the_text() {

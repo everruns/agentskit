@@ -1,6 +1,6 @@
 //! Browser use on a Browserless browser: the provider-neutral `browser` tool.
 //!
-//! The vocabulary lives in [`everruns_contracts::runtime::browser_use`]. This
+//! The vocabulary lives in [`agentskit_contracts::runtime::browser_use`]. This
 //! module runs it on the session's persistent Browserless browser, the same
 //! one the `browserless_*` and `computer` tools use.
 //!
@@ -30,17 +30,17 @@ pub(crate) mod page;
 use async_trait::async_trait;
 use serde_json::{Value, json};
 
-use everruns_contracts::native_computer::{BROWSER_BATCH_SKIPPED, NATIVE_BATCH_KEY};
-use everruns_contracts::runtime::browser_use::{
+use agentskit_contracts::native_computer::{BROWSER_BATCH_SKIPPED, NATIVE_BATCH_KEY};
+use agentskit_contracts::runtime::browser_use::{
     BROWSER_TOOL_NAME, BROWSER_USE_CAPABILITY_ID, BROWSER_USE_FAILED_BATCH_KEY,
     BROWSER_USE_KV_PREFIX, BROWSER_USE_SYSTEM_PROMPT, BrowserAction, BrowserCall, BrowserUseConfig,
     DEFAULT_BROWSER_SCROLL, MAX_STATE_TABS, Target, browser_tool_schema, clean_state_text,
     key_sequence,
 };
-use everruns_contracts::runtime::computer_use::{ComputerAction, DisplaySize, Screenshot};
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::{ToolHints, ToolResultImage};
+use agentskit_contracts::runtime::computer_use::{ComputerAction, DisplaySize, Screenshot};
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::{ToolHints, ToolResultImage};
 use tracing::warn;
 
 use crate::browserless::browser_egress::BrowserEgress;
@@ -867,7 +867,7 @@ impl Tool for BrowserTool {
 /// Browser use on a Browserless browser.
 pub struct BrowserUseCapability;
 
-impl everruns_contracts::runtime::capabilities::Capability for BrowserUseCapability {
+impl agentskit_contracts::runtime::capabilities::Capability for BrowserUseCapability {
     fn id(&self) -> &str {
         BROWSER_USE_CAPABILITY_ID
     }
@@ -884,12 +884,12 @@ impl everruns_contracts::runtime::capabilities::Capability for BrowserUseCapabil
          Runs on a Browserless browser."
     }
 
-    fn status(&self) -> everruns_contracts::runtime::capabilities::CapabilityStatus {
-        everruns_contracts::runtime::capabilities::CapabilityStatus::Available
+    fn status(&self) -> agentskit_contracts::runtime::capabilities::CapabilityStatus {
+        agentskit_contracts::runtime::capabilities::CapabilityStatus::Available
     }
 
-    fn risk_level(&self) -> everruns_contracts::runtime::capabilities::RiskLevel {
-        everruns_contracts::runtime::capabilities::RiskLevel::High
+    fn risk_level(&self) -> agentskit_contracts::runtime::capabilities::RiskLevel {
+        agentskit_contracts::runtime::capabilities::RiskLevel::High
     }
 
     fn icon(&self) -> Option<&str> {
@@ -933,7 +933,7 @@ impl everruns_contracts::runtime::capabilities::Capability for BrowserUseCapabil
     }
 
     fn features(&self) -> Vec<&'static str> {
-        vec![everruns_contracts::runtime::LEASED_RESOURCES_FEATURE]
+        vec![agentskit_contracts::runtime::LEASED_RESOURCES_FEATURE]
     }
 }
 

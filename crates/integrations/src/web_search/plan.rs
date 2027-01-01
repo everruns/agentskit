@@ -8,13 +8,13 @@
 //! tool's job. Model provider search never runs here: when the model runs it,
 //! the driver replaces the function tool, so at tool time a native entry is
 //! only recorded as the attempt that could not answer. Whether native runs
-//! for a turn is [`native_search_first`](everruns_contracts::runtime::web_search::native_search_first),
+//! for a turn is [`native_search_first`](agentskit_contracts::runtime::web_search::native_search_first),
 //! which the plan table below keeps in step with [`resolve_plan`].
 
 use std::sync::Arc;
 use std::time::Instant;
 
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::runtime::web_search::{
     AUTOMATIC_FREE, AUTOMATIC_HOSTED, AUTOMATIC_NATIVE, SearchContext, SearchDriver,
     SearchExchange, SearchFailure, SearchFailureKind, SearchRequest, SearchResponse,
     WEB_SEARCH_DEFAULT_RESULTS, WEB_SEARCH_MAX_RESULTS, WEB_SEARCH_RAW_CAP_BYTES,
@@ -475,8 +475,8 @@ pub async fn run_plan(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use agentskit_contracts::runtime::web_search::{SearchDriverCapabilities, SearchHit};
     use async_trait::async_trait;
-    use everruns_contracts::runtime::web_search::{SearchDriverCapabilities, SearchHit};
 
     struct Fake {
         id: &'static str,
@@ -553,7 +553,7 @@ mod tests {
             accounts: [A, B]
                 .into_iter()
                 .map(
-                    |id| everruns_contracts::runtime::web_search::SearchAccount {
+                    |id| agentskit_contracts::runtime::web_search::SearchAccount {
                         id,
                         provider: "brave_search".into(),
                         name: format!("{id}"),
@@ -644,7 +644,7 @@ mod tests {
     /// runs as the model's search exactly when it is the plan's first entry.
     #[test]
     fn native_first_matches_the_plan_for_every_setting() {
-        use everruns_contracts::runtime::web_search::native_search_first;
+        use agentskit_contracts::runtime::web_search::native_search_first;
         let orgs = [
             org(serde_json::json!({})),
             org(serde_json::json!({"automatic_order": [B.to_string()]})),
@@ -836,7 +836,7 @@ mod tests {
 
     fn context() -> SearchContext {
         SearchContext {
-            egress: Arc::new(everruns_contracts::runtime::DisabledEgressService),
+            egress: Arc::new(agentskit_contracts::runtime::DisabledEgressService),
             network_access: None,
         }
     }

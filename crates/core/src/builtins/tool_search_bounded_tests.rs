@@ -1,8 +1,8 @@
 use super::*;
-use everruns_contracts::runtime::capabilities::{CapabilityRegistry, ToolDisclosure};
-use everruns_contracts::runtime::tools::ToolRegistry;
-use everruns_contracts::runtime::turn_agent::TurnAgentBuilder;
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::runtime::capabilities::{CapabilityRegistry, ToolDisclosure};
+use agentskit_contracts::runtime::tools::ToolRegistry;
+use agentskit_contracts::runtime::turn_agent::TurnAgentBuilder;
+use agentskit_contracts::typed_id::SessionId;
 
 struct CatalogTool(ToolDefinition);
 
@@ -166,7 +166,7 @@ async fn capability_purpose_refines_without_loading_opaque_operations() {
     assert!(refined["tools"][0].get("parameters").is_none());
     let mut request = RuntimeMessage::assistant("");
     request.content = vec![ContentPart::ToolCall(
-        everruns_contracts::runtime::message::ToolCallContentPart::new(
+        agentskit_contracts::runtime::message::ToolCallContentPart::new(
             "refinement",
             TOOL_SEARCH_TOOL_NAME,
             json!({"query":"opaque_0017"}),
@@ -307,7 +307,7 @@ fn project_search_result(
 ) -> Vec<ToolDefinition> {
     let mut request = RuntimeMessage::assistant("");
     request.content = vec![ContentPart::ToolCall(
-        everruns_contracts::runtime::message::ToolCallContentPart::new(
+        agentskit_contracts::runtime::message::ToolCallContentPart::new(
             "search",
             TOOL_SEARCH_TOOL_NAME,
             json!({"query":query}),
@@ -728,7 +728,7 @@ fn hundred_searches_advertise_only_recent_schemas_and_use_current_definitions() 
         let id = format!("search-{index}");
         let mut request = RuntimeMessage::assistant("");
         request.content = vec![ContentPart::ToolCall(
-            everruns_contracts::runtime::message::ToolCallContentPart::new(
+            agentskit_contracts::runtime::message::ToolCallContentPart::new(
                 &id,
                 TOOL_SEARCH_TOOL_NAME,
                 json!({"query":format!("record_{index:05}")}),
@@ -773,7 +773,7 @@ fn hosted_text_results_restore_bounded_and_legacy_deferred_disclosures() {
         let call_id = "search-1";
         let mut request = RuntimeMessage::assistant("");
         request.content = vec![ContentPart::ToolCall(
-            everruns_contracts::runtime::message::ToolCallContentPart::new(
+            agentskit_contracts::runtime::message::ToolCallContentPart::new(
                 call_id,
                 TOOL_SEARCH_TOOL_NAME,
                 json!({"query":"incident"}),

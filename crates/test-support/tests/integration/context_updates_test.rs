@@ -2,14 +2,14 @@
 
 use std::sync::{Arc, Mutex};
 
+use agentskit_contracts::runtime::message::CONVERSATION_CONTEXT_UPDATE_METADATA_KEY as KEY;
+use agentskit_core::capabilities::{Capability, SystemPromptContext};
+use agentskit_core::events::EventData;
+use agentskit_core::message::RuntimeMessageRole;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+use agentskit_test_support::InMemoryAgenticLoop;
 use async_trait::async_trait;
-use everruns_contracts::runtime::message::CONVERSATION_CONTEXT_UPDATE_METADATA_KEY as KEY;
-use everruns_core::capabilities::{Capability, SystemPromptContext};
-use everruns_core::events::EventData;
-use everruns_core::message::RuntimeMessageRole;
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
-use everruns_test_support::InMemoryAgenticLoop;
 use serde_json::{Value, json};
 
 struct MutableInventory(Arc<Mutex<Option<String>>>);
@@ -164,7 +164,7 @@ async fn a_tool_side_inventory_change_is_visible_on_the_next_reason_step() {
         1
     );
     assert!(middle.last().unwrap().text().unwrap().contains("Skill A"));
-    let content = |messages: &[everruns_core::RuntimeMessage]| -> Vec<_> {
+    let content = |messages: &[agentskit_core::RuntimeMessage]| -> Vec<_> {
         messages
             .iter()
             .map(|m| (m.role.clone(), serde_json::to_value(&m.content).unwrap()))

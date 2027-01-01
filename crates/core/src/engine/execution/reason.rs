@@ -36,8 +36,8 @@ use crate::engine::{
     durability::DurableToolResultStore, durability::PartialStreamStore,
     file_services::FileResolver, image_services::ImageResolver,
 };
-use everruns_contracts::durable_retry;
-use everruns_contracts::reasoning::{ReasoningContentPart, ReasoningText};
+use agentskit_contracts::durable_retry;
+use agentskit_contracts::reasoning::{ReasoningContentPart, ReasoningText};
 
 mod active_workers;
 mod async_compaction;
@@ -149,7 +149,7 @@ pub struct ReasonAtom {
     /// Existing durable registry used to rebuild current worker identity.
     session_task_registry: Option<Arc<dyn crate::engine::session_task::SessionTaskRegistry>>,
     /// Durable re-attach journal and turn-cancel signal for background calls.
-    background_call: everruns_contracts::background_call::BackgroundCallContext,
+    background_call: agentskit_contracts::background_call::BackgroundCallContext,
 }
 
 #[derive(Clone, Copy)]

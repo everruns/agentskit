@@ -3,8 +3,8 @@
 use super::*;
 #[path = "memory_command.rs"]
 mod commands;
-use everruns_contracts::{error::AgentLoopError, rt::Instant, typed_id::TurnId};
-use everruns_core::{
+use agentskit_contracts::{error::AgentLoopError, rt::Instant, typed_id::TurnId};
+use agentskit_core::{
     CompactionCheckpoint, CompactionCheckpointStore, ExecutionSession, ProactiveCompactionAttempt,
     events::{Event, EventContext, EventData, EventRequest},
     execution_loading::SessionStore,
@@ -55,7 +55,7 @@ mod dreaming_tests {
         let deadline = Instant::now() + Duration::from_secs(5);
         while profile.status(id).await.unwrap().executing {
             assert!(Instant::now() < deadline, "foreground did not settle");
-            everruns_contracts::rt::sleep(Duration::from_millis(10)).await;
+            agentskit_contracts::rt::sleep(Duration::from_millis(10)).await;
         }
         // Completion receipts can become visible before the actor releases its
         // epoch. Reproduce that authority state without scheduler timing races.
@@ -76,7 +76,7 @@ mod dreaming_tests {
 /// claim that accepted work survives losing this process or Wasm isolate.
 #[derive(Clone, Default)]
 pub struct MemoryHosting {
-    dreaming: Arc<everruns_core::engine::dreaming::store::InMemoryDreamingStore>,
+    dreaming: Arc<agentskit_core::engine::dreaming::store::InMemoryDreamingStore>,
     sessions: Arc<Mutex<HashMap<SessionId, Arc<MemorySession>>>>,
     counts: Arc<AuthorityCounters>,
     drop_prompts: bool,
@@ -167,7 +167,7 @@ struct Control {
     /// starts, so it does not scan the log from its beginning.
     last_turn_started: Option<i32>,
     pending: Vec<crate::ToolCall>,
-    human_waits: everruns_core::human_wait::HumanWaitState,
+    human_waits: agentskit_core::human_wait::HumanWaitState,
     finalizing: HashSet<TurnId>,
     /// Ordered, so a prefix scan reads only its range: a session keeps a
     /// receipt or two per turn, and a turn scans prefixes.
@@ -295,7 +295,7 @@ impl SessionHosting for MemoryHosting {
     }
 
     async fn query_snapshot(&self, id: SessionId) -> Result<SessionQuerySnapshot> {
-        use everruns_core::host::{EventReadLimit, EventReadRequest};
+        use agentskit_core::host::{EventReadLimit, EventReadRequest};
         let session = self.session(id);
         let state = session.control.lock().await;
         let binding = state.binding(id)?;
@@ -338,7 +338,7 @@ impl SessionHosting for MemoryHosting {
         Ok(HostingStatus {
             executing: state.holder.is_some()
                 && state.expires.is_some_and(|at| at > Instant::now()),
-            now_ms: everruns_contracts::rt::utc_now().timestamp_millis(),
+            now_ms: agentskit_contracts::rt::utc_now().timestamp_millis(),
             wake_at: state.wake_at,
             created_at: state.created_at.clone(),
             binding: state.binding(id)?,
@@ -384,7 +384,7 @@ impl SessionHosting for MemoryHosting {
         state.binding(id)?;
         if state
             .wake_at
-            .is_some_and(|at| at <= everruns_contracts::rt::utc_now().timestamp_millis())
+            .is_some_and(|at| at <= agentskit_contracts::rt::utc_now().timestamp_millis())
         {
             state.wake_at = None;
             state.resume_generation += 1;
@@ -780,7 +780,7 @@ impl EventLog for Ports {
         self.session.counts.count(Op::Write);
         self.session.counts.count(Op::Behind);
         if let Some(latency) = self.session.behind_latency {
-            everruns_contracts::rt::sleep(latency).await;
+            agentskit_contracts::rt::sleep(latency).await;
         }
         self.commit_batch(requests).await
     }
@@ -1236,16 +1236,16 @@ mod trim_floor_tests {
             .ports(id)
             .get_latest_format(
                 id,
-                everruns_core::compaction_checkpoint::PORTABLE_COMPACTION_PROVIDER,
-                everruns_core::compaction_checkpoint::PORTABLE_COMPACTION_MODEL,
-                everruns_core::compaction_checkpoint::PORTABLE_COMPACTION_FORMAT_VERSION,
+                agentskit_core::compaction_checkpoint::PORTABLE_COMPACTION_PROVIDER,
+                agentskit_core::compaction_checkpoint::PORTABLE_COMPACTION_MODEL,
+                agentskit_core::compaction_checkpoint::PORTABLE_COMPACTION_FORMAT_VERSION,
             )
             .await
             .unwrap()
             .expect("portable continuity advances the floor");
         assert!(matches!(
             floor.payload,
-            everruns_core::CompactionCheckpointPayload::Portable { .. }
+            agentskit_core::CompactionCheckpointPayload::Portable { .. }
         ));
         let mut prompts = Vec::new();
         let log = profile.reader(id).event_log;

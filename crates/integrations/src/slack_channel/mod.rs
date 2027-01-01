@@ -17,12 +17,12 @@
 use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::channel::{
+use agentskit_contracts::runtime::channel::{
     ChannelDeliveryAdapter, ChannelDriver, ChannelError, ChannelRequest, ChannelResponse,
     DeliveryContext, DeliveryResult, DeliveryTarget, ExternalActor, Inbound, InboundAttachment,
     InboundChannelEvent, InboundMessage, OutboundChannelMessage,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use tracing::info;
 
@@ -137,7 +137,7 @@ impl Slack {
     /// Host delivery and file intake always retain their configured scoped egress.
     pub fn egress(
         self,
-        egress: Arc<dyn everruns_contracts::runtime::egress::EgressService>,
+        egress: Arc<dyn agentskit_contracts::runtime::egress::EgressService>,
     ) -> Self {
         self.transport(Arc::new(crate::channelkit_bridge::EgressTransport::new(
             egress,
@@ -242,22 +242,22 @@ impl ChannelDeliveryAdapter for Slack {
 
     fn streaming(
         &self,
-    ) -> Option<&dyn everruns_contracts::runtime::channel::ChannelStreamDelivery> {
+    ) -> Option<&dyn agentskit_contracts::runtime::channel::ChannelStreamDelivery> {
         self.advanced.pane.then_some(self)
     }
     fn agent_surface(
         &self,
-    ) -> Option<&dyn everruns_contracts::runtime::channel::ChannelAgentSurface> {
+    ) -> Option<&dyn agentskit_contracts::runtime::channel::ChannelAgentSurface> {
         self.advanced.pane.then_some(self)
     }
     fn progress(
         &self,
-    ) -> Option<&dyn everruns_contracts::runtime::channel::ChannelProgressSurface> {
+    ) -> Option<&dyn agentskit_contracts::runtime::channel::ChannelProgressSurface> {
         self.advanced.progress.then_some(self)
     }
     fn approvals(
         &self,
-    ) -> Option<&dyn everruns_contracts::runtime::channel::ChannelApprovalPrompt> {
+    ) -> Option<&dyn agentskit_contracts::runtime::channel::ChannelApprovalPrompt> {
         self.advanced.approvals.then_some(self)
     }
     async fn send_ack(&self, _: &str, _: &str, _: &DeliveryContext) -> DeliveryResult {
@@ -283,7 +283,7 @@ impl ChannelDriver for Slack {
     async fn receive_with_egress(
         &self,
         request: &ChannelRequest,
-        egress: Option<Arc<dyn everruns_contracts::runtime::egress::EgressService>>,
+        egress: Option<Arc<dyn agentskit_contracts::runtime::egress::EgressService>>,
     ) -> Result<Inbound, ChannelError> {
         let secret = self
             .signing_secret
@@ -315,16 +315,16 @@ impl ChannelDriver for Slack {
 
     fn attachment_resolver(
         &self,
-    ) -> Option<&dyn everruns_contracts::runtime::channel::ChannelAttachmentResolver> {
+    ) -> Option<&dyn agentskit_contracts::runtime::channel::ChannelAttachmentResolver> {
         Some(self)
     }
 
     fn binding(
         &self,
-        _route: &everruns_contracts::runtime::channel::InboundRoute,
-        _configured: everruns_contracts::runtime::channel::SessionBinding,
-    ) -> everruns_contracts::runtime::channel::SessionBinding {
-        everruns_contracts::runtime::channel::SessionBinding::Thread
+        _route: &agentskit_contracts::runtime::channel::InboundRoute,
+        _configured: agentskit_contracts::runtime::channel::SessionBinding,
+    ) -> agentskit_contracts::runtime::channel::SessionBinding {
+        agentskit_contracts::runtime::channel::SessionBinding::Thread
     }
     async fn admit(
         &self,
@@ -405,12 +405,12 @@ impl std::fmt::Debug for Slack {
 }
 
 #[async_trait]
-impl everruns_contracts::runtime::channel::ChannelAttachmentResolver for Slack {
+impl agentskit_contracts::runtime::channel::ChannelAttachmentResolver for Slack {
     async fn download(
         &self,
         reference: &str,
         max_bytes: usize,
-        egress: Arc<dyn everruns_contracts::runtime::egress::EgressService>,
+        egress: Arc<dyn agentskit_contracts::runtime::egress::EgressService>,
     ) -> Result<Vec<u8>, ChannelError> {
         let (installation, team, id): (String, String, String) = serde_json::from_str(reference)
             .map_err(|_| ChannelError::BadRequest("Slack file reference".into()))?;

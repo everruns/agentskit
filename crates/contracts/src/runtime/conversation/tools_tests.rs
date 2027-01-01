@@ -248,7 +248,7 @@ fn explicit_mode_is_idempotent_and_keeps_agent_settings() {
 
 #[test]
 fn narration_previews_the_message_in_each_phase_and_locale() {
-    let call = everruns_contracts::tool_types::ToolCall {
+    let call = agentskit_contracts::tool_types::ToolCall {
         id: "send".into(),
         name: SEND_MESSAGE_TOOL_NAME.into(),
         arguments: json!({"text":"Here is a new joke.\n\nEnjoy!"}),

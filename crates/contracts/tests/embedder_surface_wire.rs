@@ -12,11 +12,11 @@
 
 use std::time::Duration;
 
-use everruns_contracts::driver_registry::{LlmCallConfig, Message, MessageRole};
-use everruns_contracts::error::LlmErrorKind;
-use everruns_contracts::tool_types::ToolDefinition;
-use everruns_contracts::turn_collector::{TurnLimits, collect_turn};
-use everruns_contracts::{BearerAuth, OpenAIProtocolChatDriver, Provider};
+use agentskit_contracts::driver_registry::{LlmCallConfig, Message, MessageRole};
+use agentskit_contracts::error::LlmErrorKind;
+use agentskit_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::turn_collector::{TurnLimits, collect_turn};
+use agentskit_contracts::{BearerAuth, OpenAIProtocolChatDriver, Provider};
 use serde_json::{Value, json};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, Request, ResponseTemplate};
@@ -388,7 +388,7 @@ async fn a_streaming_caller_sees_deltas_live_and_still_gets_the_folded_turn() {
 
     let mut seen = Vec::new();
     let turn = collect_turn(stream, &TurnLimits::default(), |event| {
-        if let everruns_contracts::driver_registry::LlmStreamEvent::TextDelta(delta) = event {
+        if let agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta(delta) = event {
             seen.push(delta.clone());
         }
     })

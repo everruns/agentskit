@@ -2,9 +2,9 @@
 //! session's finishing turn and continues announced but unfinished work; the
 //! default leaves attended sessions alone.
 
-use everruns::completion_check::{CompletionCheck, ContinuationLimits};
-use everruns::prelude::*;
-use everruns::{FunctionTool, LlmSimConfig, SimToolCall, SimTurn, ToolResponse};
+use agentskit::completion_check::{CompletionCheck, ContinuationLimits};
+use agentskit::prelude::*;
+use agentskit::{FunctionTool, LlmSimConfig, SimToolCall, SimTurn, ToolResponse};
 use serde_json::{Value, json};
 
 fn script() -> LlmSimConfig {
@@ -222,7 +222,7 @@ async fn completion_requirements_continue_until_tool_evidence_matches_without_a_
         ])))
         .tool(verify)
         .completion_check(CompletionCheck::Off)
-        .capability(everruns::CapabilityRef::with_config(
+        .capability(agentskit::CapabilityRef::with_config(
             "completion_requirements",
             json!({"checks":[
                 {"type":"tool_result", "tool":"verify", "pointer":"/passed", "equals":true}
@@ -243,7 +243,7 @@ async fn completion_requirements_continue_until_tool_evidence_matches_without_a_
 #[tokio::test]
 async fn completion_requirements_validate_a_tool_free_final_and_preserve_questions() {
     let requirements = || {
-        everruns::CapabilityRef::with_config(
+        agentskit::CapabilityRef::with_config(
             "completion_requirements",
             json!({"checks":[
                 {"type":"final_json", "schema":{"type":"object","required":["answer"],"properties":{"answer":{"type":"integer"}}}}
@@ -280,7 +280,7 @@ async fn completion_requirements_validate_a_tool_free_final_and_preserve_questio
 
 #[tokio::test]
 async fn capability_finisher_can_continue_a_tool_free_answer_within_budget() {
-    use everruns::hosting::services::{
+    use agentskit::hosting::services::{
         Capability, FinishAction, HostServices, TurnCompletionGate, TurnEndContext,
         TurnEndListener, TurnFinishingContext, async_trait,
     };
@@ -295,10 +295,10 @@ async fn capability_finisher_can_continue_a_tool_free_answer_within_budget() {
             &self,
             context: TurnEndContext,
             _: &Value,
-        ) -> everruns::hosting::services::Result<()> {
+        ) -> agentskit::hosting::services::Result<()> {
             assert!(context.success);
             self.0.fetch_add(1, Ordering::SeqCst);
-            Err(everruns::hosting::services::AgentLoopError::config(
+            Err(agentskit::hosting::services::AgentLoopError::config(
                 "advisory failure",
             ))
         }

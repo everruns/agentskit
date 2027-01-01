@@ -6,18 +6,18 @@ use super::run::{AgUiRunStatus, load_run, resume_from_answer};
 use super::*;
 use crate::capabilities::session_tasks::tests::InMemorySessionTaskRegistry;
 use crate::capabilities::session_tasks::{CancelTaskTool, MessageTaskTool, WaitTaskTool};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::ag_ui::{Interrupt, ResumeStatus};
+use agentskit_core::host::{InMemorySessionFileStore, InMemorySessionStorageStore};
+use agentskit_core::network_access::NetworkAccessList;
+use agentskit_core::session_services::SessionStorageStore;
+use agentskit_core::session_task::{SessionTaskRegistry, TaskExecutor};
 use axum::Router;
 use axum::body::Body;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
 use axum::routing::post;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::ag_ui::{Interrupt, ResumeStatus};
-use everruns_core::host::{InMemorySessionFileStore, InMemorySessionStorageStore};
-use everruns_core::network_access::NetworkAccessList;
-use everruns_core::session_services::SessionStorageStore;
-use everruns_core::session_task::{SessionTaskRegistry, TaskExecutor};
 use futures::StreamExt;
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -738,7 +738,7 @@ async fn capability_contract() {
     assert_eq!(cap.dependencies(), vec![SESSION_TASKS_CAPABILITY_ID]);
     assert_eq!(cap.risk_level(), RiskLevel::High);
     assert!(
-        everruns_core::session_task::find_task_executor(TASK_KIND_EXTERNAL_AG_UI).is_some(),
+        agentskit_core::session_task::find_task_executor(TASK_KIND_EXTERNAL_AG_UI).is_some(),
         "the executor is registered for its own task kind"
     );
     let config = agent_config(

@@ -1,6 +1,6 @@
 //! Public Framework acceptance tests for typed session identity.
 
-use everruns::{Agent, InMemoryEngine, Model, SessionId};
+use agentskit::{Agent, InMemoryEngine, Model, SessionId};
 
 fn simulated_agent() -> Agent {
     Agent::builder()

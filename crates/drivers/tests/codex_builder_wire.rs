@@ -1,9 +1,9 @@
 //! Codex OAuth builder on the wire: discovery and chat share one provider.
 #![cfg(feature = "codex")]
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
-use everruns_contracts::{LlmCallConfig, Message, MessageRole};
-use everruns_drivers::chatgpt::CodexAuth;
-use everruns_drivers::codex::{self, MemoryTokenStore, TokenStore as _};
+use agentskit_contracts::{LlmCallConfig, Message, MessageRole};
+use agentskit_drivers::chatgpt::CodexAuth;
+use agentskit_drivers::codex::{self, MemoryTokenStore, TokenStore as _};
 use futures::StreamExt;
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -157,7 +157,7 @@ async fn chat_and_discovery_share_one_authenticated_provider() {
 
 #[tokio::test]
 async fn plan_route_reaches_the_plan_catalog_through_the_same_builder() {
-    use everruns_drivers::chatgpt::{OpenSourceGrant, oauth};
+    use agentskit_drivers::chatgpt::{OpenSourceGrant, oauth};
     let server = MockServer::start().await;
     Mock::given(method("GET"))
         .and(path("/v1/models"))

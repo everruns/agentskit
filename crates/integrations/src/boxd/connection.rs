@@ -6,10 +6,10 @@
 //! - Validation exchanges the key for a JWT and calls `Whoami`, the cheapest
 //!   call that proves both the key and the gRPC endpoint work.
 
-use async_trait::async_trait;
-use everruns_contracts::connector::{
+use agentskit_contracts::connector::{
     Connector, ConnectorFormSchema, ConnectorType, ConnectorValidation, FormField,
 };
+use async_trait::async_trait;
 
 use super::client::BoxdClient;
 

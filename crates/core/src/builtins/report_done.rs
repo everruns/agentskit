@@ -1,7 +1,7 @@
 //! `report_done`: the agent's own account of finished work.
 //!
 //! Every turn already gets a work report built by the runtime from its events
-//! (`everruns_contracts::runtime::work_report`). This tool lets an agent
+//! (`agentskit_contracts::runtime::work_report`). This tool lets an agent
 //! enrich it: a summary leading with the result, how it checked the work, and
 //! links to what it produced. The report reducer reads the call's arguments;
 //! the tool itself only validates them, so it has no side effect and nothing

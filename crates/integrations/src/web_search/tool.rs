@@ -2,17 +2,17 @@
 
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tool_narration::{
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tool_narration::{
     ToolNarrationContext, ToolNarrationPhase, narrate_search_web, truncate,
 };
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::web_search::{
     SearchContext, SearchFailureKind, SearchFreshness, SearchHit, SearchRequest, SearchTopic,
     WEB_SEARCH_MAX_RESULTS, WEB_SEARCH_TOOL_NAME,
 };
-use everruns_contracts::tool_types::{ToolCall, ToolHints};
+use agentskit_contracts::tool_types::{ToolCall, ToolHints};
+use async_trait::async_trait;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use tracing::debug;
@@ -241,7 +241,7 @@ impl WebSearchTool {
                 .and_then(|key| self.bases.driver(PARALLEL_CONNECTION_PROVIDER, key, None)),
             accounts,
             hosted: hosted_call.clone().map(|driver| {
-                driver as Arc<dyn everruns_contracts::runtime::web_search::SearchDriver>
+                driver as Arc<dyn agentskit_contracts::runtime::web_search::SearchDriver>
             }),
         };
         let steps = plan_steps(&plan, &drivers);
@@ -342,7 +342,7 @@ impl WebSearchTool {
 /// A short id that is the same for the same url across calls in a session,
 /// so the model can cite `w3f9a1c` and the citation feed can resolve it.
 pub(super) fn result_id(url: &str) -> String {
-    everruns_contracts::runtime::web_search::web_result_id(url)
+    agentskit_contracts::runtime::web_search::web_result_id(url)
 }
 
 fn model_hit(hit: &SearchHit) -> Value {

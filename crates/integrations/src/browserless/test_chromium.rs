@@ -52,7 +52,7 @@ mod tempdir {
         pub fn new() -> Self {
             let dir = std::env::temp_dir().join(format!(
                 "everruns-computer-use-{}",
-                everruns_contracts::typed_id::SessionId::new()
+                agentskit_contracts::typed_id::SessionId::new()
             ));
             std::fs::create_dir_all(&dir).expect("create profile dir");
             Self(dir)

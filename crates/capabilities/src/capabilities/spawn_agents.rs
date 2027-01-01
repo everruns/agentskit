@@ -20,14 +20,14 @@ use super::agent_handoff::{AgentHandoffConfig, SpawnAgentHandoffTool};
 use super::subagents::SpawnSubagentAsAgentTool;
 use super::util::require_str_nonblank;
 use super::{Capability, CapabilityLocalization, CapabilityStatus, RiskLevel, SystemPromptContext};
+use agentskit_contracts::capability::delegation::SPAWN_AGENTS_CAPABILITY_ID;
+use agentskit_contracts::tool_types::{ToolCall, ToolHints};
+use agentskit_core::capabilities::{DelegationAgent, DelegationTargetProvider};
+use agentskit_core::helper_models::HelperModelSettings;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
 use async_trait::async_trait;
-use everruns_contracts::capability::delegation::SPAWN_AGENTS_CAPABILITY_ID;
-use everruns_contracts::tool_types::{ToolCall, ToolHints};
-use everruns_core::capabilities::{DelegationAgent, DelegationTargetProvider};
-use everruns_core::helper_models::HelperModelSettings;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
-use everruns_core::tools::{Tool, ToolExecutionResult};
 use serde_json::{Value, json};
 
 /// Parsed Spawn agents config. Limits are read by the host's nesting policy
@@ -128,7 +128,7 @@ impl Capability for SpawnAgentsCapability {
 
     fn config_schema(&self) -> Option<Value> {
         let (helper_models_schema, helper_model_pick_schema) =
-            everruns_core::helper_models::helper_model_config_schema();
+            agentskit_core::helper_models::helper_model_config_schema();
         Some(json!({
             "type": "object",
             "additionalProperties": false,
@@ -172,21 +172,21 @@ impl Capability for SpawnAgentsCapability {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 1024,
-                    "default": everruns_core::delegation_services::DEFAULT_MAX_ACTIVE_DESCENDANT_SUBAGENT_TASKS,
+                    "default": agentskit_core::delegation_services::DEFAULT_MAX_ACTIVE_DESCENDANT_SUBAGENT_TASKS,
                     "description": "Spawned agents that may be working at once in one run."
                 },
                 "max_total": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 10000,
-                    "default": everruns_core::delegation_services::DEFAULT_MAX_TOTAL_DESCENDANT_SUBAGENT_TASKS,
+                    "default": agentskit_core::delegation_services::DEFAULT_MAX_TOTAL_DESCENDANT_SUBAGENT_TASKS,
                     "description": "Spawned agents one run may start in total."
                 },
                 "max_depth": {
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 16,
-                    "default": everruns_core::delegation_services::DEFAULT_MAX_SUBAGENT_DEPTH,
+                    "default": agentskit_core::delegation_services::DEFAULT_MAX_SUBAGENT_DEPTH,
                     "description": "How deep spawned agents may spawn their own. 0 blocks spawning."
                 },
                 "helper_models": helper_models_schema,
@@ -215,7 +215,10 @@ impl Capability for SpawnAgentsCapability {
             };
             for agent in agents {
                 let id = agent.get("agent_id").and_then(Value::as_str).unwrap_or("");
-                if id.parse::<everruns_contracts::typed_id::AgentId>().is_err() {
+                if id
+                    .parse::<agentskit_contracts::typed_id::AgentId>()
+                    .is_err()
+                {
                     return Err(format!(
                         "agents[].agent_id must be an agent id, got \"{id}\""
                     ));
@@ -229,7 +232,7 @@ impl Capability for SpawnAgentsCapability {
                     .to_string(),
             );
         }
-        everruns_core::helper_models::validate_helper_model_config(config)
+        agentskit_core::helper_models::validate_helper_model_config(config)
     }
 
     fn tools_with_config(&self, config: &Value) -> Vec<Box<dyn Tool>> {
@@ -433,10 +436,10 @@ impl Tool for InviteAgentTool {
 /// A Spawn agents `any_agent` target: an agent id the model passed, which
 /// must resolve for the person running the session.
 pub(crate) async fn any_agent_target(
-    store: &dyn everruns_core::subagent_delegation::SubagentSessionDelegate,
+    store: &dyn agentskit_core::subagent_delegation::SubagentSessionDelegate,
     target_id: &str,
 ) -> Result<super::agent_handoff::AgentHandoffTargetConfig, ToolExecutionResult> {
-    let Ok(agent_id) = target_id.parse::<everruns_contracts::typed_id::AgentId>() else {
+    let Ok(agent_id) = target_id.parse::<agentskit_contracts::typed_id::AgentId>() else {
         return Err(ToolExecutionResult::tool_error(format!(
             "Unknown agent: \"{target_id}\". Pass a configured agent's name or an agent id."
         )));
@@ -465,10 +468,10 @@ pub(crate) async fn any_agent_target(
 pub(crate) fn delegation_agents(
     target_type: &'static str,
     agents: impl Iterator<Item = (String, String, Option<String>)>,
-) -> Vec<everruns_core::capabilities::DelegationAgent> {
+) -> Vec<agentskit_core::capabilities::DelegationAgent> {
     agents
         .map(
-            |(id, name, description)| everruns_core::capabilities::DelegationAgent {
+            |(id, name, description)| agentskit_core::capabilities::DelegationAgent {
                 id,
                 name,
                 description,

@@ -11,8 +11,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::Capability;
-//! use everruns_integrations::web_fetch::WebFetchCapability;
+//! use agentskit_contracts::runtime::Capability;
+//! use agentskit_integrations::web_fetch::WebFetchCapability;
 //!
 //! assert_eq!(WebFetchCapability::new().id(), "web_fetch");
 //! ```
@@ -20,17 +20,17 @@
 use self::tool_types::ToolHints;
 use self::tools::{Tool, ToolExecutionResult};
 use self::typed_id::SessionId;
-use async_trait::async_trait;
-use base64::Engine as _;
 #[cfg(test)]
-use everruns_contracts::error;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::error;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, RiskLevel, SystemPromptContext,
 };
-use everruns_contracts::runtime::session_files::SessionFileSystem;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::*;
-use everruns_contracts::{tool_types, typed_id};
+use agentskit_contracts::runtime::session_files::SessionFileSystem;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::*;
+use agentskit_contracts::{tool_types, typed_id};
+use async_trait::async_trait;
+use base64::Engine as _;
 use fetchkit::FetchRequest;
 use fetchkit::file_saver::{FileSaveError, FileSaver, SaveResult};
 use serde_json::Value;
@@ -64,9 +64,9 @@ impl WebFetch {
     }
 }
 
-impl everruns_contracts::IntoCapability for WebFetch {
-    fn into_capability(self) -> everruns_contracts::CapabilitySpec {
-        everruns_contracts::CapabilityRef::new(WEB_FETCH_CAPABILITY_ID)
+impl agentskit_contracts::IntoCapability for WebFetch {
+    fn into_capability(self) -> agentskit_contracts::CapabilitySpec {
+        agentskit_contracts::CapabilityRef::new(WEB_FETCH_CAPABILITY_ID)
             .config(serde_json::json!({
                 "enable_file_download": self.enable_file_download,
             }))
@@ -78,7 +78,7 @@ impl everruns_contracts::IntoCapability for WebFetch {
 ///
 /// File download is enabled via per-capability config: `{"enable_file_download": true}`.
 /// Requests ask the egress boundary for platform signing; the host decides
-/// whether to sign (`everruns_core::host::web_bot_auth`).
+/// whether to sign (`agentskit_core::host::web_bot_auth`).
 /// Description, schema, and system prompt all come from fetchkit's ToolBuilder,
 /// adapting to whether file download is on.
 #[derive(Debug, Clone, Copy, Default)]
@@ -350,7 +350,7 @@ pub struct WebFetchTool {
     /// error. On the egress path the boundary independently re-enforces it
     /// (final enforcement point, every hop); on the direct path this
     /// pre-flight is the only enforcement. `None` = no global enforcement.
-    system_policy: Option<Arc<everruns_contracts::runtime::SystemEgressPolicy>>,
+    system_policy: Option<Arc<agentskit_contracts::runtime::SystemEgressPolicy>>,
 }
 
 impl WebFetchTool {
@@ -372,7 +372,7 @@ impl WebFetchTool {
             fetchkit_tool,
             enable_save_to_file,
             description,
-            system_policy: everruns_contracts::runtime::SystemEgressPolicy::from_env(),
+            system_policy: agentskit_contracts::runtime::SystemEgressPolicy::from_env(),
         }
     }
 
@@ -382,7 +382,7 @@ impl WebFetchTool {
     fn system_policy_block(&self, url: &str) -> Option<ToolExecutionResult> {
         let policy = self.system_policy.as_ref()?;
         policy
-            .check(url, everruns_contracts::runtime::EgressAccess::Read, None)
+            .check(url, agentskit_contracts::runtime::EgressAccess::Read, None)
             .err()
             .map(|denial| ToolExecutionResult::tool_error(denial.message(url)))
     }

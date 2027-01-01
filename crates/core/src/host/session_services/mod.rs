@@ -8,7 +8,7 @@
 //! Part of the [Everruns](https://everruns.com) ecosystem.
 //!
 //! ```
-//! use everruns_core::host::session_services::SESSION_CAPABILITY_ID;
+//! use agentskit_core::host::session_services::SESSION_CAPABILITY_ID;
 //!
 //! assert_eq!(SESSION_CAPABILITY_ID, "session");
 //! ```

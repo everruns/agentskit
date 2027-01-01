@@ -15,11 +15,11 @@
 // (`.../api/projects/<name>`) is not used: that path demands an `api-version`
 // the route does not document, while the resource root accepts the same key.
 
+use agentskit_contracts::ProviderEndpoint;
+use agentskit_contracts::decision_driver::{DecisionDriver, DecisionDriverCapabilities};
+use agentskit_contracts::decisions::{DecisionOutcome, DecisionRequest};
+use agentskit_contracts::error::{AgentLoopError, Result};
 use async_trait::async_trait;
-use everruns_contracts::ProviderEndpoint;
-use everruns_contracts::decision_driver::{DecisionDriver, DecisionDriverCapabilities};
-use everruns_contracts::decisions::{DecisionOutcome, DecisionRequest};
-use everruns_contracts::error::{AgentLoopError, Result};
 
 use crate::systemone::SystemOneDecisionDriver;
 
@@ -34,7 +34,7 @@ const SYSTEMONE_PATH: &str = "/providers/microsoft/v1/systemone";
 /// parameters are kept, as the chat driver keeps them.
 ///
 /// ```
-/// use everruns_drivers::mai::{MaiAuth, decisions_url, provider};
+/// use agentskit_drivers::mai::{MaiAuth, decisions_url, provider};
 ///
 /// let service = provider(
 ///     "foundry",
@@ -95,7 +95,7 @@ impl DecisionDriver for MaiDecisionDriver {
 mod tests {
     use super::*;
     use crate::mai::{MaiAuth, provider};
-    use everruns_contracts::decisions::{DecisionAnswer, DecisionQuestion};
+    use agentskit_contracts::decisions::{DecisionAnswer, DecisionQuestion};
     use serde_json::{Value, json};
     use wiremock::matchers::{header, method, path};
     use wiremock::{Mock, MockServer, ResponseTemplate};

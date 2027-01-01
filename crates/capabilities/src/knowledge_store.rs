@@ -1,2 +1,2 @@
 //! Extension contracts are owned by `everruns-contracts`.
-pub use everruns_contracts::knowledge_store::*;
+pub use agentskit_contracts::knowledge_store::*;

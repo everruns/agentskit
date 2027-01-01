@@ -1,6 +1,6 @@
 //! Computer use on a Browserless page (EVE-1119).
 //!
-//! The provider-neutral `computer` tool (`everruns_contracts::runtime::computer_use`) drives
+//! The provider-neutral `computer` tool (`agentskit_contracts::runtime::computer_use`) drives
 //! a display through [`ComputerBackend`]. This module is the browser-only
 //! backend: the display is one Chromium page, reached over CDP.
 //!
@@ -33,14 +33,14 @@ use std::time::Duration;
 use async_trait::async_trait;
 use serde_json::{Value, json};
 
-use everruns_contracts::runtime::computer_use::{
+use agentskit_contracts::runtime::computer_use::{
     COMPUTER_TOOL_NAME, COMPUTER_USE_CAPABILITY_ID, COMPUTER_USE_SYSTEM_PROMPT, ComputerAction,
     ComputerBackend, ComputerSession, ComputerTool, ComputerUseConfig, DisplaySize, Modifier,
     MouseButton, Screenshot, ScrollDirection, parse_key_combo, parse_modifiers, png_base64_image,
     zoom_factor,
 };
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
 use tracing::warn;
 
 use crate::browserless::browser_egress::BrowserEgress;
@@ -702,7 +702,7 @@ async fn save_cursor(context: &ToolContext, [x, y]: [u32; 2], button_held: bool)
 /// Provider-neutral computer use on a Browserless browser.
 pub struct BrowserlessComputerUseCapability;
 
-impl everruns_contracts::runtime::capabilities::Capability for BrowserlessComputerUseCapability {
+impl agentskit_contracts::runtime::capabilities::Capability for BrowserlessComputerUseCapability {
     fn id(&self) -> &str {
         COMPUTER_USE_CAPABILITY_ID
     }
@@ -718,12 +718,12 @@ impl everruns_contracts::runtime::capabilities::Capability for BrowserlessComput
          steer it; keep credentials out of reach. Runs on a Browserless browser."
     }
 
-    fn status(&self) -> everruns_contracts::runtime::capabilities::CapabilityStatus {
-        everruns_contracts::runtime::capabilities::CapabilityStatus::Available
+    fn status(&self) -> agentskit_contracts::runtime::capabilities::CapabilityStatus {
+        agentskit_contracts::runtime::capabilities::CapabilityStatus::Available
     }
 
-    fn risk_level(&self) -> everruns_contracts::runtime::capabilities::RiskLevel {
-        everruns_contracts::runtime::capabilities::RiskLevel::High
+    fn risk_level(&self) -> agentskit_contracts::runtime::capabilities::RiskLevel {
+        agentskit_contracts::runtime::capabilities::RiskLevel::High
     }
 
     fn icon(&self) -> Option<&str> {
@@ -779,7 +779,7 @@ impl everruns_contracts::runtime::capabilities::Capability for BrowserlessComput
     }
 
     fn features(&self) -> Vec<&'static str> {
-        vec![everruns_contracts::runtime::LEASED_RESOURCES_FEATURE]
+        vec![agentskit_contracts::runtime::LEASED_RESOURCES_FEATURE]
     }
 }
 

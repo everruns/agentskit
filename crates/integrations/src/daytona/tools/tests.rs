@@ -10,14 +10,14 @@ use serde_json::json;
 // Mock SessionStorageStore for integration tests
 // ========================================================================
 
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::mcp_server::McpServerActsAs;
-use everruns_contracts::runtime::{GitHubAccess, McpResolvedCredential};
-use everruns_contracts::runtime::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::mcp_server::McpServerActsAs;
+use agentskit_contracts::runtime::{GitHubAccess, McpResolvedCredential};
+use agentskit_contracts::runtime::{
     connection_services::UserConnectionResolver, session_services::KeyInfo,
     session_services::SecretInfo, session_services::SessionStorageStore,
 };
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -795,8 +795,8 @@ async fn test_api_call_missing_path() {
 // Tool narration
 // ========================================================================
 
-use everruns_contracts::runtime::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::runtime::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
+use agentskit_contracts::tool_types::ToolCall;
 
 fn narrate(tool: &dyn Tool, arguments: Value, phase: ToolNarrationPhase) -> Option<String> {
     let call = ToolCall {

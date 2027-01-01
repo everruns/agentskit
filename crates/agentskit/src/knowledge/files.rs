@@ -1,12 +1,12 @@
 use super::*;
-use everruns_core::{
+use agentskit_core::{
     session_file::{
         FileInfo, FileStat, GrepMatch, GrepOptions, GrepSearchResult, InitialFile, SessionFile,
     },
     session_files::SessionFileSystem,
 };
 #[derive(Default)]
-pub(super) struct Snapshot(tokio::sync::OnceCell<everruns_core::host::InMemorySessionFileStore>);
+pub(super) struct Snapshot(tokio::sync::OnceCell<agentskit_core::host::InMemorySessionFileStore>);
 pub(crate) struct CollectionFiles {
     pub source: Arc<Source>,
 }
@@ -22,12 +22,12 @@ fn initial(path: impl Into<String>, content: impl Into<String>) -> InitialFile {
     }
 }
 impl CollectionFiles {
-    async fn store(&self) -> RuntimeResult<&everruns_core::host::InMemorySessionFileStore> {
+    async fn store(&self) -> RuntimeResult<&agentskit_core::host::InMemorySessionFileStore> {
         self.source
             .files
             .0
             .get_or_try_init(|| async {
-                let store = everruns_core::host::InMemorySessionFileStore::new();
+                let store = agentskit_core::host::InMemorySessionFileStore::new();
                 let mut index = format!(
                     "# Knowledge\n\n- [{}]({}/index.md)\n",
                     self.source.name, self.source.id

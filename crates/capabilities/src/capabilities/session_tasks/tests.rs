@@ -1,11 +1,11 @@
 use super::*;
-use chrono::Utc;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::session_task::{
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::session_task::{
     CreateSessionTask, SessionTaskUpdate, TaskError, TaskExecutor, TaskExecutorPlugin,
     TaskInputRequest, TaskLinks, TaskMessageDirection, TaskMessagePart, TaskWakePolicy,
     apply_task_update, generate_task_message_id, new_session_task,
 };
+use chrono::Utc;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
@@ -23,7 +23,7 @@ impl SessionTaskRegistry for InMemorySessionTaskRegistry {
     async fn create(
         &self,
         input: CreateSessionTask,
-    ) -> everruns_contracts::error::Result<SessionTask> {
+    ) -> agentskit_contracts::error::Result<SessionTask> {
         let mut tasks = self.tasks.lock().unwrap();
         if let Some(id) = &input.id
             && let Some(existing) = tasks.get(id)
@@ -40,7 +40,7 @@ impl SessionTaskRegistry for InMemorySessionTaskRegistry {
         _session_id: SessionId,
         task_id: &str,
         update: SessionTaskUpdate,
-    ) -> everruns_contracts::error::Result<Option<SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Option<SessionTask>> {
         let mut tasks = self.tasks.lock().unwrap();
         let Some(task) = tasks.get_mut(task_id) else {
             return Ok(None);
@@ -60,7 +60,7 @@ impl SessionTaskRegistry for InMemorySessionTaskRegistry {
         &self,
         _session_id: SessionId,
         task_id: &str,
-    ) -> everruns_contracts::error::Result<Option<SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Option<SessionTask>> {
         Ok(self.tasks.lock().unwrap().get(task_id).cloned())
     }
 
@@ -68,7 +68,7 @@ impl SessionTaskRegistry for InMemorySessionTaskRegistry {
         &self,
         session_id: SessionId,
         filter: Option<&SessionTaskFilter>,
-    ) -> everruns_contracts::error::Result<Vec<SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Vec<SessionTask>> {
         let tasks = self.tasks.lock().unwrap();
         let mut listed = tasks
             .values()
@@ -92,7 +92,7 @@ impl SessionTaskRegistry for InMemorySessionTaskRegistry {
         &self,
         _session_id: SessionId,
         task_id: &str,
-    ) -> everruns_contracts::error::Result<Option<SessionTask>> {
+    ) -> agentskit_contracts::error::Result<Option<SessionTask>> {
         let mut tasks = self.tasks.lock().unwrap();
         let Some(task) = tasks.get_mut(task_id) else {
             return Ok(None);
@@ -107,11 +107,11 @@ impl SessionTaskRegistry for InMemorySessionTaskRegistry {
         session_id: SessionId,
         task_id: &str,
         message: NewTaskMessage,
-    ) -> everruns_contracts::error::Result<TaskMessage> {
+    ) -> agentskit_contracts::error::Result<TaskMessage> {
         let stored = {
             let tasks = self.tasks.lock().unwrap();
             let Some(task) = tasks.get(task_id) else {
-                return Err(everruns_contracts::error::AgentLoopError::tool(format!(
+                return Err(agentskit_contracts::error::AgentLoopError::tool(format!(
                     "no task {task_id}"
                 )));
             };
@@ -121,7 +121,7 @@ impl SessionTaskRegistry for InMemorySessionTaskRegistry {
         if let Some(expected) = message.expected_attempt
             && expected != stored.attempt
         {
-            return Err(everruns_contracts::error::AgentLoopError::store(format!(
+            return Err(agentskit_contracts::error::AgentLoopError::store(format!(
                 "Stale attempt {expected} for task {task_id} (current attempt {})",
                 stored.attempt
             )));
@@ -167,7 +167,7 @@ impl SessionTaskRegistry for InMemorySessionTaskRegistry {
         task_id: &str,
         limit: Option<u32>,
         after_id: Option<&str>,
-    ) -> everruns_contracts::error::Result<Vec<TaskMessage>> {
+    ) -> agentskit_contracts::error::Result<Vec<TaskMessage>> {
         let messages = self.messages.lock().unwrap();
         let all = messages.get(task_id).cloned().unwrap_or_default();
         let mut iter: Box<dyn Iterator<Item = TaskMessage>> = if let Some(cursor) = after_id {
@@ -216,7 +216,7 @@ impl TaskExecutor for TestTaskExecutor {
         task: &SessionTask,
         _message: &TaskMessage,
         _context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         TEST_DELIVERED.lock().unwrap().push(task.id.clone());
         Ok(())
     }
@@ -225,10 +225,10 @@ impl TaskExecutor for TestTaskExecutor {
         &self,
         task: &SessionTask,
         _context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         TEST_CANCELED.lock().unwrap().push(task.id.clone());
         if task.spec["fail_cancel"] == true {
-            return Err(everruns_contracts::error::AgentLoopError::tool(
+            return Err(agentskit_contracts::error::AgentLoopError::tool(
                 "injected executor failure",
             ));
         }
@@ -260,7 +260,7 @@ impl TaskExecutor for WindDownTaskExecutor {
         _task: &SessionTask,
         _message: &TaskMessage,
         _context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
 
@@ -268,7 +268,7 @@ impl TaskExecutor for WindDownTaskExecutor {
         &self,
         task: &SessionTask,
         context: &ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         let registry = context.session_task_registry.as_ref().unwrap();
         registry
             .record_message(

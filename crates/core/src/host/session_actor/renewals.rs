@@ -16,9 +16,9 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::SessionId;
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::SessionId;
 use tokio::sync::oneshot;
 
 use super::store::{
@@ -181,7 +181,7 @@ impl SessionActorStore for BatchedRenewals {
         if lead {
             // Its own task: a caller that gives up waiting (the renewal's
             // timeout) must not strand the renewals queued behind it.
-            drop(everruns_contracts::rt::spawn(flush(
+            drop(agentskit_contracts::rt::spawn(flush(
                 self.inner.clone(),
                 self.queue.clone(),
             )));

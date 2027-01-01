@@ -11,7 +11,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use everruns_core::host::containment::{
+use agentskit_core::host::containment::{
     ContainmentMode, SandboxLauncher, SandboxOptions, SandboxProvider, configure_stdio, provider,
 };
 use tokio::process::Command;
@@ -269,14 +269,14 @@ async fn dev_null_stays_writable() {
 #[cfg(feature = "host-shell")]
 #[tokio::test]
 async fn sibling_shell_contexts_bind_containment_and_approvals_to_their_session() {
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::host::RealDiskFileStore;
-    use everruns_core::host::capabilities::shell::{
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::host::RealDiskFileStore;
+    use agentskit_core::host::capabilities::shell::{
         ApprovalPolicy, BashTool, HostShellApproval, HostShellConfig, ShellApprovalGate,
         ShellApprovalRequest,
     };
-    use everruns_core::tool_context::ToolContext;
-    use everruns_core::tools::Tool;
+    use agentskit_core::tool_context::ToolContext;
+    use agentskit_core::tools::Tool;
     use serde_json::json;
     use std::sync::Mutex;
     use std::sync::atomic::{AtomicBool, Ordering};

@@ -25,8 +25,8 @@
 //! A capability over the session's sandbox exposes the seven `lsp_*` tools:
 //!
 //! ```
-//! use everruns_coding::{LspCapability, SandboxCodeHost};
-//! use everruns_contracts::runtime::capabilities::Capability;
+//! use agentskit_coding::{LspCapability, SandboxCodeHost};
+//! use agentskit_contracts::runtime::capabilities::Capability;
 //! use std::sync::Arc;
 //!
 //! let capability = LspCapability::new(Arc::new(SandboxCodeHost));
@@ -59,7 +59,7 @@ pub use lsp::{LSP_CAPABILITY_ID, LspCapability};
 pub use repo_map::{REPO_MAP_CAPABILITY_ID, RepoMapCapability};
 pub use source::SourceFilter;
 
-use everruns_contracts::runtime::capabilities::IntegrationPlugin;
+use agentskit_contracts::runtime::capabilities::IntegrationPlugin;
 use std::sync::Arc;
 
 /// Capability plugins this crate contributes to a hosted catalog. All of them

@@ -15,19 +15,19 @@
 //! OpenRouter account fails with a clear message instead of a provider 400.
 
 use super::capability::{ImageGenerationConfig, ImageModelFallback};
-use async_trait::async_trait;
-use everruns_contracts::images::{
+use agentskit_contracts::images::{
     ImagesDriverError, ImagesHttpBody, ImagesHttpRequest, ImagesHttpResponse, ImagesTransport,
 };
-use everruns_contracts::model_profile_data::{ImageModelProfile, get_model_profile};
-use everruns_contracts::runtime::connection_services::{
+use agentskit_contracts::model_profile_data::{ImageModelProfile, get_model_profile};
+use agentskit_contracts::runtime::connection_services::{
     ImageModelBinding, ProviderCredentialStore,
 };
-use everruns_contracts::runtime::network_access::NetworkAccessList;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::ToolExecutionResult;
-use everruns_contracts::runtime::{EgressError, EgressRequest, EgressRequestKind, EgressService};
-use everruns_drivers::openai::images::OpenAIImagesDriver;
+use agentskit_contracts::runtime::network_access::NetworkAccessList;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
+use agentskit_contracts::runtime::{EgressError, EgressRequest, EgressRequestKind, EgressService};
+use agentskit_drivers::openai::images::OpenAIImagesDriver;
+use async_trait::async_trait;
 use futures::StreamExt;
 use std::sync::Arc;
 
@@ -94,7 +94,7 @@ fn image_profile(provider_type: &str, model: &str) -> Option<ImageModelProfile> 
 /// Why no model could be chosen: a message for the caller, or a store failure.
 pub(crate) enum ResolveError {
     Message(String),
-    Store(everruns_contracts::AgentLoopError),
+    Store(agentskit_contracts::AgentLoopError),
 }
 
 impl From<ResolveError> for ToolExecutionResult {

@@ -5,18 +5,18 @@
 
 #![cfg(feature = "capabilities")]
 
-use everruns::{Agent, BuildError, Model, capability};
+use agentskit::{Agent, BuildError, Model, capability};
 
 #[derive(capability::Deserialize, capability::JsonSchema)]
-#[serde(crate = "everruns::capability::serde")]
-#[schemars(crate = "everruns::capability::schemars")]
+#[serde(crate = "agentskit::capability::serde")]
+#[schemars(crate = "agentskit::capability::schemars")]
 struct SumInput {
     values: Vec<i64>,
 }
 
 #[derive(capability::Serialize, capability::JsonSchema)]
-#[serde(crate = "everruns::capability::serde")]
-#[schemars(crate = "everruns::capability::schemars")]
+#[serde(crate = "agentskit::capability::serde")]
+#[schemars(crate = "agentskit::capability::schemars")]
 struct SumOutput {
     total: i64,
 }

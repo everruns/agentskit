@@ -16,7 +16,7 @@
 //!   coordinator's quiet inbox; the coordinator's next routed input drains
 //!   the inbox into its context. Nothing here wakes the coordinator.
 
-use everruns_contracts::runtime::channel_conversation::{
+use agentskit_contracts::runtime::channel_conversation::{
     CONVERSATION_CONTEXT_KEY, COORDINATOR_INBOX_CAP, COORDINATOR_INBOX_KEY, ConversationRecord,
     ConversationRoute, RouteChoice, conversation_context, conversation_key,
 };

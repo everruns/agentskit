@@ -16,9 +16,9 @@
 use std::collections::HashMap;
 use std::net::IpAddr;
 
+use agentskit_contracts::session_sandbox::SessionSandboxContext;
+use agentskit_contracts::tools::ToolExecutionResult;
 use base64::Engine as _;
-use everruns_contracts::session_sandbox::SessionSandboxContext;
-use everruns_contracts::tools::ToolExecutionResult;
 use serde_json::Value;
 use tracing::warn;
 

@@ -4,9 +4,9 @@ use std::future::Future;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Weak};
 
+use agentskit_contracts::error::{AgentLoopError, Result as CoreResult};
+use agentskit_contracts::typed_id::{EventId, SessionId};
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result as CoreResult};
-use everruns_contracts::typed_id::{EventId, SessionId};
 use futures::FutureExt;
 use tokio::sync::Mutex;
 
@@ -228,7 +228,7 @@ impl HostEventEmitter {
     ) {
         let finished = Arc::new(std::sync::atomic::AtomicBool::new(false));
         let done = finished.clone();
-        let task = everruns_contracts::rt::spawn(async move {
+        let task = agentskit_contracts::rt::spawn(async move {
             let result = commit.await;
             done.store(true, Ordering::Release);
             result
@@ -450,7 +450,7 @@ fn ephemeral_event(request: EventRequest) -> Event {
 mod commit_class_tests {
     use super::*;
     use crate::events::{EventContext, LlmGenerationData, VALID_EVENT_TYPES};
-    use everruns_contracts::typed_id::{MessageId, TurnId};
+    use agentskit_contracts::typed_id::{MessageId, TurnId};
 
     /// The whole table. Every other event type of the protocol, and any
     /// type added later, is a barrier.

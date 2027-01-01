@@ -11,7 +11,7 @@ mod validation {
             text: "task state".into(),
             reasoning: vec![],
             tool_calls: None,
-            metadata: everruns_contracts::driver_registry::LlmCompletionMetadata::default(),
+            metadata: agentskit_contracts::driver_registry::LlmCompletionMetadata::default(),
         };
         assert!(!valid_summary(&response));
         response.metadata.finish_reason = Some("stop".into());
@@ -30,7 +30,7 @@ mod lifecycle_tests {
     use crate::capabilities::Capability;
     use crate::compaction_checkpoint::InMemoryCompactionCheckpointStore;
     use crate::engine::test_fixtures::TestEventEmitter;
-    use everruns_contracts::driver_registry::{LlmCompletionMetadata, LlmResponseStream};
+    use agentskit_contracts::driver_registry::{LlmCompletionMetadata, LlmResponseStream};
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     struct Journal(Vec<RuntimeMessage>);
@@ -410,7 +410,7 @@ mod lifecycle_tests {
         );
         assert_eq!(
             error.user_facing_error(Default::default()).code.as_str(),
-            everruns_contracts::user_facing_error::codes::CONTEXT_SUMMARY_FAILED,
+            agentskit_contracts::user_facing_error::codes::CONTEXT_SUMMARY_FAILED,
             "the turn names the failed summary, not a generic processing error: {error}"
         );
         assert!(error.to_string().contains("cut off"), "{error}");
@@ -454,7 +454,7 @@ mod lifecycle_tests {
         caps: std::sync::Mutex<
             Vec<(
                 Option<u32>,
-                Option<everruns_contracts::model::ReasoningEffort>,
+                Option<agentskit_contracts::model::ReasoningEffort>,
             )>,
         >,
     }
@@ -523,7 +523,7 @@ mod lifecycle_tests {
         );
         assert_eq!(
             caps[1].1,
-            Some(everruns_contracts::model::ReasoningEffort::Low)
+            Some(agentskit_contracts::model::ReasoningEffort::Low)
         );
     }
 
@@ -1186,7 +1186,7 @@ mod lifecycle_tests {
 
     #[test]
     fn the_actual_input_survives_trimming_behind_synthetic_user_facts() {
-        use everruns_contracts::driver_registry::{LlmContentPart, MessageContent};
+        use agentskit_contracts::driver_registry::{LlmContentPart, MessageContent};
         let input = Message::parts(
             MessageRole::User,
             vec![

@@ -1,7 +1,7 @@
 // SQLite-backed SessionScheduleStore, org + session scoped.
 //
 // Metadata round-trip decision (EVE-594 acceptance criterion):
-// The shared core primitive `everruns_core::session_schedule::SessionSchedule`
+// The shared core primitive `agentskit_core::session_schedule::SessionSchedule`
 // intentionally has NO open metadata bag, and we do not add one — touching the
 // shared data model is out of scope. Instead, the local store carries a JSON
 // `metadata` column in its OWN schema. An embedder that needs to preserve extra
@@ -12,18 +12,18 @@
 // extensible bag locally.
 
 use crate::sqlite as rusqlite;
-use async_trait::async_trait;
-use chrono::{DateTime, Utc};
-use chrono_tz::Tz;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::events::EventData;
-use everruns_contracts::typed_id::{PrincipalId, ScheduleId, SessionId};
-use everruns_core::host::EventLog;
-use everruns_core::session_schedule::{
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::events::EventData;
+use agentskit_contracts::typed_id::{PrincipalId, ScheduleId, SessionId};
+use agentskit_core::host::EventLog;
+use agentskit_core::session_schedule::{
     DEFAULT_MAX_SCHEDULES_PER_ORG, DEFAULT_MIN_INTERVAL_SECONDS, MAX_ACTIVE_SCHEDULES_PER_SESSION,
     ScheduleLimitError, SessionSchedule, parse_session_cron, validate_cron_min_interval_with,
 };
-use everruns_core::session_services::SessionScheduleStore;
+use agentskit_core::session_services::SessionScheduleStore;
+use async_trait::async_trait;
+use chrono::{DateTime, Utc};
+use chrono_tz::Tz;
 use rusqlite::{OptionalExtension, TransactionBehavior};
 use serde_json::Value;
 use std::str::FromStr;
@@ -763,7 +763,7 @@ impl SessionScheduleStore for LocalScheduleStore {
         cron_expression: Option<String>,
         scheduled_at: Option<DateTime<Utc>>,
         timezone: String,
-        bounds: everruns_core::session_schedule::ScheduleBounds,
+        bounds: agentskit_core::session_schedule::ScheduleBounds,
     ) -> std::result::Result<SessionSchedule, ScheduleLimitError> {
         if let Some(cron) = cron_expression.as_deref() {
             validate_cron_min_interval_with(cron, schedule_limits().0)
@@ -771,9 +771,9 @@ impl SessionScheduleStore for LocalScheduleStore {
         }
         // The agent states what it needs here as on the server, and the local
         // record keeps it; the local runner does not meter spend.
-        let bounds = everruns_core::session_schedule::resolve_agent_schedule_bounds(
+        let bounds = agentskit_core::session_schedule::resolve_agent_schedule_bounds(
             &bounds,
-            &everruns_core::session_schedule::BackgroundLimits::default(),
+            &agentskit_core::session_schedule::BackgroundLimits::default(),
             cron_expression.is_some(),
             Utc::now(),
         )

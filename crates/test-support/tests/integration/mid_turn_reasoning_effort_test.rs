@@ -11,14 +11,14 @@ use std::sync::{Arc, Mutex};
 use async_trait::async_trait;
 use serde_json::{Value, json};
 
-use everruns_contracts::model::ReasoningEffort;
-use everruns_core::message::{ContentPart, RuntimeMessageRole};
-use everruns_core::message::{Controls, ReasoningConfig};
-use everruns_core::message_retriever::InputMessage;
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{tool_context::ReasoningEffortHandle, tool_context::ToolContext};
-use everruns_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
-use everruns_test_support::InMemoryAgenticLoop;
+use agentskit_contracts::model::ReasoningEffort;
+use agentskit_core::message::{ContentPart, RuntimeMessageRole};
+use agentskit_core::message::{Controls, ReasoningConfig};
+use agentskit_core::message_retriever::InputMessage;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{tool_context::ReasoningEffortHandle, tool_context::ToolContext};
+use agentskit_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+use agentskit_test_support::InMemoryAgenticLoop;
 
 /// A tool that, when invoked, sets the shared reasoning-effort handle to a new
 /// value. This is the "seam" exercised by the test: a tool changing effort

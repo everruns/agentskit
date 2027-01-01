@@ -3,14 +3,14 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 #![cfg(any(feature = "openai", feature = "openrouter", feature = "gemini"))]
 
-use everruns_contracts::driver_registry::{ChatDriver, LlmCallConfig, Message, MessageRole};
+use agentskit_contracts::driver_registry::{ChatDriver, LlmCallConfig, Message, MessageRole};
 #[cfg(any(feature = "openai", feature = "openrouter"))]
-use everruns_contracts::http_transport::{
+use agentskit_contracts::http_transport::{
     HeaderMap, HttpError, HttpRequest, HttpResponse, HttpTransport, StatusCode,
 };
-use everruns_contracts::tool_changes::ToolChanges;
-use everruns_contracts::tool_types::ToolDefinition;
-use everruns_contracts::{Provider, ProviderEndpoint, ToolRequestProjection};
+use agentskit_contracts::tool_changes::ToolChanges;
+use agentskit_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::{Provider, ProviderEndpoint, ToolRequestProjection};
 use serde_json::{Value, json};
 #[cfg(any(feature = "openai", feature = "openrouter"))]
 use std::sync::{Arc, Mutex};
@@ -71,7 +71,7 @@ async fn check(
     expected_name: &str,
 ) {
     let bound = provider
-        .auth(everruns_contracts::BearerAuth::new("test-key"))
+        .auth(agentskit_contracts::BearerAuth::new("test-key"))
         .into_boxed_driver();
     // The caller deliberately supplies no endpoint: the wrapper must use its bound one.
     assert_eq!(
@@ -90,7 +90,7 @@ async fn check(
 #[cfg(feature = "openai")]
 #[tokio::test]
 async fn openai_projection_matches_wire_on_native_and_custom_endpoints() {
-    use everruns_drivers::openai::OpenAIChatDriver;
+    use agentskit_drivers::openai::OpenAIChatDriver;
     for (url, expected, name) in [
         (
             "https://api.openai.com/v1",
@@ -117,7 +117,7 @@ async fn openai_projection_matches_wire_on_native_and_custom_endpoints() {
 #[cfg(feature = "openrouter")]
 #[tokio::test]
 async fn gateway_with_native_model_profile_and_arbitrary_key_sends_only_current_tools() {
-    use everruns_drivers::openrouter::OpenRouterChatDriver;
+    use agentskit_drivers::openrouter::OpenRouterChatDriver;
     let capture = Arc::new(Capture::default());
     let provider = Provider::new(
         "my-company-proxy",
@@ -139,7 +139,7 @@ async fn gateway_with_native_model_profile_and_arbitrary_key_sends_only_current_
 #[cfg(feature = "openai")]
 #[tokio::test]
 async fn add_only_model_redefinition_falls_back_in_both_plan_and_wire() {
-    use everruns_drivers::openai::OpenAIChatDriver;
+    use agentskit_drivers::openai::OpenAIChatDriver;
     let capture = Arc::new(Capture::default());
     let provider = Provider::new(
         "custom-key",
@@ -168,14 +168,14 @@ async fn add_only_model_redefinition_falls_back_in_both_plan_and_wire() {
 #[cfg(feature = "openai")]
 #[tokio::test]
 async fn chat_completions_ignores_the_inline_baseline_in_both_plan_and_wire() {
-    use everruns_drivers::openai::OpenAICompletionsChatDriver;
+    use agentskit_drivers::openai::OpenAICompletionsChatDriver;
     let capture = Arc::new(Capture::default());
     let bound = Provider::new(
         "arbitrary-compatible-provider",
         OpenAICompletionsChatDriver::new().with_transport(capture.clone()),
     )
     .base_url("https://compatible.example/v1")
-    .auth(everruns_contracts::BearerAuth::new("test-key"))
+    .auth(agentskit_contracts::BearerAuth::new("test-key"))
     .into_boxed_driver();
     let (messages, config) = input("gpt-6.1-sol");
     assert_eq!(
@@ -193,7 +193,7 @@ async fn chat_completions_ignores_the_inline_baseline_in_both_plan_and_wire() {
 #[cfg(feature = "gemini")]
 #[tokio::test]
 async fn gemini_budgets_only_the_declarations_it_serializes() {
-    use everruns_drivers::gemini::GeminiChatDriver;
+    use agentskit_drivers::gemini::GeminiChatDriver;
     use wiremock::{Mock, MockServer, ResponseTemplate, matchers::method};
     let server = MockServer::start().await;
     Mock::given(method("POST"))
@@ -205,7 +205,7 @@ async fn gemini_budgets_only_the_declarations_it_serializes() {
         .await;
     let bound = Provider::new("application-gemini-route", GeminiChatDriver::new())
         .base_url(format!("{}/v1beta", server.uri()))
-        .auth(everruns_contracts::StaticHeaderAuth::new(
+        .auth(agentskit_contracts::StaticHeaderAuth::new(
             "x-goog-api-key",
             "test-key",
         ))

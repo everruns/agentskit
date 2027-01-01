@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use super::*;
-use everruns_contracts::images::{ImagesDriverError, ImagesHttpResponse};
+use agentskit_contracts::images::{ImagesDriverError, ImagesHttpResponse};
 use std::collections::VecDeque;
 use std::sync::Mutex;
 

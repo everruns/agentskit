@@ -10,23 +10,23 @@
 //! in the same field), then:
 //!
 //! ```text
-//! cargo run -p everruns --features vercel --example vercel_gateway
+//! cargo run -p agentskit --features vercel --example vercel_gateway
 //! ```
 //!
 //! An optional positional argument replaces the model id, so one account can be
 //! pointed at a different vendor without touching the code:
 //!
 //! ```text
-//! cargo run -p everruns --features vercel --example vercel_gateway -- openai/gpt-6.2-astra
+//! cargo run -p agentskit --features vercel --example vercel_gateway -- openai/gpt-6.2-astra
 //! ```
 
-use everruns::{Agent, Engine, Vercel};
+use agentskit::{Agent, Engine, Vercel};
 
 /// Return the population of a city, from a tiny fixed table.
 ///
 /// A tool keeps this example honest: it shows the gateway carrying a real tool
 /// call and its result, not just plain text.
-#[everruns::tool]
+#[agentskit::tool]
 async fn city_population(city: String) -> Result<String, String> {
     let population = match city.trim().to_lowercase().as_str() {
         "lisbon" => "545,000",

@@ -5,7 +5,7 @@
 //! workspace, here a real directory, so the GIF is a file you can open.
 //!
 //! ```text
-//! cargo run -p everruns --features openai,images,local --example image_generation -- [OUT_DIR]
+//! cargo run -p agentskit --features openai,images,local --example image_generation -- [OUT_DIR]
 //! ```
 // `LocalConfig` gives the session a real-disk workspace. It rides the legacy
 // facade lane until hosted workspaces move to `SqliteHosting` (EVE-1298).
@@ -13,7 +13,7 @@
 
 use std::path::PathBuf;
 
-use everruns::{Agent, CapabilityRef, Engine, LocalConfig, OpenAI, WorkspacePolicy};
+use agentskit::{Agent, CapabilityRef, Engine, LocalConfig, OpenAI, WorkspacePolicy};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

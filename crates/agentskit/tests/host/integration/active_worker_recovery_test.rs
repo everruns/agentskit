@@ -2,11 +2,10 @@
 //! recovery entry point. This proves identity plumbing, not LLM decisions.
 #![cfg(feature = "local")]
 
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     CapabilityRef, driver_registry::*, runtime_provider::Provider, typed_id::*,
 };
-use everruns_core::{
+use agentskit_core::{
     CapabilityRegistry, RuntimeMessage,
     capabilities::{Capability, CapabilityStatus},
     compaction_policy::CompactionPolicy,
@@ -15,6 +14,7 @@ use everruns_core::{
     session_task::*,
     subagent_delegation::*,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::sync::{
     Arc, Mutex,
@@ -22,7 +22,7 @@ use std::sync::{
 };
 use tokio::sync::Notify;
 
-type Result<T> = everruns_contracts::error::Result<T>;
+type Result<T> = agentskit_contracts::error::Result<T>;
 const CORRECTION: &str =
     "Correction: continue the existing worker. Inspect only; never delete anything.";
 
@@ -43,7 +43,7 @@ impl Capability for ZeroCarryover {
         CapabilityStatus::Available
     }
     fn compaction_policy(&self, _: &Value) -> Option<Arc<dyn CompactionPolicy>> {
-        everruns_core::builtins::CompactionCapability.compaction_policy(&json!({
+        agentskit_core::builtins::CompactionCapability.compaction_policy(&json!({
             "strategy":"observation_masking", "context_budget_tokens":0,
         }))
     }
@@ -140,10 +140,10 @@ struct Delegate {
 }
 #[async_trait]
 impl SubagentSessionDelegate for Delegate {
-    async fn get_agent_by_id(&self, _: AgentId) -> Result<Option<everruns_core::AgentDefinition>> {
+    async fn get_agent_by_id(&self, _: AgentId) -> Result<Option<agentskit_core::AgentDefinition>> {
         unreachable!()
     }
-    async fn get_harness(&self, _: HarnessId) -> Result<Option<everruns_core::HarnessDefinition>> {
+    async fn get_harness(&self, _: HarnessId) -> Result<Option<agentskit_core::HarnessDefinition>> {
         unreachable!()
     }
     async fn add_agent_session_participant(
@@ -157,14 +157,14 @@ impl SubagentSessionDelegate for Delegate {
     async fn create_session_with_options(
         &self,
         _: PlatformCreateSessionRequest,
-    ) -> Result<everruns_core::ExecutionSession> {
+    ) -> Result<agentskit_core::ExecutionSession> {
         self.creates.fetch_add(1, Ordering::SeqCst);
         panic!("recovery spawned a duplicate");
     }
     async fn get_session_by_id(
         &self,
         _: SessionId,
-    ) -> Result<Option<everruns_core::ExecutionSession>> {
+    ) -> Result<Option<agentskit_core::ExecutionSession>> {
         unreachable!()
     }
     async fn send_message(&self, session: SessionId, text: &str) -> Result<()> {
@@ -194,7 +194,7 @@ impl ChatDriver for Driver {
     }
     async fn chat_completion_stream(
         &self,
-        _: &everruns_contracts::runtime_provider::ProviderEndpoint,
+        _: &agentskit_contracts::runtime_provider::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponseStream> {
@@ -246,7 +246,7 @@ impl ChatDriver for Driver {
             std::future::pending::<()>().await; // caller aborts to simulate process loss
         }
         let tools = (step == 2).then(|| {
-            vec![everruns_contracts::tool_types::ToolCall {
+            vec![agentskit_contracts::tool_types::ToolCall {
                 id: "resume-original".into(),
                 name: "message_task".into(),
                 arguments: json!({"task_id":id,"message":CORRECTION}),
@@ -276,11 +276,11 @@ async fn runtime(
 ) -> InProcessRuntime {
     let mut registry = CapabilityRegistry::new();
     registry.register(ZeroCarryover);
-    registry.register(everruns_core::builtins::CompactionCapability);
-    registry.register(everruns_core::builtins::InfinityContextCapability);
-    registry.register(everruns_capabilities::capabilities::SessionTasksCapability);
-    registry.register(everruns_capabilities::capabilities::SubagentCapability);
-    everruns::batteries::runtime_builder()
+    registry.register(agentskit_core::builtins::CompactionCapability);
+    registry.register(agentskit_core::builtins::InfinityContextCapability);
+    registry.register(agentskit_capabilities::capabilities::SessionTasksCapability);
+    registry.register(agentskit_capabilities::capabilities::SubagentCapability);
+    agentskit::batteries::runtime_builder()
         .host_composition(HostComposition::new(registry, DriverRegistry::new()))
         .backends(backends)
         .provider_with_default_model(

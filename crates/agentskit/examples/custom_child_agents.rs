@@ -7,7 +7,7 @@
 //! the `spawn_agents` example); this one shows the tools underneath.
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example custom_child_agents
+//! cargo run -p agentskit --features openai --example custom_child_agents
 //! ```
 
 use std::collections::{HashMap, HashSet};
@@ -15,7 +15,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use everruns::{Agent, Engine, FunctionTool, OpenAI, ToolResponse};
+use agentskit::{Agent, Engine, FunctionTool, OpenAI, ToolResponse};
 use serde_json::json;
 use tokio::task::JoinHandle;
 

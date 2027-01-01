@@ -14,8 +14,8 @@
 
 #![cfg(feature = "typesafe-live-tests")]
 
-use everruns_contracts::runtime::{DecisionQuestion, DecisionRequest, DecisionsService};
-use everruns_integrations::typesafe::TypeSafeAI;
+use agentskit_contracts::runtime::{DecisionQuestion, DecisionRequest, DecisionsService};
+use agentskit_integrations::typesafe::TypeSafeAI;
 
 fn service() -> TypeSafeAI {
     match std::env::var("UTILITY_TYPESAFE_API_KEY") {

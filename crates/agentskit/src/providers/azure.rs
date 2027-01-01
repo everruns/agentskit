@@ -1,6 +1,6 @@
 //! Azure OpenAI resource configuration (`openai` feature).
 use crate::Provider;
-use everruns_contracts::credential_provider::EnvCredentialError;
+use agentskit_contracts::credential_provider::EnvCredentialError;
 
 /// An Azure OpenAI resource using the Responses API.
 #[derive(Clone)]
@@ -18,7 +18,7 @@ impl AzureOpenAI {
     }
     /// Read AZURE_OPENAI_API_KEY, keeping the versioned resource URL explicit.
     pub fn from_env(base_url: impl Into<String>) -> Result<Self, EnvCredentialError> {
-        let credentials = super::resolve_env(&everruns_drivers::openai::azure_descriptor())?;
+        let credentials = super::resolve_env(&agentskit_drivers::openai::azure_descriptor())?;
         Ok(Self::new(
             base_url,
             credentials.api_key().unwrap_or_default(),
@@ -40,7 +40,7 @@ impl std::fmt::Debug for AzureOpenAI {
 }
 impl From<AzureOpenAI> for Provider {
     fn from(config: AzureOpenAI) -> Self {
-        everruns_drivers::openai::azure_provider("azure_openai", config.base_url, config.api_key)
+        agentskit_drivers::openai::azure_provider("azure_openai", config.base_url, config.api_key)
             .with_driver_id(crate::DriverId::AzureOpenAI)
     }
 }

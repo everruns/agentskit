@@ -3,11 +3,11 @@
 
 use super::test_support::*;
 use super::*;
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_core::background::BackgroundExecutableTool;
+use agentskit_core::session_task::SessionTaskRegistry;
+use agentskit_core::{session_files::SessionFileSystem, session_services::SessionScheduleStore};
 use async_trait::async_trait;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_core::background::BackgroundExecutableTool;
-use everruns_core::session_task::SessionTaskRegistry;
-use everruns_core::{session_files::SessionFileSystem, session_services::SessionScheduleStore};
 use std::sync::Arc as StdArc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -281,7 +281,7 @@ async fn test_spawn_background_executes_and_signals_session() {
     tokio::time::timeout(std::time::Duration::from_secs(2), async {
         loop {
             if let Ok(Some(task)) = task_registry.get(session_id, &task_id).await
-                && task.state == everruns_core::session_task::SessionTaskState::Succeeded
+                && task.state == agentskit_core::session_task::SessionTaskState::Succeeded
             {
                 break task;
             }
@@ -315,9 +315,9 @@ async fn test_spawn_background_executes_and_signals_session() {
 /// the model can read (not write) the `result_path` the wake message names.
 #[tokio::test]
 async fn test_spawn_background_writes_artifacts_under_read_only_policy() {
-    use everruns_core::WorkspacePolicy;
-    use everruns_core::host::PolicyFileStore;
-    use everruns_core::session_files::RuntimeArtifactFileSystem;
+    use agentskit_core::WorkspacePolicy;
+    use agentskit_core::host::PolicyFileStore;
+    use agentskit_core::session_files::RuntimeArtifactFileSystem;
 
     let session_id = SessionId::new();
     let backing = Arc::new(TestFileStore::default());
@@ -364,7 +364,7 @@ async fn test_spawn_background_writes_artifacts_under_read_only_policy() {
     tokio::time::timeout(std::time::Duration::from_secs(2), async {
         loop {
             if let Ok(Some(task)) = task_registry.get(session_id, &task_id).await
-                && task.state == everruns_core::session_task::SessionTaskState::Succeeded
+                && task.state == agentskit_core::session_task::SessionTaskState::Succeeded
             {
                 break task;
             }
@@ -436,7 +436,7 @@ async fn test_spawn_background_persists_failure_artifacts() {
     tokio::time::timeout(std::time::Duration::from_secs(2), async {
         loop {
             if let Ok(Some(task)) = task_registry.get(session_id, &task_id).await
-                && task.state == everruns_core::session_task::SessionTaskState::Failed
+                && task.state == agentskit_core::session_task::SessionTaskState::Failed
             {
                 break task;
             }
@@ -515,11 +515,11 @@ async fn test_spawn_background_rejects_when_session_active_run_limit_reached() {
             let running = task_registry
                 .list(
                     session_id,
-                    Some(&everruns_core::session_task::SessionTaskFilter {
+                    Some(&agentskit_core::session_task::SessionTaskFilter {
                         kind: Some(
-                            everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
+                            agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
                         ),
-                        state: Some(everruns_core::session_task::SessionTaskState::Running),
+                        state: Some(agentskit_core::session_task::SessionTaskState::Running),
                     }),
                 )
                 .await
@@ -554,7 +554,7 @@ async fn test_spawn_background_rejects_when_session_active_run_limit_reached() {
         for task_id in task_ids {
             loop {
                 if let Ok(Some(task)) = task_registry.get(session_id, &task_id).await
-                    && task.state == everruns_core::session_task::SessionTaskState::Succeeded
+                    && task.state == agentskit_core::session_task::SessionTaskState::Succeeded
                 {
                     break;
                 }
@@ -679,7 +679,7 @@ async fn test_spawn_background_caps_output_log_size() {
     tokio::time::timeout(std::time::Duration::from_secs(2), async {
         loop {
             if let Ok(Some(task)) = task_registry.get(session_id, &task_id).await
-                && task.state == everruns_core::session_task::SessionTaskState::Succeeded
+                && task.state == agentskit_core::session_task::SessionTaskState::Succeeded
             {
                 break;
             }
@@ -879,7 +879,7 @@ async fn test_cancel_background_run_via_task_registry() {
     tokio::time::timeout(std::time::Duration::from_secs(10), async {
         loop {
             if let Ok(Some(task)) = task_registry.get(session_id, &task_id).await
-                && task.state == everruns_core::session_task::SessionTaskState::Canceled
+                && task.state == agentskit_core::session_task::SessionTaskState::Canceled
             {
                 break task;
             }
@@ -919,7 +919,7 @@ async fn reattach_fails_with_missing_file_store() {
     let session_id = SessionId::new();
     // Context with no file_store — only session_task_registry is wired.
     let task_registry = Arc::new(InMemoryTaskRegistry::default());
-    let context = everruns_core::tool_context::ToolContext::new(session_id)
+    let context = agentskit_core::tool_context::ToolContext::new(session_id)
         .with_session_task_registry(task_registry);
     let task = make_reattach_task(serde_json::json!({
         "tool": "get_current_time",
@@ -942,7 +942,7 @@ async fn reattach_fails_with_missing_task_registry() {
     let file_store = Arc::new(TestFileStore::default());
     let storage_store = Arc::new(NoopStorageStore);
     // Context has a file_store but no session_task_registry.
-    let context = everruns_core::tool_context::ToolContext::with_stores(
+    let context = agentskit_core::tool_context::ToolContext::with_stores(
         session_id,
         file_store,
         storage_store,
@@ -968,7 +968,7 @@ async fn reattach_fails_with_unknown_tool_name() {
     let file_store = Arc::new(TestFileStore::default());
     let storage_store = Arc::new(NoopStorageStore);
     let task_registry = Arc::new(InMemoryTaskRegistry::default());
-    let context = everruns_core::tool_context::ToolContext::with_stores(
+    let context = agentskit_core::tool_context::ToolContext::with_stores(
         session_id,
         file_store,
         storage_store,
@@ -996,7 +996,7 @@ async fn reattach_fails_with_missing_tool_spec_field() {
     let file_store = Arc::new(TestFileStore::default());
     let storage_store = Arc::new(NoopStorageStore);
     let task_registry = Arc::new(InMemoryTaskRegistry::default());
-    let context = everruns_core::tool_context::ToolContext::with_stores(
+    let context = agentskit_core::tool_context::ToolContext::with_stores(
         session_id,
         file_store,
         storage_store,

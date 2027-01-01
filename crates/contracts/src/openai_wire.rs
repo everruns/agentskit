@@ -13,7 +13,7 @@
 //! the wire shapes only; it never sends anything.
 //!
 //! ```
-//! use everruns_contracts::openai_wire;
+//! use agentskit_contracts::openai_wire;
 //! use serde_json::json;
 //!
 //! let message = openai_wire::message_from_openai(&json!({

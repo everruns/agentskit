@@ -17,8 +17,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_core::DeploymentGrade;
-//! use everruns_capabilities::integrations_catalog::{CATALOG, oss_capability_registry_for_grade};
+//! use agentskit_core::DeploymentGrade;
+//! use agentskit_capabilities::integrations_catalog::{CATALOG, oss_capability_registry_for_grade};
 //!
 //! // Every integration is named exactly once and contributes something.
 //! assert!(CATALOG.iter().all(|entry| {
@@ -40,9 +40,9 @@
 // entry per integration, lets the compiler check it, and makes linkage a
 // consequence of a real reference.
 
-use everruns_contracts::connector::{ConnectorPlugin, ConnectorRegistry};
-use everruns_core::capabilities::{CapabilityRegistry, IntegrationPlugin};
-use everruns_core::{DeploymentGrade, FeatureFlagDefinition};
+use agentskit_contracts::connector::{ConnectorPlugin, ConnectorRegistry};
+use agentskit_core::capabilities::{CapabilityRegistry, IntegrationPlugin};
+use agentskit_core::{DeploymentGrade, FeatureFlagDefinition};
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
@@ -67,111 +67,99 @@ pub struct CatalogEntry {
 /// a later entry replace an earlier one.
 pub const CATALOG: &[CatalogEntry] = &[
     CatalogEntry {
-        crate_name: "everruns-integrations-experimental::agentid",
-        capabilities: everruns_integrations_experimental::agentid::CAPABILITY_PLUGINS,
-        connectors: everruns_integrations_experimental::agentid::CONNECTOR_PLUGINS,
-        feature_flags: &[],
-    },
-    CatalogEntry {
-        crate_name: "everruns-ard",
-        capabilities: everruns_ard::CAPABILITY_PLUGINS,
-        connectors: everruns_ard::CONNECTOR_PLUGINS,
-        feature_flags: &[],
-    },
-    CatalogEntry {
         crate_name: "everruns-coding",
-        capabilities: everruns_coding::CAPABILITY_PLUGINS,
+        capabilities: agentskit_coding::CAPABILITY_PLUGINS,
         connectors: &[],
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::bashkit",
-        capabilities: everruns_integrations::bashkit::shell_code_mode::CAPABILITY_PLUGINS,
+        capabilities: agentskit_integrations::bashkit::shell_code_mode::CAPABILITY_PLUGINS,
         connectors: &[],
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::boxd",
-        capabilities: everruns_integrations::boxd::CAPABILITY_PLUGINS,
-        connectors: everruns_integrations::boxd::CONNECTOR_PLUGINS,
-        feature_flags: everruns_integrations::boxd::FEATURE_FLAGS,
+        capabilities: agentskit_integrations::boxd::CAPABILITY_PLUGINS,
+        connectors: agentskit_integrations::boxd::CONNECTOR_PLUGINS,
+        feature_flags: agentskit_integrations::boxd::FEATURE_FLAGS,
     },
     CatalogEntry {
         crate_name: "everruns-integrations::brave_search",
-        capabilities: everruns_integrations::brave_search::CAPABILITY_PLUGINS,
-        connectors: everruns_integrations::brave_search::CONNECTOR_PLUGINS,
+        capabilities: agentskit_integrations::brave_search::CAPABILITY_PLUGINS,
+        connectors: agentskit_integrations::brave_search::CONNECTOR_PLUGINS,
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::browserless",
-        capabilities: everruns_integrations::browserless::CAPABILITY_PLUGINS,
-        connectors: everruns_integrations::browserless::CONNECTOR_PLUGINS,
+        capabilities: agentskit_integrations::browserless::CAPABILITY_PLUGINS,
+        connectors: agentskit_integrations::browserless::CONNECTOR_PLUGINS,
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::cursor",
-        capabilities: everruns_integrations::cursor::CAPABILITY_PLUGINS,
-        connectors: everruns_integrations::cursor::CONNECTOR_PLUGINS,
+        capabilities: agentskit_integrations::cursor::CAPABILITY_PLUGINS,
+        connectors: agentskit_integrations::cursor::CONNECTOR_PLUGINS,
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::daytona",
-        capabilities: everruns_integrations::daytona::CAPABILITY_PLUGINS,
-        connectors: everruns_integrations::daytona::CONNECTOR_PLUGINS,
-        feature_flags: everruns_integrations::daytona::FEATURE_FLAGS,
+        capabilities: agentskit_integrations::daytona::CAPABILITY_PLUGINS,
+        connectors: agentskit_integrations::daytona::CONNECTOR_PLUGINS,
+        feature_flags: agentskit_integrations::daytona::FEATURE_FLAGS,
     },
     CatalogEntry {
         crate_name: "everruns-integrations::duckduckgo",
-        capabilities: everruns_integrations::duckduckgo::CAPABILITY_PLUGINS,
+        capabilities: agentskit_integrations::duckduckgo::CAPABILITY_PLUGINS,
         connectors: &[],
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::e2b",
-        capabilities: everruns_integrations::e2b::CAPABILITY_PLUGINS,
-        connectors: everruns_integrations::e2b::CONNECTOR_PLUGINS,
-        feature_flags: everruns_integrations::e2b::FEATURE_FLAGS,
+        capabilities: agentskit_integrations::e2b::CAPABILITY_PLUGINS,
+        connectors: agentskit_integrations::e2b::CONNECTOR_PLUGINS,
+        feature_flags: agentskit_integrations::e2b::FEATURE_FLAGS,
     },
     CatalogEntry {
         crate_name: "everruns-integrations::github",
-        capabilities: everruns_integrations::github::CAPABILITY_PLUGINS,
+        capabilities: agentskit_integrations::github::CAPABILITY_PLUGINS,
         connectors: &[],
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::modal",
-        capabilities: everruns_integrations::modal::CAPABILITY_PLUGINS,
-        connectors: everruns_integrations::modal::CONNECTOR_PLUGINS,
+        capabilities: agentskit_integrations::modal::CAPABILITY_PLUGINS,
+        connectors: agentskit_integrations::modal::CONNECTOR_PLUGINS,
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::image_generation",
-        capabilities: everruns_integrations::image_generation::CAPABILITY_PLUGINS,
+        capabilities: agentskit_integrations::image_generation::CAPABILITY_PLUGINS,
         connectors: &[],
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::video_generation",
-        capabilities: everruns_integrations::video_generation::CAPABILITY_PLUGINS,
+        capabilities: agentskit_integrations::video_generation::CAPABILITY_PLUGINS,
         connectors: &[],
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::parallel",
-        capabilities: everruns_integrations::parallel::CAPABILITY_PLUGINS,
-        connectors: everruns_integrations::parallel::CONNECTOR_PLUGINS,
+        capabilities: agentskit_integrations::parallel::CAPABILITY_PLUGINS,
+        connectors: agentskit_integrations::parallel::CONNECTOR_PLUGINS,
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::typesafe",
-        capabilities: everruns_integrations::typesafe::CAPABILITY_PLUGINS,
-        connectors: everruns_integrations::typesafe::CONNECTOR_PLUGINS,
+        capabilities: agentskit_integrations::typesafe::CAPABILITY_PLUGINS,
+        connectors: agentskit_integrations::typesafe::CONNECTOR_PLUGINS,
         feature_flags: &[],
     },
     CatalogEntry {
         crate_name: "everruns-integrations::web_search",
         capabilities: &[],
-        connectors: everruns_integrations::web_search::CONNECTOR_PLUGINS,
+        connectors: agentskit_integrations::web_search::CONNECTOR_PLUGINS,
         feature_flags: &[],
     },
 ];
@@ -204,7 +192,7 @@ pub fn feature_flag_definitions() -> impl Iterator<Item = &'static FeatureFlagDe
 /// by each organisation's effective flags before a capability or connector is
 /// used.
 pub fn feature_flag_available(flag: &str, grade: DeploymentGrade) -> bool {
-    everruns_core::feature_flag_available(flag, feature_flag_definitions(), grade)
+    agentskit_core::feature_flag_available(flag, feature_flag_definitions(), grade)
 }
 
 /// Whether a capability plugin is registered for `grade` under the current environment.
@@ -378,7 +366,7 @@ mod tests {
             let Some(definition) = definition(flag) else {
                 continue;
             };
-            if definition.grade == everruns_core::FeatureFlagGrade::Dev
+            if definition.grade == agentskit_core::FeatureFlagGrade::Dev
                 && std::env::var(format!("FEATURE_{}", flag.to_ascii_uppercase())).is_err()
             {
                 assert!(

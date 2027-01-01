@@ -26,17 +26,17 @@ use chrono::Utc;
 #[cfg(test)]
 use serde_json::json;
 
-use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::ToolExecutionResult;
+use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::ToolExecutionResult;
 
 use crate::sandbox_state::load_state_for_provider;
 pub use crate::sandbox_state::{
     delete_session_sandbox_state, load_session_sandbox_state, save_session_sandbox_state,
 };
 
-pub use everruns_contracts::session_sandbox::*;
+pub use agentskit_contracts::session_sandbox::*;
 
 /// Extract the effective session sandbox config from a capability list.
 pub fn session_sandbox_config_from_capabilities(
@@ -278,12 +278,12 @@ fn now_rfc3339() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use agentskit_core::{session_services::SecretInfo, session_services::SessionStorageStore};
     use async_trait::async_trait;
     use chrono::Utc;
-    use everruns_core::{session_services::SecretInfo, session_services::SessionStorageStore};
     use std::collections::HashMap;
     use std::sync::{Arc, LazyLock, Mutex};
-    // `everruns_core::host` reserves this name from the user-facing secret_store, but
+    // `agentskit_core::host` reserves this name from the user-facing secret_store, but
     // it cannot name the constant: host is a dependency of this crate, not the
     // other way round. Pin the two together here, where the constant is
     // defined, so a rename cannot quietly reopen the write path that lets a
@@ -303,43 +303,43 @@ mod tests {
     impl SessionStorageStore for MemorySecrets {
         async fn set_value(
             &self,
-            _session_id: everruns_contracts::typed_id::SessionId,
+            _session_id: agentskit_contracts::typed_id::SessionId,
             _key: &str,
             _value: &str,
-        ) -> everruns_contracts::error::Result<()> {
+        ) -> agentskit_contracts::error::Result<()> {
             unreachable!()
         }
 
         async fn get_value(
             &self,
-            _session_id: everruns_contracts::typed_id::SessionId,
+            _session_id: agentskit_contracts::typed_id::SessionId,
             _key: &str,
-        ) -> everruns_contracts::error::Result<Option<String>> {
+        ) -> agentskit_contracts::error::Result<Option<String>> {
             unreachable!()
         }
 
         async fn delete_value(
             &self,
-            _session_id: everruns_contracts::typed_id::SessionId,
+            _session_id: agentskit_contracts::typed_id::SessionId,
             _key: &str,
-        ) -> everruns_contracts::error::Result<bool> {
+        ) -> agentskit_contracts::error::Result<bool> {
             unreachable!()
         }
 
         async fn list_keys(
             &self,
-            _session_id: everruns_contracts::typed_id::SessionId,
-        ) -> everruns_contracts::error::Result<Vec<everruns_core::session_services::KeyInfo>>
+            _session_id: agentskit_contracts::typed_id::SessionId,
+        ) -> agentskit_contracts::error::Result<Vec<agentskit_core::session_services::KeyInfo>>
         {
             unreachable!()
         }
 
         async fn set_secret(
             &self,
-            _session_id: everruns_contracts::typed_id::SessionId,
+            _session_id: agentskit_contracts::typed_id::SessionId,
             name: &str,
             value: &str,
-        ) -> everruns_contracts::error::Result<()> {
+        ) -> agentskit_contracts::error::Result<()> {
             self.secrets
                 .lock()
                 .unwrap()
@@ -349,24 +349,24 @@ mod tests {
 
         async fn get_secret(
             &self,
-            _session_id: everruns_contracts::typed_id::SessionId,
+            _session_id: agentskit_contracts::typed_id::SessionId,
             name: &str,
-        ) -> everruns_contracts::error::Result<Option<String>> {
+        ) -> agentskit_contracts::error::Result<Option<String>> {
             Ok(self.secrets.lock().unwrap().get(name).cloned())
         }
 
         async fn delete_secret(
             &self,
-            _session_id: everruns_contracts::typed_id::SessionId,
+            _session_id: agentskit_contracts::typed_id::SessionId,
             name: &str,
-        ) -> everruns_contracts::error::Result<bool> {
+        ) -> agentskit_contracts::error::Result<bool> {
             Ok(self.secrets.lock().unwrap().remove(name).is_some())
         }
 
         async fn list_secrets(
             &self,
-            _session_id: everruns_contracts::typed_id::SessionId,
-        ) -> everruns_contracts::error::Result<Vec<SecretInfo>> {
+            _session_id: agentskit_contracts::typed_id::SessionId,
+        ) -> agentskit_contracts::error::Result<Vec<SecretInfo>> {
             Ok(self
                 .secrets
                 .lock()
@@ -418,7 +418,7 @@ mod tests {
     async fn session_sandbox_state_round_trip() {
         let storage = Arc::new(MemorySecrets::default());
         let context = ToolContext::with_storage_store(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             storage,
         );
 
@@ -673,7 +673,7 @@ mod tests {
 
         let storage = Arc::new(MemorySecrets::default());
         let context = ToolContext::with_storage_store(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             storage,
         );
         let mut state = SessionSandboxState {
@@ -707,7 +707,7 @@ mod tests {
 
         let storage = Arc::new(MemorySecrets::default());
         let context = ToolContext::with_storage_store(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             storage,
         );
         let mut state = SessionSandboxState {
@@ -750,7 +750,7 @@ mod tests {
     impl crate::sandbox_checkpoint::SandboxCheckpointStore for RecordingCheckpointStore {
         async fn ensure_sandbox(
             &self,
-            _session_id: everruns_contracts::typed_id::SessionId,
+            _session_id: agentskit_contracts::typed_id::SessionId,
             provider: &str,
         ) -> Result<
             crate::sandbox_checkpoint::SandboxRef,
@@ -967,7 +967,7 @@ mod tests {
         let storage = Arc::new(MemorySecrets::default());
         let store = Arc::new(RecordingCheckpointStore::default());
         let context = ToolContext::with_storage_store(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             storage,
         )
         .with_extension(Arc::new(
@@ -1008,7 +1008,7 @@ mod tests {
         // pre-EVE-870 secret-only behaviour rather than fail the tool.
         let storage = Arc::new(MemorySecrets::default());
         let context = ToolContext::with_storage_store(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             storage.clone(),
         );
 
@@ -1041,7 +1041,7 @@ mod tests {
             fail_attach: true,
         });
         let context = ToolContext::with_storage_store(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             storage.clone(),
         )
         .with_extension(Arc::new(
@@ -1099,7 +1099,7 @@ mod tests {
     impl crate::sandbox_checkpoint::SandboxCheckpointStore for ReconcileStore {
         async fn ensure_sandbox(
             &self,
-            _session_id: everruns_contracts::typed_id::SessionId,
+            _session_id: agentskit_contracts::typed_id::SessionId,
             _provider: &str,
         ) -> Result<
             crate::sandbox_checkpoint::SandboxRef,
@@ -1166,17 +1166,17 @@ mod tests {
         }
     }
 
-    struct FixedDurableStore(Option<everruns_core::durability::DurableToolCallStatus>);
+    struct FixedDurableStore(Option<agentskit_core::durability::DurableToolCallStatus>);
 
     #[async_trait]
-    impl everruns_core::durability::DurableToolResultStore for FixedDurableStore {
+    impl agentskit_core::durability::DurableToolResultStore for FixedDurableStore {
         async fn try_claim_tool_call(
             &self,
             _turn_id: &str,
             _tool_call_id: &str,
             _tool_name: &str,
             _args_fingerprint: &str,
-        ) -> everruns_contracts::error::Result<everruns_core::durability::ToolCallClaimResult>
+        ) -> agentskit_contracts::error::Result<agentskit_core::durability::ToolCallClaimResult>
         {
             unreachable!("reconciliation only reads")
         }
@@ -1188,7 +1188,7 @@ mod tests {
             _result_json: serde_json::Value,
             _status: &str,
             _claim_token: uuid::Uuid,
-        ) -> everruns_contracts::error::Result<bool> {
+        ) -> agentskit_contracts::error::Result<bool> {
             unreachable!("reconciliation only reads")
         }
 
@@ -1196,8 +1196,8 @@ mod tests {
             &self,
             _turn_id: &str,
             _tool_call_id: &str,
-        ) -> everruns_contracts::error::Result<
-            Option<everruns_core::durability::DurableToolCallStatus>,
+        ) -> agentskit_contracts::error::Result<
+            Option<agentskit_core::durability::DurableToolCallStatus>,
         > {
             Ok(self.0.clone())
         }
@@ -1325,7 +1325,7 @@ mod tests {
     fn reconcile_harness(
         head: Option<crate::sandbox_checkpoint::SandboxCheckpoint>,
         restored: Option<crate::sandbox_checkpoint::SandboxCheckpoint>,
-        durable: Option<everruns_core::durability::DurableToolCallStatus>,
+        durable: Option<agentskit_core::durability::DurableToolCallStatus>,
         install_durable_ext: bool,
     ) -> ReconcileHarness {
         let rollbacks = Arc::new(Mutex::new(Vec::new()));
@@ -1336,7 +1336,7 @@ mod tests {
             rollbacks: rollbacks.clone(),
         });
         let mut context = ToolContext::with_storage_store(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             Arc::new(MemorySecrets::default()),
         )
         .with_extension(Arc::new(
@@ -1397,7 +1397,7 @@ mod tests {
         let mut harness = reconcile_harness(
             Some(head),
             Some(checkpoint_row("rev-1", Some(("turn-1", "call-1")))),
-            Some(everruns_core::durability::DurableToolCallStatus::Running),
+            Some(agentskit_core::durability::DurableToolCallStatus::Running),
             true,
         );
 
@@ -1434,7 +1434,7 @@ mod tests {
         let mut harness = reconcile_harness(
             Some(checkpoint_row("rev-2", Some(("turn-1", "call-2")))),
             None,
-            Some(everruns_core::durability::DurableToolCallStatus::Settled {
+            Some(agentskit_core::durability::DurableToolCallStatus::Settled {
                 result_json: json!({"ok": true}),
             }),
             true,

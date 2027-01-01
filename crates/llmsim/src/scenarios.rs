@@ -29,12 +29,12 @@
 use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     LlmCompletionMetadata, LlmStreamEvent, Message, MessageRole,
 };
-use everruns_contracts::error::{AgentLoopError, LlmErrorKind, Result};
-use everruns_contracts::reasoning::{ReasoningContentPart, ReasoningText};
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition};
+use agentskit_contracts::error::{AgentLoopError, LlmErrorKind, Result};
+use agentskit_contracts::reasoning::{ReasoningContentPart, ReasoningText};
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition};
 use futures::StreamExt;
 use futures::stream::{self, BoxStream};
 
@@ -112,7 +112,7 @@ pub(crate) fn play(
     // Under a retry host the attempt number is the turn's durable one: a
     // retry may resume in another process, whose own count would start over
     // and make `fail_first` fail every attempt there.
-    let attempt = everruns_contracts::durable_retry::attempt_index()
+    let attempt = agentskit_contracts::durable_retry::attempt_index()
         .unwrap_or_else(|| attempts.0.next_attempt(resolution.fingerprint));
     let cut_after = match resolution.outcome(attempt) {
         AttemptOutcome::Fail(err) => return Some(Err(step_error(&err))),
@@ -696,26 +696,26 @@ mod tests {
     struct NoCheckpoints;
 
     #[async_trait::async_trait]
-    impl everruns_contracts::durable_retry::RetryHost for NoCheckpoints {
-        async fn now_ms(&self) -> everruns_contracts::error::Result<i64> {
+    impl agentskit_contracts::durable_retry::RetryHost for NoCheckpoints {
+        async fn now_ms(&self) -> agentskit_contracts::error::Result<i64> {
             Ok(0)
         }
         async fn load(
             &self,
             _: &str,
-        ) -> everruns_contracts::error::Result<
-            Option<everruns_contracts::durable_retry::RetryCheckpoint>,
+        ) -> agentskit_contracts::error::Result<
+            Option<agentskit_contracts::durable_retry::RetryCheckpoint>,
         > {
             Ok(None)
         }
         async fn save(
             &self,
             _: &str,
-            _: &everruns_contracts::durable_retry::RetryCheckpoint,
-        ) -> everruns_contracts::error::Result<()> {
+            _: &agentskit_contracts::durable_retry::RetryCheckpoint,
+        ) -> agentskit_contracts::error::Result<()> {
             Ok(())
         }
-        async fn schedule(&self, _: i64) -> everruns_contracts::error::Result<()> {
+        async fn schedule(&self, _: i64) -> agentskit_contracts::error::Result<()> {
             Ok(())
         }
     }
@@ -726,7 +726,7 @@ mod tests {
     /// that process's "first" attempt.
     #[tokio::test]
     async fn fail_first_counts_durable_attempts_across_processes() {
-        use everruns_contracts::durable_retry;
+        use agentskit_contracts::durable_retry;
         let tools = [read_tool()];
         let messages = [Message::text(
             MessageRole::User,

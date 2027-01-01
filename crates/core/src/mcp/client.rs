@@ -11,9 +11,9 @@ use crate::{
     EgressService, McpReadResourceResult, McpResourceTemplatesPage, McpResourcesPage,
     McpToolCallResult, McpToolDefinition,
 };
+use agentskit_contracts::ToolResultImage;
+use agentskit_contracts::tool_types::ToolResult;
 use anyhow::Result;
-use everruns_contracts::ToolResultImage;
-use everruns_contracts::tool_types::ToolResult;
 use serde_json::{Value, json};
 use std::sync::Arc;
 
@@ -120,7 +120,7 @@ impl McpClient {
     pub fn sign_in_required(
         &self,
         connection: &McpConnection,
-    ) -> Option<everruns_contracts::ConnectionRequired> {
+    ) -> Option<agentskit_contracts::ConnectionRequired> {
         self.auth.sign_in_required(&self.auth_request(connection))
     }
 
@@ -267,7 +267,7 @@ fn mcp_result_details(result: &McpToolCallResult) -> Option<Value> {
         fields.insert("meta".into(), meta.clone());
     }
     Some(json!({
-        everruns_contracts::runtime::mcp_apps::MCP_RESULT_DETAILS_KEY: Value::Object(fields)
+        agentskit_contracts::runtime::mcp_apps::MCP_RESULT_DETAILS_KEY: Value::Object(fields)
     }))
 }
 
@@ -305,7 +305,7 @@ pub(super) const CONNECTION_REQUEST: &str = "io.everruns/connection_required";
 fn injected_connection_request(
     connection: &McpConnection,
     result: &McpToolCallResult,
-) -> Option<everruns_contracts::ConnectionRequired> {
+) -> Option<agentskit_contracts::ConnectionRequired> {
     if !result.is_error || connection.auth_mode != crate::McpServerAuthMode::SessionToken {
         return None;
     }
@@ -320,7 +320,7 @@ fn injected_connection_request(
     if name.is_empty() || name.contains('/') || url.query().is_some() || url.fragment().is_some() {
         return None;
     }
-    let required: everruns_contracts::ConnectionRequired =
+    let required: agentskit_contracts::ConnectionRequired =
         serde_json::from_value(value.clone()).ok()?;
     if required.provider.trim().is_empty()
         || required.setup_url.as_deref().is_some_and(|route| {

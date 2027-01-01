@@ -6,14 +6,14 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, LlmCallConfig, LlmResponseStream, LlmStreamEvent, Message,
 };
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime_provider::{Provider, ProviderEndpoint};
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::user_facing_error::codes;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime_provider::{Provider, ProviderEndpoint};
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::user_facing_error::codes;
+use async_trait::async_trait;
 
 use crate::budget::{BudgetSummary, BudgetToolResponse};
 use crate::events::EventData;

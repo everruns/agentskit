@@ -1,7 +1,7 @@
 //! Application-owned Cursor, Browserless and E2B credentials; real native tools.
 //! Choose one: service_credentials cursor|browserless|e2b [TASK]
-//! cargo run -p everruns --features openai,cursor,browserless,e2b --example service_credentials -- e2b
-use everruns::{Agent, Engine, Model, OpenAI, services::ApiKey};
+//! cargo run -p agentskit --features openai,cursor,browserless,e2b --example service_credentials -- e2b
+use agentskit::{Agent, Engine, Model, OpenAI, services::ApiKey};
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let service = std::env::args()

@@ -17,6 +17,12 @@ use std::process::Stdio;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use agentskit_contracts::sandbox_guest::{
+    DEFAULT_EXEC_TIMEOUT_MS, GUEST_PROTOCOL_VERSION, GUEST_TOKEN_HEADER, GuestArchiveImport,
+    GuestCapability, GuestError, GuestExecRequest, GuestExecResponse, GuestFileKind, GuestFileList,
+    GuestFileStat, GuestHealth, GuestWriteResponse, MAX_EXEC_OUTPUT_BYTES, MAX_EXEC_TIMEOUT_MS,
+    MAX_FILE_BYTES, paths,
+};
 use axum::Router;
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Query, Request, State};
@@ -24,12 +30,6 @@ use axum::http::{HeaderMap, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
-use everruns_contracts::sandbox_guest::{
-    DEFAULT_EXEC_TIMEOUT_MS, GUEST_PROTOCOL_VERSION, GUEST_TOKEN_HEADER, GuestArchiveImport,
-    GuestCapability, GuestError, GuestExecRequest, GuestExecResponse, GuestFileKind, GuestFileList,
-    GuestFileStat, GuestHealth, GuestWriteResponse, MAX_EXEC_OUTPUT_BYTES, MAX_EXEC_TIMEOUT_MS,
-    MAX_FILE_BYTES, paths,
-};
 use serde::Deserialize;
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncWriteExt};
 
@@ -264,8 +264,8 @@ async fn exec(
     command.envs(&request.env);
     // The guest's own secrets never reach commands.
     command
-        .env_remove(everruns_contracts::sandbox_guest::GUEST_TOKEN_ENV)
-        .env_remove(everruns_contracts::sandbox_guest::GUEST_TOKEN_FILE_ENV);
+        .env_remove(agentskit_contracts::sandbox_guest::GUEST_TOKEN_ENV)
+        .env_remove(agentskit_contracts::sandbox_guest::GUEST_TOKEN_FILE_ENV);
     let mut child = match command.spawn() {
         Ok(child) => child,
         Err(err) => {
@@ -578,7 +578,7 @@ async fn import_archive(
 
 /// Settings from the environment, as the guest binary reads them.
 pub fn config_from_env() -> Result<GuestConfig, String> {
-    use everruns_contracts::sandbox_guest::{
+    use agentskit_contracts::sandbox_guest::{
         GUEST_EXEC_ENV_FILE_ENV, GUEST_TOKEN_ENV, GUEST_TOKEN_FILE_ENV,
     };
     let token = match std::env::var(GUEST_TOKEN_FILE_ENV) {

@@ -3,16 +3,16 @@
 //! Set `OPENAI_API_KEY`, then run:
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example lifecycle_hooks
+//! cargo run -p agentskit --features openai --example lifecycle_hooks
 //! ```
 //!
 //! Lifecycle hooks are awaited extension points. Use `Session::events()`
 //! instead when code only needs a non-blocking observation stream.
 
-use everruns::{Agent, Engine, OpenAI};
+use agentskit::{Agent, Engine, OpenAI};
 
 /// Return a deterministic service status so the model has a tool to call.
-#[everruns::tool]
+#[agentskit::tool]
 async fn service_status(service: String) -> Result<String, String> {
     Ok(format!("{service} is healthy"))
 }

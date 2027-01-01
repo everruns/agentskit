@@ -33,13 +33,13 @@
 use crate::engine::message::{RuntimeMessage, RuntimeMessageRole};
 use crate::engine::tool_types::ToolDefinition;
 use crate::engine::typed_id::MessageId;
-use everruns_contracts::driver_registry::Message;
-use everruns_contracts::tool_changes::{
+use agentskit_contracts::driver_registry::Message;
+use agentskit_contracts::tool_changes::{
     DeclaredPrompt, DeclaredTools, PromptDiff, ToolChanges, prompt_note,
 };
 use std::collections::HashMap;
 
-pub(super) const KEY: &str = everruns_contracts::tool_changes::METADATA_KEY;
+pub(super) const KEY: &str = agentskit_contracts::tool_changes::METADATA_KEY;
 
 #[derive(Debug, Default)]
 pub(super) struct ToolChangeReplay {
@@ -76,20 +76,20 @@ impl ColdMoment {
     /// For models that rewrite `tools` on every change; `None` for those that
     /// carry removals inline, where a removal costs nothing.
     fn for_model(
-        provider: &everruns_contracts::DriverId,
+        provider: &agentskit_contracts::DriverId,
         model: &str,
-        cache: Option<&everruns_contracts::driver_registry::PromptCacheConfig>,
+        cache: Option<&agentskit_contracts::driver_registry::PromptCacheConfig>,
     ) -> Option<Self> {
-        use everruns_contracts::DriverId;
-        use everruns_contracts::driver_registry::PromptCacheRetention;
-        use everruns_contracts::model::{
+        use agentskit_contracts::DriverId;
+        use agentskit_contracts::driver_registry::PromptCacheRetention;
+        use agentskit_contracts::model::{
             INLINE_TOOL_ADDITIONS_PARAMETER, INLINE_TOOL_CHANGES_PARAMETER,
         };
         // Only the first-party Claude and OpenAI drivers send changes inline;
         // a gateway serving the same model resolves to the same profile.
         let first_party = *provider == DriverId::Anthropic || *provider == DriverId::OpenAI;
         let inline = first_party
-            && everruns_contracts::get_model_profile(provider, model).is_some_and(|p| {
+            && agentskit_contracts::get_model_profile(provider, model).is_some_and(|p| {
                 p.supports_parameter(INLINE_TOOL_CHANGES_PARAMETER)
                     || p.supports_parameter(INLINE_TOOL_ADDITIONS_PARAMETER)
             });
@@ -154,7 +154,7 @@ impl ToolChangeReplay {
     /// changes inline.
     pub(super) fn apply_to(
         &self,
-        config: &mut everruns_contracts::driver_registry::LlmCallConfig,
+        config: &mut agentskit_contracts::driver_registry::LlmCallConfig,
         sent: &[Message],
     ) {
         config.tool_baseline = self.baseline_for(sent);
@@ -223,7 +223,7 @@ fn with_held(
 /// [`prepare_holding`] for the agent's current tools and system prompt.
 pub(super) fn prepare_for(
     messages: &[RuntimeMessage],
-    provider: &everruns_contracts::DriverId,
+    provider: &agentskit_contracts::DriverId,
     model: &str,
     agent: &crate::engine::TurnAgent,
 ) -> ToolChangeReplay {
@@ -484,7 +484,7 @@ mod tests {
     /// end and the cached prefix up to them survives.
     #[test]
     fn revealed_tools_are_sent_after_the_ones_already_sent() {
-        use everruns_contracts::driver_registry::LlmCallConfig;
+        use agentskit_contracts::driver_registry::LlmCallConfig;
         let order = |replay: &ToolChangeReplay, wanted: &[ToolDefinition]| {
             let mut config = LlmCallConfig::new(MODEL);
             config.tools = wanted.to_vec();
@@ -550,7 +550,7 @@ mod tests {
 
     #[test]
     fn the_baseline_is_offered_only_when_every_change_is_sent() {
-        use everruns_contracts::driver_registry::MessageRole;
+        use agentskit_contracts::driver_registry::MessageRole;
         let mut messages = Vec::new();
         step(&mut messages, "hi", &[tool("a", "A")]);
         let wanted = [tool("a", "A"), tool("b", "B")];
@@ -580,7 +580,7 @@ mod tests {
 
     #[test]
     fn prompt_text_added_mid_session_rides_in_a_note() {
-        use everruns_contracts::driver_registry::MessageRole;
+        use agentskit_contracts::driver_registry::MessageRole;
         let tools = [tool("a", "A")];
         let mut messages = vec![RuntimeMessage::user("hi")];
         let replay = prepare(&messages, PROVIDER, MODEL, &tools, "base");
@@ -655,7 +655,7 @@ mod tests {
         let replay = holding(&mut messages, "drop b", &wanted, after(1));
         assert!(replay.record.is_none(), "nothing recorded");
         assert!(replay.transitions.is_empty());
-        let mut config = everruns_contracts::driver_registry::LlmCallConfig::new(MODEL);
+        let mut config = agentskit_contracts::driver_registry::LlmCallConfig::new(MODEL);
         config.tools = wanted.to_vec();
         replay.apply_to(&mut config, &[]);
         assert_eq!(names(&config.tools), ["a", "b", "c"], "b kept in place");
@@ -692,8 +692,8 @@ mod tests {
 
     #[test]
     fn models_with_inline_changes_never_hold() {
-        use everruns_contracts::DriverId;
-        use everruns_contracts::driver_registry::{PromptCacheConfig, PromptCacheRetention};
+        use agentskit_contracts::DriverId;
+        use agentskit_contracts::driver_registry::{PromptCacheConfig, PromptCacheRetention};
         assert!(ColdMoment::for_model(&DriverId::Anthropic, "claude-sonnet-5-5", None).is_none());
         assert!(ColdMoment::for_model(&DriverId::OpenAI, "gpt-6.1-sol", None).is_none());
         assert!(
@@ -722,8 +722,8 @@ mod tests {
 
     #[test]
     fn live_budget_reduction_releases_a_fallback_hold_but_ordinary_removal_keeps_it() {
-        use everruns_contracts::runtime::capabilities::ModelToolBudget;
-        let provider = everruns_contracts::DriverId::Gemini;
+        use agentskit_contracts::runtime::capabilities::ModelToolBudget;
+        let provider = agentskit_contracts::DriverId::Gemini;
         let model = "gemini-unknown";
         let all = vec![tool("a", "A"), tool("b", "B")];
         let mut agent = crate::engine::TurnAgent::new(PROMPT, model);

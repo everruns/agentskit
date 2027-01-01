@@ -133,7 +133,7 @@ pub(super) fn filter_response_text(
 /// filters (e.g. stripping echoed `[time …]` / `<facts>` / degenerate time
 /// lines). Plain chain-of-thought text is never published here.
 pub(super) fn filtered_reasoning_summary(
-    item: &everruns_contracts::reasoning::ReasoningContentPart,
+    item: &agentskit_contracts::reasoning::ReasoningContentPart,
     registry: &CapabilityRegistry,
     configs: &[crate::engine::CapabilityRef],
 ) -> Vec<String> {
@@ -141,7 +141,7 @@ pub(super) fn filtered_reasoning_summary(
         .filter(|_| {
             !matches!(
                 item.text,
-                Some(everruns_contracts::reasoning::ReasoningText::Plain { .. })
+                Some(agentskit_contracts::reasoning::ReasoningText::Plain { .. })
             )
         })
         .map(|text| filter_response_text(registry, configs, text))

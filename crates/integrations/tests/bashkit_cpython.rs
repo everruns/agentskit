@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::host::InMemorySessionFileStore;
-use everruns_integrations::bashkit::BashTool;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::host::InMemorySessionFileStore;
+use agentskit_integrations::bashkit::BashTool;
 use serde_json::json;
 
 #[tokio::test]

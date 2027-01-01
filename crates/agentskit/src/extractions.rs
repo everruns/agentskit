@@ -2,10 +2,10 @@
 //!
 //! Typed extraction without creating an agent session. Unlike structured chat,
 //! extraction preserves the provider's evidence, absence and uncertainty.
+use agentskit_contracts::error::{AgentLoopError, Result};
+pub use agentskit_contracts::extractions::*;
+use agentskit_contracts::{ModelSpec, ProviderRegistry, ServiceKind};
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-pub use everruns_contracts::extractions::*;
-use everruns_contracts::{ModelSpec, ProviderRegistry, ServiceKind};
 use std::sync::Arc;
 
 /// A model and its extraction service, analogous to [`crate::Decisions`].

@@ -21,11 +21,11 @@
 // Decision: one level, at most 32 agents, like the package format.
 
 use super::*;
-use everruns_contracts::capability::delegation::{
+use agentskit_contracts::capability::delegation::{
     LEGACY_AGENT_HANDOFF_ID, LEGACY_COORDINATION_ID, LEGACY_SUBAGENTS_ID,
     SPAWN_AGENTS_CAPABILITY_ID, THREADS_CAPABILITY_ID,
 };
-use everruns_contracts::typed_id::AgentId;
+use agentskit_contracts::typed_id::AgentId;
 
 /// Namespace for added-agent ids derived from their names.
 const MEMBER_NAMESPACE: uuid::Uuid =
@@ -161,8 +161,8 @@ impl AgentBuilder {
     /// stop the agent from spawning itself.
     ///
     /// ```no_run
-    /// # fn main() -> Result<(), everruns::BuildError> {
-    /// use everruns::{Agent, Model};
+    /// # fn main() -> Result<(), agentskit::BuildError> {
+    /// use agentskit::{Agent, Model};
     ///
     /// let reviewer = Agent::builder()
     ///     .name("reviewer")
@@ -297,7 +297,7 @@ impl AgentBuilder {
             return Err(both());
         }
         let lead = self.name.as_deref().unwrap_or("agent");
-        if members.len() > everruns_core::agent_package::MAX_MEMBERS {
+        if members.len() > agentskit_core::agent_package::MAX_MEMBERS {
             return Err(invalid("at most 32 agents".into()));
         }
         let mut seen = HashSet::new();
@@ -405,7 +405,7 @@ impl Agent {
         if has(self) && !has(&member) {
             member
                 .capabilities
-                .push(everruns_contracts::CapabilityRef::new(FILES));
+                .push(agentskit_contracts::CapabilityRef::new(FILES));
         }
         Some(member)
     }

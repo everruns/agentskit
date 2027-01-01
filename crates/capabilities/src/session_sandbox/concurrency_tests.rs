@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use everruns_core::tool_context::ToolContext;
+use agentskit_core::tool_context::ToolContext;
 
 use super::tests::{
     MemorySecrets, reset_test_provider_state, test_config_with_init, test_instance,
@@ -18,7 +18,7 @@ async fn concurrent_tools_share_one_lifecycle_recovery() {
 
     let storage = Arc::new(MemorySecrets::default());
     let context = Arc::new(ToolContext::with_storage_store(
-        everruns_contracts::typed_id::SessionId::new(),
+        agentskit_contracts::typed_id::SessionId::new(),
         storage,
     ));
     let mut state = SessionSandboxState {

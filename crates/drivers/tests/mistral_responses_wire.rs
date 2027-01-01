@@ -1,20 +1,20 @@
 #![cfg(feature = "mistral")]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, DriverId, DriverRegistry, LlmCallConfig, LlmContentPart, LlmStreamEvent, Message,
     MessageContent, MessageRole, ProviderConfig,
 };
-use everruns_contracts::model::ReasoningEffort;
-use everruns_contracts::reasoning::ReasoningContentPart;
-use everruns_contracts::{ProviderEndpoint, ToolDefinition};
-use everruns_drivers::mistral::{MistralApi, provider_with_api, register_driver};
+use agentskit_contracts::model::ReasoningEffort;
+use agentskit_contracts::reasoning::ReasoningContentPart;
+use agentskit_contracts::{ProviderEndpoint, ToolDefinition};
+use agentskit_drivers::mistral::{MistralApi, provider_with_api, register_driver};
 use futures::StreamExt;
 use serde_json::{Value, json};
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 
-fn provider(id: &str, key: &str) -> everruns_contracts::Provider {
+fn provider(id: &str, key: &str) -> agentskit_contracts::Provider {
     provider_with_api(id, key, MistralApi::Responses)
 }
 
@@ -296,14 +296,14 @@ async fn user_media_and_structured_output_use_mistrals_request_shape() {
     mount(&server, vec![completed(json!([]))]).await;
     let mut cfg = config();
     cfg.response_format = Some(
-        everruns_contracts::structured_output::ResponseFormat::json_schema(
+        agentskit_contracts::structured_output::ResponseFormat::json_schema(
             "answer",
             json!({"type":"object","properties":{"answer":{"type":"string"}},"required":["answer"],"additionalProperties":false}),
         ),
     );
     cfg.verbosity = Some("low".into());
     cfg.speed = Some("priority".into());
-    cfg.prompt_cache = Some(everruns_contracts::driver_registry::PromptCacheConfig {
+    cfg.prompt_cache = Some(agentskit_contracts::driver_registry::PromptCacheConfig {
         enabled: true,
         ..Default::default()
     });

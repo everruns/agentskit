@@ -1,8 +1,8 @@
-use everruns::capability;
+use agentskit::capability;
 
 #[derive(capability::Deserialize, capability::JsonSchema)]
-#[serde(crate = "everruns::capability::serde")]
-#[schemars(crate = "everruns::capability::schemars")]
+#[serde(crate = "agentskit::capability::serde")]
+#[schemars(crate = "agentskit::capability::schemars")]
 struct Input;
 
 struct NotSerializableOrSchema;

@@ -28,8 +28,8 @@ integration plugin system.
 ## Quick Example
 
 ```rust
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::github::{GitHubCapability, GitHubScoutCapability};
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::github::{GitHubCapability, GitHubScoutCapability};
 
 assert_eq!(GitHubCapability.id(), "github");
 assert_eq!(GitHubCapability.tools().len(), 5);

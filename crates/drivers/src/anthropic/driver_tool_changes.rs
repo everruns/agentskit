@@ -14,10 +14,10 @@
 //! tools wanted now, which is the behavior before recorded changes existed.
 
 // Design of record: knowledge/execution/cache-stable-tool-changes.md.
-use everruns_contracts::driver_registry::LlmCallConfig;
-use everruns_contracts::model::INLINE_TOOL_CHANGES_PARAMETER;
-use everruns_contracts::tool_changes::ToolChanges;
-use everruns_contracts::tool_types::ToolDefinition;
+use agentskit_contracts::driver_registry::LlmCallConfig;
+use agentskit_contracts::model::INLINE_TOOL_CHANGES_PARAMETER;
+use agentskit_contracts::tool_changes::ToolChanges;
+use agentskit_contracts::tool_types::ToolDefinition;
 use serde_json::{Value, json};
 
 use super::{
@@ -41,7 +41,7 @@ pub(super) fn eligible(config: &LlmCallConfig, model: &str, first_party: bool) -
     first_party
         && !reshapes_tools
         && config.tool_baseline.as_ref().is_some_and(|b| !b.is_empty())
-        && everruns_contracts::get_model_profile(&everruns_contracts::DriverId::Anthropic, model)
+        && agentskit_contracts::get_model_profile(&agentskit_contracts::DriverId::Anthropic, model)
             .is_some_and(|profile| profile.supports_parameter(INLINE_TOOL_CHANGES_PARAMETER))
 }
 
@@ -107,7 +107,7 @@ pub(super) fn all_placed(messages: &[AnthropicMessage], expected: usize) -> bool
 mod tests {
     use super::super::layout;
     use super::*;
-    use everruns_contracts::driver_registry::{Message, MessageRole, ToolSearchConfig};
+    use agentskit_contracts::driver_registry::{Message, MessageRole, ToolSearchConfig};
 
     const MODEL: &str = "claude-sonnet-5-5";
 
@@ -156,7 +156,7 @@ mod tests {
     fn a_change_goes_out_before_the_next_answer_and_history_stays_append_only() {
         use MessageRole::*;
         let mut call = Message::text(Assistant, "");
-        call.tool_calls = Some(vec![everruns_contracts::tool_types::ToolCall {
+        call.tool_calls = Some(vec![agentskit_contracts::tool_types::ToolCall {
             id: "call_1".into(),
             name: "tool_search".into(),
             arguments: json!({"query": "deploy"}),

@@ -6,5 +6,5 @@ publish = false
 
 [dependencies]
 async-trait = "0.1"
-everruns-contracts = { path = "../../../../../../crates/contracts", default-features = false }
-everruns-core = { path = "../../../../../../crates/core", default-features = false, features = ["engine", "host"] }
+agentskit-contracts = { path = "../../../../../../crates/contracts", default-features = false }
+agentskit-core = { path = "../../../../../../crates/core", default-features = false, features = ["engine", "host"] }

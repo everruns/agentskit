@@ -11,33 +11,33 @@
 
 use std::sync::Arc;
 
-use chrono::Utc;
-use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-use everruns_contracts::driver_registry::ProviderConfig;
-use everruns_contracts::driver_registry::{DriverId, DriverRegistry};
-use everruns_contracts::error::Result;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::turn::TurnStopReason;
-use everruns_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
-use everruns_core::ExecutionContext;
-use everruns_core::agent_definition::AgentDefinition;
-use everruns_core::capabilities::{Capability, CapabilityRegistry};
-use everruns_core::engine::{
+use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+use agentskit_contracts::driver_registry::ProviderConfig;
+use agentskit_contracts::driver_registry::{DriverId, DriverRegistry};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::turn::TurnStopReason;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId};
+use agentskit_core::ExecutionContext;
+use agentskit_core::agent_definition::AgentDefinition;
+use agentskit_core::capabilities::{Capability, CapabilityRegistry};
+use agentskit_core::engine::{
     ActAtom, ActOutcome, ReasonAtom, ReasonInput, TurnExecution, TurnPlan, TurnState,
 };
-use everruns_core::event_emitter::EventEmitter;
-use everruns_core::events::{Event, EventContext, EventData, EventRequest, InputMessageData};
-use everruns_core::host::{
+use agentskit_core::event_emitter::EventEmitter;
+use agentskit_core::events::{Event, EventContext, EventData, EventRequest, InputMessageData};
+use agentskit_core::host::{
     EventHistory, EventReadLimit, EventReadRequest, EventReader, HostEventEmitter,
     InMemoryAgentStore, InMemoryEventLog, InMemoryHarnessStore, InMemoryProviderStore,
     InMemorySessionStore, NoopEventSink, StoreTurnContextResolver,
 };
-use everruns_core::message::RuntimeMessage;
-use everruns_core::message_retriever::{InputMessage, MessageRetriever};
-use everruns_core::session::ExecutionSession;
-use everruns_core::tools::{Tool, ToolRegistry, ToolRegistryBuilder};
-use everruns_llmsim::{LlmSimConfig, LlmSimDriver};
+use agentskit_core::message::RuntimeMessage;
+use agentskit_core::message_retriever::{InputMessage, MessageRetriever};
+use agentskit_core::session::ExecutionSession;
+use agentskit_core::tools::{Tool, ToolRegistry, ToolRegistryBuilder};
+use agentskit_llmsim::{LlmSimConfig, LlmSimDriver};
+use chrono::Utc;
 
 // ============================================================================
 // Turn Result
@@ -136,7 +136,7 @@ pub struct InMemoryAgenticLoopBuilder {
     capability_configs: std::collections::HashMap<String, serde_json::Value>,
     max_iterations: usize,
     parallel_tool_calls: Option<bool>,
-    reasoning_effort_handle: Option<everruns_core::tool_context::ReasoningEffortHandle>,
+    reasoning_effort_handle: Option<agentskit_core::tool_context::ReasoningEffortHandle>,
 }
 
 impl Default for InMemoryAgenticLoopBuilder {
@@ -170,7 +170,7 @@ impl InMemoryAgenticLoopBuilder {
     /// same `run_turn` observe the new effort.
     pub fn reasoning_effort_handle(
         mut self,
-        handle: everruns_core::tool_context::ReasoningEffortHandle,
+        handle: agentskit_core::tool_context::ReasoningEffortHandle,
     ) -> Self {
         self.reasoning_effort_handle = Some(handle);
         self
@@ -209,7 +209,7 @@ impl InMemoryAgenticLoopBuilder {
     /// # Example
     ///
     /// ```ignore
-    /// use everruns_core::{DriverId, ModelSpec, ProviderConfig};
+    /// use agentskit_core::{DriverId, ModelSpec, ProviderConfig};
     ///
     /// let model = ModelSpec::on("anthropic", "claude-sonnet-4-20250514");
     /// let config = ProviderConfig::new(DriverId::Anthropic)
@@ -240,10 +240,10 @@ impl InMemoryAgenticLoopBuilder {
     /// # Example
     ///
     /// ```ignore
-    /// use everruns_contracts::driver_registry::DriverRegistry;
+    /// use agentskit_contracts::driver_registry::DriverRegistry;
     ///
     /// let mut driver_registry = DriverRegistry::new();
-    /// everruns_drivers::anthropic::register_driver(&mut driver_registry);
+    /// agentskit_drivers::anthropic::register_driver(&mut driver_registry);
     ///
     /// let runner = InMemoryAgenticLoop::builder()
     ///     .model(model)
@@ -271,7 +271,7 @@ impl InMemoryAgenticLoopBuilder {
     /// # Example
     ///
     /// ```ignore
-    /// use everruns_core::builtins::CurrentTimeCapability;
+    /// use agentskit_core::builtins::CurrentTimeCapability;
     ///
     /// let runner = InMemoryAgenticLoop::builder()
     ///     .capability(CurrentTimeCapability)
@@ -336,14 +336,14 @@ impl InMemoryAgenticLoopBuilder {
         // stored persistence record lives in everruns-capabilities, EVE-881).
         let harness_id = HarnessId::new();
         let harness =
-            everruns_core::HarnessDefinition::new("in-memory", self.system_prompt.clone());
+            agentskit_core::HarnessDefinition::new("in-memory", self.system_prompt.clone());
         harness_store.add_harness(harness_id, harness).await;
 
         // Surface explicitly-added tools (via `.tool(...)`) as agent tool
         // definitions so ReasonAtom returns them and ActAtom executes them
         // (rather than treating them as unknown). Capability-provided tools are
         // already surfaced through the capability registry.
-        let explicit_tool_definitions: Vec<everruns_contracts::tool_types::ToolDefinition> =
+        let explicit_tool_definitions: Vec<agentskit_contracts::tool_types::ToolDefinition> =
             self.tools.iter().map(|tool| tool.to_definition()).collect();
 
         // Create agent
@@ -402,7 +402,7 @@ impl InMemoryAgenticLoopBuilder {
         let configured_model_ref = configured_model.as_deref();
         let mut tool_builder = ToolRegistryBuilder::new();
         for capability in &self.capabilities {
-            let effective: &dyn everruns_core::Capability = capability
+            let effective: &dyn agentskit_core::Capability = capability
                 .resolve_for_model(configured_model_ref)
                 .unwrap_or_else(|| capability.as_ref());
             for tool in effective.tools() {
@@ -438,7 +438,7 @@ impl InMemoryAgenticLoopBuilder {
             event_emitter.clone(),
         );
         let act_atom = ActAtom::new(tool_registry.clone(), event_emitter.clone())
-            .with_context_services(everruns_core::tool_context::ToolContextServices {
+            .with_context_services(agentskit_core::tool_context::ToolContextServices {
                 tool_registry: Some(Arc::new(tool_registry.clone())),
                 reasoning_effort_handle: self.reasoning_effort_handle.clone(),
                 ..Default::default()
@@ -479,7 +479,7 @@ impl InMemoryAgenticLoopBuilder {
 /// # Example
 ///
 /// ```ignore
-/// use everruns_test_support::in_memory_loop::InMemoryAgenticLoop;
+/// use agentskit_test_support::in_memory_loop::InMemoryAgenticLoop;
 ///
 /// // Simple usage with simulated LLM
 /// let mut loop_runner = InMemoryAgenticLoop::builder()
@@ -518,7 +518,7 @@ pub struct InMemoryAgenticLoop {
 
     reason_atom: Arc<ReasonAtom>,
     act_atom: Arc<ActAtom<ToolRegistry, HostEventEmitter>>,
-    reasoning_effort_handle: Option<everruns_core::tool_context::ReasoningEffortHandle>,
+    reasoning_effort_handle: Option<agentskit_core::tool_context::ReasoningEffortHandle>,
 }
 
 impl InMemoryAgenticLoop {
@@ -650,10 +650,10 @@ impl InMemoryAgenticLoop {
                                 waiting_for_tool_results: act_result.waiting_for_tool_results,
                                 waiting_for_url_elicitation: act_result.waiting_for_url_elicitation,
                                 waiting_for_ask_user: act_result.client_tool_calls.iter().any(
-                                    |call| call.name == everruns_contracts::ASK_USER_TOOL_NAME,
+                                    |call| call.name == agentskit_contracts::ASK_USER_TOOL_NAME,
                                 ),
                                 waiting_for_tool_approval:
-                                    everruns_core::engine::has_pending_tool_approval(
+                                    agentskit_core::engine::has_pending_tool_approval(
                                         &act_result.client_tool_calls,
                                     ),
                             },
@@ -871,7 +871,7 @@ impl InMemoryAgenticLoop {
     /// # Example
     ///
     /// ```ignore
-    /// use everruns_contracts::tool_types::ToolCall;
+    /// use agentskit_contracts::tool_types::ToolCall;
     /// use serde_json::json;
     ///
     /// let tool_call = ToolCall {
@@ -903,11 +903,11 @@ impl InMemoryAgenticLoop {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_core::RuntimeMessageRole;
+    use agentskit_core::RuntimeMessageRole;
 
     #[tokio::test]
     async fn turn_result_summarizes_llm_generation_contract() {
-        use everruns_core::builtins::CurrentTimeCapability;
+        use agentskit_core::builtins::CurrentTimeCapability;
 
         let runner = InMemoryAgenticLoop::builder()
             .with_simulated_response("It is noon.")

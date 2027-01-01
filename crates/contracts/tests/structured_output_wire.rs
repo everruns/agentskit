@@ -9,15 +9,15 @@
 // enforce it: silently dropping the schema would hand the caller free text it
 // believes is validated JSON.
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, LlmCallConfig, LlmCallConfigBuilder, LlmResponseStream, Message, MessageRole,
 };
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_contracts::structured_output::ResponseFormat;
-use everruns_contracts::{
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::structured_output::ResponseFormat;
+use agentskit_contracts::{
     BearerAuth, OpenAIProtocolChatDriver, OpenResponsesProtocolChatDriver, Provider,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use wiremock::matchers::{method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -135,7 +135,7 @@ impl ChatDriver for PlainDriver {
         _endpoint: &ProviderEndpoint,
         _messages: Vec<Message>,
         _config: &LlmCallConfig,
-    ) -> everruns_contracts::error::Result<LlmResponseStream> {
+    ) -> agentskit_contracts::error::Result<LlmResponseStream> {
         panic!("the request must be refused before reaching the driver");
     }
 }

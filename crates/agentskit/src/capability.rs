@@ -1,6 +1,6 @@
 //! Stable service-provider interface for advanced, code-defined capabilities.
 //!
-//! Most application tools should use [`#[everruns::tool]`](macro@crate::tool).
+//! Most application tools should use [`#[agentskit::tool]`](macro@crate::tool).
 //! This module is for reusable capability packages that need several typed
 //! tools, capability-level instructions and metadata, execution context,
 //! progress events, or call-scoped cancellation. It deliberately projects the
@@ -18,18 +18,18 @@
 //! # Example
 //!
 //! ```
-//! use everruns::{Agent, Model, capability};
+//! use agentskit::{Agent, Model, capability};
 //!
 //! #[derive(capability::Deserialize, capability::JsonSchema)]
-//! #[serde(crate = "everruns::capability::serde")]
-//! #[schemars(crate = "everruns::capability::schemars")]
+//! #[serde(crate = "agentskit::capability::serde")]
+//! #[schemars(crate = "agentskit::capability::schemars")]
 //! struct LookupInput {
 //!     city: String,
 //! }
 //!
 //! #[derive(capability::Serialize, capability::JsonSchema)]
-//! #[serde(crate = "everruns::capability::serde")]
-//! #[schemars(crate = "everruns::capability::schemars")]
+//! #[serde(crate = "agentskit::capability::serde")]
+//! #[schemars(crate = "agentskit::capability::schemars")]
 //! struct LookupOutput {
 //!     city: String,
 //!     forecast: String,
@@ -73,30 +73,30 @@
 //!     .capability(weather)
 //!     .build()?;
 //! # let _ = agent;
-//! # Ok::<(), everruns::BuildError>(())
+//! # Ok::<(), agentskit::BuildError>(())
 //! ```
 
 #![deny(missing_docs)]
 
 use std::sync::Arc;
 
-use everruns_contracts::runtime::tool_narration::ToolNarrationContext;
-use everruns_contracts::tool_types::{ToolCall, ToolHints};
-use everruns_core::capabilities::Capability as CoreCapability;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool as CoreTool, ToolExecutionResult};
+use agentskit_contracts::runtime::tool_narration::ToolNarrationContext;
+use agentskit_contracts::tool_types::{ToolCall, ToolHints};
+use agentskit_core::capabilities::Capability as CoreCapability;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool as CoreTool, ToolExecutionResult};
 use serde_json::{Value, json};
 
-pub use everruns_contracts::capability::definition::{
+pub use agentskit_contracts::capability::definition::{
     CallCancellation, CancellationSignal, Context, Definition, Deserialize, Error, ErrorVisibility,
     Handler, Hints, JsonSchema, ProgressSink, Serialize, Tool, ToolNarration, ToolNarrationPhase,
     ToolSpec, async_trait, schemars, serde, serde_json,
 };
 
 /// Model tool definition budget requested by a capability.
-pub use everruns_contracts::runtime::capabilities::ModelToolBudget;
+pub use agentskit_contracts::runtime::capabilities::ModelToolBudget;
 /// Tool routing and native schema disclosure policy exposed by the runtime.
-pub use everruns_contracts::runtime::tool_surface::{
+pub use agentskit_contracts::runtime::tool_surface::{
     NativeToolDisclosure, NativeToolDisclosurePolicy, ToolSurface, ToolSurfaceMode,
     ToolSurfacePlan, ToolSurfaceRoute,
 };
@@ -262,7 +262,7 @@ impl CancellationSignal for TokenCancellationSignal {
         self.0.is_cancelled()
     }
 
-    fn cancelled<'a>(&'a self) -> everruns_contracts::capability::definition::BoxFuture<'a, ()> {
+    fn cancelled<'a>(&'a self) -> agentskit_contracts::capability::definition::BoxFuture<'a, ()> {
         Box::pin(self.0.cancelled())
     }
 }
@@ -301,10 +301,10 @@ mod tests {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::time::Duration;
 
-    use everruns_contracts::tool_types::ToolCall;
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_core::tool_context::ToolContext;
-    use everruns_llmsim::LlmSimConfig;
+    use agentskit_contracts::tool_types::ToolCall;
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_core::tool_context::ToolContext;
+    use agentskit_llmsim::LlmSimConfig;
     use serde_json::{Value, json};
     use tokio::sync::Notify;
     use tokio::time::timeout;
@@ -422,7 +422,7 @@ mod tests {
         }
 
         fn narrate(&self, narration: &ToolNarration<'_>) -> Option<String> {
-            let city = everruns_contracts::runtime::tool_narration::safe_arg_str(
+            let city = agentskit_contracts::runtime::tool_narration::safe_arg_str(
                 narration.arguments(),
                 &["city"],
             )?;

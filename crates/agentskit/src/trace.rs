@@ -1,9 +1,9 @@
 //! Portable turn/step traces over canonical session events. Stability: alpha.
 use crate::SessionEvent;
 /// A model, tool, approval or delegation step.
-pub use everruns_contracts::trace::TraceStepRow as Step;
+pub use agentskit_contracts::trace::TraceStepRow as Step;
 /// A turn in the trace.
-pub use everruns_contracts::trace::TraceTurnRow as Turn;
+pub use agentskit_contracts::trace::TraceTurnRow as Turn;
 /// A projected snapshot. Full prompts and full tool results are never retained here.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Trace {
@@ -27,11 +27,11 @@ impl Trace {
     pub fn project<'a>(
         events: impl IntoIterator<Item = &'a SessionEvent>,
     ) -> Result<Self, TraceError> {
-        let mut set = everruns_core::session_trace::TraceWorkingSet::default();
+        let mut set = agentskit_core::session_trace::TraceWorkingSet::default();
         let mut sequence = 0i32;
         let mut session = None;
         for event in events {
-            let raw: everruns_core::Event = serde_json::from_value(event.canonical_json().clone())
+            let raw: agentskit_core::Event = serde_json::from_value(event.canonical_json().clone())
                 .map_err(|_| TraceError("Malformed canonical event".into()))?;
             let current = raw
                 .sequence
@@ -48,7 +48,7 @@ impl Trace {
                 ));
             }
             session = Some(raw.session_id);
-            if let Some(event) = everruns_core::session_trace::trace_event(&raw) {
+            if let Some(event) = agentskit_core::session_trace::trace_event(&raw) {
                 set.apply(&event)
             }
         }

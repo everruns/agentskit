@@ -2,7 +2,7 @@
 //! coordinator and its threads.
 
 use super::*;
-use everruns_contracts::runtime::channel_conversation::{
+use agentskit_contracts::runtime::channel_conversation::{
     COORDINATOR_INBOX_KEY, ConversationRecord, conversation_key,
 };
 

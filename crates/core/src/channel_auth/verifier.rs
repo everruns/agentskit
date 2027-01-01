@@ -6,7 +6,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
-use everruns_contracts::url_validation::{is_blocked_ip, validate_safe_url};
+use agentskit_contracts::url_validation::{is_blocked_ip, validate_safe_url};
 use jsonwebtoken::jwk::JwkSet;
 use moka::future::Cache;
 use reqwest::header::HeaderMap;

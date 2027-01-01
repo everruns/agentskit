@@ -10,8 +10,8 @@
 use crate::capabilities::{Capability, CapabilityLocalization, CapabilityStatus};
 use crate::tool_context::ToolContext;
 use crate::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
 use async_trait::async_trait;
-use everruns_contracts::tool_types::ToolHints;
 use serde_json::{Value, json};
 
 // Reserve internal KV prefixes from the user-facing kv_store. Reference the
@@ -34,7 +34,7 @@ const INTERNAL_KV_PREFIXES: &[&str] = &[
     crate::MCP_LAST_TOOLS_KV_PREFIX,
     // Guardrail watch flags: a model that could clear them would lift its
     // own hold (TM-AGENT).
-    everruns_contracts::tool_approval_types::GUARDRAIL_WATCH_KV_PREFIX,
+    agentskit_contracts::tool_approval_types::GUARDRAIL_WATCH_KV_PREFIX,
     // Persisted channel ThreadContext (EVE-977). Reserved for the same reason
     // as the ARD prefixes: its participant list and "user is viewing" hint
     // reach the model as context, so a session/tool actor forging them would
@@ -65,7 +65,7 @@ const INTERNAL_KV_PREFIXES: &[&str] = &[
     // THREAT[TM-FS-017]: a model that could rewrite the binding would choose
     // which workspace head the session reopens; one that could delete the
     // cutover marker would hand the session back to the legacy executor.
-    everruns_contracts::runtime::FRAMEWORK_SESSION_KV_PREFIX,
+    agentskit_contracts::runtime::FRAMEWORK_SESSION_KV_PREFIX,
 ];
 // Capability-owned secret namespaces. Literals are repeated from the owning
 // crates (platform / integrations) because host must not import those crates
@@ -187,7 +187,7 @@ pub struct KvStoreTool;
 impl Tool for KvStoreTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: crate::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
         _ctx: crate::tool_narration::ToolNarrationContext<'_>,
@@ -398,7 +398,7 @@ pub struct SecretStoreTool;
 impl Tool for SecretStoreTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: crate::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
         _ctx: crate::tool_narration::ToolNarrationContext<'_>,
@@ -605,7 +605,7 @@ impl Tool for SecretStoreTool {
                     let bound: Vec<Value> = if let Some(service) =
                         storage_store.credential_service()
                     {
-                        use everruns_contracts::runtime::{
+                        use agentskit_contracts::runtime::{
                             credential_services::CredentialInvocation,
                             resource_access::CredentialUsage,
                         };
@@ -687,8 +687,8 @@ impl Tool for SecretStoreTool {
 }
 
 /// How a bound secret is described to the model: everything but the value.
-fn bound_listing(secret: &everruns_contracts::runtime::BoundSecretInfo) -> Value {
-    use everruns_contracts::runtime::{SecretAuth, SecretScope};
+fn bound_listing(secret: &agentskit_contracts::runtime::BoundSecretInfo) -> Value {
+    use agentskit_contracts::runtime::{SecretAuth, SecretScope};
     let header = match &secret.binding.auth {
         SecretAuth::Bearer => format!("Authorization: Bearer ${}", secret.name),
         SecretAuth::Header { name } => format!("{name}: ${}", secret.name),
@@ -719,7 +719,7 @@ async fn refuse_bound(
     selected_usage: Option<&Value>,
 ) -> Option<ToolExecutionResult> {
     if let Some(service) = store.credential_service() {
-        use everruns_contracts::runtime::{
+        use agentskit_contracts::runtime::{
             credential_services::CredentialInvocation, resource_access::CredentialUsage,
         };
         let Some(invocation) = context.extension::<CredentialInvocation>() else {
@@ -754,15 +754,15 @@ mod tests {
     use super::*;
     use crate::session_services::KeyInfo;
     use crate::session_services::SessionStorageStore;
-    use everruns_contracts::error::Result;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::error::Result;
+    use agentskit_contracts::typed_id::SessionId;
     use std::collections::HashMap;
     use std::sync::{Arc, Mutex};
 
     #[derive(Default)]
     struct TestStorageStore {
         values: Mutex<HashMap<String, String>>,
-        bound: Vec<everruns_contracts::runtime::BoundSecretInfo>,
+        bound: Vec<agentskit_contracts::runtime::BoundSecretInfo>,
     }
 
     #[async_trait]
@@ -825,7 +825,7 @@ mod tests {
         async fn list_bound_secrets(
             &self,
             _session_id: SessionId,
-        ) -> Result<Vec<everruns_contracts::runtime::BoundSecretInfo>> {
+        ) -> Result<Vec<agentskit_contracts::runtime::BoundSecretInfo>> {
             Ok(self.bound.clone())
         }
     }
@@ -834,7 +834,7 @@ mod tests {
     /// its value, and cannot read, overwrite or delete it.
     #[tokio::test]
     async fn secret_store_lists_bound_secrets_and_refuses_them() {
-        use everruns_contracts::runtime::{
+        use agentskit_contracts::runtime::{
             BoundSecretInfo, SecretAuth, SecretBinding, SecretScope,
         };
         let storage = Arc::new(TestStorageStore {

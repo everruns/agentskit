@@ -14,7 +14,7 @@ async fn a_failed_command_exits_non_zero_with_the_tools_message() {
         )
         .await;
 
-    let call = everruns_contracts::tool_types::ToolCall {
+    let call = agentskit_contracts::tool_types::ToolCall {
         id: "call_shell".into(),
         name: "bash".into(),
         arguments: json!({"commands": "everruns agents lst && echo unreachable"}),
@@ -24,7 +24,7 @@ async fn a_failed_command_exits_non_zero_with_the_tools_message() {
         .result
         .as_ref()
         .expect("the shell ran and returned output");
-    let event = everruns_contracts::runtime::events::ToolCompletedData::from_tool_result(
+    let event = agentskit_contracts::runtime::events::ToolCompletedData::from_tool_result(
         &call, &result, "error", None,
     );
     assert!(event.success);

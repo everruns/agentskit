@@ -5,13 +5,13 @@
 //! picks OpenAI, neither disables the service. `UTILITY_LLM_MODEL` overrides
 //! the model for whichever backend was selected.
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{LlmResponse, LlmResponseStream};
-use everruns_contracts::error::Result;
-use everruns_contracts::{BearerAuth, OpenResponsesProtocolChatDriver, Provider};
-use everruns_core::{
+use agentskit_contracts::driver_registry::{LlmResponse, LlmResponseStream};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::{BearerAuth, OpenResponsesProtocolChatDriver, Provider};
+use agentskit_core::{
     DisabledUtilityLlmService, UTILITY_LLM_MODEL, UtilityLlmRequest, UtilityLlmService,
 };
+use async_trait::async_trait;
 use std::sync::Arc;
 
 /// Environment variable used by the deployment-owned utility OpenAI client.
@@ -24,7 +24,7 @@ pub const UTILITY_OPENROUTER_API_KEY_ENV: &str = "UTILITY_OPENROUTER_API_KEY";
 pub const UTILITY_LLM_MODEL_ENV: &str = "UTILITY_LLM_MODEL";
 
 /// Base URL of the OpenAI API. OpenRouter's own default stays owned by
-/// `everruns_drivers::openrouter`, so it is not duplicated here.
+/// `agentskit_drivers::openrouter`, so it is not duplicated here.
 const OPENAI_BASE_URL: &str = "https://api.openai.com/v1";
 
 /// Default utility model when OpenRouter is the backend. OpenRouter model ids
@@ -113,7 +113,7 @@ impl ProviderUtilityLlmService {
     ) -> Self {
         // THREAT[TM-LLM-021]: same deployment-owned credential contract as the
         // OpenAI backend; only the gateway in front of the model changes.
-        let mut provider = everruns_drivers::openrouter::provider("utility-openrouter", api_key);
+        let mut provider = agentskit_drivers::openrouter::provider("utility-openrouter", api_key);
         if let Some(base_url) = base_url {
             provider = provider.base_url(base_url);
         }
@@ -347,7 +347,7 @@ mod tests {
     /// keys selected — the whole point of `UTILITY_LLM_MODEL`.
     #[tokio::test]
     async fn each_backend_sends_the_deployment_model_with_its_own_credential() {
-        use everruns_core::UtilityLlmRequest;
+        use agentskit_core::UtilityLlmRequest;
         use serde_json::Value;
         use wiremock::matchers::{header, method, path};
         use wiremock::{Mock, MockServer, ResponseTemplate};

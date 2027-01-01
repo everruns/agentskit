@@ -13,17 +13,17 @@ pub mod history;
 mod resolution;
 #[cfg(test)]
 mod tests;
+use agentskit_contracts::execution_api::ToolApprovalDecision;
 pub use approval::ApprovalCommit;
 use approval::{prepare_approval_submission, prepare_approvals};
 pub use configuration::*;
-use everruns_contracts::execution_api::ToolApprovalDecision;
 pub use resolution::*;
 
 use crate::events::{
     EventContext, EventRequest, InputMessageData, OutputMessageCompletedData, ToolCompletedData,
 };
 use crate::message::{RuntimeMessage, RuntimeMessageRole};
-use everruns_contracts::{
+use agentskit_contracts::{
     error::{AgentLoopError, Result},
     rt::UtcTimestamp,
     tool_types::ToolCall,
@@ -52,7 +52,7 @@ pub enum SessionCommand {
         /// Who the input acts for, attached by the trusted host that admits
         /// it (see `InputContext`).
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        context: Option<everruns_contracts::runtime::input_context::InputContext>,
+        context: Option<agentskit_contracts::runtime::input_context::InputContext>,
     },
     Configure {
         id: String,
@@ -69,7 +69,7 @@ pub enum SessionCommand {
     SubmitApprovals {
         id: String,
         turn: TurnId,
-        decisions: Vec<everruns_contracts::execution_api::ToolApprovalAnswer>,
+        decisions: Vec<agentskit_contracts::execution_api::ToolApprovalAnswer>,
         /// The person answering, as the host verified them (never the
         /// request body): recorded on the allow so a gate that depends on
         /// who answers (roles) can check them.
@@ -580,7 +580,7 @@ pub fn prepare(
             );
             if let Some(context) = context {
                 input = input.with_metadata(json!({
-                    everruns_contracts::runtime::input_context::INPUT_CONTEXT_METADATA_KEY: context,
+                    agentskit_contracts::runtime::input_context::INPUT_CONTEXT_METADATA_KEY: context,
                 }));
             }
             plan.events.push(input);

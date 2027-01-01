@@ -1,10 +1,10 @@
 //! Offline policy regression through the public runtime's local summary path.
-use everruns_contracts::driver_registry::{PromptCacheConfig, PromptCacheRetention};
-use everruns_contracts::{BearerAuth, CapabilityRef, ChatDriver, Provider};
-use everruns_core::events::{EventContext, EventRequest, InputMessageData};
-use everruns_core::host::HostBackends;
-use everruns_core::{Capability, CapabilityStatus, RuntimeMessage};
-use everruns_drivers::openrouter::OpenRouterChatDriver;
+use agentskit_contracts::driver_registry::{PromptCacheConfig, PromptCacheRetention};
+use agentskit_contracts::{BearerAuth, CapabilityRef, ChatDriver, Provider};
+use agentskit_core::events::{EventContext, EventRequest, InputMessageData};
+use agentskit_core::host::HostBackends;
+use agentskit_core::{Capability, CapabilityStatus, RuntimeMessage};
+use agentskit_drivers::openrouter::OpenRouterChatDriver;
 use serde_json::{Value, json};
 use wiremock::{Mock, MockServer, Request, ResponseTemplate, matchers::method};
 
@@ -79,7 +79,7 @@ async fn capture_local_summary(
         .await;
     let backends = HostBackends::in_memory();
     // An arbitrary configured provider identity still uses OpenRouter semantics.
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .backends(backends.clone())
         .capability(RequestPolicy)
         .provider_with_default_model(
@@ -193,7 +193,7 @@ async fn explicit_summary_model_does_not_inherit_the_original_models_policy() {
 async fn another_provider_does_not_pick_up_openrouter_options() {
     let bodies = capture_local_summary(
         None,
-        Box::new(everruns_contracts::OpenResponsesProtocolChatDriver::new()),
+        Box::new(agentskit_contracts::OpenResponsesProtocolChatDriver::new()),
         "anthropic/claude-sonnet-5.5",
     )
     .await;
@@ -209,14 +209,14 @@ async fn another_provider_does_not_pick_up_openrouter_options() {
 #[cfg(feature = "gemini")]
 #[tokio::test]
 async fn explicit_storage_opt_out_survives_the_runtime_local_summary_entry() {
-    use everruns_contracts::error::Result;
-    use everruns_contracts::{
+    use agentskit_contracts::error::Result;
+    use agentskit_contracts::{
         LlmCallConfig, LlmResponse, LlmResponseStream, Message, ProviderEndpoint,
     };
-    use everruns_drivers::gemini::{GeminiChatDriver, options::GeminiInteractionOptions};
+    use agentskit_drivers::gemini::{GeminiChatDriver, options::GeminiInteractionOptions};
     use std::sync::Arc;
     struct StorageWire;
-    impl everruns_contracts::OpenResponsesRequestExtension for StorageWire {
+    impl agentskit_contracts::OpenResponsesRequestExtension for StorageWire {
         fn decorate(&self, body: &mut Value, config: &LlmCallConfig) -> Result<()> {
             let storage: GeminiInteractionOptions = config
                 .driver_options
@@ -227,7 +227,7 @@ async fn explicit_storage_opt_out_survives_the_runtime_local_summary_entry() {
             Ok(())
         }
     }
-    struct StorageProvider(everruns_contracts::OpenResponsesProtocolChatDriver);
+    struct StorageProvider(agentskit_contracts::OpenResponsesProtocolChatDriver);
     #[async_trait::async_trait]
     impl ChatDriver for StorageProvider {
         fn history_summary_config(
@@ -263,7 +263,7 @@ async fn explicit_storage_opt_out_survives_the_runtime_local_summary_entry() {
         }
     }
     let driver = StorageProvider(
-        everruns_contracts::OpenResponsesProtocolChatDriver::new()
+        agentskit_contracts::OpenResponsesProtocolChatDriver::new()
             .with_request_extension(Arc::new(StorageWire)),
     );
     let bodies = capture_local_summary(None, Box::new(driver), "gemini-4-hydrogen").await;

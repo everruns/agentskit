@@ -2,18 +2,18 @@
 //! Run with `--features slack-live-tests --test slack_channel_live`.
 //! Supply TEST_SLACK_BOT_TOKEN, TEST_SLACK_TEST_CHANNEL, TEST_SLACK_TEAM_ID and,
 //! for the stream test, the opted-in TEST_SLACK_USER_ID. Missing inputs fail.
-use anyhow::{Context, Result, ensure};
-use channelkit::{Attachment, http::Transport};
-use everruns_contracts::{
+use agentskit_contracts::{
     runtime::channel::{ChannelStreamDelivery, DeliveryContext, DeliveryResult, DeliveryTarget},
     slack_action::{SlackActionError, SlackActionOutcome},
 };
-use everruns_integrations::slack_channel::{
+use agentskit_integrations::slack_channel::{
     actions,
     bridge::{INSTALLATION_ID, SlackAdapterFactory, TEAM_ID},
     channelkit_surfaces::ChannelkitSurfaces,
     surfaces::{SLACK_RECIPIENT_TEAM_ID, SLACK_RECIPIENT_USER_ID},
 };
+use anyhow::{Context, Result, ensure};
+use channelkit::{Attachment, http::Transport};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, sync::Arc};
 

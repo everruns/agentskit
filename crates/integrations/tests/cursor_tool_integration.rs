@@ -1,14 +1,14 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 //! Integration tests: tool execute_with_context against wiremock Cursor API.
 
-use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::runtime::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::{
     connection_services::UserConnectionResolver, tool_context::ToolContext,
 };
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
+use async_trait::async_trait;
 use serde_json::json;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -61,7 +61,7 @@ fn resolver(token: Option<&str>) -> Arc<dyn UserConnectionResolver> {
 }
 
 fn get_tool(name: &str) -> Box<dyn Tool> {
-    everruns_integrations::cursor::CursorCapability
+    agentskit_integrations::cursor::CursorCapability
         .tools()
         .into_iter()
         .find(|t| t.name() == name)
@@ -77,7 +77,7 @@ async fn launch_agent_tool_posts_expected_flow() {
     let _lock = ENV_LOCK.lock().await;
     let mock_server = MockServer::start().await;
     let _base = EnvGuard::set(
-        everruns_integrations::cursor::CURSOR_API_BASE_ENV,
+        agentskit_integrations::cursor::CURSOR_API_BASE_ENV,
         mock_server.uri(),
     );
 
@@ -129,7 +129,7 @@ async fn get_agent_tool_reads_status() {
     let _lock = ENV_LOCK.lock().await;
     let mock_server = MockServer::start().await;
     let _base = EnvGuard::set(
-        everruns_integrations::cursor::CURSOR_API_BASE_ENV,
+        agentskit_integrations::cursor::CURSOR_API_BASE_ENV,
         mock_server.uri(),
     );
 
@@ -175,7 +175,7 @@ async fn followup_tool_posts_instruction() {
     let _lock = ENV_LOCK.lock().await;
     let mock_server = MockServer::start().await;
     let _base = EnvGuard::set(
-        everruns_integrations::cursor::CURSOR_API_BASE_ENV,
+        agentskit_integrations::cursor::CURSOR_API_BASE_ENV,
         mock_server.uri(),
     );
 
@@ -207,7 +207,7 @@ async fn list_models_tool_reads_models() {
     let _lock = ENV_LOCK.lock().await;
     let mock_server = MockServer::start().await;
     let _base = EnvGuard::set(
-        everruns_integrations::cursor::CURSOR_API_BASE_ENV,
+        agentskit_integrations::cursor::CURSOR_API_BASE_ENV,
         mock_server.uri(),
     );
 

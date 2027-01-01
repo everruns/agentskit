@@ -1,5 +1,5 @@
 /// Generic parameters are not supported.
-#[everruns::tool]
+#[agentskit::tool]
 async fn identity<T>(value: T) -> T {
     value
 }

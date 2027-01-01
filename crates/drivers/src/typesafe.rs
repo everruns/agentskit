@@ -1,11 +1,11 @@
 //! TypeSafe accounts expose typed decisions through the System One protocol.
 use crate::systemone::SystemOneDecisionDriver;
 pub use crate::systemone::client;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     DriverConfig, DriverDescriptor, DriverRegistry, ServiceKind,
 };
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::{BearerAuth, Provider, ProviderKey};
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::{BearerAuth, Provider, ProviderKey};
 
 pub fn provider(id: impl Into<ProviderKey>, api_key: impl Into<String>) -> Provider {
     Provider::services(id)
@@ -32,7 +32,7 @@ pub fn descriptor() -> DriverDescriptor {
         display_name: "TypeSafe".into(),
         services: vec![ServiceKind::Decisions],
         apis: Vec::new(),
-        credential_schema: everruns_contracts::credential_schema::CredentialFormSchema::api_key(
+        credential_schema: agentskit_contracts::credential_schema::CredentialFormSchema::api_key(
             "TYPESAFE_API_KEY",
             "Create an API key in your TypeSafe account.",
         ),
@@ -50,6 +50,6 @@ pub fn register_driver(registry: &mut DriverRegistry) {
 }
 pub fn from_env(
     id: impl Into<ProviderKey>,
-) -> Result<Provider, everruns_contracts::credential_provider::EnvCredentialError> {
-    everruns_contracts::credential_provider::provider_from_env(&descriptor(), id)
+) -> Result<Provider, agentskit_contracts::credential_provider::EnvCredentialError> {
+    agentskit_contracts::credential_provider::provider_from_env(&descriptor(), id)
 }

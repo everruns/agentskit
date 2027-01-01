@@ -9,8 +9,8 @@ use crate::mcp::auth::McpCredential;
 use crate::{
     McpElicitationPolicy, McpProtocolMode, McpServerAuthMode, McpToolCallResult, McpToolDefinition,
 };
+use agentskit_contracts::ConnectionRequired;
 use async_trait::async_trait;
-use everruns_contracts::ConnectionRequired;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::time::Duration;

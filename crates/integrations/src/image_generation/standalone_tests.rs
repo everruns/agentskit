@@ -3,11 +3,11 @@
 
 use super::standalone::{StandaloneImageError, StandaloneImageRequest, generate_standalone_image};
 use super::test_egress::LoopbackTestEgress;
-use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::connection_services::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::connection_services::{
     ImageModelBinding, ProviderCredentialStore, ProviderCredentials,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::Arc;

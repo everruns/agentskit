@@ -9,18 +9,18 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use everruns::ag_ui::wire::RunFinishedOutcome;
-use everruns::ag_ui::{Event, Message, RunAgentInput};
-use everruns::{Agent, LlmSimConfig, Model, Session, ToolCall};
-use everruns_contracts::tool_types::{ClientSideTool, ToolDefinition};
-use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId, TurnId};
-use everruns_core::events::ToolCompletedData;
-use everruns_core::host::{
+use agentskit::ag_ui::wire::RunFinishedOutcome;
+use agentskit::ag_ui::{Event, Message, RunAgentInput};
+use agentskit::{Agent, LlmSimConfig, Model, Session, ToolCall};
+use agentskit_contracts::tool_types::{ClientSideTool, ToolDefinition};
+use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId, TurnId};
+use agentskit_core::events::ToolCompletedData;
+use agentskit_core::host::{
     AcceptedTurnInput, ActorRunner, AgentBuilder, HarnessBuilder, InMemorySessionLeases,
     InProcessBackend, InProcessRuntime, SessionBuilder, TurnBackend, TurnInput, TurnRequest,
     TurnResult, TurnTicket,
 };
-use everruns_llmsim::LlmSimRuntimeExt;
+use agentskit_llmsim::LlmSimRuntimeExt;
 use futures::StreamExt;
 use serde_json::{Value, json};
 
@@ -40,7 +40,7 @@ fn confirming_model() -> LlmSimConfig {
 
 // --- Through a session's AG-UI runs ---------------------------------------------
 
-fn confirm_tool() -> everruns::ag_ui::wire::Tool {
+fn confirm_tool() -> agentskit::ag_ui::wire::Tool {
     serde_json::from_value(json!({
         "name": "confirm",
         "description": "Ask the person to confirm in the page.",
@@ -107,7 +107,7 @@ fn summarize(events: &[Event]) -> String {
 }
 
 /// Wait for the session's next `session.idled`, the end of its turn.
-async fn until_idle(events: &mut everruns::EventStream) {
+async fn until_idle(events: &mut agentskit::EventStream) {
     loop {
         match events.recv().await {
             Ok(Some(event)) if event.event_type() == "session.idled" => return,
@@ -250,7 +250,7 @@ async fn park_and_resume(kind: BackendKind, form: InputForm) -> Value {
             .unwrap_or_else(|error| panic!("{kind:?} {form:?}: the turn succeeds: {error}"))
     };
 
-    let message = AcceptedTurnInput::new(everruns_core::InputMessage::user("Deploy."));
+    let message = AcceptedTurnInput::new(agentskit_core::InputMessage::user("Deploy."));
     let input = match form {
         InputForm::Handed => TurnInput::Message(Box::new(message)),
         InputForm::Stored => TurnInput::StoredMessage {
@@ -275,7 +275,7 @@ async fn park_and_resume(kind: BackendKind, form: InputForm) -> Value {
     let results = vec![ToolCompletedData::success(
         "call_confirm".to_string(),
         "confirm".to_string(),
-        vec![everruns_core::ContentPart::text("confirmed")],
+        vec![agentskit_core::ContentPart::text("confirmed")],
         None,
     )];
     let input = match form {

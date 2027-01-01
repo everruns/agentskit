@@ -6,8 +6,8 @@
 
 use crate::engine::message::{RuntimeMessage, RuntimeMessageRole};
 use crate::engine::typed_id::MessageId;
-use everruns_contracts::ReasoningEffort;
-use everruns_contracts::reasoning_updates::{
+use agentskit_contracts::ReasoningEffort;
+use agentskit_contracts::reasoning_updates::{
     ReasoningState, supported_update_effort, supports_configuration_updates,
 };
 use std::collections::HashMap;

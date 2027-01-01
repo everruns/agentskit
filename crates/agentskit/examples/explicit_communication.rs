@@ -2,7 +2,7 @@
 //! run against `gpt-6.2-sol`.
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example explicit_communication
+//! cargo run -p agentskit --features openai --example explicit_communication
 //! ```
 //!
 //! With `Communication::Explicit`, the agent's assistant text is private
@@ -11,12 +11,12 @@
 //! message arrives on the event stream as `SessionEventKind::MessageSent`. The
 //! example prints what the agent said separately from what it only noted.
 
-use everruns::OpenAI;
-use everruns::conversation::Communication;
-use everruns::prelude::*;
+use agentskit::OpenAI;
+use agentskit::conversation::Communication;
+use agentskit::prelude::*;
 
 /// Return the current deployment status of each environment.
-#[everruns::tool]
+#[agentskit::tool]
 async fn deploy_status() -> Result<String, String> {
     Ok("staging: green, deployed 12 minutes ago\n\
         production: blocked, waiting on 1 required review (PR #812)"
@@ -70,7 +70,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // This example inspects live private notes. Ordinary explicit turns omit
     // these deltas and keep only completed notes in the session transcript.
     let mut input = InputMessage::user("How is the deploy going?");
-    input.controls = Some(everruns::Controls {
+    input.controls = Some(agentskit::Controls {
         hints: Some(std::collections::HashMap::from([(
             "output_streaming".to_string(),
             serde_json::json!(true),

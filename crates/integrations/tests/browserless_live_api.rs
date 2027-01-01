@@ -9,9 +9,9 @@
 
 #![cfg(feature = "browserless-live-tests")]
 
-use everruns_integrations::browserless::browser_egress::BrowserEgress;
-use everruns_integrations::browserless::cdp::CdpSession;
-use everruns_integrations::browserless::client::BrowserlessClient;
+use agentskit_integrations::browserless::browser_egress::BrowserEgress;
+use agentskit_integrations::browserless::cdp::CdpSession;
+use agentskit_integrations::browserless::client::BrowserlessClient;
 
 fn api_token() -> String {
     std::env::var("BROWSERLESS_TOKEN")
@@ -98,8 +98,8 @@ async fn live_function() {
 
 #[tokio::test]
 async fn live_connection_validate_accepts_valid_token() {
-    use everruns_contracts::connector::Connector;
-    let connector = everruns_integrations::browserless::connection::BrowserlessConnector;
+    use agentskit_contracts::connector::Connector;
+    let connector = agentskit_integrations::browserless::connection::BrowserlessConnector;
     connector
         .validate(&api_token())
         .await
@@ -108,8 +108,8 @@ async fn live_connection_validate_accepts_valid_token() {
 
 #[tokio::test]
 async fn live_connection_validate_rejects_bogus_token() {
-    use everruns_contracts::connector::Connector;
-    let connector = everruns_integrations::browserless::connection::BrowserlessConnector;
+    use agentskit_contracts::connector::Connector;
+    let connector = agentskit_integrations::browserless::connection::BrowserlessConnector;
     let err = connector
         .validate("not-a-real-browserless-token")
         .await
@@ -348,17 +348,19 @@ async fn live_no_resources_leaked_cdp() {
 
 pub(crate) mod computer_use {
     use super::api_token;
+    use agentskit_contracts::error::Result;
+    use agentskit_contracts::runtime::capabilities::Capability;
+    use agentskit_contracts::runtime::connection_services::UserConnectionResolver;
+    use agentskit_contracts::runtime::network_access::NetworkAccessList;
+    use agentskit_contracts::runtime::session_services::{
+        KeyInfo, SecretInfo, SessionStorageStore,
+    };
+    use agentskit_contracts::runtime::tool_context::ToolContext;
+    use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+    use agentskit_contracts::typed_id::SessionId;
+    use agentskit_integrations::browserless::computer::BrowserlessComputerUseCapability;
+    use agentskit_integrations::browserless::session_tools::BrowserlessCloseBrowserTool;
     use async_trait::async_trait;
-    use everruns_contracts::error::Result;
-    use everruns_contracts::runtime::capabilities::Capability;
-    use everruns_contracts::runtime::connection_services::UserConnectionResolver;
-    use everruns_contracts::runtime::network_access::NetworkAccessList;
-    use everruns_contracts::runtime::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
-    use everruns_contracts::runtime::tool_context::ToolContext;
-    use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-    use everruns_contracts::typed_id::SessionId;
-    use everruns_integrations::browserless::computer::BrowserlessComputerUseCapability;
-    use everruns_integrations::browserless::session_tools::BrowserlessCloseBrowserTool;
     use serde_json::{Value, json};
     use std::collections::HashMap;
     use std::sync::{Arc, Mutex};
@@ -469,7 +471,7 @@ pub(crate) mod computer_use {
         assert!(result.is_success(), "{result:?}");
 
         let mut session =
-            everruns_integrations::browserless::session_tools::try_get_cdp_session(&ctx)
+            agentskit_integrations::browserless::session_tools::try_get_cdp_session(&ctx)
                 .await
                 .expect("the computer tool keeps the browser alive");
         let url = session.get_url().await.unwrap();
@@ -526,9 +528,9 @@ pub(crate) mod computer_use {
 
 mod network_guard {
     use super::computer_use::context;
-    use everruns_contracts::runtime::capabilities::Capability;
-    use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-    use everruns_integrations::browserless::BrowserlessCapability;
+    use agentskit_contracts::runtime::capabilities::Capability;
+    use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+    use agentskit_integrations::browserless::BrowserlessCapability;
     use serde_json::json;
 
     /// A public URL that answers 302 to a private address. Browserless cloud

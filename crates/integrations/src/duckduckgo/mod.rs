@@ -11,8 +11,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::capabilities::Capability;
-//! use everruns_integrations::duckduckgo::DuckDuckGoCapability;
+//! use agentskit_contracts::runtime::capabilities::Capability;
+//! use agentskit_integrations::duckduckgo::DuckDuckGoCapability;
 //!
 //! let capability = DuckDuckGoCapability;
 //! assert_eq!(capability.id(), "duckduckgo");
@@ -22,10 +22,10 @@
 pub mod client;
 mod tools;
 
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, IntegrationPlugin,
 };
-use everruns_contracts::runtime::tools::Tool;
+use agentskit_contracts::runtime::tools::Tool;
 
 use tools::DuckDuckGoSearchTool;
 
@@ -49,9 +49,9 @@ pub const DUCKDUCKGO_CAPABILITY_ID: &str = "duckduckgo";
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct DuckDuckGo;
 
-impl everruns_contracts::IntoCapability for DuckDuckGo {
-    fn into_capability(self) -> everruns_contracts::CapabilitySpec {
-        everruns_contracts::CapabilityRef::new(DUCKDUCKGO_CAPABILITY_ID).into()
+impl agentskit_contracts::IntoCapability for DuckDuckGo {
+    fn into_capability(self) -> agentskit_contracts::CapabilitySpec {
+        agentskit_contracts::CapabilityRef::new(DUCKDUCKGO_CAPABILITY_ID).into()
     }
 }
 

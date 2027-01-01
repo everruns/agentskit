@@ -21,13 +21,13 @@
 
 use std::time::Duration;
 
-use async_trait::async_trait;
-use base64::Engine as _;
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_contracts::voice::{
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::voice::{
     BoxedRealtimeConnection, RealtimeCall, RealtimeCommand, RealtimeConnection, RealtimeDriver,
     RealtimeDriverError, RealtimeEvent, RealtimeSessionConfig, TurnDetection,
 };
+use async_trait::async_trait;
+use base64::Engine as _;
 use futures::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -607,7 +607,7 @@ mod tests {
         assert!(error.contains("headers too large"));
     }
 
-    use everruns_contracts::voice::VoiceChannelConfig;
+    use agentskit_contracts::voice::VoiceChannelConfig;
 
     #[test]
     fn session_payload_never_answers_alone_or_advertises_tools() {

@@ -2,8 +2,8 @@ use super::*;
 use crate::capabilities::Capability;
 use crate::engine::driver_registry::MessageRole;
 use crate::engine::test_fixtures::TestEventEmitter;
-use everruns_contracts::compact::{CompactOutputItem, CompactResponse, CompactUsage};
-use everruns_contracts::driver_registry::{ChatDriver, LlmCallConfig, LlmResponseStream};
+use agentskit_contracts::compact::{CompactOutputItem, CompactResponse, CompactUsage};
+use agentskit_contracts::driver_registry::{ChatDriver, LlmCallConfig, LlmResponseStream};
 
 struct NativeUsageDriver {
     encrypted_bytes: usize,
@@ -60,7 +60,7 @@ async fn explicit_generation_usage_cannot_prove_or_disprove_window_reduction() {
         )];
         let original = messages[0].content_as_text().to_string();
         let mut config = LlmCallConfig::new("gpt-6.2-sol");
-        config.reasoning_state = Some(everruns_contracts::reasoning_updates::ReasoningState {
+        config.reasoning_state = Some(agentskit_contracts::reasoning_updates::ReasoningState {
             epoch: "epoch".into(),
             baseline: None,
             effective: None,

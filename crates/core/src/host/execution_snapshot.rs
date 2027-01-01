@@ -2,8 +2,8 @@
 
 use crate::execution_loading::{AgentStore, HarnessStore, SessionStore};
 use crate::{ExecutionSession, ResolvedExecutionSnapshot};
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::SessionId;
 
 /// Load a session and project its executable records into a neutral snapshot.
 pub async fn load_execution_snapshot(

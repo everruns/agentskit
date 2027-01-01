@@ -20,7 +20,7 @@
 use super::egress::{EgressError, EgressRequest, EgressRequestKind};
 use super::tool_context::ToolContext;
 use super::tools::ToolExecutionResult;
-use everruns_contracts::runtime::{EgressAccess, SystemEgressPolicy};
+use agentskit_contracts::runtime::{EgressAccess, SystemEgressPolicy};
 use serde_json::{Map, Value, json};
 
 /// Shared by both paths so the model sees one list of methods.
@@ -576,7 +576,7 @@ mod tests {
     #[tokio::test]
     async fn system_allowlist_and_missing_egress_block() {
         let allowlist = SystemEgressPolicy::allowlist_only(std::sync::Arc::new(
-            everruns_contracts::runtime::SystemAllowlist::from_toml(
+            agentskit_contracts::runtime::SystemAllowlist::from_toml(
                 "[groups.only]\nallowed = [\"allowed.example\"]\n",
             )
             .unwrap(),
@@ -607,7 +607,7 @@ mod tests {
     #[tokio::test]
     async fn curated_writes_gates_writes_and_lets_reads_reach_egress() {
         let policy = SystemEgressPolicy::embedded(
-            everruns_contracts::runtime::EgressPolicyMode::CuratedWrites,
+            agentskit_contracts::runtime::EgressPolicyMode::CuratedWrites,
         );
         let egress = Arc::new(Recorder::default());
         let value = outcome(

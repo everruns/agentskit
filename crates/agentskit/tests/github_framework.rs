@@ -1,10 +1,10 @@
 #![cfg(feature = "github")]
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
-use everruns::capability::{self, Context, Definition};
-use everruns::github::{GitHub, GitHubTokenProvider, GitHubTokenRequest};
-use everruns::{Agent, ContentPart, Engine, IntoCapability, LlmSimConfig, Model};
-use everruns_llmsim::{SimToolCall, SimTurn};
+use agentskit::capability::{self, Context, Definition};
+use agentskit::github::{GitHub, GitHubTokenProvider, GitHubTokenRequest};
+use agentskit::{Agent, ContentPart, Engine, IntoCapability, LlmSimConfig, Model};
+use agentskit_llmsim::{SimToolCall, SimTurn};
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
 use wiremock::{

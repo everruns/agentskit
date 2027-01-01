@@ -2,14 +2,14 @@
 
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::egress::{
+use agentskit_contracts::runtime::egress::{
     EgressError, EgressRequest, EgressRequestKind, EgressResponse, EgressResult, EgressService,
     EgressStreamResponse,
 };
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::runtime::web_search::{
     SearchContext, SearchExchange, SearchFailure, SearchFailureKind,
 };
+use async_trait::async_trait;
 
 const TIMEOUT: Duration = Duration::from_secs(12);
 

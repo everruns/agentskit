@@ -7,7 +7,7 @@ impl Agent {
     /// and hooks require a host binding and cannot be serialized as behavior.
     pub fn to_package(&self) -> Result<crate::AgentPackage, crate::PackageError> {
         use crate::package::failure;
-        use everruns_core::tools::Tool as _;
+        use agentskit_core::tools::Tool as _;
         if !self.lifecycle_hooks.is_empty() {
             return Err(failure(
                 "bindings",
@@ -23,14 +23,14 @@ impl Agent {
         m.name = self.name.clone();
         m.instructions = self.instructions.clone();
         m.model = Some(
-            everruns_contracts::ModelBinding::from(self.model.clone())
+            agentskit_contracts::ModelBinding::from(self.model.clone())
                 .with_request_defaults(self.request_defaults),
         );
         m.initial_files = self
             .initial_files
             .iter()
             .cloned()
-            .map(everruns_core::agent_package::File::Inline)
+            .map(agentskit_core::agent_package::File::Inline)
             .collect();
         m.capabilities = self
             .capabilities
@@ -75,13 +75,13 @@ impl Agent {
             .is_explicit()
             .then_some(self.communication);
         m.network_access = self.network_access.clone();
-        m.mcp_servers = everruns_core::agent_package::redact_mcp(&self.mcp_servers);
+        m.mcp_servers = agentskit_core::agent_package::redact_mcp(&self.mcp_servers);
         m.tools.clear();
         for implementation in &self.capability_implementations {
             match implementation {
                 CapabilityImplementation::Function(tool) if tool.approval().is_none() => m
                     .tools
-                    .push(everruns_contracts::tool_types::ToolDefinition::function(
+                    .push(agentskit_contracts::tool_types::ToolDefinition::function(
                         tool.name(),
                         tool.description(),
                         tool.schema().clone(),
@@ -99,7 +99,7 @@ impl Agent {
             self.client_tools
                 .iter()
                 .cloned()
-                .map(everruns_contracts::tool_types::ToolDefinition::ClientSide),
+                .map(agentskit_contracts::tool_types::ToolDefinition::ClientSide),
         );
         crate::AgentPackage::new(m)
     }
@@ -156,8 +156,8 @@ impl AgentBuilder {
                 .as_ref()
                 .is_some_and(|services| services.resolves(reference.id()).is_some());
             if !registry.has(reference.id())
-                && !everruns_core::is_declarative_capability(reference.id())
-                && !everruns_contracts::runtime::capabilities::injected::is_injected_capability(
+                && !agentskit_core::is_declarative_capability(reference.id())
+                && !agentskit_contracts::runtime::capabilities::injected::is_injected_capability(
                     reference.id(),
                 )
                 && !host_resolves
@@ -177,7 +177,7 @@ impl AgentBuilder {
             // the host says which: one it declared with
             // `AgentBuilder::client_tool` is run by the client and takes the
             // package's full definition; any other must be bound here.
-            if let everruns_contracts::tool_types::ToolDefinition::ClientSide(tool) = required
+            if let agentskit_contracts::tool_types::ToolDefinition::ClientSide(tool) = required
                 && let Some(declared) = self.client_tools.iter_mut().find(|t| t.name == tool.name)
             {
                 *declared = tool.clone();
@@ -228,7 +228,7 @@ impl AgentBuilder {
                 ));
             }
             #[cfg(not(feature = "mcp-stdio"))]
-            if server.transport_type == everruns_core::McpServerTransportType::Stdio {
+            if server.transport_type == agentskit_core::McpServerTransportType::Stdio {
                 return Err(failure("mcpServers", "enable the mcp-stdio Cargo feature"));
             }
             self = self.mcp_server(crate::McpServer {

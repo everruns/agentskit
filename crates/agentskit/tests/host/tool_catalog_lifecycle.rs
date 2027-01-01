@@ -2,23 +2,23 @@
 //! while a session remains alive. The recording driver observes the actual
 //! provider-neutral request config assembled by the runtime.
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, LlmCallConfig, LlmResponseStream, LlmStreamEvent, Message,
 };
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::tool_catalog::ToolSearchIndex;
-use everruns_contracts::runtime::tool_surface::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::tool_catalog::ToolSearchIndex;
+use agentskit_contracts::runtime::tool_surface::{
     NativeToolDisclosure, NativeToolDisclosurePolicy, ToolSurface, ToolSurfaceMode,
     ToolSurfacePlan, ToolSurfaceRoute,
 };
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::tool_types::{
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::tool_types::{
     BuiltinTool, DeferrablePolicy, ToolDefinition, ToolHints, ToolPolicy,
 };
-use everruns_core::host::{AgentBuilder, HarnessBuilder, HostComposition, SessionBuilder};
-use everruns_core::{Capability, CapabilityRegistry, CapabilityStatus, Tool, ToolExecutionResult};
-use everruns_llmsim::LlmSimRuntimeExt;
+use agentskit_core::host::{AgentBuilder, HarnessBuilder, HostComposition, SessionBuilder};
+use agentskit_core::{Capability, CapabilityRegistry, CapabilityStatus, Tool, ToolExecutionResult};
+use agentskit_llmsim::LlmSimRuntimeExt;
+use async_trait::async_trait;
 use futures::stream;
 use serde_json::{Value, json};
 use std::collections::VecDeque;
@@ -42,7 +42,7 @@ struct RequestSnapshot {
     baseline_tools: Option<Value>,
     system_prompt: Vec<String>,
     baseline_prompt: Option<String>,
-    changes: Vec<everruns_contracts::tool_changes::ToolChanges>,
+    changes: Vec<agentskit_contracts::tool_changes::ToolChanges>,
 }
 
 #[derive(Default)]
@@ -66,7 +66,7 @@ struct RecordingDriver(Arc<Recorder>);
 impl ChatDriver for RecordingDriver {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponseStream> {
@@ -80,7 +80,7 @@ impl ChatDriver for RecordingDriver {
                 .unwrap(),
             system_prompt: messages
                 .iter()
-                .filter(|message| message.role == everruns_contracts::message::MessageRole::System)
+                .filter(|message| message.role == agentskit_contracts::message::MessageRole::System)
                 .map(Message::content_as_text)
                 .collect(),
             baseline_prompt: config.system_prompt_baseline.clone(),
@@ -308,15 +308,15 @@ async fn runtime_records_plugin_addition_redefinition_and_revocation() {
     let platform = HostComposition::builder()
         .capability_registry(CapabilityRegistry::new())
         .build();
-    let harness_id = everruns_contracts::typed_id::HarnessId::from_seed(3401);
-    let agent_id = everruns_contracts::typed_id::AgentId::from_seed(3401);
-    let session_id = everruns_contracts::typed_id::SessionId::from_seed(3401);
-    let provider = everruns_contracts::runtime_provider::Provider::new(
+    let harness_id = agentskit_contracts::typed_id::HarnessId::from_seed(3401);
+    let agent_id = agentskit_contracts::typed_id::AgentId::from_seed(3401);
+    let session_id = agentskit_contracts::typed_id::SessionId::from_seed(3401);
+    let provider = agentskit_contracts::runtime_provider::Provider::new(
         "recording",
         RecordingDriver(recorder.clone()),
     );
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
         .provider_with_default_model(provider, "recording-model")
         .harness(
@@ -501,8 +501,8 @@ async fn runtime_records_plugin_addition_redefinition_and_revocation() {
 
 #[tokio::test]
 async fn plugin_namespace_definition_contributes_to_runtime_context() {
-    let builder = everruns::batteries::runtime_builder()
-        .llm_sim_as_default(everruns_llmsim::LlmSimConfig::fixed("ok"))
+    let builder = agentskit::batteries::runtime_builder()
+        .llm_sim_as_default(agentskit_llmsim::LlmSimConfig::fixed("ok"))
         .with_plugin_dir(Path::new(MICROSOFT_DOCS_PLUGIN_DIR))
         .expect("the declarative plugin fixture compiles");
     let mut plugin_capability = builder
@@ -553,18 +553,18 @@ async fn bounded_search_keeps_late_plugin_schemas_out_of_the_stable_baseline() {
         Reply::Text("selected plugin completed"),
     ]));
     let mut capabilities = CapabilityRegistry::new();
-    capabilities.register(everruns_core::builtins::ToolSearchCapability::new());
+    capabilities.register(agentskit_core::builtins::ToolSearchCapability::new());
     let platform = HostComposition::builder()
         .capability_registry(capabilities)
         .build();
-    let harness_id = everruns_contracts::typed_id::HarnessId::from_seed(3403);
-    let agent_id = everruns_contracts::typed_id::AgentId::from_seed(3403);
-    let session_id = everruns_contracts::typed_id::SessionId::from_seed(3403);
-    let provider = everruns_contracts::runtime_provider::Provider::new(
+    let harness_id = agentskit_contracts::typed_id::HarnessId::from_seed(3403);
+    let agent_id = agentskit_contracts::typed_id::AgentId::from_seed(3403);
+    let session_id = agentskit_contracts::typed_id::SessionId::from_seed(3403);
+    let provider = agentskit_contracts::runtime_provider::Provider::new(
         "recording",
         RecordingDriver(recorder.clone()),
     );
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
         .provider_with_default_model(provider, "recording-model")
         .harness(
@@ -582,7 +582,7 @@ async fn bounded_search_keeps_late_plugin_schemas_out_of_the_stable_baseline() {
             SessionBuilder::new(harness_id)
                 .id(session_id)
                 .agent(agent_id)
-                .capability(everruns_contracts::CapabilityRef::with_config(
+                .capability(agentskit_contracts::CapabilityRef::with_config(
                     "tool_search",
                     json!({"bounded":true,"threshold":1}),
                 ))

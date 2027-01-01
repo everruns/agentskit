@@ -6,18 +6,18 @@
 //! [`Completion::provider`](crate::llm::Completion::provider), and select the
 //! provider-visible model id separately.
 //!
-//! The `everruns_drivers::groq` driver is re-exported here
+//! The `agentskit_drivers::groq` driver is re-exported here
 //! ([`GroqChatDriver`], [`register_driver`]) for embedders who need the
 //! low-level driver directly.
 
 use std::fmt;
 
-use everruns_contracts::credential_provider::EnvCredentialProvider;
+use agentskit_contracts::credential_provider::EnvCredentialProvider;
 
 use crate::Provider;
 
-/// Re-exported `everruns_drivers::groq` driver for direct, low-level use.
-pub use everruns_drivers::groq::{GroqChatDriver, register_driver};
+/// Re-exported `agentskit_drivers::groq` driver for direct, low-level use.
+pub use agentskit_drivers::groq::{GroqChatDriver, register_driver};
 
 /// Why an [`Groq`] provider configuration could not be produced.
 ///
@@ -69,7 +69,7 @@ impl Groq {
     /// to pick the key up from the environment instead.
     ///
     /// ```
-    /// use everruns::providers::groq::Groq;
+    /// use agentskit::providers::groq::Groq;
     ///
     /// let provider = Groq::new("your-key");
     /// # let _ = provider;
@@ -91,7 +91,7 @@ impl Groq {
     /// rather than panicking.
     ///
     /// ```no_run
-    /// use everruns::{Agent, providers::groq::Groq};
+    /// use agentskit::{Agent, providers::groq::Groq};
     ///
     /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
     /// // Requires `GROQ_API_KEY` in the environment.
@@ -115,7 +115,7 @@ impl Groq {
     where
         F: Fn(&str) -> Option<String>,
     {
-        let driver = everruns_drivers::groq::descriptor();
+        let driver = agentskit_drivers::groq::descriptor();
         let credentials = EnvCredentialProvider::resolve_with(&driver, lookup)
             .filter(|credentials| credentials.api_key().is_some())
             .ok_or_else(|| GroqError::MissingEnvVar {
@@ -153,8 +153,8 @@ impl fmt::Debug for Groq {
 impl From<Groq> for Provider {
     fn from(config: Groq) -> Self {
         let (api_key, base_url) = config.into_parts();
-        let mut provider =
-            everruns_drivers::groq::provider("groq", api_key).with_driver_id(crate::DriverId::Groq);
+        let mut provider = agentskit_drivers::groq::provider("groq", api_key)
+            .with_driver_id(crate::DriverId::Groq);
         if let Some(base_url) = base_url {
             provider = provider.base_url(base_url);
         }

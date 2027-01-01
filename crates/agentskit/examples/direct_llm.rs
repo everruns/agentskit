@@ -2,11 +2,11 @@
 //!
 //! Requires OPENAI_API_KEY:
 //! ```text
-//! cargo run -p everruns --features openai --example direct_llm
+//! cargo run -p agentskit --features openai --example direct_llm
 //! ```
 //! An optional positional argument replaces the prompt.
 
-use everruns::{LlmStreamEvent, Model, OpenAI};
+use agentskit::{LlmStreamEvent, Model, OpenAI};
 use futures::StreamExt;
 
 #[tokio::main]

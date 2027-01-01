@@ -28,9 +28,9 @@ async fn request_local_overflow_summary_supports_models_without_temperature() {
         configs: Default::default(),
     };
     let mut source = LlmCallConfig::new("model-a");
-    source.prompt_cache = Some(everruns_contracts::driver_registry::PromptCacheConfig {
+    source.prompt_cache = Some(agentskit_contracts::driver_registry::PromptCacheConfig {
         enabled: false,
-        retention: everruns_contracts::driver_registry::PromptCacheRetention::FiveMinutes,
+        retention: agentskit_contracts::driver_registry::PromptCacheRetention::FiveMinutes,
         ..Default::default()
     });
     source

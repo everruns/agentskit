@@ -1,8 +1,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_contracts::runtime::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
-use everruns_contracts::tool_types::ToolCall;
-use everruns_integrations::daytona::SandboxFleetCapability;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_contracts::runtime::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_integrations::daytona::SandboxFleetCapability;
 use serde_json::json;
 
 #[test]

@@ -8,11 +8,11 @@
 //
 // Run with: cargo test -p everruns-test-support --test integration seed_events_test::
 
-use everruns_core::MessageRetriever;
-use everruns_core::events::{EventData, InputMessageData, OutputMessageCompletedData};
-use everruns_core::message::{RuntimeMessage, RuntimeMessageRole};
-use everruns_llmsim::LlmSimConfig;
-use everruns_test_support::InMemoryAgenticLoop;
+use agentskit_core::MessageRetriever;
+use agentskit_core::events::{EventData, InputMessageData, OutputMessageCompletedData};
+use agentskit_core::message::{RuntimeMessage, RuntimeMessageRole};
+use agentskit_llmsim::LlmSimConfig;
+use agentskit_test_support::InMemoryAgenticLoop;
 
 #[tokio::test]
 async fn seeded_events_project_into_history_before_the_next_turn() {

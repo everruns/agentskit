@@ -1,7 +1,7 @@
 //! Cursor constructors for [`EventReader`](crate::host::EventReader)(crate::host::EventReader) implementations
 //! that live outside this crate.
 
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
 
 use crate::host::events::{EventCursor, EventLogError};
 

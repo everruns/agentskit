@@ -1,13 +1,13 @@
 //! Public-surface lifecycle hook contract.
 //!
-//! This file imports only `everruns::prelude::*`, proving applications can
+//! This file imports only `agentskit::prelude::*`, proving applications can
 //! register typed handlers, handle failures, and preserve cancellation without
 //! constructing persisted hook records or importing internal crates.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use everruns::prelude::*;
+use agentskit::prelude::*;
 
 #[test]
 fn fixture_uses_only_the_framework_facade() {

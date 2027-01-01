@@ -23,8 +23,8 @@ the [`client`](client/) module of this crate.
 ## Quick Example
 
 ```rust
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_integrations::typesafe::JevCapability;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_integrations::typesafe::JevCapability;
 
 assert_eq!(JevCapability.id(), "jev");
 ```

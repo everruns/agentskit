@@ -1,7 +1,7 @@
 //! Consistent context reads use pinned authority events and scratch execution
 //! metadata. They never claim an epoch, append history, or dispatch a model.
 use super::*;
-use everruns_core::{
+use agentskit_core::{
     events::{Event, EventRequest},
     host::{
         EventCursor, EventDurability, EventLog, EventLogError, EventPage, EventReadRequest,
@@ -140,7 +140,7 @@ impl EventReader for InputFilterLog {
             let session = request.session_id();
             let page = self.inner.read_page(request).await?;
             let high = page.snapshot_high_watermark();
-            let events:Vec<_>=page.events.into_iter().filter(|event|!matches!(&event.data,everruns_core::events::EventData::InputMessage(data) if self.rejected.contains(&data.message.id))).collect();
+            let events:Vec<_>=page.events.into_iter().filter(|event|!matches!(&event.data,agentskit_core::events::EventData::InputMessage(data) if self.rejected.contains(&data.message.id))).collect();
             if events.is_empty() {
                 if let Some(cursor) = page.next_cursor {
                     request = EventReadRequest::from_cursor(cursor, limit);

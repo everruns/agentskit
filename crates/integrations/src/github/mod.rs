@@ -21,8 +21,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::capabilities::Capability;
-//! use everruns_integrations::github::GitHubCapability;
+//! use agentskit_contracts::runtime::capabilities::Capability;
+//! use agentskit_integrations::github::GitHubCapability;
 //!
 //! let names: Vec<String> = GitHubCapability
 //!     .tools()
@@ -47,13 +47,13 @@ mod repository_changes;
 mod reviews;
 mod tools;
 
-use everruns_contracts::capability::json_schema_for;
-use everruns_contracts::capability::schemars::JsonSchema;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::capability::json_schema_for;
+use agentskit_contracts::capability::schemars::JsonSchema;
+use agentskit_contracts::runtime::capabilities::{
     AgentBlueprint, BlueprintModel, Capability, CapabilityLocalization, CapabilityStatus,
     IntegrationPlugin,
 };
-use everruns_contracts::runtime::tools::Tool;
+use agentskit_contracts::runtime::tools::Tool;
 use serde::{Deserialize, Serialize};
 
 use checkout::CheckoutGitHubPullRequestTool;
@@ -98,7 +98,7 @@ pub struct GitHubCapability;
 /// Whose GitHub identity the `github` tools act as.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
-#[schemars(crate = "everruns_contracts::capability::schemars")]
+#[schemars(crate = "agentskit_contracts::capability::schemars")]
 pub enum GitHubActsAs {
     /// The agent's own GitHub identity (its App, or the Everruns app).
     #[default]
@@ -109,7 +109,7 @@ pub enum GitHubActsAs {
     PersonOrAgent,
 }
 
-impl From<GitHubActsAs> for everruns_contracts::runtime::mcp_server::McpServerActsAs {
+impl From<GitHubActsAs> for agentskit_contracts::runtime::mcp_server::McpServerActsAs {
     fn from(value: GitHubActsAs) -> Self {
         match value {
             GitHubActsAs::Agent => Self::Service,
@@ -124,7 +124,7 @@ impl From<GitHubActsAs> for everruns_contracts::runtime::mcp_server::McpServerAc
 /// the least it can do.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, default)]
-#[schemars(crate = "everruns_contracts::capability::schemars")]
+#[schemars(crate = "agentskit_contracts::capability::schemars")]
 pub struct GitHubConfig {
     /// Whose GitHub identity the tools use. `agent` (default) is the agent's
     /// own GitHub App or the Everruns app it was given; `person` is the
@@ -311,7 +311,7 @@ impl Capability for GitHubScoutCapability {
 /// Configuration for the GitHub scout.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields, default)]
-#[schemars(crate = "everruns_contracts::capability::schemars")]
+#[schemars(crate = "agentskit_contracts::capability::schemars")]
 pub struct GitHubScoutConfig {
     /// Repository list to scope searches, in owner/repo format.
     #[schemars(inner(regex(pattern = REPO_PATTERN)))]

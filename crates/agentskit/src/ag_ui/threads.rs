@@ -39,7 +39,7 @@ const MAX_SCOPE_BYTES: usize = 256;
 /// Why a [`ThreadStore`] could not read or record a thread.
 ///
 /// ```
-/// use everruns::ag_ui::ThreadStoreError;
+/// use agentskit::ag_ui::ThreadStoreError;
 ///
 /// let error = ThreadStoreError::new("database is locked");
 /// assert_eq!(error.to_string(), "AG-UI thread store: database is locked");
@@ -51,7 +51,7 @@ impl ThreadStoreError {
     /// An error carrying `message`.
     ///
     /// ```
-    /// let error = everruns::ag_ui::ThreadStoreError::new("offline");
+    /// let error = agentskit::ag_ui::ThreadStoreError::new("offline");
     /// # let _ = error;
     /// ```
     pub fn new(message: impl std::fmt::Display) -> Self {
@@ -70,7 +70,7 @@ impl std::error::Error for ThreadStoreError {}
 /// Why [`AgUiThreads`] could not resolve a thread to a session.
 ///
 /// ```
-/// use everruns::ag_ui::{AgUiError, ThreadError, ThreadStoreError};
+/// use agentskit::ag_ui::{AgUiError, ThreadError, ThreadStoreError};
 ///
 /// let error = AgUiError::Thread(ThreadError::Store(ThreadStoreError::new("offline")));
 /// assert!(error.to_string().contains("offline"));
@@ -123,8 +123,8 @@ impl From<ThreadStoreError> for AgUiError {
 /// use std::collections::HashMap;
 /// use std::sync::Mutex;
 ///
-/// use everruns::SessionId;
-/// use everruns::ag_ui::{ThreadStore, ThreadStoreError};
+/// use agentskit::SessionId;
+/// use agentskit::ag_ui::{ThreadStore, ThreadStoreError};
 ///
 /// #[derive(Default)]
 /// struct MyStore(Mutex<HashMap<String, SessionId>>);
@@ -167,8 +167,8 @@ impl<T: ThreadStore + ?Sized> ThreadStore for Arc<T> {
 /// ```
 /// # #[tokio::main]
 /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// use everruns::SessionId;
-/// use everruns::ag_ui::{InMemoryThreadStore, ThreadStore};
+/// use agentskit::SessionId;
+/// use agentskit::ag_ui::{InMemoryThreadStore, ThreadStore};
 ///
 /// let store = InMemoryThreadStore::new();
 /// let session_id = SessionId::new();
@@ -186,7 +186,7 @@ impl InMemoryThreadStore {
     /// An empty store.
     ///
     /// ```
-    /// let store = everruns::ag_ui::InMemoryThreadStore::new();
+    /// let store = agentskit::ag_ui::InMemoryThreadStore::new();
     /// # let _ = store;
     /// ```
     pub fn new() -> Self {
@@ -214,8 +214,8 @@ impl ThreadStore for InMemoryThreadStore {
 /// ```
 /// # #[tokio::main]
 /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// use everruns::{LocalConfig, SessionId};
-/// use everruns::ag_ui::{SqliteThreadStore, ThreadStore};
+/// use agentskit::{LocalConfig, SessionId};
+/// use agentskit::ag_ui::{SqliteThreadStore, ThreadStore};
 ///
 /// let dir = tempfile::tempdir()?;
 /// let config = LocalConfig::new(dir.path());
@@ -251,7 +251,7 @@ impl SqliteThreadStore {
     ///
     /// ```
     /// let dir = tempfile::tempdir()?;
-    /// let store = everruns::ag_ui::SqliteThreadStore::open(dir.path().join("threads.db"))?;
+    /// let store = agentskit::ag_ui::SqliteThreadStore::open(dir.path().join("threads.db"))?;
     /// # let _ = store;
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
@@ -278,8 +278,8 @@ impl SqliteThreadStore {
     ///
     /// ```
     /// let dir = tempfile::tempdir()?;
-    /// let config = everruns::LocalConfig::new(dir.path().join("state"));
-    /// let store = everruns::ag_ui::SqliteThreadStore::local(&config)?;
+    /// let config = agentskit::LocalConfig::new(dir.path().join("state"));
+    /// let store = agentskit::ag_ui::SqliteThreadStore::local(&config)?;
     /// # let _ = store;
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
@@ -333,8 +333,8 @@ impl ThreadStore for SqliteThreadStore {
 /// ```
 /// # #[tokio::main]
 /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// use everruns::ag_ui::AgUiThreads;
-/// use everruns::{Agent, Engine, Model};
+/// use agentskit::ag_ui::AgUiThreads;
+/// use agentskit::{Agent, Engine, Model};
 ///
 /// let agent = Agent::builder().instructions("Hi.").model(Model::simulated("ok")).build()?;
 /// let threads = AgUiThreads::new(Engine::new(), agent);
@@ -396,8 +396,8 @@ impl ThreadSession {
 /// ```
 /// # #[tokio::main]
 /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// use everruns::ag_ui::{AgUiOptions, AgUiThreads, Event, Message, RunAgentInput};
-/// use everruns::{Agent, Engine, Model};
+/// use agentskit::ag_ui::{AgUiOptions, AgUiThreads, Event, Message, RunAgentInput};
+/// use agentskit::{Agent, Engine, Model};
 /// use futures::StreamExt;
 ///
 /// let agent = Agent::builder()
@@ -453,8 +453,8 @@ impl AgUiThreads {
     /// [`InMemoryThreadStore`].
     ///
     /// ```
-    /// use everruns::ag_ui::AgUiThreads;
-    /// use everruns::{Agent, Engine, Model};
+    /// use agentskit::ag_ui::AgUiThreads;
+    /// use agentskit::{Agent, Engine, Model};
     ///
     /// let agent = Agent::builder().instructions("Hi.").model(Model::simulated("ok")).build()?;
     /// let threads = AgUiThreads::new(Engine::new(), agent);
@@ -468,8 +468,8 @@ impl AgUiThreads {
     /// Threads recorded in `store` instead.
     ///
     /// ```
-    /// use everruns::ag_ui::{AgUiThreads, InMemoryThreadStore};
-    /// use everruns::{Agent, Engine, Model};
+    /// use agentskit::ag_ui::{AgUiThreads, InMemoryThreadStore};
+    /// use agentskit::{Agent, Engine, Model};
     ///
     /// let agent = Agent::builder().instructions("Hi.").model(Model::simulated("ok")).build()?;
     /// let threads = AgUiThreads::with_store(Engine::new(), agent, InMemoryThreadStore::new());

@@ -5,24 +5,24 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::capabilities::Capability;
-use everruns_contracts::runtime::leased_resource::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::capabilities::Capability;
+use agentskit_contracts::runtime::leased_resource::{
     LeasedResource, LeasedResourceStatus, UpsertLeasedResource,
 };
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::{
     connection_services::UserConnectionResolver, session_services::KeyInfo,
     session_services::LeasedResourceStore, session_services::SecretInfo,
     session_services::SessionStorageStore, tool_context::ToolContext,
 };
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::session_sandbox::{
     SessionSandboxCredential, SessionSandboxCredentialSource,
 };
-use everruns_contracts::typed_id::{LeasedResourceId, SessionId};
+use agentskit_contracts::typed_id::{LeasedResourceId, SessionId};
 #[cfg(feature = "modal")]
-use everruns_integrations::modal::ModalCapability;
+use agentskit_integrations::modal::ModalCapability;
+use async_trait::async_trait;
 use serde_json::Value;
 use tokio::sync::Mutex;
 
@@ -214,13 +214,13 @@ impl UserConnectionResolver for MapConnectionResolver {
     async fn get_github_token(
         &self,
         _: SessionId,
-        _: &everruns_contracts::runtime::GitHubAccess,
-    ) -> Result<Option<everruns_contracts::runtime::McpResolvedCredential>> {
+        _: &agentskit_contracts::runtime::GitHubAccess,
+    ) -> Result<Option<agentskit_contracts::runtime::McpResolvedCredential>> {
         Ok(self.0.get("github").cloned().map(|token| {
-            everruns_contracts::runtime::McpResolvedCredential {
+            agentskit_contracts::runtime::McpResolvedCredential {
                 github_installation_scope: None,
                 token,
-                acted_as: everruns_contracts::runtime::mcp_server::McpServerActsAs::Service,
+                acted_as: agentskit_contracts::runtime::mcp_server::McpServerActsAs::Service,
             }
         }))
     }

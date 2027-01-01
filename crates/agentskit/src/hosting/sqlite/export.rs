@@ -17,7 +17,7 @@ impl SqliteHosting {
     pub fn visit_session_events(
         path: impl AsRef<Path>,
         session: SessionId,
-        mut visit: impl FnMut(everruns_core::events::Event) -> Result<()>,
+        mut visit: impl FnMut(agentskit_core::events::Event) -> Result<()>,
     ) -> Result<bool> {
         let mut database =
             rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)

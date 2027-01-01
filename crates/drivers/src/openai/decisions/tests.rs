@@ -8,7 +8,7 @@ use wiremock::{Mock, MockServer, Request, ResponseTemplate};
 
 struct TestDriver {
     driver: OpenAIDecisionDriver,
-    endpoint: everruns_contracts::ProviderEndpoint,
+    endpoint: agentskit_contracts::ProviderEndpoint,
 }
 impl TestDriver {
     fn max_attempts(mut self, n: u32) -> Self {
@@ -22,9 +22,9 @@ impl TestDriver {
 fn driver(server: &MockServer) -> TestDriver {
     TestDriver {
         driver: OpenAIDecisionDriver::new().backoff(Duration::from_millis(1)),
-        endpoint: everruns_contracts::Provider::services("openai")
+        endpoint: agentskit_contracts::Provider::services("openai")
             .base_url(server.uri())
-            .auth(everruns_contracts::BearerAuth::new("sk-test-key"))
+            .auth(agentskit_contracts::BearerAuth::new("sk-test-key"))
             .endpoint()
             .clone(),
     }

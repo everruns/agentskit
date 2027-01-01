@@ -6,10 +6,10 @@
 //! - `list_schedules`: List all schedules for the current session
 
 use super::{Capability, CapabilityLocalization, CapabilityStatus};
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
 use async_trait::async_trait;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
 use serde_json::{Value, json};
 
 pub const SESSION_SCHEDULE_CAPABILITY_ID: &str = "session_schedule";
@@ -20,7 +20,7 @@ pub const SESSION_SCHEDULE_CAPABILITY_ID: &str = "session_schedule";
 static CREATE_SCHEDULE_DESCRIPTION: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
     format!(
         "Schedule a future task in this session. Provide description and either scheduled_at (one-shot) or cron_expression (recurring). {} Cancel the schedule as soon as stop_when is met.",
-        everruns_core::session_schedule::schedule_limits_summary()
+        agentskit_core::session_schedule::schedule_limits_summary()
     )
 });
 
@@ -89,12 +89,12 @@ pub struct CreateScheduleTool;
 impl Tool for CreateScheduleTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        everruns_core::tool_narration::narrate_session_schedule(
+        agentskit_core::tool_narration::narrate_session_schedule(
             self.name(),
             &tool_call.arguments,
             phase,
@@ -140,7 +140,7 @@ impl Tool for CreateScheduleTool {
         });
         if let Some(properties) = schema["properties"].as_object_mut() {
             properties
-                .extend(everruns_core::session_schedule::ScheduleBounds::tool_schema_properties());
+                .extend(agentskit_core::session_schedule::ScheduleBounds::tool_schema_properties());
         }
         schema
     }
@@ -187,7 +187,7 @@ impl Tool for CreateScheduleTool {
 
         let bounds = match arguments
             .as_object()
-            .map(everruns_core::session_schedule::ScheduleBounds::from_tool_args)
+            .map(agentskit_core::session_schedule::ScheduleBounds::from_tool_args)
             .transpose()
         {
             Ok(bounds) => bounds.unwrap_or_default(),
@@ -226,10 +226,10 @@ impl Tool for CreateScheduleTool {
                 "budget": schedule.budget,
                 "created": true,
             })),
-            Err(everruns_core::session_schedule::ScheduleLimitError::Store(e)) => {
+            Err(agentskit_core::session_schedule::ScheduleLimitError::Store(e)) => {
                 ToolExecutionResult::internal_error(e)
             }
-            Err(everruns_core::session_schedule::ScheduleLimitError::Rejected(msg)) => {
+            Err(agentskit_core::session_schedule::ScheduleLimitError::Rejected(msg)) => {
                 ToolExecutionResult::tool_error(msg)
             }
         }
@@ -246,12 +246,12 @@ pub struct CancelScheduleTool;
 impl Tool for CancelScheduleTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        everruns_core::tool_narration::narrate_session_schedule(
+        agentskit_core::tool_narration::narrate_session_schedule(
             self.name(),
             &tool_call.arguments,
             phase,
@@ -305,7 +305,7 @@ impl Tool for CancelScheduleTool {
             _ => return ToolExecutionResult::tool_error("Missing required parameter: schedule_id"),
         };
 
-        let schedule_id = match schedule_id_str.parse::<everruns_contracts::typed_id::ScheduleId>()
+        let schedule_id = match schedule_id_str.parse::<agentskit_contracts::typed_id::ScheduleId>()
         {
             Ok(id) => id,
             Err(_) => {
@@ -341,12 +341,12 @@ pub struct ListSchedulesTool;
 impl Tool for ListSchedulesTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        everruns_core::tool_narration::narrate_session_schedule(
+        agentskit_core::tool_narration::narrate_session_schedule(
             self.name(),
             &tool_call.arguments,
             phase,
@@ -433,11 +433,11 @@ impl Tool for ListSchedulesTool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use agentskit_contracts::typed_id::{ScheduleId, SessionId};
+    use agentskit_core::session_schedule::SessionSchedule;
+    use agentskit_core::session_services::SessionScheduleStore;
     use async_trait::async_trait;
     use chrono::Utc;
-    use everruns_contracts::typed_id::{ScheduleId, SessionId};
-    use everruns_core::session_schedule::SessionSchedule;
-    use everruns_core::session_services::SessionScheduleStore;
     use std::sync::{Arc, Mutex};
 
     struct EnvVarGuard {
@@ -484,11 +484,11 @@ mod tests {
             cron_expression: Option<String>,
             scheduled_at: Option<chrono::DateTime<Utc>>,
             timezone: String,
-        ) -> everruns_contracts::error::Result<SessionSchedule> {
+        ) -> agentskit_contracts::error::Result<SessionSchedule> {
             let schedule = SessionSchedule {
                 id: ScheduleId::new(),
                 session_id,
-                owner_principal_id: everruns_contracts::typed_id::PrincipalId::from_seed(1),
+                owner_principal_id: agentskit_contracts::typed_id::PrincipalId::from_seed(1),
                 resolved_owner_user_id: None,
                 owner: None,
                 effective_owner: None,
@@ -518,13 +518,13 @@ mod tests {
             &self,
             _session_id: SessionId,
             schedule_id: ScheduleId,
-        ) -> everruns_contracts::error::Result<SessionSchedule> {
+        ) -> agentskit_contracts::error::Result<SessionSchedule> {
             let mut schedules = self.schedules.lock().unwrap();
             let schedule = schedules
                 .iter_mut()
                 .find(|s| s.id == schedule_id)
                 .ok_or_else(|| {
-                    everruns_contracts::error::AgentLoopError::tool("Schedule not found")
+                    agentskit_contracts::error::AgentLoopError::tool("Schedule not found")
                 })?;
             schedule.enabled = false;
             Ok(schedule.clone())
@@ -533,7 +533,7 @@ mod tests {
         async fn list_schedules(
             &self,
             session_id: SessionId,
-        ) -> everruns_contracts::error::Result<Vec<SessionSchedule>> {
+        ) -> agentskit_contracts::error::Result<Vec<SessionSchedule>> {
             let schedules = self.schedules.lock().unwrap();
             Ok(schedules
                 .iter()
@@ -545,7 +545,7 @@ mod tests {
         async fn count_active_schedules(
             &self,
             session_id: SessionId,
-        ) -> everruns_contracts::error::Result<u32> {
+        ) -> agentskit_contracts::error::Result<u32> {
             let schedules = self.schedules.lock().unwrap();
             Ok(schedules
                 .iter()
@@ -553,7 +553,7 @@ mod tests {
                 .count() as u32)
         }
 
-        async fn count_active_org_schedules(&self) -> everruns_contracts::error::Result<u32> {
+        async fn count_active_org_schedules(&self) -> agentskit_contracts::error::Result<u32> {
             let schedules = self.schedules.lock().unwrap();
             Ok(schedules.iter().filter(|s| s.enabled).count() as u32)
         }
@@ -750,7 +750,7 @@ mod tests {
         // across many sessions (5 each, under the per-session cap) so the per-org
         // cap, not the per-session cap, is what rejects the final create.
         let _g = EnvVarGuard::unset("RESOURCE_LIMIT_MAX_SESSION_SCHEDULES_PER_ORG");
-        let cap = everruns_core::session_schedule::DEFAULT_MAX_SCHEDULES_PER_ORG as usize;
+        let cap = agentskit_core::session_schedule::DEFAULT_MAX_SCHEDULES_PER_ORG as usize;
 
         let store = MockScheduleStore::new();
         let tool = CreateScheduleTool;
@@ -760,7 +760,7 @@ mod tests {
         while created < cap {
             let mut ctx = ToolContext::new(SessionId::new());
             ctx.schedule_store = Some(Arc::new(store.clone()));
-            for _ in 0..everruns_core::session_schedule::MAX_ACTIVE_SCHEDULES_PER_SESSION {
+            for _ in 0..agentskit_core::session_schedule::MAX_ACTIVE_SCHEDULES_PER_SESSION {
                 if created >= cap {
                     break;
                 }

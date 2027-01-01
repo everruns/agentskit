@@ -6,7 +6,7 @@ pub mod auth;
 
 use std::{collections::HashSet, fmt};
 
-use everruns_core::{McpServerTransportType, ScopedMcpServer, sanitize_mcp_server_name};
+use agentskit_core::{McpServerTransportType, ScopedMcpServer, sanitize_mcp_server_name};
 
 /// A scoped MCP server available to an agent.
 ///
@@ -119,8 +119,8 @@ impl fmt::Debug for McpServer {
 
 pub(crate) fn into_scoped(
     servers: Vec<McpServer>,
-) -> Result<everruns_core::ScopedMcpServers, String> {
-    let mut scoped = everruns_core::ScopedMcpServers::new();
+) -> Result<agentskit_core::ScopedMcpServers, String> {
+    let mut scoped = agentskit_core::ScopedMcpServers::new();
     let mut sanitized_names = HashSet::new();
     for server in servers {
         if server

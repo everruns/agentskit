@@ -1,6 +1,6 @@
 use super::*;
-use everruns_contracts::ToolRequestProjection;
-use everruns_contracts::tool_changes::ToolChanges;
+use agentskit_contracts::ToolRequestProjection;
+use agentskit_contracts::tool_changes::ToolChanges;
 
 fn input(model: &str) -> (Vec<Message>, LlmCallConfig) {
     let tool =
@@ -43,11 +43,11 @@ fn native_custom_and_hosted_search_projection_matches_the_prepared_wire() {
     ] {
         let driver = AnthropicChatDriver::new();
         let provider =
-            everruns_contracts::Provider::new("arbitrary-framework-provider", driver.clone())
+            agentskit_contracts::Provider::new("arbitrary-framework-provider", driver.clone())
                 .base_url(endpoint);
         let (messages, mut config) = input("claude-sonnet-5-5");
         if hosted_search {
-            config.tool_search = Some(everruns_contracts::driver_registry::ToolSearchConfig {
+            config.tool_search = Some(agentskit_contracts::driver_registry::ToolSearchConfig {
                 enabled: true,
                 threshold: 1,
             });
@@ -94,7 +94,7 @@ fn native_custom_and_hosted_search_projection_matches_the_prepared_wire() {
 fn a_model_without_inline_changes_uses_current_declarations() {
     let driver = AnthropicChatDriver::new();
     let provider =
-        everruns_contracts::Provider::new("custom", driver.clone()).base_url(DEFAULT_BASE_URL);
+        agentskit_contracts::Provider::new("custom", driver.clone()).base_url(DEFAULT_BASE_URL);
     let (messages, config) = input("application-model-without-profile");
     let prepared = driver
         .prepare_request(provider.endpoint(), messages.clone(), &config)

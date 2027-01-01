@@ -1,7 +1,7 @@
 //! A script whose visible `tools` call needs approval is held before it starts.
 
 use super::*;
-use everruns_contracts::tool_approval_types::ToolApprovalRequired;
+use agentskit_contracts::tool_approval_types::ToolApprovalRequired;
 
 fn previewing_context() -> (ToolContext, Arc<Policy>) {
     let policy = Arc::new(Policy {

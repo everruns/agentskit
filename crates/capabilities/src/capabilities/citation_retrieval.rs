@@ -3,7 +3,7 @@
 //! Turns the sources surfaced by `search_index` / `search_knowledge` into
 //! claim-level provenance on the assistant's answer. It contributes no tools of
 //! its own; instead it registers a post-generation annotation hook (see
-//! [`everruns_core::annotation_hook`]) that, once the model has answered, scans the
+//! [`agentskit_core::annotation_hook`]) that, once the model has answered, scans the
 //! turn's retrieval tool results, aligns each retrieved passage to the sentence
 //! it best supports, and attaches a [`TextAnnotation`] there. Alignment is
 //! deterministic token overlap — no extra model call, no text rewrite — so it is
@@ -19,13 +19,13 @@ use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use everruns_core::annotation_hook::{
+use agentskit_core::annotation_hook::{
     AnnotationContext, AnnotationResult, PostGenerationAnnotationHook, citation_tokens,
     token_overlap_ratio,
 };
-use everruns_core::capabilities::Capability;
-use everruns_core::capability_types::CapabilityStatus;
-use everruns_core::message::{AnnotationSource, ContentPart, RuntimeMessage, TextAnnotation};
+use agentskit_core::capabilities::Capability;
+use agentskit_core::capability_types::CapabilityStatus;
+use agentskit_core::message::{AnnotationSource, ContentPart, RuntimeMessage, TextAnnotation};
 
 /// Canonical capability id.
 pub const CITATION_RETRIEVAL_CAPABILITY_ID: &str = "citation_retrieval";
@@ -71,8 +71,8 @@ impl CitationRetrievalConfig {
 pub struct CitationRetrievalCapability;
 
 impl Capability for CitationRetrievalCapability {
-    fn localizations(&self) -> Vec<everruns_core::capabilities::CapabilityLocalization> {
-        vec![everruns_core::capabilities::CapabilityLocalization::text(
+    fn localizations(&self) -> Vec<agentskit_core::capabilities::CapabilityLocalization> {
+        vec![agentskit_core::capabilities::CapabilityLocalization::text(
             "uk",
             "Посилання на джерела пошуку",
             "Додає до тверджень відповіді посилання на джерела з результатів search_index і search_knowledge.",
@@ -351,7 +351,7 @@ fn split_sentences(text: &str) -> Vec<Sentence> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_core::message::{RuntimeMessageRole, ToolCallContentPart, ToolResultContentPart};
+    use agentskit_core::message::{RuntimeMessageRole, ToolCallContentPart, ToolResultContentPart};
 
     fn tool_call_msg(call_id: &str, tool: &str) -> RuntimeMessage {
         let mut m = RuntimeMessage::assistant("");

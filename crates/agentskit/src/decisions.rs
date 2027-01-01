@@ -27,7 +27,7 @@
 //! ```
 //! # #[tokio::main]
 //! # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-//! use everruns::Decisions;
+//! use agentskit::Decisions;
 //!
 //! let decisions = Decisions::simulated(0.93);
 //! let p = decisions
@@ -56,12 +56,12 @@
 use std::fmt;
 use std::sync::Arc;
 
-use everruns_contracts::error::AgentLoopError;
-use everruns_contracts::{ModelSpec, ProviderRegistry};
-use everruns_core::decisions::{
+use agentskit_contracts::error::AgentLoopError;
+use agentskit_contracts::{ModelSpec, ProviderRegistry};
+use agentskit_core::decisions::{
     DecisionAnswer, DecisionOutcome, DecisionQuestion, DecisionRequest, DecisionsService,
 };
-use everruns_core::host::DecisionRouter;
+use agentskit_core::host::DecisionRouter;
 
 /// Why a decision could not be made.
 ///
@@ -146,7 +146,7 @@ impl Decisions {
     /// not evidence about the next.
     ///
     /// The concrete service comes from an integration — for TypeSafe's System
-    /// One, `everruns_integrations::typesafe::TypeSafeAI`.
+    /// One, `agentskit_integrations::typesafe::TypeSafeAI`.
     ///
     // `TypeSafeAI` is re-exported only under the `typesafe` feature, which is
     // not a default one. Compiling this example unconditionally made the bare
@@ -157,7 +157,7 @@ impl Decisions {
     // the type it needs actually exists.
     #[cfg_attr(feature = "typesafe", doc = "```no_run")]
     #[cfg_attr(not(feature = "typesafe"), doc = "```ignore")]
-    /// # use everruns::{Decisions, TypeSafeAI};
+    /// # use agentskit::{Decisions, TypeSafeAI};
     /// # fn run() -> Result<(), Box<dyn std::error::Error>> {
     /// let decisions = Decisions::new("jev-latest", TypeSafeAI::from_env()?);
     /// # let _ = decisions;
@@ -183,7 +183,7 @@ impl Decisions {
     pub fn from_registry(
         registry: ProviderRegistry,
         model: ModelSpec,
-    ) -> Result<Self, everruns_contracts::error::AgentLoopError> {
+    ) -> Result<Self, agentskit_contracts::error::AgentLoopError> {
         Ok(Self {
             service: Some(Arc::new(DecisionRouter::new(registry, model)?)),
             model: None,
@@ -218,7 +218,7 @@ impl Decisions {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// use everruns::Decisions;
+    /// use agentskit::Decisions;
     ///
     /// let p = Decisions::simulated(0.04)
     ///     .probability("Is this spam?", "Standup moved to 10am.")
@@ -270,7 +270,7 @@ impl fmt::Debug for Decisions {
 /// ```
 /// # #[tokio::main]
 /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// use everruns::Decisions;
+/// use agentskit::Decisions;
 ///
 /// let answers = Decisions::simulated(0.8)
 ///     .about("I've been on hold for two hours and nobody can tell me why.")
@@ -314,7 +314,7 @@ impl Decision {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// # let decisions = everruns::Decisions::simulated(0.96);
+    /// # let decisions = agentskit::Decisions::simulated(0.96);
     /// let answers = decisions
     ///     .about("Wire the deposit today or the unit goes to another buyer.")
     ///     .noul("pressure", "Does this message apply time pressure?")
@@ -342,7 +342,7 @@ impl Decision {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// # let decisions = everruns::Decisions::simulated(0.2);
+    /// # let decisions = agentskit::Decisions::simulated(0.2);
     /// let answers = decisions
     ///     .about("Refunded on 3 Jan. Customer says it never arrived.")
     ///     .noul_between(
@@ -388,7 +388,7 @@ impl Decision {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// # let decisions = everruns::Decisions::simulated(0.5);
+    /// # let decisions = agentskit::Decisions::simulated(0.5);
     /// let answers = decisions
     ///     .about("My card was charged twice for one order.")
     ///     .choice(
@@ -442,7 +442,7 @@ impl Decision {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// # let decisions = everruns::Decisions::simulated(0.5);
+    /// # let decisions = agentskit::Decisions::simulated(0.5);
     /// let answers = decisions
     ///     .about("I've been on hold for two hours and my card was charged twice.")
     ///     .score(
@@ -547,7 +547,7 @@ impl Answers {
     /// threshold is calibrated against it.
     ///
     /// ```
-    /// # use everruns::Decisions;
+    /// # use agentskit::Decisions;
     /// # async fn run() -> Result<(), Box<dyn std::error::Error>> {
     /// let answers = Decisions::simulated(0.9)
     ///     .about("Two hours on hold.")
@@ -615,7 +615,7 @@ impl Answers {
     /// ```
     /// # #[tokio::main]
     /// # async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    /// # let decisions = everruns::Decisions::simulated(0.5);
+    /// # let decisions = agentskit::Decisions::simulated(0.5);
     /// let answers = decisions
     ///     .about("The deploy dropped the customers table.")
     ///     .score(
@@ -688,7 +688,7 @@ impl DecisionsService for SimulatedDecisionsService {
     async fn evaluate(
         &self,
         request: DecisionRequest,
-    ) -> everruns_contracts::error::Result<DecisionOutcome> {
+    ) -> agentskit_contracts::error::Result<DecisionOutcome> {
         // Names itself rather than a vendor model: `Answers::model` must never
         // let a stubbed answer pass for one a real decisions gave.
         let mut outcome = DecisionOutcome {
@@ -801,7 +801,7 @@ mod tests {
         // so rather than looking like a confident negative.
         let disabled = Decisions::new(
             "jev-latest",
-            everruns_core::decisions::DisabledDecisionsService,
+            agentskit_core::decisions::DisabledDecisionsService,
         );
         assert!(!disabled.is_configured());
         let unconfigured = disabled.about("x").noul("q", "Is it?").send().await;
@@ -830,7 +830,7 @@ mod model_selection_tests {
         async fn evaluate(
             &self,
             request: DecisionRequest,
-        ) -> everruns_contracts::error::Result<DecisionOutcome> {
+        ) -> agentskit_contracts::error::Result<DecisionOutcome> {
             self.seen.lock().expect("lock").push(request.model.clone());
             Ok(DecisionOutcome::default())
         }

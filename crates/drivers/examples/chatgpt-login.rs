@@ -1,5 +1,5 @@
 //! Login helper for a remote self-hosted installation. Credentials stay in a private file.
-use everruns_drivers::chatgpt::{ChatGptRegistration, login::LoginAttempt, oauth::Endpoints};
+use agentskit_drivers::chatgpt::{ChatGptRegistration, login::LoginAttempt, oauth::Endpoints};
 use std::{io::Write, path::PathBuf};
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

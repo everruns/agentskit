@@ -55,7 +55,7 @@ impl RetryPolicy {
 #[derive(Clone)]
 pub struct TypeSafeAIClient {
     http: Option<reqwest::Client>,
-    endpoint: everruns_contracts::ProviderEndpoint,
+    endpoint: agentskit_contracts::ProviderEndpoint,
     retry: RetryPolicy,
 }
 
@@ -98,8 +98,8 @@ impl TypeSafeAIClient {
     /// Ask every question in `evaluation` in one round trip.
     ///
     /// ```no_run
-    /// # async fn run() -> Result<(), everruns_integrations::typesafe::client::Error> {
-    /// use everruns_integrations::typesafe::client::{Evaluation, Question, TypeSafeAIClient};
+    /// # async fn run() -> Result<(), agentskit_integrations::typesafe::client::Error> {
+    /// use agentskit_integrations::typesafe::client::{Evaluation, Question, TypeSafeAIClient};
     ///
     /// let client = TypeSafeAIClient::from_env()?;
     /// let judgment = client
@@ -244,9 +244,9 @@ impl TypeSafeAIClientBuilder {
         });
         TypeSafeAIClient {
             http,
-            endpoint: everruns_contracts::Provider::services("typesafe")
+            endpoint: agentskit_contracts::Provider::services("typesafe")
                 .base_url(format!("{}/v1", self.base_url.trim_end_matches('/')))
-                .auth(everruns_contracts::BearerAuth::new(self.api_key))
+                .auth(agentskit_contracts::BearerAuth::new(self.api_key))
                 .endpoint()
                 .clone(),
             retry: self.retry,

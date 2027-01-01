@@ -55,7 +55,7 @@ impl Drop for BackgroundTaskRegistration {
 }
 
 pub(crate) fn background_task_ownership(task: &SessionTask) -> TaskOwnership {
-    if task.kind != everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL
+    if task.kind != agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL
         || task.worker_id.as_deref() != Some(background_owner())
     {
         return TaskOwnership::Unknown;
@@ -72,7 +72,7 @@ pub(crate) fn background_task_ownership(task: &SessionTask) -> TaskOwnership {
 
 /// Only local runtimes may probe this PID. Remote workers cannot interpret it.
 pub(crate) fn background_task_owner_process(task: &SessionTask) -> Option<u32> {
-    if task.kind != everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL {
+    if task.kind != agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL {
         return None;
     }
     let marker = task
@@ -95,7 +95,7 @@ pub(crate) fn background_task_owner_process(task: &SessionTask) -> Option<u32> {
 }
 
 pub(super) async fn claim_background_task(
-    registry: &dyn everruns_core::session_task::SessionTaskRegistry,
+    registry: &dyn agentskit_core::session_task::SessionTaskRegistry,
     task: &SessionTask,
 ) -> Result<BackgroundTaskRegistration> {
     // THREAT[TM-DURABLE-001]: Persist ownership only after registering this exact attempt.
@@ -105,12 +105,12 @@ pub(super) async fn claim_background_task(
         .update(
             task.session_id,
             &task.id,
-            everruns_core::session_task::SessionTaskUpdate {
+            agentskit_core::session_task::SessionTaskUpdate {
                 worker_id: Some(background_owner().to_owned()),
                 heartbeat_at: Some(chrono::Utc::now()),
                 expected_attempt: Some(task.attempt),
                 expected_recovery: Some(
-                    everruns_core::session_task::SessionTaskRecoveryGuard::from_task(task),
+                    agentskit_core::session_task::SessionTaskRecoveryGuard::from_task(task),
                 ),
                 ..Default::default()
             },
@@ -136,7 +136,7 @@ pub(super) async fn claim_background_task(
                 && current.heartbeat_at == task.heartbeat_at
                 && current.cancel_requested_at.is_some()
             {
-                everruns_core::session_task::recover_orphaned_task(
+                agentskit_core::session_task::recover_orphaned_task(
                     registry,
                     &current,
                     TaskOwnership::Lost,
@@ -151,7 +151,7 @@ pub(super) async fn claim_background_task(
 }
 
 pub(super) async fn watch_background_task(
-    registry: &dyn everruns_core::session_task::SessionTaskRegistry,
+    registry: &dyn agentskit_core::session_task::SessionTaskRegistry,
     session_id: SessionId,
     task_id: &str,
     attempt: i32,
@@ -173,12 +173,12 @@ pub(super) async fn watch_background_task(
             .update(
                 session_id,
                 task_id,
-                everruns_core::session_task::SessionTaskUpdate {
+                agentskit_core::session_task::SessionTaskUpdate {
                     worker_id: Some(background_owner().to_owned()),
                     heartbeat_at: Some(chrono::Utc::now()),
                     expected_attempt: Some(attempt),
                     expected_recovery: Some(
-                        everruns_core::session_task::SessionTaskRecoveryGuard::from_task(&task),
+                        agentskit_core::session_task::SessionTaskRecoveryGuard::from_task(&task),
                     ),
                     ..Default::default()
                 },
@@ -189,7 +189,7 @@ pub(super) async fn watch_background_task(
 }
 
 pub(super) async fn run_owned_background_task<F>(
-    registry: &dyn everruns_core::session_task::SessionTaskRegistry,
+    registry: &dyn agentskit_core::session_task::SessionTaskRegistry,
     session_id: SessionId,
     task_id: &str,
     attempt: i32,

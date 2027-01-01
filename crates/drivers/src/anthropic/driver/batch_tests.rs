@@ -121,7 +121,7 @@ fn shared_batch_encoder_does_not_enable_message_threads() {
         .prepare_request(
             &ProviderEndpoint::from_parts(
                 DEFAULT_BASE_URL,
-                everruns_contracts::StaticHeaderAuth::new("x-api-key", "fixture"),
+                agentskit_contracts::StaticHeaderAuth::new("x-api-key", "fixture"),
             ),
             vec![Message::text(MessageRole::User, "hello")],
             &config,

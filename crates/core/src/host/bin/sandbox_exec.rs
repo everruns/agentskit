@@ -5,11 +5,11 @@
 //! success: it execs bash in place so the restrictions it installed are the
 //! ones the shell and every descendant run under.
 //!
-//! [`SandboxProvider`]: everruns_core::host::containment::SandboxProvider
-//! [`WorkerRequest::parse`]: everruns_core::host::containment::worker::WorkerRequest::parse
+//! [`SandboxProvider`]: agentskit_core::host::containment::SandboxProvider
+//! [`WorkerRequest::parse`]: agentskit_core::host::containment::worker::WorkerRequest::parse
 
 fn main() -> anyhow::Result<()> {
-    match everruns_core::host::containment::worker::run_from_args(std::env::args_os().skip(1)) {
+    match agentskit_core::host::containment::worker::run_from_args(std::env::args_os().skip(1)) {
         Ok(never) => match never {},
         Err(error) => Err(error),
     }

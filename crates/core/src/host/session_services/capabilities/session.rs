@@ -22,11 +22,11 @@ use crate::tools::{Tool, ToolExecutionResult};
 use crate::{
     event_emitter::EventEmitter, execution_loading::SessionStore, tool_context::ToolContext,
 };
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::runtime::session_spend::SessionSpendReaderExt;
+use agentskit_contracts::tool_types::ToolHints;
+use agentskit_contracts::typed_id::SessionId;
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::runtime::session_spend::SessionSpendReaderExt;
-use everruns_contracts::tool_types::ToolHints;
-use everruns_contracts::typed_id::SessionId;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -214,7 +214,7 @@ pub struct WriteSessionTitleTool;
 impl Tool for WriteSessionTitleTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: crate::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
         _ctx: crate::tool_narration::ToolNarrationContext<'_>,
@@ -312,7 +312,7 @@ pub struct GetSessionInfoTool;
 impl Tool for GetSessionInfoTool {
     fn narrate(
         &self,
-        _tool_call: &everruns_contracts::tool_types::ToolCall,
+        _tool_call: &agentskit_contracts::tool_types::ToolCall,
         phase: crate::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
         _ctx: crate::tool_narration::ToolNarrationContext<'_>,
@@ -423,10 +423,10 @@ mod tests {
     use crate::Tool;
     use crate::events::{Event, EventRequest};
     use crate::session::{ExecutionSession, SessionExecutionState};
-    use async_trait::async_trait;
-    use everruns_contracts::typed_id::{
+    use agentskit_contracts::typed_id::{
         AgentId, EventId, HarnessId, MessageId, ModelId, SessionId, TurnId,
     };
+    use async_trait::async_trait;
     use std::sync::{Arc, Mutex};
 
     #[derive(Clone)]
@@ -499,7 +499,7 @@ mod tests {
     #[test]
     fn session_tools_narrate_all_phases() {
         use crate::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
-        use everruns_contracts::tool_types::ToolCall;
+        use agentskit_contracts::tool_types::ToolCall;
 
         let ctx = ToolNarrationContext::default();
         let title_call = ToolCall {
@@ -647,7 +647,7 @@ mod tests {
         let agent = AgentDefinition {
             display_name: Some("Research Agent".to_string()),
             description: Some("desc".to_string()),
-            capabilities: vec![everruns_contracts::CapabilityRef::new("session")],
+            capabilities: vec![agentskit_contracts::CapabilityRef::new("session")],
             ..AgentDefinition::new(agent_id, "research-agent", "prompt")
         };
 
@@ -703,13 +703,13 @@ mod tests {
     }
 
     #[async_trait]
-    impl everruns_contracts::runtime::session_spend::SessionSpendReader for FixedSpend {
+    impl agentskit_contracts::runtime::session_spend::SessionSpendReader for FixedSpend {
         async fn session_spend(
             &self,
             session: SessionId,
             turn: Option<TurnId>,
-        ) -> Result<Option<everruns_contracts::runtime::session_spend::SessionSpend>> {
-            use everruns_contracts::runtime::session_spend::{
+        ) -> Result<Option<agentskit_contracts::runtime::session_spend::SessionSpend>> {
+            use agentskit_contracts::runtime::session_spend::{
                 SpendCall, SpendInputs, SubagentSpend, summarize,
             };
             *self.asked.lock().unwrap() = Some((session, turn));

@@ -2,8 +2,8 @@
 use super::setup;
 #[path = "output_streaming_fixture.rs"]
 mod fixture;
-use everruns_contracts::runtime::conversation::Communication;
-use everruns_core::EventData;
+use agentskit_contracts::runtime::conversation::Communication;
+use agentskit_core::EventData;
 use fixture::{MeasuredEmitter, run};
 use std::time::Duration;
 

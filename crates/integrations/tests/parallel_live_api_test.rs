@@ -8,8 +8,8 @@
 
 #![cfg(feature = "parallel-integration")]
 
-use everruns_contracts::runtime::{McpToolCallRequest, McpToolCallResponse, McpToolsListRequest};
-use everruns_integrations::parallel::PARALLEL_MCP_URL;
+use agentskit_contracts::runtime::{McpToolCallRequest, McpToolCallResponse, McpToolsListRequest};
+use agentskit_integrations::parallel::PARALLEL_MCP_URL;
 use serde_json::json;
 
 fn with_api_key(builder: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
@@ -59,7 +59,7 @@ async fn smoke_tools_list_free_mcp() {
         response.status()
     );
 
-    let body: everruns_contracts::runtime::McpToolsListResponse = json_rpc_body(response).await;
+    let body: agentskit_contracts::runtime::McpToolsListResponse = json_rpc_body(response).await;
     if body
         .error
         .as_ref()

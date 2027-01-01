@@ -43,9 +43,9 @@ use crate::{
     McpToolCallResult, McpToolDefinition, McpToolsListResponse, McpToolsListResult,
     normalize_mcp_error_code,
 };
+use agentskit_contracts::url_validation::validate_url_dns_pinned;
 use anyhow::{Result, anyhow};
 use async_trait::async_trait;
-use everruns_contracts::url_validation::validate_url_dns_pinned;
 use serde_json::Value;
 use std::collections::{BTreeMap, HashMap, hash_map::DefaultHasher};
 use std::hash::{Hash, Hasher};

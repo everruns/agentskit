@@ -3,8 +3,8 @@
 
 use super::test_support::*;
 use super::*;
+use agentskit_core::session_services::SessionScheduleStore;
 use async_trait::async_trait;
-use everruns_core::session_services::SessionScheduleStore;
 
 /// Stands in for `web_fetch`: no background support, like the real tool.
 struct FakeWebFetch;

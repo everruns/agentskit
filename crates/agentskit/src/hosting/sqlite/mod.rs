@@ -13,11 +13,11 @@ mod services;
 mod session_directory;
 use super::*;
 use crate::sqlite::{Connection, OptionalExtension, TransactionBehavior, params};
-use everruns_contracts::{
+use agentskit_contracts::{
     error::AgentLoopError,
     typed_id::{EventId, TurnId},
 };
-use everruns_core::{
+use agentskit_core::{
     events::{Event, EventContext, EventData, EventRequest},
     host::session_actor::store::actor_lease_lost,
 };
@@ -39,7 +39,7 @@ const CONVERSATION_CHECKPOINT: &str = "conversation_checkpoint";
 const IMPORTED_INPUT: &str = "imported_input/";
 
 type ProactiveAttempts =
-    Arc<Mutex<HashMap<(SessionId, String, String), everruns_core::ProactiveCompactionAttempt>>>;
+    Arc<Mutex<HashMap<(SessionId, String, String), agentskit_core::ProactiveCompactionAttempt>>>;
 
 // Separate branches let SQLite seek both recovery obligations without scanning
 // idle session history. UNION also deduplicates a runnable session with a due timer.
@@ -95,7 +95,7 @@ struct Control {
     open: Option<(TurnId, MessageId)>,
     pending: Vec<crate::ToolCall>,
     #[serde(default)]
-    human_waits: everruns_core::human_wait::HumanWaitState,
+    human_waits: agentskit_core::human_wait::HumanWaitState,
     finalizing: HashSet<TurnId>,
     target_cancels: HashMap<MessageId, i64>,
     /// Active conversation branch; `None` until the first selection.
@@ -287,9 +287,9 @@ impl SqliteHosting {
                     }
                 });
             }
-            let due = everruns_core::dreaming::DreamingStore::due(
+            let due = agentskit_core::dreaming::DreamingStore::due(
                 self,
-                everruns_contracts::rt::utc_now().timestamp(),
+                agentskit_contracts::rt::utc_now().timestamp(),
                 32,
             )
             .await?;
@@ -309,7 +309,7 @@ impl SqliteHosting {
                     }
                     return Ok(());
                 }
-                () = everruns_contracts::rt::sleep(Duration::from_millis(100)) => {}
+                () = agentskit_contracts::rt::sleep(Duration::from_millis(100)) => {}
             }
         }
     }
@@ -367,7 +367,7 @@ fn put(
     if raw.len() > 2 * 1024 * 1024 {
         return Err(error("authority object exceeds size limit"));
     }
-    let at = everruns_contracts::rt::utc_now().to_rfc3339();
+    let at = agentskit_contracts::rt::utc_now().to_rfc3339();
     tx.execute("INSERT INTO framework_objects VALUES (?,?,?,?,?,?) ON CONFLICT(session,kind,key) DO UPDATE SET value=excluded.value,updated=excluded.updated", params![session.to_string(),kind,key,raw,at,at]).map_err(error)?;
     Ok(())
 }
@@ -597,7 +597,7 @@ impl SessionHosting for SqliteHosting {
         self.transaction(session, |tx, state| {
             Ok(HostingStatus {
                 executing: state.holder.is_some() && state.expires > now(),
-                now_ms: everruns_contracts::rt::utc_now().timestamp_millis(),
+                now_ms: agentskit_contracts::rt::utc_now().timestamp_millis(),
                 wake_at: state.wake_at,
                 created_at: state.created_at.clone(),
                 binding: state.binding(session)?,

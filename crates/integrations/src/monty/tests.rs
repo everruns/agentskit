@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 use super::*;
-use everruns_contracts::{
+use agentskit_contracts::{
     runtime::{tool_hooks::NestedToolPolicy, tools::ToolRegistry},
     tool_types::{ToolCall, ToolDefinition, ToolResult},
     typed_id::SessionId,
@@ -239,13 +239,13 @@ async fn missing_policy_and_registry_supersets_cannot_authorize() {
 
 struct ExhaustedBudget;
 #[async_trait]
-impl everruns_contracts::runtime::tool_execution::BudgetChecker for ExhaustedBudget {
+impl agentskit_contracts::runtime::tool_execution::BudgetChecker for ExhaustedBudget {
     async fn check_budgets(
         &self,
         _: &str,
-    ) -> everruns_contracts::error::Result<everruns_contracts::runtime::budget::BudgetToolResponse>
+    ) -> agentskit_contracts::error::Result<agentskit_contracts::runtime::budget::BudgetToolResponse>
     {
-        Ok(everruns_contracts::runtime::budget::BudgetToolResponse {
+        Ok(agentskit_contracts::runtime::budget::BudgetToolResponse {
             steer: None,
             status: "exhausted".into(),
             budgets: vec![],
@@ -342,7 +342,7 @@ mod runtime {
             panic!("{first:?}")
         };
         assert!(
-            everruns_contracts::tool_types::ToolApprovalRequired::from_tool_result(&result)
+            agentskit_contracts::tool_types::ToolApprovalRequired::from_tool_result(&result)
                 .is_some()
         );
         assert_eq!(calls.load(Ordering::SeqCst), 1);
@@ -449,7 +449,7 @@ mod runtime {
         use crate::bashkit::BashkitShellCapability;
         let mut ctx = context();
         ctx.file_store = Some(Arc::new(
-            everruns_core::host::InMemorySessionFileStore::new(),
+            agentskit_core::host::InMemorySessionFileStore::new(),
         ));
         let shell = BashkitShellCapability.tools().remove(0);
         let result = shell
@@ -462,7 +462,7 @@ mod runtime {
         assert!(rendered.contains("cpython"), "{rendered}");
         assert!(!nested::eligible(shell.as_ref()));
         assert!(
-            everruns_contracts::runtime::tool_surface::NATIVE_ONLY_TOOL_NAMES.contains(&"python")
+            agentskit_contracts::runtime::tool_surface::NATIVE_ONLY_TOOL_NAMES.contains(&"python")
         );
     }
     #[tokio::test]
@@ -490,7 +490,7 @@ mod runtime {
         registry.register(crate::web_fetch::WebFetchTool::new(false));
         ctx.tool_registry = Some(Arc::new(registry));
         ctx.visible_tool_names = Some(Arc::new(["web_fetch".into()].into()));
-        ctx.egress_service = Some(Arc::new(everruns_core::host::DirectEgressService::new()));
+        ctx.egress_service = Some(Arc::new(agentskit_core::host::DirectEgressService::new()));
         let python = tool(dir.path());
         let private = execute(
             &python,
@@ -505,7 +505,7 @@ mod runtime {
         );
         ctx.idempotency_key = Some("another-python-call".into());
         ctx.network_access = Some(
-            everruns_contracts::runtime::network_access::NetworkAccessList::allow_only([
+            agentskit_contracts::runtime::network_access::NetworkAccessList::allow_only([
                 "allowed.example",
             ]),
         );

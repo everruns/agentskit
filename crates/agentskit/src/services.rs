@@ -1,7 +1,7 @@
 //! Explicit application credentials for native integrations. Stability: alpha.
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::connection_services::UserConnectionResolver;
 use async_trait::async_trait;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::connection_services::UserConnectionResolver;
 use std::{collections::BTreeMap, fmt, sync::Arc};
 
 /// Resolve a service credential when an operation executes. Implementations may rotate keys.
@@ -57,15 +57,15 @@ impl UserConnectionResolver for Resolver {
         &self,
         session: SessionId,
         provider: &str,
-    ) -> everruns_contracts::error::Result<Option<String>> {
+    ) -> agentskit_contracts::error::Result<Option<String>> {
         if let Some(credentials) = self.bound.0.get(provider) {
             let token = credentials.token().await.map_err(|_| {
-                everruns_contracts::error::AgentLoopError::tool(
+                agentskit_contracts::error::AgentLoopError::tool(
                     "Application service credentials unavailable",
                 )
             })?;
             if token.trim().is_empty() {
-                return Err(everruns_contracts::error::AgentLoopError::tool(
+                return Err(agentskit_contracts::error::AgentLoopError::tool(
                     "Application service credential is empty",
                 ));
             }

@@ -15,8 +15,8 @@
 //! # Registering the Driver
 //!
 //! ```
-//! use everruns_contracts::DriverRegistry;
-//! use everruns_drivers::openai::register_driver;
+//! use agentskit_contracts::DriverRegistry;
+//! use agentskit_drivers::openai::register_driver;
 //!
 //! let mut registry = DriverRegistry::new();
 //! register_driver(&mut registry);
@@ -24,7 +24,7 @@
 //!
 //!
 //! Application authors normally configure OpenAI through the
-//! application-facing `everruns::OpenAI` value. See the
+//! application-facing `agentskit::OpenAI` value. See the
 //! [Framework model guide](https://everruns.com/docs/framework/models-and-providers/).
 
 mod driver;
@@ -57,7 +57,7 @@ pub use types::{
 };
 
 // Re-export core types for convenience
-pub use everruns_contracts::driver_registry::{ChatDriver, DriverRegistry};
+pub use agentskit_contracts::driver_registry::{ChatDriver, DriverRegistry};
 
 pub mod async_tools;
 

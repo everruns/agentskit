@@ -4,22 +4,21 @@
 # doubles, writable stores, and the fake
 # demo capabilities (AWS/CRM/financial/warehouse, test math/weather,
 # sample-data and noop fixtures). The simulator itself lives in the
-# production-safe `everruns-llmsim` crate. Production compositions must never
+# production-safe `agentskit-llmsim` crate. Production compositions must never
 # depend on this crate or register the `fixtures` surface; the architecture guard in
 # scripts/lib/check-test-support-isolation.sh enforces that server/worker
 # code cannot import the demo capabilities and that core and the provider
 # crates carry no llmsim edge at all.
 
 [package]
-name = "everruns-test-support"
+publish = false
+name = "agentskit-test-support"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
-homepage.workspace = true
 repository.workspace = true
-documentation = "https://docs.rs/everruns-test-support"
 readme = "README.md"
 description = "In-memory loops, test doubles, writable fixtures, and demo capabilities for testing Everruns agents"
 keywords = ["agent", "agentic", "llm", "testing", "simulation"]
@@ -33,23 +32,23 @@ workspace = true
 default = ["sim", "fixtures", "host"]
 # Enables the simulator-backed in-memory loop and the deliberate 0.18
 # compatibility re-exports for the 0.17 simulator paths. The implementation
-# and stable production dependency live in `everruns-llmsim`.
-sim = ["dep:everruns-llmsim"]
+# and stable production dependency live in `agentskit-llmsim`.
+sim = ["dep:agentskit-llmsim"]
 # Fake demo capabilities: fake AWS/CRM/financial/warehouse, test math and
 # weather, the sample-data mount demo, and the noop fixture. The fake AWS
 # connector registers into the hosted connector plugin system, which lives in
 # the platform crate (EVE-879) — only this fixture surface links it, so the
 # `sim`-only consumers (the `everruns` facade, the worker) stay platform-free
 # through this crate.
-fixtures = ["dep:everruns-capabilities"]
+fixtures = ["dep:agentskit-capabilities"]
 # Host-backed in-memory loop, store helpers, and the transitional
 # `.llm_sim(...)` / `.llm_sim_as_default(...)` extension re-export.
-host = ["everruns-core/host", "sim", "everruns-llmsim/host"]
+host = ["agentskit-core/host", "sim", "agentskit-llmsim/host"]
 
 [dependencies]
-everruns-contracts = { workspace = true, default-features = false }
-everruns-llmsim = { workspace = true, optional = true }
-everruns-capabilities = { workspace = true, optional = true }
+agentskit-contracts = { workspace = true, default-features = false }
+agentskit-llmsim = { workspace = true, optional = true }
+agentskit-capabilities = { workspace = true, optional = true }
 
 anyhow.workspace = true
 async-trait.workspace = true
@@ -65,10 +64,10 @@ thiserror.workspace = true
 tokio = { workspace = true, features = ["sync", "time", "rt"] }
 uuid.workspace = true
 
-everruns-core = { path = "../core", version = "0.55.0", default-features = false, features = ["engine"] }
+agentskit-core = { path = "../core", default-features = false, features = ["engine"] }
 [dev-dependencies]
 tokio = { workspace = true, features = ["full", "test-util"] }
-everruns-core = { workspace = true, default-features = false, features = ["builtins", "mcp"] }
+agentskit-core = { workspace = true, default-features = false, features = ["builtins", "mcp"] }
 
 [[bench]]
 name = "output_streaming"

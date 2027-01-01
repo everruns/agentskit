@@ -1,7 +1,7 @@
 //! Gemini Developer API inline jobs, using the REST discovery wire schema.
 use super::*;
 use crate::native_batch::{BoundedBody, Http, valid_segment, validate};
-use everruns_contracts::{
+use agentskit_contracts::{
     ProviderEndpoint,
     batch::*,
     turn_collector::{TurnLimits, collect_turn},
@@ -56,7 +56,7 @@ fn item_error(error: &Value) -> BatchItemError {
 async fn decode(
     value: Value,
     model: &str,
-) -> std::result::Result<everruns_contracts::LlmResponse, BatchError> {
+) -> std::result::Result<agentskit_contracts::LlmResponse, BatchError> {
     if value["candidates"].as_array().is_none_or(|c| c.is_empty()) {
         return Err(BatchError::Protocol("missing Gemini candidates"));
     }

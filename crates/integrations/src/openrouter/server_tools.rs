@@ -14,13 +14,13 @@
 // See knowledge/foundations/llm-drivers.md ("OpenRouter Server Tools") and
 // https://openrouter.ai/docs/guides/features/server-tools.
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, RiskLevel, SystemPromptContext,
 };
-use everruns_drivers::openrouter::options::{
+use agentskit_drivers::openrouter::options::{
     OpenRouterRoutingConfig, OpenRouterServerTool, OpenRouterServerToolKind, insert_routing_option,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 
 /// Capability ID for OpenRouter server tools.

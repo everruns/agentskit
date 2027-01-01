@@ -16,11 +16,13 @@
 //! ([`TurnInbox::after_reason`]). A send is therefore always either steering
 //! for this turn or the start of the next one, never lost between the two.
 
+use agentskit_contracts::error::Result;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::{
+    AgentId, HarnessId, MessageId, SessionId, TurnId, WorkspaceId,
+};
 use async_trait::async_trait;
 use chrono::Utc;
-use everruns_contracts::error::Result;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::{AgentId, HarnessId, MessageId, SessionId, TurnId, WorkspaceId};
 
 use crate::ExecutionContext;
 use crate::engine::TurnExecution;
@@ -28,7 +30,7 @@ use crate::engine::{ReasonDecision, ReasonInput, TurnPlan, TurnState};
 use crate::host::RuntimeSessionLifecycle;
 use crate::host::runtime_host::{RuntimeHostAdapter, run_reason};
 use crate::host::turn_strategy;
-use everruns_contracts::turn::TurnStopReason;
+use agentskit_contracts::turn::TurnStopReason;
 
 /// Summary of one driven turn, as [`drive_turn`] returns it.
 #[derive(Debug, Clone)]
@@ -213,13 +215,13 @@ struct HandedOff;
 
 /// The error [`drive_turn`] returns when the inbox asked it to stop between
 /// steps ([`TurnInbox::should_hand_off`]). Control flow, not a failure.
-pub fn handed_off() -> everruns_contracts::error::AgentLoopError {
-    everruns_contracts::error::AgentLoopError::Internal(HandedOff.into())
+pub fn handed_off() -> agentskit_contracts::error::AgentLoopError {
+    agentskit_contracts::error::AgentLoopError::Internal(HandedOff.into())
 }
 
 /// Whether `error` is [`handed_off`].
-pub fn is_handed_off(error: &everruns_contracts::error::AgentLoopError) -> bool {
-    matches!(error, everruns_contracts::error::AgentLoopError::Internal(inner) if inner.is::<HandedOff>())
+pub fn is_handed_off(error: &agentskit_contracts::error::AgentLoopError) -> bool {
+    matches!(error, agentskit_contracts::error::AgentLoopError::Internal(inner) if inner.is::<HandedOff>())
 }
 
 /// Activate the session, record the turn start, verify the stored input
@@ -273,7 +275,7 @@ pub async fn drive_turn<A: RuntimeHostAdapter>(
     match drive_outcome(adapter, inbox, drive, execution, plan, None).await? {
         DriveOutcome::Completed(result) | DriveOutcome::Suspended(result) => Ok(result),
         DriveOutcome::HandedOff => Err(handed_off()),
-        DriveOutcome::RetryLater => Err(everruns_contracts::durable_retry::parked()),
+        DriveOutcome::RetryLater => Err(agentskit_contracts::durable_retry::parked()),
     }
 }
 
@@ -331,7 +333,7 @@ pub(super) async fn drive_outcome<A: RuntimeHostAdapter>(
         result
     };
     match result {
-        Err(error) if everruns_contracts::durable_retry::is_parked(&error) => {
+        Err(error) if agentskit_contracts::durable_retry::is_parked(&error) => {
             Ok(DriveOutcome::RetryLater)
         }
         other => other,

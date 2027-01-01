@@ -7,7 +7,7 @@
 //! child-session references retain the platform routes used by server exports.
 //!
 //! ```
-//! use everruns_core::atif::{build_trajectory, AtifOptions};
+//! use agentskit_core::atif::{build_trajectory, AtifOptions};
 //! let exported = build_trajectory(Some("session_example"), &[], Default::default(), AtifOptions::default());
 //! assert_eq!(exported.document["schema_version"], "ATIF-v1.7");
 //! ```
@@ -17,8 +17,8 @@ use crate::events::{
     TurnSealedData,
 };
 use crate::message::{ContentPart, RuntimeMessage};
+use agentskit_contracts::secret_scrub::{REDACTED, sanitize_export_value as sanitize_value};
 use chrono::{DateTime, Utc};
-use everruns_contracts::secret_scrub::{REDACTED, sanitize_export_value as sanitize_value};
 use serde_json::{Map, Value, json};
 
 mod messages;

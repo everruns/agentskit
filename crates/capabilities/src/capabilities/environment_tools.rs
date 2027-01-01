@@ -1,12 +1,12 @@
 //! Stable model-facing tools for managed execution Environments.
 
-use async_trait::async_trait;
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tool_output_sanitizer::{
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tool_output_sanitizer::{
     READ_FILE_DEFAULT_LIMIT, build_text_read_file_result, parse_read_file_window_args,
 };
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::truncation_info::TruncationInfo;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::truncation_info::TruncationInfo;
+use async_trait::async_trait;
 use serde_json::{Value, json};
 
 use super::environment_file_tools::{read_session_vfs_fallback, workspace_path};
@@ -371,12 +371,12 @@ impl EnvironmentBashTool {
 impl Tool for EnvironmentBashTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_shell_exec(
+        Some(agentskit_core::tool_narration::narrate_shell_exec(
             &tool_call.arguments,
             "shell command",
             phase,
@@ -407,7 +407,7 @@ impl Tool for EnvironmentBashTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints()
     }
 
@@ -465,12 +465,12 @@ impl EnvironmentReadFileTool {
 impl Tool for EnvironmentReadFileTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_read_file(
+        Some(agentskit_core::tool_narration::narrate_read_file(
             &tool_call.arguments,
             phase,
             locale,
@@ -498,7 +498,7 @@ impl Tool for EnvironmentReadFileTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints()
             .with_readonly(true)
             .with_idempotent(true)
@@ -568,12 +568,12 @@ impl EnvironmentWriteFileTool {
 impl Tool for EnvironmentWriteFileTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_write_file(
+        Some(agentskit_core::tool_narration::narrate_write_file(
             &tool_call.arguments,
             phase,
             locale,
@@ -600,7 +600,7 @@ impl Tool for EnvironmentWriteFileTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints().with_destructive(true)
     }
 
@@ -681,12 +681,12 @@ impl EnvironmentEditFileTool {
 impl Tool for EnvironmentEditFileTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_edit_file(
+        Some(agentskit_core::tool_narration::narrate_edit_file(
             &tool_call.arguments,
             phase,
             locale,
@@ -715,7 +715,7 @@ impl Tool for EnvironmentEditFileTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints().with_destructive(true)
     }
 
@@ -855,12 +855,12 @@ impl EnvironmentGlobTool {
 impl Tool for EnvironmentGlobTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_list_directory(
+        Some(agentskit_core::tool_narration::narrate_list_directory(
             &tool_call.arguments,
             phase,
             locale,
@@ -888,7 +888,7 @@ impl Tool for EnvironmentGlobTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints()
             .with_readonly(true)
             .with_idempotent(true)
@@ -960,12 +960,12 @@ impl EnvironmentGrepTool {
 impl Tool for EnvironmentGrepTool {
     fn narrate(
         &self,
-        tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        Some(everruns_core::tool_narration::narrate_grep_files(
+        Some(agentskit_core::tool_narration::narrate_grep_files(
             &tool_call.arguments,
             phase,
             locale,
@@ -995,7 +995,7 @@ impl Tool for EnvironmentGrepTool {
         })
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
         session_sandbox_tool_hints()
             .with_readonly(true)
             .with_idempotent(true)
@@ -1067,8 +1067,8 @@ impl Tool for EnvironmentGrepTool {
 mod tests {
     use std::sync::Arc;
 
-    use everruns_core::host::InMemorySessionStorageStore;
-    use everruns_core::tools::Tool;
+    use agentskit_core::host::InMemorySessionStorageStore;
+    use agentskit_core::tools::Tool;
 
     use super::*;
 
@@ -1280,7 +1280,7 @@ mod tests {
     #[tokio::test]
     async fn bash_rejects_zero_timeout_before_provider_resolution() {
         let tool = EnvironmentBashTool::new(json!({"provider": "missing-provider"}));
-        let context = ToolContext::new(everruns_contracts::typed_id::SessionId::new());
+        let context = ToolContext::new(agentskit_contracts::typed_id::SessionId::new());
 
         let result = tool
             .execute_with_context(json!({"command": "echo hi", "timeout_ms": 0}), &context)
@@ -1295,7 +1295,7 @@ mod tests {
     #[tokio::test]
     async fn file_and_shell_tools_share_one_provider_workspace() {
         let context = ToolContext::with_storage_store(
-            everruns_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
             Arc::new(InMemorySessionStorageStore::new()),
         );
         let config = json!({"provider": "core-test-session-sandbox"});

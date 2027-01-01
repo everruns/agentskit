@@ -5,8 +5,8 @@
 // Direct subagent creation tools were retired in favor of the unified
 // spawn_agent dispatcher; this file keeps capability metadata coverage.
 
-use everruns_capabilities::capabilities::SubagentCapability;
-use everruns_core::capabilities::{Capability, CapabilityStatus};
+use agentskit_capabilities::capabilities::SubagentCapability;
+use agentskit_core::capabilities::{Capability, CapabilityStatus};
 
 // =============================================================================
 // 1. Capability registration

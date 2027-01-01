@@ -1,10 +1,10 @@
 //! A parked retry must leave no live executor or process-local continuation.
-use async_trait::async_trait;
-use everruns::hosting::{AgentBuild, MemoryHosting, SessionHosting};
-use everruns::{
+use agentskit::hosting::{AgentBuild, MemoryHosting, SessionHosting};
+use agentskit::{
     Agent, AgentLoopError, ChatDriver, Engine, LlmCallConfig, LlmResponseStream, LlmStreamEvent,
     MessageId, Provider, ProviderEndpoint, SessionId,
 };
+use async_trait::async_trait;
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
@@ -27,7 +27,7 @@ impl ChatDriver for Flaky {
     async fn chat_completion_stream(
         &self,
         _: &ProviderEndpoint,
-        _: Vec<everruns::llm::Message>,
+        _: Vec<agentskit::llm::Message>,
         _: &LlmCallConfig,
     ) -> Result<LlmResponseStream, AgentLoopError> {
         let call = self.calls.fetch_add(1, Ordering::SeqCst);
@@ -36,7 +36,7 @@ impl ChatDriver for Flaky {
         }
         if call < self.failures {
             return Err(AgentLoopError::llm_kind(
-                everruns_contracts::error::LlmErrorKind::Unavailable,
+                agentskit_contracts::error::LlmErrorKind::Unavailable,
                 "temporary failure",
             )
             .with_retry_after_secs(1));
@@ -107,7 +107,7 @@ async fn exercise(profile: impl SessionHosting + Clone, failures: usize) {
     assert!(status.wake_at.unwrap() > status.now_ms);
     assert_eq!(
         status.wake(),
-        everruns::hosting::WakeState::At(status.wake_at.unwrap())
+        agentskit::hosting::WakeState::At(status.wake_at.unwrap())
     );
     assert!(status.open_turn.is_some());
     assert_eq!(
@@ -179,7 +179,7 @@ async fn cancellation_interrupts_a_parked_retry_without_another_model_call() {
     let status = profile.status(id).await.unwrap();
     assert!(!status.executing);
     assert!(status.wake_at.is_none());
-    assert_eq!(status.wake(), everruns::hosting::WakeState::Dormant);
+    assert_eq!(status.wake(), agentskit::hosting::WakeState::Dormant);
     assert!(
         session
             .events_after(0)
@@ -206,7 +206,7 @@ async fn the_default_engine_retries_without_an_external_host() {
         .model("test")
         .build()
         .unwrap();
-    let turn = everruns::InMemoryEngine::new()
+    let turn = agentskit::InMemoryEngine::new()
         .create(agent)
         .run("hello")
         .await
@@ -218,15 +218,15 @@ async fn the_default_engine_retries_without_an_external_host() {
 #[derive(Clone)]
 struct LimitedHttp(Arc<AtomicUsize>);
 #[async_trait]
-impl everruns_contracts::http_transport::HttpTransport for LimitedHttp {
+impl agentskit_contracts::http_transport::HttpTransport for LimitedHttp {
     async fn execute(
         &self,
-        _: everruns_contracts::http_transport::HttpRequest,
+        _: agentskit_contracts::http_transport::HttpRequest,
     ) -> Result<
-        everruns_contracts::http_transport::HttpResponse,
-        everruns_contracts::http_transport::HttpError,
+        agentskit_contracts::http_transport::HttpResponse,
+        agentskit_contracts::http_transport::HttpError,
     > {
-        use everruns_contracts::http_transport::*;
+        use agentskit_contracts::http_transport::*;
         self.0.fetch_add(1, Ordering::SeqCst);
         let mut headers = HeaderMap::new();
         headers.insert("retry-after", "1".parse().unwrap());
@@ -243,9 +243,9 @@ impl everruns_contracts::http_transport::HttpTransport for LimitedHttp {
 async fn driver_policy(max_retries: u32) {
     let profile = MemoryHosting::default();
     let calls = Arc::new(AtomicUsize::new(0));
-    let driver = everruns_contracts::OpenAIProtocolChatDriver::new()
+    let driver = agentskit_contracts::OpenAIProtocolChatDriver::new()
         .with_transport(Arc::new(LimitedHttp(calls.clone())))
-        .with_retry_config(everruns_contracts::LlmRetryConfig {
+        .with_retry_config(agentskit_contracts::LlmRetryConfig {
             max_retries,
             jitter_factor: 0.0,
             ..Default::default()
@@ -309,7 +309,7 @@ impl ChatDriver for StreamFault {
     async fn chat_completion_stream(
         &self,
         _: &ProviderEndpoint,
-        _: Vec<everruns::llm::Message>,
+        _: Vec<agentskit::llm::Message>,
         _: &LlmCallConfig,
     ) -> Result<LlmResponseStream, AgentLoopError> {
         let first = self.calls.fetch_add(1, Ordering::SeqCst) == 0;
@@ -319,7 +319,7 @@ impl ChatDriver for StreamFault {
                 events.push(Ok(LlmStreamEvent::TextDelta("already visible".into())));
             }
             events.push(Ok(LlmStreamEvent::Error(
-                everruns_contracts::driver_registry::LlmStreamError::provider(
+                agentskit_contracts::driver_registry::LlmStreamError::provider(
                     Some("server_error"),
                     Some(503),
                     "temporary provider failure",
@@ -395,7 +395,7 @@ async fn streaming_boundary(partial: bool) {
     let starts: Vec<_> = events
         .iter()
         .filter_map(|event| match &event.kind {
-            everruns::SessionEventKind::OutputStarted { message_id } => Some(message_id.clone()),
+            agentskit::SessionEventKind::OutputStarted { message_id } => Some(message_id.clone()),
             _ => None,
         })
         .collect();
@@ -474,7 +474,7 @@ async fn eviction_cannot_reset_the_attempt_budget() {
 async fn sqlite_retry_reopens_in_another_engine() {
     let dir = tempfile::tempdir().unwrap();
     Box::pin(exercise(
-        everruns::hosting::SqliteHosting::open(dir.path().join("sessions.sqlite")).unwrap(),
+        agentskit::hosting::SqliteHosting::open(dir.path().join("sessions.sqlite")).unwrap(),
         1,
     ))
     .await;
@@ -492,7 +492,7 @@ impl ChatDriver for RefusedThenSilent {
     async fn chat_completion_stream(
         &self,
         _: &ProviderEndpoint,
-        _: Vec<everruns::llm::Message>,
+        _: Vec<agentskit::llm::Message>,
         _: &LlmCallConfig,
     ) -> Result<LlmResponseStream, AgentLoopError> {
         if self.calls.fetch_add(1, Ordering::SeqCst) > 0 {
@@ -529,8 +529,8 @@ async fn exhausted_window(status: u16, late: bool) -> (String, String) {
         ))
         .model("test")
         .host_services(
-            everruns::hosting::services::HostServices::new().provider_retry(
-                everruns_contracts::LlmRetryConfig {
+            agentskit::hosting::services::HostServices::new().provider_retry(
+                agentskit_contracts::LlmRetryConfig {
                     max_retries: 3,
                     initial_backoff: Duration::from_millis(50),
                     max_backoff: Duration::from_millis(50),
@@ -595,7 +595,7 @@ async fn exhausted_window(status: u16, late: bool) -> (String, String) {
     let reason = events
         .iter()
         .find_map(|event| match &event.kind {
-            everruns::SessionEventKind::ReasonCompleted {
+            agentskit::SessionEventKind::ReasonCompleted {
                 success: false,
                 error: Some(error),
             } => Some(error.clone()),
@@ -651,7 +651,7 @@ impl ChatDriver for Hangs {
     async fn chat_completion_stream(
         &self,
         _: &ProviderEndpoint,
-        _: Vec<everruns::llm::Message>,
+        _: Vec<agentskit::llm::Message>,
         _: &LlmCallConfig,
     ) -> Result<LlmResponseStream, AgentLoopError> {
         if self.calls.fetch_add(1, Ordering::SeqCst) == 0 {

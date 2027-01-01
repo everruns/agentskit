@@ -5,11 +5,11 @@
 
 use std::time::Duration;
 
-use base64::Engine as _;
-use everruns_contracts::runtime_provider::ProviderEndpoint;
-use everruns_contracts::voice::{
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::voice::{
     AUDIO_SAMPLE_RATE, RealtimeCommand, RealtimeDriverError, SpeechAudio, SpeechRequest,
 };
+use base64::Engine as _;
 use futures::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use tokio::sync::mpsc;

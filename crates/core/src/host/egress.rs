@@ -8,12 +8,12 @@ use crate::{
     EgressError, EgressRequest, EgressResponse, EgressResult, EgressScope, EgressService,
     EgressSigning, EgressStreamResponse, SystemAllowlist,
 };
-use async_trait::async_trait;
-use everruns_contracts::runtime::org_egress_allowlist::OrgEgressAllowlist;
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::org_egress_allowlist::OrgEgressAllowlist;
+use agentskit_contracts::runtime::{
     EgressAccess, EgressPolicyDenial, EgressPolicyGrant, SystemEgressPolicy,
 };
-use everruns_contracts::url_validation::{validate_url_dns_pinned, validate_url_with_resolver};
+use agentskit_contracts::url_validation::{validate_url_dns_pinned, validate_url_with_resolver};
+use async_trait::async_trait;
 use futures::StreamExt;
 use std::collections::HashMap;
 use std::future::Future;
@@ -777,7 +777,7 @@ impl OpenReadMeter {
 /// reaches this boundary, allowed or denied, so abuse can be traced to an org
 /// and session (TM-AGENT-018 residual). The query string is never logged, only
 /// its length: queries routinely carry tokens.
-pub const EGRESS_AUDIT_TARGET: &str = "everruns::egress::audit";
+pub const EGRESS_AUDIT_TARGET: &str = "agentskit::egress::audit";
 
 struct EgressAudit {
     started: std::time::Instant,

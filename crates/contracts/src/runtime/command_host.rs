@@ -1,7 +1,7 @@
 //! Neutral command execution contracts.
 //!
 //! Store-backed context loading, credential-bearing provider resolution, and
-//! completion driver creation live in `everruns_contracts::runtime::host`.
+//! completion driver creation live in `agentskit_contracts::runtime::host`.
 
 use std::collections::HashMap;
 

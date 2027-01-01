@@ -1,5 +1,5 @@
 //! Framework acceptance: capability execution and real mounted files, no server.
-use everruns::{Agent, DreamDestination, DreamTriggerMode, DreamingConfig, Engine, Model};
+use agentskit::{Agent, DreamDestination, DreamTriggerMode, DreamingConfig, Engine, Model};
 fn config() -> DreamingConfig {
     let mut c = DreamingConfig::new(DreamDestination {
         mount: "/memory/user".into(),
@@ -15,8 +15,8 @@ fn config() -> DreamingConfig {
 #[tokio::test]
 #[allow(deprecated)] // Intentionally exercises the legacy backend before cutover.
 async fn legacy_cutover_refuses_to_drop_dreaming_state() {
-    use everruns::hosting::spi::HostBackends;
-    use everruns::hosting::{AgentBuild, SessionHosting, SqliteHosting};
+    use agentskit::hosting::spi::HostBackends;
+    use agentskit::hosting::{AgentBuild, SessionHosting, SqliteHosting};
 
     for configured in [false, true] {
         let directory = tempfile::tempdir().unwrap();
@@ -42,7 +42,7 @@ async fn legacy_cutover_refuses_to_drop_dreaming_state() {
                 .await
                 .unwrap()
                 .unwrap();
-            let org = everruns_core::host::in_process_internal_org_id(&record.organization_id);
+            let org = agentskit_core::host::in_process_internal_org_id(&record.organization_id);
             // A removed capability must not make its retained cursor, claim or
             // proposal disappear during a transfer to another authority.
             assert!(
@@ -150,7 +150,7 @@ async fn unpriced_model_refuses_a_configured_dollar_budget() {
 #[cfg(feature = "local")]
 #[tokio::test]
 async fn completed_evidence_cursor_survives_sqlite_engine_reconstruction() {
-    use everruns::hosting::{AgentBuild, SqliteHosting};
+    use agentskit::hosting::{AgentBuild, SqliteHosting};
     let directory = tempfile::tempdir().unwrap();
     let path = directory.path().join("authority.sqlite");
     let memory = directory.path().join("memory");
@@ -163,7 +163,7 @@ async fn completed_evidence_cursor_survives_sqlite_engine_reconstruction() {
         .build()
         .unwrap();
     let build = AgentBuild::new("dreaming-test", "v1");
-    let id = everruns::SessionId::new();
+    let id = agentskit::SessionId::new();
     {
         let engine = Engine::builder()
             .hosting(SqliteHosting::open(&path).unwrap())
@@ -192,7 +192,7 @@ async fn completed_evidence_cursor_survives_sqlite_engine_reconstruction() {
 #[tokio::test]
 async fn sourced_notes_are_written_to_the_mounted_memory_surface() {
     let directory = tempfile::tempdir().unwrap();
-    let message = everruns::MessageId::new();
+    let message = agentskit::MessageId::new();
     let output=serde_json::json!({"notes":[{"text":"Use UTC timestamps.","kind":"preference","evidence":[message.to_string()]}]}).to_string();
     let agent = Agent::builder()
         .instructions("Acknowledge")
@@ -230,13 +230,13 @@ async fn sourced_notes_are_written_to_the_mounted_memory_surface() {
     let reader = Agent::builder()
         .instructions("Read saved Memory")
         .model(Model::simulated_with_config(
-            everruns::LlmSimConfig::scripted(vec![
-                everruns_llmsim::SimTurn::ToolCalls(vec![everruns_llmsim::SimToolCall {
+            agentskit::LlmSimConfig::scripted(vec![
+                agentskit_llmsim::SimTurn::ToolCalls(vec![agentskit_llmsim::SimToolCall {
                     name: "read_file".into(),
                     arguments: serde_json::json!({"path":path}),
                     id: Some("recall_note".into()),
                 }]),
-                everruns_llmsim::SimTurn::Assistant("Read complete.".into()),
+                agentskit_llmsim::SimTurn::Assistant("Read complete.".into()),
             ]),
         ))
         .memory_directory("/memory/user", directory.path())
@@ -258,7 +258,7 @@ async fn sourced_notes_are_written_to_the_mounted_memory_surface() {
         .iter()
         .flat_map(|message| &message.content)
         .find_map(|part| match part {
-            everruns::ContentPart::ToolResult(result) if result.tool_call_id == "recall_note" => {
+            agentskit::ContentPart::ToolResult(result) if result.tool_call_id == "recall_note" => {
                 Some(result)
             }
             _ => None,
@@ -282,7 +282,7 @@ async fn sourced_notes_are_written_to_the_mounted_memory_surface() {
 #[tokio::test]
 async fn session_command_wakes_embedded_dreaming_without_starting_a_turn() {
     let directory = tempfile::tempdir().unwrap();
-    let message = everruns::MessageId::new();
+    let message = agentskit::MessageId::new();
     let output = serde_json::json!({"notes":[{"text":"Use UTC timestamps.","kind":"preference","evidence":[message.to_string()]}]}).to_string();
     let agent = Agent::builder()
         .instructions("Acknowledge")

@@ -17,13 +17,13 @@ use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-use async_trait::async_trait;
-use everruns_contracts::runtime::egress::EgressResponse;
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::runtime::egress::EgressResponse;
+use agentskit_contracts::runtime::web_search::{
     SearchAnswer, SearchContext, SearchDriver, SearchDriverCapabilities, SearchExchange,
     SearchFailure, SearchFailureKind, SearchFreshness, SearchHit, SearchRequest, SearchResponse,
     SearchTopic,
 };
+use async_trait::async_trait;
 use serde_json::Value;
 
 use super::html;
@@ -417,7 +417,7 @@ impl FreeSearchDriver {
             return true;
         }
         static NEXT: OnceLock<Mutex<HashMap<String, Instant>>> = OnceLock::new();
-        let host = everruns_contracts::runtime::web_search::site_of(url);
+        let host = agentskit_contracts::runtime::web_search::site_of(url);
         let wait = {
             let mut next = NEXT
                 .get_or_init(Default::default)
@@ -761,7 +761,7 @@ fn result_url(href: &str) -> Option<String> {
     } else {
         href.to_string()
     };
-    let site = everruns_contracts::runtime::web_search::site_of(&url);
+    let site = agentskit_contracts::runtime::web_search::site_of(&url);
     (url.starts_with("http") && !site.ends_with("duckduckgo.com")).then_some(url)
 }
 

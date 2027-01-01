@@ -1,14 +1,16 @@
 //! Open an isolated local Git head and bind it to a durable Framework session.
 //!
 //! ```text
-//! cargo run -p everruns --features local,openai --example workspace_heads -- /path/to/repo /path/to/state
+//! cargo run -p agentskit --features local,openai --example workspace_heads -- /path/to/repo /path/to/state
 //! ```
 #![allow(deprecated)] // Exercises the legacy facade lane until its retirement (EVE-1298).
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use everruns::{Agent, Engine, LocalConfig, LocalGitWorkspace, OpenAI, Workspace, WorkspacePolicy};
+use agentskit::{
+    Agent, Engine, LocalConfig, LocalGitWorkspace, OpenAI, Workspace, WorkspacePolicy,
+};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

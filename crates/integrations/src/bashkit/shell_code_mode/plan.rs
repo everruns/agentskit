@@ -14,9 +14,9 @@
 //! - **For soft approval.** The agent runs it to describe a script before
 //!   asking a person about it; it never decides anything itself.
 
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::tool_types::ToolCall;
 use bashkit::ScriptAnalysis;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::tool_types::ToolCall;
 use serde_json::{Value, json};
 
 use super::TOOLS_COMMAND;
@@ -150,7 +150,7 @@ async fn exact_risk(
         Some(held) => match held.result {
             Some(mut approval)
                 if approval.get("code").and_then(Value::as_str)
-                    == Some(everruns_contracts::TOOL_APPROVAL_REQUIRED_CODE) =>
+                    == Some(agentskit_contracts::TOOL_APPROVAL_REQUIRED_CODE) =>
             {
                 judged.explain(&mut approval);
                 let why = approval

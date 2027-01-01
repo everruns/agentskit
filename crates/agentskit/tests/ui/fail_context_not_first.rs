@@ -1,6 +1,6 @@
 /// A call context after a model argument is rejected.
-#[everruns::tool]
-async fn late(x: i64, ctx: everruns::ToolCallContext) -> i64 {
+#[agentskit::tool]
+async fn late(x: i64, ctx: agentskit::ToolCallContext) -> i64 {
     let _ = ctx;
     x
 }

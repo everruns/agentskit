@@ -137,7 +137,7 @@ impl Drop for TelemetryGuard {
 /// # Example
 ///
 /// ```ignore
-/// use everruns_core::host::observability::{init_telemetry, TelemetryConfig};
+/// use agentskit_core::host::observability::{init_telemetry, TelemetryConfig};
 ///
 /// #[tokio::main]
 /// async fn main() {
@@ -147,7 +147,7 @@ impl Drop for TelemetryGuard {
 /// }
 /// ```
 pub fn init_telemetry(config: TelemetryConfig) -> TelemetryGuard {
-    everruns_contracts::install_default_crypto_provider();
+    agentskit_contracts::install_default_crypto_provider();
 
     // Build resource with service info
     let mut resource_attrs = vec![KeyValue::new("service.name", config.service_name.clone())];

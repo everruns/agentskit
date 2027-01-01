@@ -1,7 +1,7 @@
 //! Anthropic's native computer toolset (EVE-1133, computer use phase 2).
 //!
 //! When the call asks for native computer use
-//! ([`everruns_contracts::native_computer`]) and the model takes
+//! ([`agentskit_contracts::native_computer`]) and the model takes
 //! `computer_toolset_20260801`, the `computer` function tool is replaced by the
 //! toolset entry. Claude then calls toolset members (`left_click`, `type`, ...)
 //! as `tool_use` blocks named after the member and marked
@@ -22,18 +22,18 @@
 //!
 //! Claude sends a batch as several member calls in one response and asks
 //! clients to stop at the first failure, answering every later call with
-//! [`NATIVE_BATCH_SKIPPED`](everruns_contracts::native_computer::NATIVE_BATCH_SKIPPED).
+//! [`NATIVE_BATCH_SKIPPED`](agentskit_contracts::native_computer::NATIVE_BATCH_SKIPPED).
 //! The calls run one at a time as separate `computer` calls, so each carries
 //! `native_batch: {"id": ...}` (the id of the response's first member call)
 //! and the tool skips the rest of a batch after a failure. Replay strips it.
 
 use std::collections::HashSet;
 
-use everruns_contracts::driver_registry::LlmCallConfig;
-use everruns_contracts::native_computer::{
+use agentskit_contracts::driver_registry::LlmCallConfig;
+use agentskit_contracts::native_computer::{
     COMPUTER_TOOL_NAME, NATIVE_BATCH_KEY, NativeComputerUse, anthropic_has_computer_toolset,
 };
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::tool_types::ToolCall;
 use serde_json::{Map, Value, json};
 
 /// The toolset's `type`.

@@ -9,7 +9,7 @@
 //!
 //! Microsoft MAI models are served via [Azure AI Foundry](https://ai.azure.com)
 //! behind an OpenAI-compatible Chat Completions API, so [`MaiChatDriver`] wraps
-//! `everruns_contracts::OpenAIProtocolChatDriver`; its runtime provider owns
+//! `agentskit_contracts::OpenAIProtocolChatDriver`; its runtime provider owns
 //! authentication through [`ProviderAuth`].
 //!
 //! # Authentication
@@ -27,14 +27,14 @@
 //! # Registering the Driver
 //!
 //! ```
-//! use everruns_contracts::DriverRegistry;
-//! use everruns_drivers::mai::register_driver;
+//! use agentskit_contracts::DriverRegistry;
+//! use agentskit_drivers::mai::register_driver;
 //!
 //! let mut registry = DriverRegistry::new();
 //! register_driver(&mut registry);
 //! ```
 //!
-//! [`ProviderAuth`]: everruns_contracts::ProviderAuth
+//! [`ProviderAuth`]: agentskit_contracts::ProviderAuth
 
 mod auth;
 mod decisions;
@@ -47,4 +47,4 @@ pub use decisions::{MaiDecisionDriver, decisions_url};
 pub use driver::{MaiChatDriver, descriptor, from_env, provider, register_driver};
 
 // Re-export core types for convenience.
-pub use everruns_contracts::driver_registry::{ChatDriver, DriverRegistry};
+pub use agentskit_contracts::driver_registry::{ChatDriver, DriverRegistry};

@@ -1,8 +1,8 @@
 //! Rotating OAuth authentication. Storage leases serialize refresh across processes.
 use super::{CodexAuth, oauth};
+use agentskit_contracts::error::Result;
+use agentskit_contracts::{AgentLoopError, LlmErrorKind, ProviderAuth, ProviderAuthRequest};
 use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::{AgentLoopError, LlmErrorKind, ProviderAuth, ProviderAuthRequest};
 use std::sync::Arc;
 
 #[async_trait]

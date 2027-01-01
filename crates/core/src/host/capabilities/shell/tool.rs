@@ -13,8 +13,8 @@ use crate::tool_context::ToolContext;
 use crate::tool_narration::{ToolNarrationContext, ToolNarrationPhase, narrate_shell_exec};
 use crate::tool_output_sanitizer::output_verbosity_schema;
 use crate::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::{DeferrablePolicy, ToolCall, ToolHints};
 use async_trait::async_trait;
-use everruns_contracts::tool_types::{DeferrablePolicy, ToolCall, ToolHints};
 use serde_json::{Value, json};
 use tokio::io::AsyncReadExt;
 
@@ -119,7 +119,7 @@ impl BashTool {
 
     async fn request_approval(
         gate: &Arc<dyn ShellApprovalGate>,
-        session_id: everruns_contracts::typed_id::SessionId,
+        session_id: agentskit_contracts::typed_id::SessionId,
         command: &str,
         reason: &str,
         full_access: bool,
@@ -150,7 +150,7 @@ impl BashTool {
         cwd: &Path,
         sandbox: &Arc<dyn SandboxProvider>,
         sink: Option<&Arc<dyn BackgroundEventSink>>,
-        session: everruns_contracts::typed_id::SessionId,
+        session: agentskit_contracts::typed_id::SessionId,
     ) -> Result<RunOutput, ToolExecutionResult> {
         let timeout_secs = self.config.timeout_secs(sink.is_some());
         let max_bytes = self.config.max_output_bytes;
@@ -716,8 +716,8 @@ mod tests {
 
         use crate::session_files::SessionFileSystem;
         use crate::tools::Tool;
+        use agentskit_contracts::typed_id::SessionId;
         use async_trait::async_trait;
-        use everruns_contracts::typed_id::SessionId;
 
         use crate::host::RealDiskFileStore;
 

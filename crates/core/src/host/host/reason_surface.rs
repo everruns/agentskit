@@ -18,7 +18,7 @@ pub(super) async fn augment_reason_tools<A: RuntimeHostAdapter>(
     adapter: &A,
     phase: &PhaseServices,
     mcp_tool_definitions: &mut Vec<ToolDefinition>,
-) -> everruns_contracts::error::Result<()> {
+) -> agentskit_contracts::error::Result<()> {
     if let Some(augmentor) = &phase.session.augmentor {
         augmentor
             .augment_reason_tools(
@@ -39,7 +39,7 @@ pub(super) async fn augment_reason_tools<A: RuntimeHostAdapter>(
 pub(super) async fn hidden_reason_capabilities<A: RuntimeHostAdapter>(
     adapter: &A,
     phase: &PhaseServices,
-) -> everruns_contracts::error::Result<Vec<&'static str>> {
+) -> agentskit_contracts::error::Result<Vec<&'static str>> {
     match &phase.session.augmentor {
         Some(augmentor) => {
             augmentor
@@ -97,7 +97,7 @@ pub(crate) async fn reason_turn_context<A: RuntimeHostAdapter>(
     org_id: i64,
     session_id: SessionId,
     input_message_id: MessageId,
-) -> everruns_contracts::error::Result<AssembledTurnContext> {
+) -> agentskit_contracts::error::Result<AssembledTurnContext> {
     let mut turn_inputs = adapter
         .load_resolved_turn_for_execution(org_id, session_id, input_message_id)
         .await?;

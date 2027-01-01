@@ -14,8 +14,8 @@
 
 use std::time::Duration;
 
-use everruns_contracts::runtime::events::{EventRequest, ToolNestedCallData};
-use everruns_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::events::{EventRequest, ToolNestedCallData};
+use agentskit_contracts::runtime::tool_context::ToolContext;
 use serde_json::Value;
 
 /// Longest input preview a record keeps, in characters.

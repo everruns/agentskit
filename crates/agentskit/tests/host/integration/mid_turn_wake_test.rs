@@ -6,30 +6,30 @@
 //! turn idling — and exactly once. The LLM is simulated, so the scenario is
 //! deterministic and runs without credentials.
 
-use everruns_core::host::HostComposition;
-use everruns_llmsim::LlmSimRuntimeExt;
+use agentskit_core::host::HostComposition;
+use agentskit_llmsim::LlmSimRuntimeExt;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::Mutex;
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::error::Result;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId};
-use everruns_core::builtins::InfinityContextCapability;
-use everruns_core::capabilities::{Capability, CapabilityStatus};
-use everruns_core::host::{AgentBuilder, HarnessBuilder, SessionBuilder};
-use everruns_core::session_task::{
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::error::Result;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId};
+use agentskit_core::builtins::InfinityContextCapability;
+use agentskit_core::capabilities::{Capability, CapabilityStatus};
+use agentskit_core::host::{AgentBuilder, HarnessBuilder, SessionBuilder};
+use agentskit_core::session_task::{
     CreateSessionTask, NewTaskMessage, SessionTask, SessionTaskFilter, SessionTaskRegistry,
     SessionTaskState, SessionTaskUpdate, TaskMessage, TaskWakePolicy, apply_task_update,
     generate_task_message_id, new_session_task,
 };
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{CapabilityRegistry, RuntimeMessageRole};
-use everruns_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{CapabilityRegistry, RuntimeMessageRole};
+use agentskit_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+use async_trait::async_trait;
 
 const CHILD_TASK_ID: &str = "task_wakedemo_child";
 
@@ -288,7 +288,7 @@ fn platform(policy: TaskWakePolicy) -> HostComposition {
     caps.register(WakeDemoCapability { policy });
     caps.register(InfinityContextCapability);
     let mut drivers = DriverRegistry::new();
-    everruns_llmsim::register_driver(&mut drivers);
+    agentskit_llmsim::register_driver(&mut drivers);
     HostComposition::new(caps, drivers)
 }
 
@@ -296,7 +296,7 @@ async fn build_runtime(
     policy: TaskWakePolicy,
     script: Vec<SimTurn>,
     registry: Arc<TestTaskRegistry>,
-) -> (everruns_core::host::InProcessRuntime, SessionId) {
+) -> (agentskit_core::host::InProcessRuntime, SessionId) {
     let harness_id = HarnessId::new();
     let agent_id = AgentId::new();
     let session_id = SessionId::new();
@@ -315,7 +315,7 @@ async fn build_runtime(
         .agent(agent_id)
         .build();
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform(policy))
         .llm_sim_as_default(LlmSimConfig::scripted(script))
         .default_model(ModelSpec::on(
@@ -341,7 +341,7 @@ fn tool_call(name: &str) -> SimTurn {
     }])
 }
 
-fn wake_message_count(messages: &[everruns_core::RuntimeMessage], needle: &str) -> usize {
+fn wake_message_count(messages: &[agentskit_core::RuntimeMessage], needle: &str) -> usize {
     messages
         .iter()
         .filter(|m| {

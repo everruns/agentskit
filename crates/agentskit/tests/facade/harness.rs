@@ -1,4 +1,4 @@
-use everruns::{
+use agentskit::{
     Agent, CapabilityRef, ComputeCapabilities, ContainmentLevel, Harness, HarnessBuildError,
     InMemoryEngine, Model, SessionEnvironmentError,
 };
@@ -233,7 +233,7 @@ async fn conversation_preset_runs_a_minimal_framework_session() {
 #[cfg(feature = "bashkit")]
 #[tokio::test]
 async fn bashkit_worker_preset_executes_bash_in_the_framework() {
-    use everruns::{LlmSimConfig, ToolCall};
+    use agentskit::{LlmSimConfig, ToolCall};
     let model = Model::simulated_with_config(
         LlmSimConfig::fixed("Note saved.").with_tool_call_sequence(vec![
             vec![ToolCall {
@@ -248,7 +248,7 @@ async fn bashkit_worker_preset_executes_bash_in_the_framework() {
     );
     let agent = Agent::builder()
         .instructions("Write and read a working note.")
-        .workspace_policy(everruns::WorkspacePolicy::read_write())
+        .workspace_policy(agentskit::WorkspacePolicy::read_write())
         .model(model)
         .build()
         .unwrap();
@@ -273,7 +273,7 @@ async fn bashkit_worker_preset_executes_bash_in_the_framework() {
         .iter()
         .flat_map(|message| &message.content)
         .find_map(|part| match part {
-            everruns::ContentPart::ToolResult(result) if result.tool_call_id == "call_note" => {
+            agentskit::ContentPart::ToolResult(result) if result.tool_call_id == "call_note" => {
                 Some(result)
             }
             _ => None,

@@ -20,7 +20,7 @@
 //! ```
 //! use std::{sync::Arc, time::Duration};
 //! use async_trait::async_trait;
-//! use everruns_integrations::kubernetes_sandbox::gate::{
+//! use agentskit_integrations::kubernetes_sandbox::gate::{
 //!     PlatformSandboxGate, SandboxGrant, SandboxRun, install_gate,
 //! };
 //!
@@ -150,10 +150,10 @@ pub(crate) fn unsettled_run(
         run_id: annotations.get(ANNOTATION_RUN).cloned().unwrap_or_default(),
         sandbox: pod.metadata.name.clone().unwrap_or_default(),
         org_id: labels
-            .get(everruns_contracts::session_sandbox::LABEL_ORG_ID)
+            .get(agentskit_contracts::session_sandbox::LABEL_ORG_ID)
             .cloned(),
         session_id: labels
-            .get(everruns_contracts::session_sandbox::LABEL_SESSION_ID)
+            .get(agentskit_contracts::session_sandbox::LABEL_SESSION_ID)
             .cloned(),
         size: annotations
             .get(ANNOTATION_SIZE)

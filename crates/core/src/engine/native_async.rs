@@ -2,12 +2,12 @@
 //! keep synchronous execution unless they install this coordinator explicitly.
 
 use super::ToolScheduler;
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     LlmResponseStream, LlmStreamEvent,
     error::{AgentLoopError, Result},
     native_async::{Delivery, NativeAsyncCheckpoint, NativeToolCall, PendingCallState},
 };
+use async_trait::async_trait;
 use futures::{StreamExt, stream::FuturesUnordered};
 use std::sync::Arc;
 #[cfg(test)]
@@ -542,7 +542,7 @@ impl NativeAsyncCoordinator {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::LlmCompletionMetadata;
+    use agentskit_contracts::LlmCompletionMetadata;
     use std::{
         sync::{
             Mutex as StdMutex,

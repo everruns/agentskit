@@ -1,5 +1,5 @@
 //! Shared deterministic evaluation rules.
-use everruns_contracts::{
+use agentskit_contracts::{
     runtime::evaluation::{Score, Scorer},
     runtime::message::{TextAnnotation, VerificationStatus},
 };

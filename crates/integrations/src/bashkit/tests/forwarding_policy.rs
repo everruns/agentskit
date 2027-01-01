@@ -1,7 +1,7 @@
 //! CLI spelling must preserve the same policy and scope as nested tools.
 use super::*;
-use everruns_contracts::runtime::tool_hooks::NestedToolPolicy;
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
+use agentskit_contracts::runtime::tool_hooks::NestedToolPolicy;
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
 #[derive(Default)]
 pub(super) struct Policy {
     pub(super) deny: bool,
@@ -26,7 +26,7 @@ impl NestedToolPolicy for Policy {
                 raw_output: None,
                 error: self.deny.then(|| "blocked by CLI policy".into()),
                 result: self.approve.then(|| {
-                    json!({"code":everruns_contracts::TOOL_APPROVAL_REQUIRED_CODE,
+                    json!({"code":agentskit_contracts::TOOL_APPROVAL_REQUIRED_CODE,
                     "tool_call_id":call.id,"tool":call.name,"arguments":call.arguments})
                 }),
             });
@@ -105,7 +105,7 @@ async fn approval_stops_following_cli_calls() {
     };
     assert_eq!(
         output["code"],
-        everruns_contracts::TOOL_APPROVAL_REQUIRED_CODE,
+        agentskit_contracts::TOOL_APPROVAL_REQUIRED_CODE,
         "{output:#?}"
     );
     assert_eq!(
@@ -128,7 +128,7 @@ async fn model_tool_cannot_inherit_bash_scope_but_declared_cli_can() {
                 .clone();
             context.tool_registry = None;
             context = context.with_extension(Arc::new(
-                everruns_contracts::runtime::tools::RuntimeCliTools(vec![tool]),
+                agentskit_contracts::runtime::tools::RuntimeCliTools(vec![tool]),
             ));
         }
         let _ = BashTool::default()

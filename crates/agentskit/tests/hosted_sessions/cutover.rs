@@ -2,9 +2,9 @@
 //! coherent SQLite authority, and the process-loss probes around it.
 #![allow(deprecated)] // Exercises the legacy facade lane until its retirement (EVE-1298).
 use super::*;
-use everruns::hosting::spi::{EventReadLimit, EventReadRequest, HostBackends};
-use everruns::hosting::{ImportedWorkspaceFactory, SqliteHosting};
-use everruns::{ResumeError, ToolAnswer, ToolCall};
+use agentskit::hosting::spi::{EventReadLimit, EventReadRequest, HostBackends};
+use agentskit::hosting::{ImportedWorkspaceFactory, SqliteHosting};
+use agentskit::{ResumeError, ToolAnswer, ToolCall};
 use std::time::Duration;
 
 const WAIT: Duration = Duration::from_secs(10);
@@ -52,7 +52,7 @@ async fn legacy_journal(backends: &HostBackends, id: SessionId) -> Vec<(String, 
         .collect()
 }
 
-async fn hosted_journal(session: &everruns::Session) -> Vec<(String, i32, String)> {
+async fn hosted_journal(session: &agentskit::Session) -> Vec<(String, i32, String)> {
     session
         .events_after(0)
         .await
@@ -69,7 +69,7 @@ async fn hosted_journal(session: &everruns::Session) -> Vec<(String, i32, String
         .collect()
 }
 
-fn input_ids(journal: &[everruns::SessionEvent]) -> Vec<MessageId> {
+fn input_ids(journal: &[agentskit::SessionEvent]) -> Vec<MessageId> {
     journal
         .iter()
         .filter(|event| event.event_type() == "input.message")
@@ -186,8 +186,8 @@ async fn custom_backend_session_cuts_over_losslessly_and_never_falls_back() {
 /// explicit abandon returns ownership to it.
 #[tokio::test]
 async fn interrupted_import_commits_nothing_and_keeps_the_legacy_lane_frozen() {
-    use everruns::hosting::spi::events::EventRequest;
-    use everruns::hosting::spi::{CompactionCheckpoint, CompactionCheckpointPayload};
+    use agentskit::hosting::spi::events::EventRequest;
+    use agentskit::hosting::spi::{CompactionCheckpoint, CompactionCheckpointPayload};
     let backends = HostBackends::in_memory();
     let legacy = legacy_agent(&backends);
     let session = Engine::new().create(legacy.clone());
@@ -196,7 +196,7 @@ async fn interrupted_import_commits_nothing_and_keeps_the_legacy_lane_frozen() {
     drop(session);
     // A checkpoint that claims a source beyond the legacy journal cannot be
     // imported; the authority rejects it after writing the journal rows.
-    let compacted: everruns_core::events::ContextCompactedData =
+    let compacted: agentskit_core::events::ContextCompactedData =
         serde_json::from_value(serde_json::json!({
             "strategy_used": "native",
             "messages_before": 2,
@@ -210,7 +210,7 @@ async fn interrupted_import_commits_nothing_and_keeps_the_legacy_lane_frozen() {
         .event_log
         .append(EventRequest::new(
             id,
-            everruns::hosting::spi::events::EventContext::empty(),
+            agentskit::hosting::spi::events::EventContext::empty(),
             compacted,
         ))
         .await
@@ -243,7 +243,7 @@ async fn interrupted_import_commits_nothing_and_keeps_the_legacy_lane_frozen() {
     );
     assert!(matches!(
         profile.status(id).await,
-        Err(everruns_contracts::error::AgentLoopError::SessionNotFound(
+        Err(agentskit_contracts::error::AgentLoopError::SessionNotFound(
             _
         ))
     ));
@@ -399,7 +399,7 @@ async fn parked_legacy_client_calls_resolve_under_the_authority() {
         let builder = Agent::builder()
             .instructions("Use the client tool.")
             .model(Model::simulated_with_config(
-                everruns::LlmSimConfig::fixed("Resolved.").with_tool_call_sequence(calls),
+                agentskit::LlmSimConfig::fixed("Resolved.").with_tool_call_sequence(calls),
             ))
             .client_tool(
                 "client_one",
@@ -498,14 +498,14 @@ async fn parked_legacy_client_calls_resolve_under_the_authority() {
 /// replayed by the authority: the interrupted call is never executed again.
 #[tokio::test]
 async fn interrupted_legacy_tool_is_not_replayed_after_cutover() {
-    use everruns::hosting::spi::events::{EventContext, EventRequest, InputMessageData};
-    use everruns_core::events::{ToolStartedData, TurnStartedData};
+    use agentskit::hosting::spi::events::{EventContext, EventRequest, InputMessageData};
+    use agentskit_core::events::{ToolStartedData, TurnStartedData};
     let runs = Arc::new(AtomicUsize::new(0));
     let counted = runs.clone();
     let target = Agent::builder()
         .instructions("Answer.")
         .model(Model::simulated("Recovered."))
-        .tool(everruns::FunctionTool::new(
+        .tool(agentskit::FunctionTool::new(
             "charge_card",
             "Charge the card once.",
             serde_json::json!({"type":"object","properties":{}}),
@@ -523,9 +523,9 @@ async fn interrupted_legacy_tool_is_not_replayed_after_cutover() {
     session.run("first").await.unwrap();
     drop(session);
     // The legacy process died after starting the effect, before its result.
-    let input = everruns_core::RuntimeMessage::user("charge it");
+    let input = agentskit_core::RuntimeMessage::user("charge it");
     let input_id = input.id;
-    let turn = everruns::TurnId::new();
+    let turn = agentskit::TurnId::new();
     let context = EventContext::turn(turn, input_id);
     for request in [
         EventRequest::new(id, context.clone(), InputMessageData::new(input)),
@@ -574,13 +574,13 @@ async fn interrupted_legacy_tool_is_not_replayed_after_cutover() {
 /// it like seeded history instead of excluding it as queued work.
 #[tokio::test]
 async fn imported_unanswered_input_stays_in_checkpoints() {
-    use everruns::hosting::spi::events::{EventContext, EventRequest, InputMessageData};
+    use agentskit::hosting::spi::events::{EventContext, EventRequest, InputMessageData};
     let backends = HostBackends::in_memory();
     let legacy = legacy_agent(&backends);
     let session = Engine::new().create(legacy.clone());
     let id = session.session_id();
     session.run("first").await.unwrap();
-    let orphan = everruns_core::RuntimeMessage::user("never answered");
+    let orphan = agentskit_core::RuntimeMessage::user("never answered");
     backends
         .event_log
         .append(EventRequest::new(
@@ -631,7 +631,7 @@ async fn imported_sessions_fence_writes_from_an_expired_epoch() {
         .await
         .unwrap();
     first
-        .admit(id, everruns_core::RuntimeMessage::user("owed"), false)
+        .admit(id, agentskit_core::RuntimeMessage::user("owed"), false)
         .await
         .unwrap();
     let lease = Duration::from_millis(300);
@@ -702,7 +702,7 @@ async fn admission_after_cutover_survives_response_loss_and_restart() {
     }
     let profile = SqliteHosting::open(&path).unwrap();
     let replacement = hosting_engine(profile.clone(), agent());
-    let stop = everruns::CancellationToken::new();
+    let stop = agentskit::CancellationToken::new();
     let supervisor = {
         let engine = replacement.clone();
         let stop = stop.clone();
@@ -799,7 +799,7 @@ async fn cutover_reopens_the_legacy_workspace_head() {
             .unwrap()
             .success
     );
-    let reopened = everruns::hosting::EnvironmentFactory::open(
+    let reopened = agentskit::hosting::EnvironmentFactory::open(
         &ImportedWorkspaceFactory::new(target, profile),
         id,
     )
@@ -848,7 +848,7 @@ async fn local_profile_session_cuts_over_and_jsonl_stops_being_a_writer() {
         Agent::builder()
             .instructions("Answer briefly.")
             .model(Model::simulated("Hello!"))
-            .local(everruns::LocalConfig::new(root.path().join("state")).workspace(&workspace))
+            .local(agentskit::LocalConfig::new(root.path().join("state")).workspace(&workspace))
             .build()
             .unwrap()
     };
@@ -895,7 +895,7 @@ async fn local_profile_session_cuts_over_and_jsonl_stops_being_a_writer() {
     assert_eq!(hosted.history().page().await.unwrap().messages.len(), 4);
     assert_eq!(std::fs::read(&jsonl).unwrap(), journal);
     assert_eq!(
-        everruns::hosting::EnvironmentFactory::open(
+        agentskit::hosting::EnvironmentFactory::open(
             &ImportedWorkspaceFactory::new(target, profile),
             id,
         )
@@ -924,11 +924,11 @@ async fn pending_legacy_approval_resolves_under_the_authority() {
         let builder = Agent::builder()
             .instructions("Request the action, then retry only after approval.")
             .model(Model::simulated_with_config(
-                everruns::LlmSimConfig::fixed("Approved action done.")
+                agentskit::LlmSimConfig::fixed("Approved action done.")
                     .with_tool_call_sequence(calls),
             ))
             .tool(
-                everruns::FunctionTool::new(
+                agentskit::FunctionTool::new(
                     "mutate",
                     "Change one external value",
                     serde_json::json!({"type":"object","properties":{}}),
@@ -1023,9 +1023,9 @@ async fn pending_legacy_approval_resolves_under_the_authority() {
         .submit_approvals(
             uuid::Uuid::new_v4(),
             turn_id,
-            vec![everruns_contracts::execution_api::ToolApprovalAnswer {
+            vec![agentskit_contracts::execution_api::ToolApprovalAnswer {
                 tool_call_id: request.id,
-                decision: everruns::hosting::ToolApprovalDecision::Allow,
+                decision: agentskit::hosting::ToolApprovalDecision::Allow,
             }],
         )
         .await
@@ -1046,13 +1046,13 @@ async fn pending_legacy_approval_resolves_under_the_authority() {
 /// later turns, and identical on every rebuild.
 #[tokio::test]
 async fn jsonl_is_a_rebuildable_export_of_the_authority_after_cutover() {
-    use everruns::hosting::spi::EventReader;
+    use agentskit::hosting::spi::EventReader;
     let root = tempfile::tempdir().unwrap();
     let workspace = root.path().join("workspace");
     let legacy = Agent::builder()
         .instructions("Answer briefly.")
         .model(Model::simulated("Hello!"))
-        .local(everruns::LocalConfig::new(root.path().join("state")).workspace(&workspace))
+        .local(agentskit::LocalConfig::new(root.path().join("state")).workspace(&workspace))
         .build()
         .unwrap();
     let session = Engine::new().create(legacy.clone());
@@ -1060,7 +1060,7 @@ async fn jsonl_is_a_rebuildable_export_of_the_authority_after_cutover() {
     session.run("first").await.unwrap();
     drop(session);
     let legacy_log =
-        everruns_core::host::JsonlEventLog::open(root.path().join("state/events.jsonl"))
+        agentskit_core::host::JsonlEventLog::open(root.path().join("state/events.jsonl"))
             .await
             .unwrap();
     let legacy_events = legacy_log
@@ -1114,7 +1114,7 @@ async fn jsonl_is_a_rebuildable_export_of_the_authority_after_cutover() {
         "rebuild is deterministic"
     );
 
-    let projected = everruns_core::host::JsonlEventLog::open(&export)
+    let projected = agentskit_core::host::JsonlEventLog::open(&export)
         .await
         .unwrap();
     let events = projected
@@ -1146,7 +1146,7 @@ async fn jsonl_is_a_rebuildable_export_of_the_authority_after_cutover() {
 
 mod obligations {
     use super::*;
-    use everruns_core::session_task::{
+    use agentskit_core::session_task::{
         CreateSessionTask, SessionTaskRegistry, SessionTaskState, SessionTaskUpdate,
         TASK_KIND_BACKGROUND_TOOL, TaskWakePolicy,
     };
@@ -1200,10 +1200,13 @@ mod obligations {
         task.id
     }
 
-    fn legacy_with_tasks() -> (HostBackends, Arc<everruns::local::LocalSessionTaskRegistry>) {
+    fn legacy_with_tasks() -> (
+        HostBackends,
+        Arc<agentskit::local::LocalSessionTaskRegistry>,
+    ) {
         let registry = Arc::new(
-            everruns::local::LocalSessionTaskRegistry::new(
-                everruns::local::SqliteDb::open_in_memory().unwrap(),
+            agentskit::local::LocalSessionTaskRegistry::new(
+                agentskit::local::SqliteDb::open_in_memory().unwrap(),
             )
             .unwrap(),
         );
@@ -1217,8 +1220,8 @@ mod obligations {
         profile: &SqliteHosting,
         session: SessionId,
         task: &str,
-        done: impl Fn(&everruns_core::session_task::SessionTask) -> bool,
-    ) -> everruns_core::session_task::SessionTask {
+        done: impl Fn(&agentskit_core::session_task::SessionTask) -> bool,
+    ) -> agentskit_core::session_task::SessionTask {
         let registry = profile.reader(session).session_task_registry.unwrap();
         tokio::time::timeout(WAIT, async {
             loop {
@@ -1356,19 +1359,19 @@ mod schedules {
     /// client traffic, and the legacy lane never runs it.
     #[tokio::test]
     async fn active_legacy_schedule_fires_under_the_authority_after_cutover() {
-        let db = everruns::local::SqliteDb::open_in_memory().unwrap();
-        let owner = everruns_contracts::typed_id::PrincipalId::from_seed(1);
-        let store = everruns::local::LocalScheduleStore::new(db.clone(), 1, owner).unwrap();
+        let db = agentskit::local::SqliteDb::open_in_memory().unwrap();
+        let owner = agentskit_contracts::typed_id::PrincipalId::from_seed(1);
+        let store = agentskit::local::LocalScheduleStore::new(db.clone(), 1, owner).unwrap();
         let backends =
             HostBackends::in_memory().with_schedule_store_factory(Arc::new(move |org| {
-                Arc::new(everruns::local::LocalScheduleStore::new(db.clone(), org, owner).unwrap())
-                    as Arc<dyn everruns_core::session_services::SessionScheduleStore>
+                Arc::new(agentskit::local::LocalScheduleStore::new(db.clone(), org, owner).unwrap())
+                    as Arc<dyn agentskit_core::session_services::SessionScheduleStore>
             }));
         let legacy = legacy_agent(&backends);
         let session = Engine::new().create(legacy.clone());
         let id = session.session_id();
         session.run("first").await.unwrap();
-        use everruns_core::session_services::SessionScheduleStore;
+        use agentskit_core::session_services::SessionScheduleStore;
         let scheduled = store
             .create_schedule(
                 id,
@@ -1390,7 +1393,7 @@ mod schedules {
             .unwrap();
         assert_eq!(report.schedules, 1);
 
-        let stop = everruns::CancellationToken::new();
+        let stop = agentskit::CancellationToken::new();
         let supervisor = {
             let engine = engine.clone();
             let profile = profile.clone();

@@ -14,7 +14,7 @@
 use std::collections::BTreeMap;
 use std::io::{Cursor, Read};
 
-use everruns_contracts::runtime::attachments::sanitize_file_name;
+use agentskit_contracts::runtime::attachments::sanitize_file_name;
 
 /// Most files one zip may unpack to.
 pub const MAX_ZIP_FILES: usize = 1_000;

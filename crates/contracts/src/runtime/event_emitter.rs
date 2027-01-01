@@ -89,4 +89,4 @@ impl<E: EventEmitter + ?Sized> EventEmitter for Arc<E> {
 }
 
 // Note: EventListener trait has been moved to event_listeners.rs module.
-// Use `everruns_contracts::runtime::EventListener` or `everruns_contracts::runtime::event_listeners::EventListener`.
+// Use `agentskit_contracts::runtime::EventListener` or `agentskit_contracts::runtime::event_listeners::EventListener`.

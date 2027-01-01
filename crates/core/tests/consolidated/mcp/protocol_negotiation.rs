@@ -11,12 +11,12 @@
 //! and asserts that `Auto` adapts to each, that pinned modes skip/force the
 //! handshake, and that `_meta` + routable headers ride on every request.
 
-use async_trait::async_trait;
-use everruns_core::mcp::{McpClient, McpConnection, NoAuthProvider, StaticAuthProvider};
-use everruns_core::{
+use agentskit_core::mcp::{McpClient, McpConnection, NoAuthProvider, StaticAuthProvider};
+use agentskit_core::{
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
     McpProtocolMode,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};

@@ -3,7 +3,7 @@
 use std::future::Future;
 use std::time::Duration;
 
-use everruns::{Agent, Engine, Session, Turn, TurnStopReason};
+use agentskit::{Agent, Engine, Session, Turn, TurnStopReason};
 
 /// A turn backend the entry-point scenarios run on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -111,7 +111,7 @@ where
     }
 }
 
-pub fn agent_with(model: everruns::Model) -> Agent {
+pub fn agent_with(model: agentskit::Model) -> Agent {
     Agent::builder()
         .instructions("You are concise.")
         .model(model)

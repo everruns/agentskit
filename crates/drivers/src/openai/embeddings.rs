@@ -1,7 +1,7 @@
+use agentskit_contracts::driver_helpers::shared_request_http_client;
+use agentskit_contracts::llm_retry::{LlmRetryConfig, is_transient_error};
+use agentskit_contracts::{EmbedRequest, EmbedResponse, EmbeddingsDriver, EmbeddingsDriverError};
 use async_trait::async_trait;
-use everruns_contracts::driver_helpers::shared_request_http_client;
-use everruns_contracts::llm_retry::{LlmRetryConfig, is_transient_error};
-use everruns_contracts::{EmbedRequest, EmbedResponse, EmbeddingsDriver, EmbeddingsDriverError};
 use serde::{Deserialize, Serialize};
 
 /// Embeddings driver for OpenAI's `/v1/embeddings` endpoint.
@@ -13,7 +13,7 @@ impl OpenAIEmbeddingsDriver {
         // client installs it as well, but that now happens on the first
         // request, and products expect the process-wide choice to be settled
         // while providers are being constructed.
-        everruns_contracts::install_default_crypto_provider();
+        agentskit_contracts::install_default_crypto_provider();
         Self
     }
 
@@ -60,7 +60,7 @@ struct EmbeddingsUsage {
 impl EmbeddingsDriver for OpenAIEmbeddingsDriver {
     async fn embed(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         request: EmbedRequest,
     ) -> Result<EmbedResponse, EmbeddingsDriverError> {
         let url = endpoint
@@ -110,7 +110,7 @@ impl EmbeddingsDriver for OpenAIEmbeddingsDriver {
                             response_id: api_resp.id,
                         });
                     }
-                    let text = everruns_contracts::http_body::error_text(response).await;
+                    let text = agentskit_contracts::http_body::error_text(response).await;
                     let err = EmbeddingsDriverError::Provider(format!("HTTP {status}: {text}"));
                     // Only transient HTTP statuses are worth retrying.
                     if !is_transient_error(status) {

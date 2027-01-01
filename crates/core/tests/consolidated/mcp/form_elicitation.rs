@@ -8,16 +8,16 @@
 //! the server's policy allows it, stand the call down with `ask_user` questions,
 //! and send the recorded answer, typed, exactly once.
 
-use async_trait::async_trait;
-use everruns_core::mcp::{
+use agentskit_core::mcp::{
     ConsentingUrlElicitations, ElicitationConsentStore, FormAnswer, FormAnswerAction,
     FormAnswerStore, GrantedConsent, McpClient, McpConnection, McpExecutor, NoAuthProvider,
     StaticConnectionResolver, StoredFormAnswer, StoredFormAnswers,
 };
-use everruns_core::{
+use agentskit_core::{
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
     McpElicitationPolicy,
 };
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
@@ -156,8 +156,8 @@ fn executor(
     )
 }
 
-fn tool_call() -> everruns_contracts::tool_types::ToolCall {
-    everruns_contracts::tool_types::ToolCall {
+fn tool_call() -> agentskit_contracts::tool_types::ToolCall {
+    agentskit_contracts::tool_types::ToolCall {
         id: "call_1".to_string(),
         name: "mcp_deploys__release".to_string(),
         arguments: json!({}),
@@ -178,11 +178,11 @@ async fn a_form_pauses_once_and_the_recorded_answer_is_sent_typed() {
         McpElicitationPolicy::UrlAndForm,
     );
 
-    let paused = everruns_core::McpToolInvoker::invoke(&executor, &tool_call())
+    let paused = agentskit_core::McpToolInvoker::invoke(&executor, &tool_call())
         .await
         .expect("a pending form is a result, not a failure");
     let pending =
-        everruns_contracts::tool_types::FormElicitationRequired::from_tool_result(&paused)
+        agentskit_contracts::tool_types::FormElicitationRequired::from_tool_result(&paused)
             .expect("the call stands down with questions");
     assert_eq!(pending.server, "deploys");
     assert_eq!(pending.tool, "release");
@@ -222,7 +222,7 @@ async fn a_form_pauses_once_and_the_recorded_answer_is_sent_typed() {
         chrono::Utc::now(),
     ));
 
-    let completed = everruns_core::McpToolInvoker::invoke(&executor, &tool_call())
+    let completed = agentskit_core::McpToolInvoker::invoke(&executor, &tool_call())
         .await
         .expect("the retry runs the tool");
     assert!(completed.error.is_none());
@@ -261,11 +261,12 @@ async fn a_recorded_decline_is_sent_as_a_decline() {
         answers.clone(),
         McpElicitationPolicy::UrlAndForm,
     );
-    let paused = everruns_core::McpToolInvoker::invoke(&executor, &tool_call())
+    let paused = agentskit_core::McpToolInvoker::invoke(&executor, &tool_call())
         .await
         .unwrap();
     let pending =
-        everruns_contracts::tool_types::FormElicitationRequired::from_tool_result(&paused).unwrap();
+        agentskit_contracts::tool_types::FormElicitationRequired::from_tool_result(&paused)
+            .unwrap();
     answers.records.lock().unwrap().push(StoredFormAnswer::new(
         &pending.server,
         &pending.tool,
@@ -275,7 +276,7 @@ async fn a_recorded_decline_is_sent_as_a_decline() {
         chrono::Utc::now(),
     ));
 
-    everruns_core::McpToolInvoker::invoke(&executor, &tool_call())
+    agentskit_core::McpToolInvoker::invoke(&executor, &tool_call())
         .await
         .unwrap();
 
@@ -304,12 +305,12 @@ async fn an_answer_to_other_questions_is_not_sent() {
         chrono::Utc::now(),
     ));
 
-    let result = everruns_core::McpToolInvoker::invoke(&executor, &tool_call())
+    let result = agentskit_core::McpToolInvoker::invoke(&executor, &tool_call())
         .await
         .unwrap();
 
     assert!(
-        everruns_contracts::tool_types::FormElicitationRequired::from_tool_result(&result)
+        agentskit_contracts::tool_types::FormElicitationRequired::from_tool_result(&result)
             .is_some(),
         "a stale answer asks again instead of answering"
     );
@@ -330,7 +331,7 @@ async fn a_server_without_form_policy_is_never_told_forms_work() {
         McpElicitationPolicy::Url,
     );
 
-    let error = everruns_core::McpToolInvoker::invoke(&executor, &tool_call())
+    let error = agentskit_core::McpToolInvoker::invoke(&executor, &tool_call())
         .await
         .expect_err("a form the policy forbids never reaches a person");
     assert!(error.to_string().contains("did not declare form mode"));

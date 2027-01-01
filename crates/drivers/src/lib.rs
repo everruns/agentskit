@@ -48,7 +48,7 @@ mod file_batch;
 mod native_batch;
 
 // Re-export core types for convenience.
-pub use everruns_contracts::driver_registry::{ChatDriver, DriverRegistry};
+pub use agentskit_contracts::driver_registry::{ChatDriver, DriverRegistry};
 
 /// Register every driver this crate's enabled features provide.
 ///
@@ -58,7 +58,7 @@ pub use everruns_contracts::driver_registry::{ChatDriver, DriverRegistry};
 /// # Example
 ///
 /// ```
-/// use everruns_drivers::{register_drivers, DriverRegistry};
+/// use agentskit_drivers::{register_drivers, DriverRegistry};
 ///
 /// let mut registry = DriverRegistry::new();
 /// register_drivers(&mut registry);

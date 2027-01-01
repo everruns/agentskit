@@ -7,13 +7,13 @@
 // at once while preserving a stable agent-facing display identity.
 //
 // Run it:
-//   cargo run -p everruns --example mount_fs_workspace
+//   cargo run -p agentskit --example mount_fs_workspace
 //
 // See `knowledge/runtime-resources/file-store.md` for the contract.
 
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::host::{InMemorySessionFileStore, RealDiskFileStore, multi_root_file_system};
-use everruns_core::{MountFs, WorkspaceRootSet, session_files::SessionFileSystem};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::host::{InMemorySessionFileStore, RealDiskFileStore, multi_root_file_system};
+use agentskit_core::{MountFs, WorkspaceRootSet, session_files::SessionFileSystem};
 use std::sync::Arc;
 
 #[tokio::main]

@@ -8,7 +8,7 @@
 //! from being `From` impls in core (both the `From` trait and the driver types
 //! are foreign to core), so they are plain functions.
 
-use everruns_contracts::runtime::attachments::{
+use agentskit_contracts::runtime::attachments::{
     ZIP_MEDIA_TYPE, attachment_label, attachment_path, unpacked_dir,
 };
 use std::collections::HashMap;
@@ -87,7 +87,7 @@ pub fn llm_message_from_message(msg: &RuntimeMessage) -> Message {
         tool_result_status: msg
             .metadata
             .as_ref()
-            .and_then(|m| m.get(everruns_contracts::native_async::ASYNC_RESULT_STATUS))
+            .and_then(|m| m.get(agentskit_contracts::native_async::ASYNC_RESULT_STATUS))
             .and_then(|v| serde_json::from_value(v.clone()).ok()),
         phase: msg.phase,
         reasoning: msg.reasoning_parts().cloned().collect(),
@@ -279,7 +279,7 @@ pub fn llm_message_from_message_with_attachments(
         tool_result_status: msg
             .metadata
             .as_ref()
-            .and_then(|m| m.get(everruns_contracts::native_async::ASYNC_RESULT_STATUS))
+            .and_then(|m| m.get(agentskit_contracts::native_async::ASYNC_RESULT_STATUS))
             .and_then(|v| serde_json::from_value(v.clone()).ok()),
         phase: msg.phase,
         reasoning: msg.reasoning_parts().cloned().collect(),
@@ -342,19 +342,19 @@ mod tests {
     use super::*;
     use crate::driver_registry::{LlmContentPart, MessageContent, MessageRole};
     use crate::message::{ImageFileContentPart, TextContentPart, ToolCallContentPart};
-    use everruns_contracts::ProviderOpaqueContent;
-    use everruns_contracts::model::ReasoningEffort;
+    use agentskit_contracts::ProviderOpaqueContent;
+    use agentskit_contracts::model::ReasoningEffort;
     use serde_json::json;
 
     /// A screenshot stored as `image_file` reaches the model exactly as the
     /// inline screenshot did: same data URL, no attachment label.
     #[test]
     fn tool_result_image_file_converts_like_the_inline_image() {
-        let image_id = everruns_contracts::typed_id::ImageId::new();
+        let image_id = agentskit_contracts::typed_id::ImageId::new();
         let inline = RuntimeMessage::tool_result_with_images(
             "call_1",
             Some(json!("captured")),
-            vec![everruns_contracts::tool_types::ToolResultImage {
+            vec![agentskit_contracts::tool_types::ToolResultImage {
                 base64: "aGk=".into(),
                 media_type: "image/png".into(),
             }],
@@ -643,11 +643,11 @@ mod tests {
             "call_1",
             Some(serde_json::json!({"path": "/attachments/a1/report.pdf"})),
             vec![
-                everruns_contracts::tool_types::ToolResultImage {
+                agentskit_contracts::tool_types::ToolResultImage {
                     base64: "JVBERi0=".into(),
                     media_type: "application/pdf".into(),
                 },
-                everruns_contracts::tool_types::ToolResultImage {
+                agentskit_contracts::tool_types::ToolResultImage {
                     base64: "iVBORw0KGgo=".into(),
                     media_type: "image/png".into(),
                 },
@@ -720,8 +720,8 @@ mod tests {
 
     #[test]
     fn adapters_preserve_native_reasoning_without_flattening_replay_secrets() {
-        use everruns_contracts::execution_phase::ExecutionPhase;
-        use everruns_contracts::reasoning::ReasoningContentPart;
+        use agentskit_contracts::execution_phase::ExecutionPhase;
+        use agentskit_contracts::reasoning::ReasoningContentPart;
         let calls = vec![ToolCall {
             id: "call_1".into(),
             name: "lookup".into(),
@@ -764,7 +764,7 @@ mod tests {
     // everruns-contracts: they exercise core's LLM conversion.
     #[test]
     fn native_custom_call_survives_transcript_serialization_and_conversion() {
-        let native = everruns_contracts::native_async::NativeToolCall::Custom {
+        let native = agentskit_contracts::native_async::NativeToolCall::Custom {
             call_id: "original-call".into(),
             name: "lookup".into(),
             input: "raw\nquery: \"value\"".into(),

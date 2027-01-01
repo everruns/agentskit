@@ -1,10 +1,10 @@
 //! A last-budget response cannot start work whose result cannot be delivered.
 use super::*;
-use everruns::{Agent, Anthropic, Engine, capability};
+use agentskit::{Agent, Anthropic, Engine, capability};
 
 #[derive(capability::Deserialize, capability::JsonSchema)]
-#[serde(crate = "everruns::capability::serde")]
-#[schemars(crate = "everruns::capability::schemars")]
+#[serde(crate = "agentskit::capability::serde")]
+#[schemars(crate = "agentskit::capability::schemars")]
 struct Input {}
 struct Tick(Arc<AtomicUsize>);
 #[capability::async_trait]

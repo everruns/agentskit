@@ -53,15 +53,15 @@ use std::fmt;
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
+use agentskit_contracts::driver_registry::ProviderConfig;
+use agentskit_contracts::error::{AgentLoopError, Result as LoopResult};
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::runtime_provider::ProviderKey;
+use agentskit_contracts::typed_id::{ModelId, SessionId};
+use agentskit_core::host::{InProcessRuntime, RuntimeProviderStore, RuntimeSessionStore};
+use agentskit_core::provider_resolution::ProviderStore;
+use agentskit_core::{ReasoningEffortHandle, ScopedMcpServer, ScopedMcpServers};
 use async_trait::async_trait;
-use everruns_contracts::driver_registry::ProviderConfig;
-use everruns_contracts::error::{AgentLoopError, Result as LoopResult};
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::runtime_provider::ProviderKey;
-use everruns_contracts::typed_id::{ModelId, SessionId};
-use everruns_core::host::{InProcessRuntime, RuntimeProviderStore, RuntimeSessionStore};
-use everruns_core::provider_resolution::ProviderStore;
-use everruns_core::{ReasoningEffortHandle, ScopedMcpServer, ScopedMcpServers};
 
 use super::{Command, RunError, Session, oneshot};
 use crate::{CapabilityRef, Model, ReasoningEffort, SessionContext};
@@ -189,7 +189,7 @@ pub const MAX_COMPLETION_SYSTEM_PROMPTS: usize = 8;
 /// [`Session::command_context`] and bounds it into its own messages.
 ///
 /// ```
-/// use everruns::CompletionRequest;
+/// use agentskit::CompletionRequest;
 ///
 /// let request = CompletionRequest::new()
 ///     .system_prompt("Decide whether the task is complete.")
@@ -203,7 +203,7 @@ pub const MAX_COMPLETION_SYSTEM_PROMPTS: usize = 8;
 #[must_use]
 pub struct CompletionRequest {
     system_prompts: Vec<String>,
-    messages: Vec<everruns_core::RuntimeMessage>,
+    messages: Vec<agentskit_core::RuntimeMessage>,
     metadata: BTreeMap<String, String>,
     reasoning_effort: Option<ReasoningEffort>,
     timeout: Option<Duration>,
@@ -224,20 +224,20 @@ impl CompletionRequest {
 
     /// Append a user message.
     pub fn user(self, text: impl Into<String>) -> Self {
-        self.message(everruns_core::RuntimeMessage::user(text))
+        self.message(agentskit_core::RuntimeMessage::user(text))
     }
 
     /// Append an assistant message, for example an earlier answer the host
     /// asks the model to check.
     pub fn assistant(self, text: impl Into<String>) -> Self {
-        self.message(everruns_core::RuntimeMessage::assistant(text))
+        self.message(agentskit_core::RuntimeMessage::assistant(text))
     }
 
     /// Append a prepared user or assistant message. Image and file
     /// references resolve through the session's resolvers. System, tool-call
     /// and tool-result messages are rejected: the request is tool-less and
     /// system text belongs in [`system_prompt`](Self::system_prompt).
-    pub fn message(mut self, message: everruns_core::RuntimeMessage) -> Self {
+    pub fn message(mut self, message: agentskit_core::RuntimeMessage) -> Self {
         self.messages.push(message);
         self
     }
@@ -295,7 +295,7 @@ impl CompletionRequest {
             ));
         }
         for message in &self.messages {
-            use everruns_core::RuntimeMessageRole;
+            use agentskit_core::RuntimeMessageRole;
             if !matches!(
                 message.role,
                 RuntimeMessageRole::User | RuntimeMessageRole::Agent
@@ -319,7 +319,7 @@ impl CompletionRequest {
 /// Trusted, process-local live settings of one session (see the module docs).
 #[derive(Default)]
 pub(crate) struct LiveControls {
-    model: Arc<RwLock<Option<everruns_contracts::ModelBinding>>>,
+    model: Arc<RwLock<Option<agentskit_contracts::ModelBinding>>>,
     /// The session's effort selection, which every turn starts from.
     effort: ReasoningEffortHandle,
     /// The running turn's live effort (Core resets it at each turn start).
@@ -342,7 +342,7 @@ impl fmt::Debug for LiveControls {
 }
 
 impl LiveControls {
-    fn selected_model(&self) -> Option<everruns_contracts::ModelBinding> {
+    fn selected_model(&self) -> Option<agentskit_contracts::ModelBinding> {
         self.model
             .read()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -372,7 +372,7 @@ impl LiveControls {
     pub(crate) fn selections(
         &self,
     ) -> (
-        Option<everruns_contracts::ModelBinding>,
+        Option<agentskit_contracts::ModelBinding>,
         Option<ReasoningEffort>,
     ) {
         (self.selected_model(), self.effort.get())
@@ -431,7 +431,7 @@ impl LiveControls {
 /// Provider store whose default model is the session's live selection.
 struct LiveModelStore {
     inner: Arc<dyn RuntimeProviderStore>,
-    selection: Arc<RwLock<Option<everruns_contracts::ModelBinding>>>,
+    selection: Arc<RwLock<Option<agentskit_contracts::ModelBinding>>>,
     agent_provider: Option<ProviderKey>,
 }
 
@@ -443,7 +443,7 @@ impl ProviderStore for LiveModelStore {
 
     async fn get_default_model_binding(
         &self,
-    ) -> LoopResult<Option<everruns_contracts::ModelBinding>> {
+    ) -> LoopResult<Option<agentskit_contracts::ModelBinding>> {
         let selected = self
             .selection
             .read()
@@ -503,7 +503,7 @@ impl RuntimeProviderStore for LiveModelStore {
 
     async fn set_default_model_binding(
         &self,
-        binding: everruns_contracts::ModelBinding,
+        binding: agentskit_contracts::ModelBinding,
     ) -> LoopResult<()> {
         self.inner.set_default_model_binding(binding).await
     }
@@ -536,7 +536,7 @@ impl ControlRuntime {
     }
 }
 
-fn capability_ids(record: &everruns_core::session::ExecutionSession) -> Vec<CapabilityRef> {
+fn capability_ids(record: &agentskit_core::session::ExecutionSession) -> Vec<CapabilityRef> {
     record.capabilities.clone()
 }
 
@@ -640,7 +640,7 @@ impl Session {
                 "command name must not be blank".into(),
             ));
         }
-        let request = everruns_core::command::ExecuteCommandRequest {
+        let request = agentskit_core::command::ExecuteCommandRequest {
             name,
             arguments: arguments
                 .map(str::trim)
@@ -655,7 +655,7 @@ impl Session {
             ControlRuntime::Hosted(query) => {
                 let live = self.inner.execution.live_controls();
                 let _gate = live.gate.lock().await;
-                let overlay = |record: Option<everruns_core::session::ExecutionSession>| {
+                let overlay = |record: Option<agentskit_core::session::ExecutionSession>| {
                     record.map(|record| serde_json::to_value(capability_ids(&record)).ok())
                 };
                 let before = overlay(query.store.get_session(self.session_id()).await?);
@@ -796,7 +796,7 @@ impl Session {
     pub async fn set_model_with_defaults(
         &self,
         model: impl Into<Model>,
-        defaults: everruns_contracts::ModelRequestDefaults,
+        defaults: agentskit_contracts::ModelRequestDefaults,
     ) -> Result<ModelSpec, SessionControlError> {
         self.set_model_selection(model.into(), Some(defaults)).await
     }
@@ -804,7 +804,7 @@ impl Session {
     async fn set_model_selection(
         &self,
         model: Model,
-        defaults: Option<everruns_contracts::ModelRequestDefaults>,
+        defaults: Option<agentskit_contracts::ModelRequestDefaults>,
     ) -> Result<ModelSpec, SessionControlError> {
         let live = self.inner.execution.live_controls();
         let _gate = live.gate.lock().await;
@@ -828,7 +828,7 @@ impl Session {
                 .unwrap_or_default()
         });
         let binding =
-            everruns_contracts::ModelBinding::from(spec.clone()).with_request_defaults(defaults);
+            agentskit_contracts::ModelBinding::from(spec.clone()).with_request_defaults(defaults);
         if let ControlRuntime::Hosted(_) = runtime {
             self.configure_hosted(crate::hosting::SessionConfiguration {
                 model: Some(Some(binding.clone())),
@@ -1095,10 +1095,10 @@ impl Session {
         let host = runtime.runtime().command_host(self.session_id()).await?;
         let context = host.turn_context().await?;
         let mut messages = context.messages;
-        messages.push(everruns_core::RuntimeMessage::user(prompt));
+        messages.push(agentskit_core::RuntimeMessage::user(prompt));
         let mut system_prompts = vec![context.system_prompt];
         system_prompts.extend(instructions.map(str::to_string));
-        let request = everruns_core::SessionCompletionRequest {
+        let request = agentskit_core::SessionCompletionRequest {
             system_prompts,
             messages,
             ..Default::default()
@@ -1148,11 +1148,11 @@ impl Session {
             let context = runtime.runtime().load_context(self.session_id()).await?;
             check_effort(&context.model.provider_type, &context.model.model, effort)?;
         }
-        let completion = everruns_core::SessionCompletionRequest {
+        let completion = agentskit_core::SessionCompletionRequest {
             system_prompts: request.system_prompts,
             messages: request.messages,
-            controls: effort.map(|effort| everruns_core::Controls {
-                reasoning: Some(everruns_core::ReasoningConfig {
+            controls: effort.map(|effort| agentskit_core::Controls {
+                reasoning: Some(agentskit_core::ReasoningConfig {
                     effort: Some(effort),
                 }),
                 ..Default::default()
@@ -1164,15 +1164,15 @@ impl Session {
 }
 
 fn completion_text(
-    result: Result<everruns_core::SessionCompletion, everruns_core::SessionCompletionError>,
+    result: Result<agentskit_core::SessionCompletion, agentskit_core::SessionCompletionError>,
 ) -> Result<String, SessionControlError> {
     match result {
         Ok(completion) => Ok(completion.text),
-        Err(everruns_core::SessionCompletionError::InvalidRequest(error)) => Err(error.into()),
-        Err(everruns_core::SessionCompletionError::StreamingUnsupported) => Err(
+        Err(agentskit_core::SessionCompletionError::InvalidRequest(error)) => Err(error.into()),
+        Err(agentskit_core::SessionCompletionError::StreamingUnsupported) => Err(
             SessionControlError::Unsupported("streaming completion".into()),
         ),
-        Err(everruns_core::SessionCompletionError::Completion { error, .. }) => {
+        Err(agentskit_core::SessionCompletionError::Completion { error, .. }) => {
             Err(SessionControlError::Run(AgentLoopError::llm(error).into()))
         }
     }
@@ -1183,7 +1183,7 @@ fn completion_text(
 /// an override.
 pub(crate) fn register_engine_capability(
     runtime: &InProcessRuntime,
-    capability: &Arc<dyn everruns_core::capabilities::Capability>,
+    capability: &Arc<dyn agentskit_core::capabilities::Capability>,
 ) -> LoopResult<()> {
     match runtime.registered_capability(capability.id()) {
         Some(existing) if crate::engine::same_capability(&existing, capability) => Ok(()),
@@ -1196,7 +1196,7 @@ pub(crate) fn register_engine_capability(
 }
 
 fn check_effort(
-    provider_type: &everruns_contracts::DriverId,
+    provider_type: &agentskit_contracts::DriverId,
     model: &str,
     effort: ReasoningEffort,
 ) -> Result<(), SessionControlError> {

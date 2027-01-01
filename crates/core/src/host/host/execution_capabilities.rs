@@ -9,7 +9,7 @@ pub(super) async fn load_execution_capabilities<A: RuntimeHostAdapter>(
     adapter: &A,
     phase: &PhaseServices,
     surface: Surface<'_>,
-) -> everruns_contracts::error::Result<RuntimeExecutionCapabilities> {
+) -> agentskit_contracts::error::Result<RuntimeExecutionCapabilities> {
     let (org_id, session_id) = (phase.org_id, phase.session_id);
     let capability_registry = adapter.capability_registry();
     let blueprint_id = match surface {
@@ -21,7 +21,7 @@ pub(super) async fn load_execution_capabilities<A: RuntimeHostAdapter>(
         #[cfg(feature = "builtins")]
         crate::builtins::register_default_tools(&mut registry);
         let blueprint = capability_registry.blueprint(blueprint_id).ok_or_else(|| {
-            everruns_contracts::error::AgentLoopError::config(format!(
+            agentskit_contracts::error::AgentLoopError::config(format!(
                 "Blueprint \"{blueprint_id}\" not found in registry"
             ))
         })?;
@@ -51,7 +51,7 @@ pub(super) async fn load_execution_capabilities<A: RuntimeHostAdapter>(
                 .get_harness(input.harness_id)
                 .await?
                 .ok_or_else(|| {
-                    everruns_contracts::error::AgentLoopError::harness_not_found(input.harness_id)
+                    agentskit_contracts::error::AgentLoopError::harness_not_found(input.harness_id)
                 })?;
             let agent = match input.agent_id {
                 Some(id) => Some(
@@ -60,7 +60,7 @@ pub(super) async fn load_execution_capabilities<A: RuntimeHostAdapter>(
                         .get_agent(id)
                         .await?
                         .ok_or_else(|| {
-                            everruns_contracts::error::AgentLoopError::agent_not_found(id)
+                            agentskit_contracts::error::AgentLoopError::agent_not_found(id)
                         })?,
                 ),
                 None => None,

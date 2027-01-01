@@ -1,7 +1,7 @@
 //! Gemini's built-in computer use tool on the Interactions API.
 //!
 //! When the call asks for native computer use
-//! ([`everruns_contracts::native_computer`]) and the model has Gemini's
+//! ([`agentskit_contracts::native_computer`]) and the model has Gemini's
 //! `computer_use` tool, the `computer` function tool is replaced by
 //! `{"type": "computer_use", "environment": ...}`. Gemini then answers with
 //! ordinary `function_call` steps named after its predefined actions (`click`,
@@ -37,12 +37,12 @@
 
 use std::collections::HashSet;
 
-use everruns_contracts::driver_registry::LlmCallConfig;
-use everruns_contracts::native_computer::{
+use agentskit_contracts::driver_registry::LlmCallConfig;
+use agentskit_contracts::native_computer::{
     COMPUTER_TOOL_NAME, NATIVE_BATCH_KEY, NativeComputerUse, gemini_has_native_computer,
 };
-use everruns_contracts::openai_computer::PENDING_SAFETY_CHECKS_KEY;
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::openai_computer::PENDING_SAFETY_CHECKS_KEY;
+use agentskit_contracts::tool_types::ToolCall;
 use serde_json::{Map, Value, json};
 
 /// Predefined actions Gemini may call. `key_down` and `key_up` are excluded

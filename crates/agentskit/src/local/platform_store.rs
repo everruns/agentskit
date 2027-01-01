@@ -13,13 +13,13 @@
 // delegation, and a local embedder has no stored harness catalog to answer
 // from.
 
+use agentskit_capabilities::{PlatformCreateSessionRequest, PlatformMessage, PlatformStore};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::SessionParticipantId;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId};
+use agentskit_core::session::ExecutionSession;
+use agentskit_core::{AgentDefinition, HarnessDefinition};
 use async_trait::async_trait;
-use everruns_capabilities::{PlatformCreateSessionRequest, PlatformMessage, PlatformStore};
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::SessionParticipantId;
-use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId};
-use everruns_core::session::ExecutionSession;
-use everruns_core::{AgentDefinition, HarnessDefinition};
 use std::sync::Arc;
 
 /// Drives real local sessions for the platform store. An embedder implements
@@ -59,7 +59,7 @@ pub trait LocalSessionRunner: Send + Sync {
     ) -> Result<ExecutionSession> {
         if request.forked_from_session_id.is_some()
             || request.budget_root_session_id.is_some()
-            || request.seed != everruns_core::session::SessionSeedMode::Fresh
+            || request.seed != agentskit_core::session::SessionSeedMode::Fresh
         {
             return Err(unsupported("create_session(seed)"));
         }
@@ -97,7 +97,7 @@ pub trait LocalSessionRunner: Send + Sync {
         _assignment: &str,
         _message: &str,
         _content: &str,
-        _causes: &everruns_contracts::runtime::causal::CausalContext,
+        _causes: &agentskit_contracts::runtime::causal::CausalContext,
     ) -> Result<bool> {
         Ok(false)
     }
@@ -119,8 +119,8 @@ pub trait LocalSessionRunner: Send + Sync {
         &self,
         session_id: SessionId,
         content: &str,
-        _occurrence: everruns_contracts::typed_id::MessageId,
-        _origin: &everruns_contracts::message_origin::MessageOrigin,
+        _occurrence: agentskit_contracts::typed_id::MessageId,
+        _origin: &agentskit_contracts::message_origin::MessageOrigin,
     ) -> Result<()> {
         self.send_message(session_id, content).await
     }

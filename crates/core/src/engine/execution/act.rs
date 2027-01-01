@@ -144,7 +144,7 @@ where
     /// Runtime-owned service snapshot shared across per-call ToolContexts.
     context_services: Arc<crate::engine::tool_context::ToolContextServices>,
     /// Surface routes assembled for this execution turn.
-    tool_surface_plan: everruns_contracts::runtime::tool_surface::ToolSurfacePlan,
+    tool_surface_plan: agentskit_contracts::runtime::tool_surface::ToolSurfacePlan,
     /// Optional per-org outbound tool-call rate limiter (TM-TOOL-009).
     /// When present, each tool call increments the org counter; calls that
     /// exceed the per-org window return a tool error rather than a hard failure.

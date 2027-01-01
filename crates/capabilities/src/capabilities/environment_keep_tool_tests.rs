@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use everruns_core::host::{InMemorySessionFileStore, InMemorySessionStorageStore};
-use everruns_core::session_files::SessionFileSystem;
+use agentskit_core::host::{InMemorySessionFileStore, InMemorySessionStorageStore};
+use agentskit_core::session_files::SessionFileSystem;
 
 use super::super::environment_tools::EnvironmentWriteFileTool;
 use super::*;
@@ -21,7 +21,7 @@ fn unique_dir() -> String {
 fn sandbox_context() -> (ToolContext, Arc<InMemorySessionFileStore>) {
     let files = Arc::new(InMemorySessionFileStore::new());
     let context = ToolContext::with_stores(
-        everruns_contracts::typed_id::SessionId::new(),
+        agentskit_contracts::typed_id::SessionId::new(),
         files.clone(),
         Arc::new(InMemorySessionStorageStore::new()),
     );
@@ -196,7 +196,7 @@ async fn a_file_over_the_cap_is_refused_before_it_is_read() {
 
 #[test]
 fn a_keep_is_narrated_in_both_locales() {
-    use everruns_core::tool_narration::ToolNarrationPhase as Phase;
+    use agentskit_core::tool_narration::ToolNarrationPhase as Phase;
     assert_eq!(
         narrate_keep(Some("/workspace/a.pdf"), Phase::Started, false),
         "Keeping /workspace/a.pdf"

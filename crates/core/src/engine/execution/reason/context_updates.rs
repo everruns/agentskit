@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use everruns_contracts::runtime::message::CONVERSATION_CONTEXT_UPDATE_METADATA_KEY as KEY;
+use agentskit_contracts::runtime::message::CONVERSATION_CONTEXT_UPDATE_METADATA_KEY as KEY;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -62,7 +62,7 @@ fn notice(content: Option<&str>) -> RuntimeMessage {
 /// inventories instead use recorded tail updates, below system authority.
 pub(super) fn apply(
     messages: &mut Vec<RuntimeMessage>,
-    agent: &everruns_contracts::runtime::turn_agent::TurnAgent,
+    agent: &agentskit_contracts::runtime::turn_agent::TurnAgent,
     volatile_suffix_len: usize,
 ) -> ContextUpdates {
     if let Some(context) = agent

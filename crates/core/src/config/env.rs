@@ -143,7 +143,7 @@ mod tests {
                     module_path!(),
                     "::loaders_read_an_isolated_process_environment"
                 )
-                .strip_prefix("everruns_core::")
+                .strip_prefix("agentskit_core::")
                 .unwrap(),
                 "--nocapture",
             ])

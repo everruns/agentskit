@@ -173,7 +173,7 @@ fn outage_org(context: &ToolContext) -> String {
     context
         .org_id
         .map(|org| {
-            everruns_contracts::runtime::organization::org_internal_id_from_public(org).to_string()
+            agentskit_contracts::runtime::organization::org_internal_id_from_public(org).to_string()
         })
         .unwrap_or_else(|| "0".to_string())
 }
@@ -531,7 +531,7 @@ fn url_consent(result: &mut ActResult) -> Vec<PostActAction> {
 pub(super) fn runs_on_server(call: &ToolCall, tool_definitions: &[ToolDefinition]) -> bool {
     match tool_definitions.iter().find(|td| td.name() == call.name) {
         Some(td) => !matches!(td, ToolDefinition::ClientSide(_)),
-        None => call.name != everruns_contracts::openai_hosted_tools::OPENAI_MCP_APPROVAL_TOOL,
+        None => call.name != agentskit_contracts::openai_hosted_tools::OPENAI_MCP_APPROVAL_TOOL,
     }
 }
 
@@ -667,7 +667,7 @@ mod tests {
             name: name.into(),
             arguments: json!({}),
         };
-        let approval = everruns_contracts::openai_hosted_tools::OPENAI_MCP_APPROVAL_TOOL;
+        let approval = agentskit_contracts::openai_hosted_tools::OPENAI_MCP_APPROVAL_TOOL;
         assert!(!runs_on_server(&call(approval), &[]));
         assert!(runs_on_server(&call("missing_tool"), &[]));
     }
@@ -1254,11 +1254,11 @@ mod tests {
             tool_call_id: "call_test".into(),
             result: Some(json!({"ok": true})),
             images: Some(vec![
-                everruns_contracts::ToolResultImage {
+                agentskit_contracts::ToolResultImage {
                     base64: "a".repeat(32),
                     media_type: "image/png".to_string(),
                 },
-                everruns_contracts::ToolResultImage {
+                agentskit_contracts::ToolResultImage {
                     base64: "b".repeat(MAX_TOOL_IMAGE_BYTES + 1),
                     media_type: "image/png".to_string(),
                 },
@@ -1290,15 +1290,15 @@ mod tests {
             tool_call_id: "call_test".into(),
             result: Some(json!({"ok": true})),
             images: Some(vec![
-                everruns_contracts::ToolResultImage {
+                agentskit_contracts::ToolResultImage {
                     base64: "a".repeat(half),
                     media_type: "image/png".to_string(),
                 },
-                everruns_contracts::ToolResultImage {
+                agentskit_contracts::ToolResultImage {
                     base64: "b".repeat(half),
                     media_type: "image/png".to_string(),
                 },
-                everruns_contracts::ToolResultImage {
+                agentskit_contracts::ToolResultImage {
                     base64: "c".repeat(half),
                     media_type: "image/png".to_string(),
                 },
@@ -1330,7 +1330,7 @@ mod tests {
             details: None,
             tool_call_id: "call_test".into(),
             result: Some(json!({"ok": true})),
-            images: Some(vec![everruns_contracts::ToolResultImage {
+            images: Some(vec![agentskit_contracts::ToolResultImage {
                 base64: "a".repeat(MAX_TOOL_IMAGE_BYTES + 1),
                 media_type: "image/png".to_string(),
             }]),
@@ -1369,7 +1369,7 @@ mod tests {
             details: None,
             tool_call_id: "call_test".into(),
             result: Some(json!("")),
-            images: Some(vec![everruns_contracts::ToolResultImage {
+            images: Some(vec![agentskit_contracts::ToolResultImage {
                 base64: "a".repeat(200 * 1024),
                 media_type: "image/png".to_string(),
             }]),

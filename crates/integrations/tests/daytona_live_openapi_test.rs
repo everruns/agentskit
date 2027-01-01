@@ -7,7 +7,7 @@
 
 #![cfg(feature = "daytona-live-tests")]
 
-use everruns_integrations::daytona::client::DaytonaClient;
+use agentskit_integrations::daytona::client::DaytonaClient;
 
 fn require_api_key() -> String {
     std::env::var("DAYTONA_API_KEY")

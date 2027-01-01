@@ -1,8 +1,8 @@
 //! Real-model dreaming example and small behavioral eval. No simulated model.
-//! OPENAI_API_KEY=... cargo run -p everruns --features openai --example dreaming -- --eval
+//! OPENAI_API_KEY=... cargo run -p agentskit --features openai --example dreaming -- --eval
 #[cfg(feature = "openrouter")]
-use everruns::OpenRouter;
-use everruns::{Agent, DreamDestination, DreamTriggerMode, DreamingConfig, Engine, OpenAI};
+use agentskit::OpenRouter;
+use agentskit::{Agent, DreamDestination, DreamTriggerMode, DreamingConfig, Engine, OpenAI};
 use serde::Deserialize;
 #[derive(Deserialize)]
 struct Case {
@@ -192,7 +192,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             .iter()
             .flat_map(|message| &message.content)
             .filter_map(|part| match part {
-                everruns::ContentPart::ToolCall(call) => Some((call.id.as_str(), call)),
+                agentskit::ContentPart::ToolCall(call) => Some((call.id.as_str(), call)),
                 _ => None,
             })
             .collect();
@@ -201,7 +201,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             .iter()
             .flat_map(|message| &message.content)
             .filter(|part| match part {
-                everruns::ContentPart::ToolResult(result) if result.error.is_none() => {
+                agentskit::ContentPart::ToolResult(result) if result.error.is_none() => {
                     reads.get(result.tool_call_id.as_str()).is_some_and(|call| {
                         result.result.as_ref().is_some_and(|value| {
                             reads_learned_memory(&call.name, &call.arguments, value, &case.required)
@@ -216,7 +216,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             .iter()
             .flat_map(|message| &message.content)
             .filter_map(|part| match part {
-                everruns::ContentPart::ToolCall(call) => Some(call.name.as_str()),
+                agentskit::ContentPart::ToolCall(call) => Some(call.name.as_str()),
                 _ => None,
             })
             .collect();
@@ -252,7 +252,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .filter(|part| {
                     matches!(
                         part,
-                        everruns::ContentPart::ToolCall(_) | everruns::ContentPart::ToolResult(_)
+                        agentskit::ContentPart::ToolCall(_) | agentskit::ContentPart::ToolResult(_)
                     )
                 })
                 .collect::<Vec<_>>()

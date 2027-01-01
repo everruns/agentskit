@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use everruns::{
+use agentskit::{
     LlmCallConfig, Model,
     batch::{Batch, BatchError, BatchItemError, BatchRequest, BatchStatus, BatchTicket},
     providers::anthropic::Anthropic,
@@ -21,7 +21,7 @@ fn client(server: &MockServer, scope: &str) -> Batch {
         scope,
     )
 }
-fn request() -> everruns::llm::Completion {
+fn request() -> agentskit::llm::Completion {
     Model::from("claude-sonnet-5")
         .completion()
         .system("Classify the text.")
@@ -386,7 +386,7 @@ async fn local_validation_and_unsupported_providers_never_send() {
         client(&server, "scope")
             .request(
                 "one",
-                request().response_format(everruns::llm::ResponseFormat::json_schema(
+                request().response_format(agentskit::llm::ResponseFormat::json_schema(
                     "answer",
                     json!({"type":"object"})
                 ))
@@ -396,7 +396,7 @@ async fn local_validation_and_unsupported_providers_never_send() {
             .await,
         Err(BatchError::InvalidRequest(_))
     ));
-    let provider = everruns::Provider::new("no-batch", NoBatch);
+    let provider = agentskit::Provider::new("no-batch", NoBatch);
     assert_eq!(
         Batch::new(provider, "scope")
             .request("one", request())
@@ -410,13 +410,13 @@ async fn local_validation_and_unsupported_providers_never_send() {
 }
 struct NoBatch;
 #[async_trait::async_trait]
-impl everruns::ChatDriver for NoBatch {
+impl agentskit::ChatDriver for NoBatch {
     async fn chat_completion_stream(
         &self,
-        _: &everruns::ProviderEndpoint,
-        _: Vec<everruns::llm::Message>,
-        _: &everruns::LlmCallConfig,
-    ) -> Result<everruns::LlmResponseStream, everruns::AgentLoopError> {
+        _: &agentskit::ProviderEndpoint,
+        _: Vec<agentskit::llm::Message>,
+        _: &agentskit::LlmCallConfig,
+    ) -> Result<agentskit::LlmResponseStream, agentskit::AgentLoopError> {
         unreachable!()
     }
 }
@@ -572,7 +572,7 @@ async fn reconciled_jobs_recover_a_ticket_without_resubmission() {
 }
 
 fn message_request(id: &str, text: &str) -> BatchRequest {
-    use everruns::llm::{Message, MessageRole};
+    use agentskit::llm::{Message, MessageRole};
     let mut config = LlmCallConfig::new("claude-sonnet-5");
     config.max_tokens = Some(64);
     BatchRequest {
@@ -675,7 +675,7 @@ async fn message_list_validation_rejects_the_whole_batch_before_io() {
 
 #[tokio::test]
 async fn message_list_submission_preserves_multipart_messages() {
-    use everruns::{
+    use agentskit::{
         LlmContentPart,
         llm::{Message, MessageRole},
     };
@@ -686,7 +686,7 @@ async fn message_list_submission_preserves_multipart_messages() {
         .mount(&server)
         .await;
     let mut item = message_request("image", "unused");
-    let messages: Vec<everruns::llm::Message> = vec![Message::parts(
+    let messages: Vec<agentskit::llm::Message> = vec![Message::parts(
         MessageRole::User,
         vec![
             LlmContentPart::text("Describe this image."),
@@ -729,7 +729,7 @@ async fn message_list_submission_keeps_uncertain_creations_non_retryable() {
 
 #[tokio::test]
 async fn message_lists_accept_converted_core_conversations() {
-    use everruns_core::{RuntimeMessage, llm_conversions::llm_message_from_message};
+    use agentskit_core::{RuntimeMessage, llm_conversions::llm_message_from_message};
     let server = MockServer::builder().start().await;
     Mock::given(method("POST"))
         .and(path("/v1/messages/batches"))

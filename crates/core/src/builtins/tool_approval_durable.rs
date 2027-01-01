@@ -6,7 +6,7 @@
 // binds a one-off answer to the exact call that was shown.
 // Spec: knowledge/execution/tool-approval.md.
 
-use everruns_contracts::rt::Instant;
+use agentskit_contracts::rt::Instant;
 use std::collections::VecDeque;
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::time::Duration;
@@ -139,8 +139,8 @@ pub fn approval_fingerprint(tool_call: &ToolCall) -> String {
 }
 
 #[cfg(test)]
-use everruns_contracts::tool_approval_types::ONE_OFF_DECISION_TTL_SECONDS;
-use everruns_contracts::tool_approval_types::{
+use agentskit_contracts::tool_approval_types::ONE_OFF_DECISION_TTL_SECONDS;
+use agentskit_contracts::tool_approval_types::{
     StoredToolApproval, always_decision_storage_key, one_off_decision_storage_key,
 };
 
@@ -440,7 +440,7 @@ mod tests {
     mod durable {
         use super::*;
         use crate::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
-        use everruns_contracts::error::Result as StoreResult;
+        use agentskit_contracts::error::Result as StoreResult;
 
         /// Session storage shared by every "process" in a test, the way the
         /// database is shared by every worker.
@@ -468,7 +468,7 @@ mod tests {
             }
             fn check(&self) -> StoreResult<()> {
                 if self.fail {
-                    Err(everruns_contracts::error::AgentLoopError::Internal(
+                    Err(agentskit_contracts::error::AgentLoopError::Internal(
                         anyhow::anyhow!("storage down"),
                     ))
                 } else {

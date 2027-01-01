@@ -17,14 +17,14 @@
 
 use crate::McpServerAuthMode;
 use crate::mcp::auth::{McpAuthProvider, McpAuthRequest, McpCredential};
+use agentskit_contracts::runtime::capabilities::injected::{
+    SESSION_TOKEN_AUDIENCE, SESSION_TOKEN_TTL_SECS, SESSION_TOKEN_TYP, SessionActor,
+    SessionTokenClaims, injected_capability_id,
+};
 use anyhow::{Context, Result, anyhow, bail};
 use async_trait::async_trait;
 use base64::Engine as _;
 use ed25519_dalek::SigningKey;
-use everruns_contracts::runtime::capabilities::injected::{
-    SESSION_TOKEN_AUDIENCE, SESSION_TOKEN_TTL_SECS, SESSION_TOKEN_TYP, SessionActor,
-    SessionTokenClaims, injected_capability_id,
-};
 use jsonwebtoken::jwk::{Jwk, JwkSet};
 use jsonwebtoken::{Algorithm, DecodingKey, EncodingKey, Header, Validation};
 use serde_json::{Value, json};
@@ -314,7 +314,7 @@ impl McpAuthProvider for SessionTokenAuthProvider {
     fn sign_in_required(
         &self,
         request: &McpAuthRequest<'_>,
-    ) -> Option<everruns_contracts::ConnectionRequired> {
+    ) -> Option<agentskit_contracts::ConnectionRequired> {
         // Session-token servers never need a person's sign-in.
         (request.auth_mode != McpServerAuthMode::SessionToken)
             .then(|| self.inner.sign_in_required(request))

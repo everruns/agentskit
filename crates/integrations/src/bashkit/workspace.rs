@@ -1,4 +1,4 @@
-use everruns_contracts::runtime::session_files::SessionFileSystem;
+use agentskit_contracts::runtime::session_files::SessionFileSystem;
 
 /// Resolve the shell working directory and `WORKSPACE` env value from the file
 /// store's namespace (EVE-660).

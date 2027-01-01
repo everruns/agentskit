@@ -27,8 +27,8 @@
 //!
 //! ```no_run
 //! # async fn example() -> Result<(), Box<dyn std::error::Error>> {
-//! use everruns::threads::{self, Coordinator, Threads};
-//! use everruns::{Agent, Engine, LocalConfig, Model};
+//! use agentskit::threads::{self, Coordinator, Threads};
+//! use agentskit::{Agent, Engine, LocalConfig, Model};
 //!
 //! let agent = Agent::builder()
 //!     .instructions("Hand each piece of work to a thread.")
@@ -65,27 +65,27 @@ pub(crate) mod lifecycle;
 pub(crate) mod work;
 use work::{Delivery, ThreadWork};
 
-use async_trait::async_trait;
-use everruns_capabilities::capabilities::threads::{
+use agentskit_capabilities::capabilities::threads::{
     THREAD_RESOLVED_DETAIL, ThreadTurn, settle_thread_assignment, settle_thread_turn,
 };
-use everruns_capabilities::{PlatformCreateSessionRequest, PlatformMessage};
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::turn::TurnStopReason;
-use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId};
-use everruns_core::conversation;
-use everruns_core::host::{
+use agentskit_capabilities::{PlatformCreateSessionRequest, PlatformMessage};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::turn::TurnStopReason;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId};
+use agentskit_core::conversation;
+use agentskit_core::host::{
     EventHistory, EventHistoryReadLimit, EventHistoryReadRequest, EventReadLimit, EventReadRequest,
     MAX_EVENT_HISTORY_PAGE_SIZE, RuntimeSessionStore, SessionBuilder,
 };
-use everruns_core::session::ExecutionSession;
-use everruns_core::session_task::{
+use agentskit_core::session::ExecutionSession;
+use agentskit_core::session_task::{
     SessionTask, SessionTaskFilter, SessionTaskRegistry, SessionTaskState, TASK_KIND_ASSIGNMENT,
 };
-use everruns_core::{
+use agentskit_core::{
     InputMessage, ObservingTaskRegistry, RuntimeMessageRole, TaskTransition,
     TaskTransitionObserver, wake_text_for,
 };
+use async_trait::async_trait;
 
 use crate::engine::{Engine, WeakEngine};
 use crate::local::LocalSessionRunner;
@@ -129,10 +129,10 @@ pub(crate) const DELIVERY_TURN: &str = "everruns.thread_delivery_turn";
 pub(crate) const RECOVERY_NOTE: &str = "Automatic thread recovery: the local host restarted during this assignment. Tracked host-shell commands owned by this thread were stopped and cancellation was requested for its still-running background work. Check what survived, then continue the same assignment or call finish. External effects may have completed; inspect their state before repeating them.";
 
 /// Capability id of [`Threads`].
-pub const CAPABILITY_ID: &str = everruns_contracts::capability::delegation::THREADS_CAPABILITY_ID;
+pub const CAPABILITY_ID: &str = agentskit_contracts::capability::delegation::THREADS_CAPABILITY_ID;
 /// Capability id of [`Coordinator`].
 pub const COORDINATOR_CAPABILITY_ID: &str =
-    everruns_contracts::capability::delegation::COORDINATOR_CAPABILITY_ID;
+    agentskit_contracts::capability::delegation::COORDINATOR_CAPABILITY_ID;
 
 /// Lets an agent start threads, message them, and close them.
 ///
@@ -378,7 +378,7 @@ impl EngineHub {
                     if let Err(error) = runner.recover_parent(parent).await {
                         tracing::warn!(%parent,%error,"thread recovery failed");
                     }
-                    everruns_contracts::rt::sleep(std::time::Duration::from_secs(2)).await;
+                    agentskit_contracts::rt::sleep(std::time::Duration::from_secs(2)).await;
                 }
                 runner
                     .hub
@@ -454,7 +454,7 @@ impl TaskTransitionObserver for CoordinatorWaker {
             return Ok(());
         };
         let coordinator = task.session_id;
-        let causes = everruns_core::causal::task_causal_context(task);
+        let causes = agentskit_core::causal::task_causal_context(task);
         tokio::spawn(async move {
             let session = match engine.resume(coordinator).await {
                 Ok(session) => session,
@@ -464,7 +464,7 @@ impl TaskTransitionObserver for CoordinatorWaker {
                 }
             };
             let mut input = InputMessage::user(text);
-            input.metadata = Some(everruns_core::message::task_wake_message_metadata());
+            input.metadata = Some(agentskit_core::message::task_wake_message_metadata());
             causes.write_metadata(&mut input.metadata);
             // Hold the session until the turn ends, so dropping the last
             // application handle does not cut the automatic turn short.
@@ -600,7 +600,7 @@ impl EngineSessionRunner {
                     .await?
                 {
                     if message.direction
-                        == everruns_core::session_task::TaskMessageDirection::Inbound
+                        == agentskit_core::session_task::TaskMessageDirection::Inbound
                         && !self.work.has_input(&message.id)?
                     {
                         undelivered = true;
@@ -632,8 +632,8 @@ impl EngineSessionRunner {
             // Register trusted behavior; the delivery first claims its work,
             // cleans interrupted commands, then resume validates the old head.
             engine.attach_child(thread, child);
-            let causes = everruns_core::causal::task_causal_context(&task);
-            let brief = everruns_capabilities::capabilities::threads::frame_brief(
+            let causes = agentskit_core::causal::task_causal_context(&task);
+            let brief = agentskit_capabilities::capabilities::threads::frame_brief(
                 &task.display_name,
                 task.spec
                     .get("brief")
@@ -653,15 +653,16 @@ impl EngineSessionRunner {
                 .list_messages(parent, &task.id, None, None)
                 .await?;
             for message in messages {
-                if message.direction != everruns_core::session_task::TaskMessageDirection::Inbound {
+                if message.direction != agentskit_core::session_task::TaskMessageDirection::Inbound
+                {
                     continue;
                 }
-                let text = everruns_core::session_task::task_message_text(&message.content);
+                let text = agentskit_core::session_task::task_message_text(&message.content);
                 self.enqueue(
                     thread,
                     &task.id,
                     &message.id,
-                    &everruns_capabilities::capabilities::threads::frame_relay(&text),
+                    &agentskit_capabilities::capabilities::threads::frame_relay(&text),
                     &causes,
                 )
                 .await?;
@@ -689,7 +690,7 @@ impl EngineSessionRunner {
             .await
             .map_err(crate::agent::BackendInitError::into_agent_loop)?;
         for id in lost {
-            let message = everruns_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(
+            let message = agentskit_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(
                 &uuid::Uuid::NAMESPACE_OID,
                 id.as_bytes(),
             ));
@@ -752,7 +753,7 @@ impl EngineSessionRunner {
     async fn stop_turn(&self, thread: SessionId, closed: bool) -> Result<()> {
         #[cfg(feature = "host-shell")]
         if closed {
-            everruns_core::host::capabilities::shell::close_session_commands(thread)
+            agentskit_core::host::capabilities::shell::close_session_commands(thread)
                 .map_err(|e| AgentLoopError::tool(e.to_string()))?;
         }
         #[cfg(not(feature = "host-shell"))]
@@ -771,13 +772,13 @@ impl EngineSessionRunner {
 
     async fn stop_commands(&self, thread: SessionId) -> Result<()> {
         #[cfg(feature = "host-shell")]
-        everruns_core::host::capabilities::shell::stop_session_commands(thread)
+        agentskit_core::host::capabilities::shell::stop_session_commands(thread)
             .map_err(|e| AgentLoopError::tool(e.to_string()))?;
         // Cancellation precedes orphan reconciliation, which otherwise could
         // terminalize the record before cancellation intent is recorded.
         let registry = crate::local::LocalSessionTaskRegistry::new(self.work.db.clone())?;
         for task in registry.list(thread, None).await? {
-            if task.kind == everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL
+            if task.kind == agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL
                 && !task.state.is_terminal()
             {
                 registry.request_cancel(thread, &task.id).await?;
@@ -815,19 +816,19 @@ impl EngineSessionRunner {
         &self,
         d: &Delivery,
         session: &Session,
-        log: Arc<dyn everruns_core::host::EventLog>,
+        log: Arc<dyn agentskit_core::host::EventLog>,
     ) -> Result<()> {
         while let Some(next) = self.work.claim_steering(d.thread)? {
             if next.task != d.task {
                 self.work.release(&next.id)?;
                 break;
             }
-            let id = everruns_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(
+            let id = agentskit_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(
                 &uuid::Uuid::NAMESPACE_OID,
                 next.id.as_bytes(),
             ));
             if !delivery_state(log.clone(), d.thread, id).await?.0 {
-                let mut input = everruns_core::host::AcceptedTurnInput::with_id(
+                let mut input = agentskit_core::host::AcceptedTurnInput::with_id(
                     id,
                     InputMessage::user(&next.content).with_causal_context(&next.causes),
                 )
@@ -894,7 +895,7 @@ impl EngineSessionRunner {
             .await
             .map_err(crate::agent::BackendInitError::into_agent_loop)?;
         let log = backends.host.event_log.clone();
-        let message_id = everruns_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(
+        let message_id = agentskit_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(
             &uuid::Uuid::NAMESPACE_OID,
             d.id.as_bytes(),
         ));
@@ -928,13 +929,13 @@ impl EngineSessionRunner {
                     "thread turn is still running or changed during recovery",
                 ));
             }
-            let note_id = everruns_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(
+            let note_id = agentskit_contracts::typed_id::MessageId::from_uuid(uuid::Uuid::new_v5(
                 &uuid::Uuid::NAMESPACE_OID,
                 format!("recovery:{}", d.id).as_bytes(),
             ));
             if !delivery_state(log.clone(), d.thread, note_id).await?.0 {
                 let note = InputMessage::user(RECOVERY_NOTE);
-                let mut message = everruns_core::host::AcceptedTurnInput::new(note).into_message();
+                let mut message = agentskit_core::host::AcceptedTurnInput::new(note).into_message();
                 message.id = note_id;
                 session
                     .record_thread_input(message)
@@ -966,7 +967,7 @@ impl EngineSessionRunner {
             if !stored {
                 session
                     .record_thread_input(
-                        everruns_core::host::AcceptedTurnInput::with_id(message_id, input.clone())
+                        agentskit_core::host::AcceptedTurnInput::with_id(message_id, input.clone())
                             .into_message(),
                     )
                     .await
@@ -1275,8 +1276,8 @@ impl LocalSessionRunner for EngineSessionRunner {
         &self,
         session_id: SessionId,
         content: &str,
-        _occurrence: everruns_contracts::typed_id::MessageId,
-        origin: &everruns_contracts::message_origin::MessageOrigin,
+        _occurrence: agentskit_contracts::typed_id::MessageId,
+        origin: &agentskit_contracts::message_origin::MessageOrigin,
     ) -> Result<()> {
         let mut input = InputMessage::user(content);
         origin.write(&mut input.metadata);
@@ -1340,7 +1341,7 @@ impl LocalSessionRunner for EngineSessionRunner {
 /// finished, or when a later input or start has no terminal outcome yet, so a
 /// session never reads as a success it did not have.
 pub(crate) async fn latest_terminal_turn_status(
-    event_log: Arc<dyn everruns_core::host::EventLog>,
+    event_log: Arc<dyn agentskit_core::host::EventLog>,
     session_id: SessionId,
 ) -> Result<Option<String>> {
     let limit =
@@ -1356,20 +1357,20 @@ pub(crate) async fn latest_terminal_turn_status(
             let outcome = match event.event_type.as_str() {
                 // The actor records cancellation as a terminal event followed
                 // by an input message belonging to that same turn.
-                everruns_core::events::INPUT_MESSAGE
+                agentskit_core::events::INPUT_MESSAGE
                     if event.context.turn_id.is_some()
                         && status.is_some_and(|(turn, _)| turn == event.context.turn_id) =>
                 {
                     continue;
                 }
-                everruns_core::events::INPUT_MESSAGE | everruns_core::TURN_STARTED => {
+                agentskit_core::events::INPUT_MESSAGE | agentskit_core::TURN_STARTED => {
                     status = None;
                     continue;
                 }
-                everruns_core::TURN_COMPLETED => "completed",
-                everruns_core::TURN_FAILED => "failed",
-                everruns_core::TURN_CANCELLED => "cancelled",
-                everruns_core::TURN_SEALED => "sealed",
+                agentskit_core::TURN_COMPLETED => "completed",
+                agentskit_core::TURN_FAILED => "failed",
+                agentskit_core::TURN_CANCELLED => "cancelled",
+                agentskit_core::TURN_SEALED => "sealed",
                 _ => continue,
             };
             status = Some((event.context.turn_id, outcome));
@@ -1383,7 +1384,7 @@ pub(crate) async fn latest_terminal_turn_status(
 
 /// A session's conversation as the platform store contract reads it.
 pub(crate) async fn platform_messages(
-    event_log: Arc<dyn everruns_core::host::EventLog>,
+    event_log: Arc<dyn agentskit_core::host::EventLog>,
     session_id: SessionId,
     limit: Option<usize>,
 ) -> Result<Vec<PlatformMessage>> {
@@ -1434,9 +1435,9 @@ pub(crate) async fn platform_messages(
 #[cfg(test)]
 mod workspace_tests;
 pub(crate) async fn delivery_state(
-    log: Arc<dyn everruns_core::host::EventLog>,
+    log: Arc<dyn agentskit_core::host::EventLog>,
     session: SessionId,
-    message: everruns_contracts::typed_id::MessageId,
+    message: agentskit_contracts::typed_id::MessageId,
 ) -> Result<(bool, bool, Option<ThreadTurn>)> {
     let limit = EventReadLimit::new(256).map_err(|e| AgentLoopError::store(e.to_string()))?;
     let mut request = EventReadRequest::new(session, limit);
@@ -1450,7 +1451,7 @@ pub(crate) async fn delivery_state(
             .map_err(|e| AgentLoopError::store(e.to_string()))?;
         for event in page.events {
             match &event.data {
-                everruns_core::events::EventData::InputMessage(data)
+                agentskit_core::events::EventData::InputMessage(data)
                     if data.message.id == message =>
                 {
                     stored = true;
@@ -1465,7 +1466,7 @@ pub(crate) async fn delivery_state(
                         turn = Some(id);
                     }
                 }
-                everruns_core::events::EventData::TurnStarted(data)
+                agentskit_core::events::EventData::TurnStarted(data)
                     if data.input_message_id == message =>
                 {
                     turn = Some(data.turn_id)
@@ -1474,9 +1475,9 @@ pub(crate) async fn delivery_state(
             }
             if turn.is_some() && event.context.turn_id == turn {
                 terminal = match event.event_type.as_str() {
-                    everruns_core::TURN_COMPLETED => Some(ThreadTurn::Completed),
-                    everruns_core::TURN_CANCELLED => Some(ThreadTurn::Cancelled),
-                    everruns_core::TURN_FAILED | everruns_core::TURN_SEALED => {
+                    agentskit_core::TURN_COMPLETED => Some(ThreadTurn::Completed),
+                    agentskit_core::TURN_CANCELLED => Some(ThreadTurn::Cancelled),
+                    agentskit_core::TURN_FAILED | agentskit_core::TURN_SEALED => {
                         Some(ThreadTurn::Failed)
                     }
                     _ => terminal,

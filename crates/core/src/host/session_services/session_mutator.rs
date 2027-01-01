@@ -8,13 +8,13 @@
 //! extension bag instead.
 //!
 //! Mutations acknowledge with the refreshed portable
-//! `everruns_core::ExecutionSession`, never a stored platform record (EVE-882).
+//! `agentskit_core::ExecutionSession`, never a stored platform record (EVE-882).
 
 use crate::ExecutionSession;
+use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+use agentskit_contracts::error::Result;
+use agentskit_contracts::typed_id::SessionId;
 use async_trait::async_trait;
-use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-use everruns_contracts::error::Result;
-use everruns_contracts::typed_id::SessionId;
 
 /// Trait for updating mutable session metadata.
 ///
@@ -39,7 +39,7 @@ pub trait SessionMutator: Send + Sync {
         _session_id: SessionId,
         _capability: AgentCapabilityConfig,
     ) -> Result<ExecutionSession> {
-        Err(everruns_contracts::error::AgentLoopError::store(
+        Err(agentskit_contracts::error::AgentLoopError::store(
             "session backend does not support live capability reconfiguration",
         ))
     }
@@ -50,7 +50,7 @@ pub trait SessionMutator: Send + Sync {
         _session_id: SessionId,
         _capability_id: &str,
     ) -> Result<ExecutionSession> {
-        Err(everruns_contracts::error::AgentLoopError::store(
+        Err(agentskit_contracts::error::AgentLoopError::store(
             "session backend does not support live capability reconfiguration",
         ))
     }

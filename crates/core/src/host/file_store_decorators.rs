@@ -9,9 +9,9 @@ use crate::session_file::{
     build_grep_search_result,
 };
 use crate::session_files::SessionFileSystem;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::SessionId;
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::SessionId;
 use std::collections::{HashSet, VecDeque};
 use std::sync::Arc;
 
@@ -60,7 +60,7 @@ async fn write_checked_batch(
 /// let the model's file tools forge the records. The sibling store is confined
 /// to the artifact roots ([`WorkspacePolicy::runtime_artifacts`]) and reaches
 /// capability code only as the
-/// [`RuntimeArtifactFileSystem`](everruns_core::session_files::RuntimeArtifactFileSystem)
+/// [`RuntimeArtifactFileSystem`](agentskit_core::session_files::RuntimeArtifactFileSystem)
 /// tool-context extension, read through
 /// `ToolContext::runtime_artifact_file_store` with runtime-chosen paths.
 pub(crate) fn apply_workspace_policy(

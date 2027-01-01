@@ -134,8 +134,8 @@ mod tests {
     use crate::engine::llm_error_hook::LlmErrorHookServices;
     use crate::engine::typed_id::{PrincipalId, ScheduleId, SessionId};
     use crate::session_services::SessionScheduleStore;
+    use agentskit_contracts::user_facing_error::UserFacingErrorFields;
     use chrono::{DateTime, Utc};
-    use everruns_contracts::user_facing_error::UserFacingErrorFields;
     use serde_json::{Value, json};
     use std::sync::{Arc, Mutex};
 
@@ -189,7 +189,7 @@ mod tests {
             _cron_expression: Option<String>,
             scheduled_at: Option<DateTime<Utc>>,
             _timezone: String,
-        ) -> everruns_contracts::error::Result<SessionSchedule> {
+        ) -> agentskit_contracts::error::Result<SessionSchedule> {
             self.created
                 .lock()
                 .unwrap()
@@ -203,25 +203,25 @@ mod tests {
             &self,
             _session_id: SessionId,
             _schedule_id: ScheduleId,
-        ) -> everruns_contracts::error::Result<SessionSchedule> {
+        ) -> agentskit_contracts::error::Result<SessionSchedule> {
             unimplemented!("not used by these tests")
         }
 
         async fn list_schedules(
             &self,
             _session_id: SessionId,
-        ) -> everruns_contracts::error::Result<Vec<SessionSchedule>> {
+        ) -> agentskit_contracts::error::Result<Vec<SessionSchedule>> {
             Ok(self.existing.lock().unwrap().clone())
         }
 
         async fn count_active_schedules(
             &self,
             _session_id: SessionId,
-        ) -> everruns_contracts::error::Result<u32> {
+        ) -> agentskit_contracts::error::Result<u32> {
             Ok(self.active)
         }
 
-        async fn count_active_org_schedules(&self) -> everruns_contracts::error::Result<u32> {
+        async fn count_active_org_schedules(&self) -> agentskit_contracts::error::Result<u32> {
             Ok(0)
         }
     }

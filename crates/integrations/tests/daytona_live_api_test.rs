@@ -18,20 +18,20 @@
 
 #![cfg(feature = "daytona-live-tests")]
 
-use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::session_services::SessionStorageStore;
-use everruns_contracts::runtime::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::session_services::SessionStorageStore;
+use agentskit_contracts::runtime::{
     connection_services::UserConnectionResolver, session_services::KeyInfo,
     session_services::SecretInfo, tool_context::ToolContext,
 };
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::session_sandbox::{
     SessionSandboxConfig, SessionSandboxCredential, SessionSandboxCredentialSource,
     SessionSandboxExecRequest, SessionSandboxState, SessionSandboxStatus,
     create_session_sandbox_provider,
 };
-use everruns_contracts::typed_id::SessionId;
-use everruns_integrations::daytona::client::DaytonaClient;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_integrations::daytona::client::DaytonaClient;
+use async_trait::async_trait;
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -1040,10 +1040,10 @@ async fn test_live_api_call_sandbox_lifecycle_with_labels() {
 /// size. Typed shell metacharacters never run.
 #[tokio::test]
 async fn test_live_computer_use_desktop() {
-    use everruns_contracts::runtime::computer_use::{
+    use agentskit_contracts::runtime::computer_use::{
         ComputerAction, ComputerSession, DisplaySize, png_dimensions,
     };
-    use everruns_integrations::daytona::computer::DaytonaDesktopSession;
+    use agentskit_integrations::daytona::computer::DaytonaDesktopSession;
 
     let api_key = require_api_key!();
     let client = DaytonaClient::new(api_key.clone());
@@ -1182,7 +1182,7 @@ mod base64_check {
 /// shell runs in.
 #[tokio::test]
 async fn test_live_session_sandbox_desktop() {
-    use everruns_contracts::runtime::computer_use::{DisplaySize, png_dimensions};
+    use agentskit_contracts::runtime::computer_use::{DisplaySize, png_dimensions};
 
     let api_key = require_api_key!();
     let context = live_provider_context(api_key);
@@ -1214,7 +1214,7 @@ async fn test_live_session_sandbox_desktop() {
             &context,
             &config,
             &instance,
-            &everruns_contracts::session_sandbox::SessionSandboxExecRequest {
+            &agentskit_contracts::session_sandbox::SessionSandboxExecRequest {
                 command: r#"test -S "/tmp/.X11-unix/X${DISPLAY#:}" && echo "display $DISPLAY""#
                     .to_string(),
                 cwd: None,
@@ -1260,7 +1260,7 @@ async fn test_live_list_snapshots() {
 /// create, and a resumed sandbox follows the session's current list.
 #[tokio::test]
 async fn test_live_session_sandbox_enforces_network_policy() {
-    use everruns_contracts::runtime::network_access::NetworkAccessList;
+    use agentskit_contracts::runtime::network_access::NetworkAccessList;
 
     let api_key = require_api_key!();
     let mut context = live_provider_context(api_key);
@@ -1289,7 +1289,7 @@ async fn test_live_session_sandbox_enforces_network_policy() {
     let guard = SandboxGuard::new(instance.external_id.clone());
 
     let reaches = |context: ToolContext,
-                   instance: everruns_contracts::session_sandbox::SessionSandboxInstance,
+                   instance: agentskit_contracts::session_sandbox::SessionSandboxInstance,
                    host: &'static str| {
         let provider = &provider;
         let config = &config;
@@ -1357,9 +1357,11 @@ async fn test_live_session_sandbox_enforces_network_policy() {
 /// comes back as a video when collected, after which the sandbox holds none.
 #[tokio::test]
 async fn test_live_desktop_recording() {
-    use everruns_contracts::runtime::computer_use::{ComputerAction, ComputerSession, DisplaySize};
-    use everruns_integrations::daytona::computer::DaytonaDesktopSession;
-    use everruns_integrations::daytona::recording;
+    use agentskit_contracts::runtime::computer_use::{
+        ComputerAction, ComputerSession, DisplaySize,
+    };
+    use agentskit_integrations::daytona::computer::DaytonaDesktopSession;
+    use agentskit_integrations::daytona::recording;
 
     let api_key = require_api_key!();
     let client = DaytonaClient::new(api_key.clone());

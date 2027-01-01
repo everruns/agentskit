@@ -4,18 +4,18 @@
 #[cfg(test)]
 mod tests {
     use async_trait::async_trait;
-    use everruns::{Agent, InMemoryEngine, Model};
-    use everruns_capabilities::capabilities::SubagentCapability;
-    use everruns_capabilities::{
+    use agentskit::{Agent, InMemoryEngine, Model};
+    use agentskit_capabilities::capabilities::SubagentCapability;
+    use agentskit_capabilities::{
         PlatformCreateSessionRequest, PlatformMessage, PlatformStore, PlatformStoreSubagentDelegate,
     };
-    use everruns_contracts::error::{AgentLoopError, Result};
-    use everruns_contracts::typed_id::{
+    use agentskit_contracts::error::{AgentLoopError, Result};
+    use agentskit_contracts::typed_id::{
         AgentId, HarnessId, SessionId, SessionParticipantId, WorkspaceId,
     };
-    use everruns_core::execution_loading::SessionStore;
-    use everruns_core::tool_context::ToolContext;
-    use everruns_core::{
+    use agentskit_core::execution_loading::SessionStore;
+    use agentskit_core::tool_context::ToolContext;
+    use agentskit_core::{
         AgentDefinition, Capability, ExecutionSession, HarnessDefinition, ToolExecutionResult,
     };
     use serde_json::json;
@@ -28,7 +28,7 @@ mod tests {
         engine: InMemoryEngine,
         parent: ExecutionSession,
         sessions: Mutex<HashMap<SessionId, ExecutionSession>>,
-        children: Mutex<HashMap<SessionId, everruns::Session>>,
+        children: Mutex<HashMap<SessionId, agentskit::Session>>,
         messages: Mutex<HashMap<SessionId, Vec<PlatformMessage>>>,
     }
 
@@ -125,7 +125,7 @@ mod tests {
                 }],
             );
             self.sessions.lock().unwrap().get_mut(&id).unwrap().status =
-                everruns_core::session::SessionExecutionState::Idle;
+                agentskit_core::session::SessionExecutionState::Idle;
             Ok(())
         }
         async fn get_messages(

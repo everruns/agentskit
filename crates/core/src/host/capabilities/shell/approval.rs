@@ -9,9 +9,9 @@
 //!
 //! ```no_run
 //! use std::sync::Arc;
-//! use everruns_core::host::capabilities::shell::{HostShellApproval, ShellApprovalGate};
+//! use agentskit_core::host::capabilities::shell::{HostShellApproval, ShellApprovalGate};
 //!
-//! # fn install(gate: Arc<dyn ShellApprovalGate>, extensions: &mut everruns_core::tool_context::ToolContextExtensions) {
+//! # fn install(gate: Arc<dyn ShellApprovalGate>, extensions: &mut agentskit_core::tool_context::ToolContextExtensions) {
 //! extensions.insert(Arc::new(HostShellApproval::new(gate)));
 //! # }
 //! ```
@@ -27,7 +27,7 @@ use async_trait::async_trait;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ShellApprovalRequest {
     /// Session requesting the command, for routing a shared approval surface.
-    pub session_id: everruns_contracts::typed_id::SessionId,
+    pub session_id: agentskit_contracts::typed_id::SessionId,
     /// The script as the model wrote it.
     pub command: String,
     /// Why approval is being asked for, in words a person can act on.
@@ -93,7 +93,7 @@ mod tests {
     #[tokio::test]
     async fn the_default_gate_refuses() {
         let request = ShellApprovalRequest {
-            session_id: everruns_contracts::typed_id::SessionId::new(),
+            session_id: agentskit_contracts::typed_id::SessionId::new(),
             command: "rm -rf /".to_string(),
             reason: "outside the trusted set".to_string(),
             full_access: false,
@@ -105,7 +105,7 @@ mod tests {
     async fn an_installed_gate_is_reachable_through_the_extension() {
         let extension = HostShellApproval::new(Arc::new(AllowAll));
         let request = ShellApprovalRequest {
-            session_id: everruns_contracts::typed_id::SessionId::new(),
+            session_id: agentskit_contracts::typed_id::SessionId::new(),
             command: "cargo build".to_string(),
             reason: "escalation requested".to_string(),
             full_access: true,

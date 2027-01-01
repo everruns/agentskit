@@ -41,12 +41,12 @@ use crate::{
     execution_loading::SessionStore, provider_resolution::ProviderStore,
     session_services::SessionStorageStore, session_task::SessionTaskRegistry,
 };
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::plugin_capability_id;
+use agentskit_contracts::typed_id::{AgentId, MessageId, OrgId, SessionId, TurnId};
 use async_trait::async_trait;
 use chrono::Utc;
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::plugin_capability_id;
-use everruns_contracts::typed_id::{AgentId, MessageId, OrgId, SessionId, TurnId};
 use sha2::{Digest, Sha256};
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -88,7 +88,7 @@ const HASH_INPUT_CAP_BYTES: usize = 128;
 /// original public id string so runtime namespaces do not fail open to the
 /// shared default org and avoid arithmetic collision gadgets.
 ///
-/// Exposed so embedders (for example `everruns::local`) can scope per-org stores to the
+/// Exposed so embedders (for example `agentskit::local`) can scope per-org stores to the
 /// same internal id the act path resolves a session's org to.
 pub fn in_process_internal_org_id(public_org_id: &str) -> i64 {
     if public_org_id == crate::DEFAULT_ORG_PUBLIC_ID {
@@ -202,12 +202,12 @@ pub struct InProcessRuntimeBuilder {
     host_composition: HostComposition,
     /// Provider registered at build time (replacing a same-name one) whose model
     /// becomes the default when nothing else set one ([`Self::provider_with_default_model`]).
-    default_provider: Option<(everruns_contracts::runtime_provider::Provider, String)>,
+    default_provider: Option<(agentskit_contracts::runtime_provider::Provider, String)>,
     /// Providers that intentionally replace a same-id registration without
     /// changing model selection. Used by deterministic simulator adapters.
-    replacement_providers: Vec<everruns_contracts::runtime_provider::Provider>,
-    providers: Vec<everruns_contracts::runtime_provider::Provider>,
-    model_binding: Option<everruns_contracts::ModelBinding>,
+    replacement_providers: Vec<agentskit_contracts::runtime_provider::Provider>,
+    providers: Vec<agentskit_contracts::runtime_provider::Provider>,
+    model_binding: Option<agentskit_contracts::ModelBinding>,
     backends: Option<HostBackends>,
     workspace_policy: Option<crate::WorkspacePolicy>,
     session_file_system_factory_context: SessionFileSystemFactoryContext,
@@ -223,7 +223,7 @@ pub struct InProcessRuntimeBuilder {
     mcp_auth_provider: Option<Arc<dyn crate::mcp::McpAuthProvider>>,
     #[cfg(feature = "mcp")]
     mcp_discovery_cache: Option<Arc<crate::host::McpDiscoveryCache>>,
-    provider_retry_config: Option<everruns_contracts::llm_retry::LlmRetryConfig>,
+    provider_retry_config: Option<agentskit_contracts::llm_retry::LlmRetryConfig>,
     provider_stall_timeout: Option<std::time::Duration>,
     reasoning_effort_handle: Option<crate::tool_context::ReasoningEffortHandle>,
     session_reasoning_effort: Option<crate::tool_context::ReasoningEffortHandle>,
@@ -232,7 +232,7 @@ pub struct InProcessRuntimeBuilder {
     /// keyed by `plugin:{name}`. Agents and harnesses reference them by that
     /// capability ref; the hydrated config carries the compiled
     /// `DeclarativeCapabilityDefinition`, so no registry entry is needed.
-    plugin_capability_configs: Vec<everruns_contracts::CapabilityRef>,
+    plugin_capability_configs: Vec<agentskit_contracts::CapabilityRef>,
     /// Non-fatal warnings collected during plugin compilation.
     plugin_warnings: Vec<String>,
     waits_on_person: Option<WaitsOnPerson>,
@@ -368,7 +368,7 @@ impl InProcessRuntimeBuilder {
     /// Override the bounded provider-recovery policy for this runtime.
     pub fn provider_retry_config(
         mut self,
-        config: everruns_contracts::llm_retry::LlmRetryConfig,
+        config: agentskit_contracts::llm_retry::LlmRetryConfig,
     ) -> Self {
         self.provider_retry_config = Some(config);
         self
@@ -475,7 +475,7 @@ impl InProcessRuntimeBuilder {
         let hydrated_config = serde_json::to_value(&compiled.definition)
             .unwrap_or(serde_json::Value::Object(serde_json::Map::new()));
         self.plugin_capability_configs
-            .push(everruns_contracts::CapabilityRef::with_config(
+            .push(agentskit_contracts::CapabilityRef::with_config(
                 cap_id,
                 hydrated_config,
             ));
@@ -483,12 +483,12 @@ impl InProcessRuntimeBuilder {
         Ok(self)
     }
 
-    /// Return a hydrated `everruns_contracts::CapabilityRef` for a previously loaded plugin.
+    /// Return a hydrated `agentskit_contracts::CapabilityRef` for a previously loaded plugin.
     ///
     /// Returns `None` when no plugin with that name was loaded via
     /// [`Self::with_plugin_dir`]. Primarily used by callers that need the
     /// hydrated config to seed it onto a harness or agent before building.
-    pub fn plugin_capability(&self, name: &str) -> Option<everruns_contracts::CapabilityRef> {
+    pub fn plugin_capability(&self, name: &str) -> Option<agentskit_contracts::CapabilityRef> {
         let cap_id = plugin_capability_id(name);
         self.plugin_capability_configs
             .iter()
@@ -551,8 +551,8 @@ impl InProcessRuntimeBuilder {
                 .replace_provider(provider);
 
             if self.model_binding.is_none() {
-                self.model_binding = Some(everruns_contracts::ModelBinding::from(
-                    everruns_contracts::model_spec::ModelSpec::on(provider_key, model_id),
+                self.model_binding = Some(agentskit_contracts::ModelBinding::from(
+                    agentskit_contracts::model_spec::ModelSpec::on(provider_key, model_id),
                 ));
             }
         }
@@ -765,7 +765,7 @@ pub struct InProcessRuntime {
     tool_augmentor: Option<Arc<dyn crate::host::HostToolAugmentor>>,
     #[cfg(feature = "mcp")]
     mcp_auth_provider: Arc<dyn crate::mcp::McpAuthProvider>,
-    provider_retry_config: Option<everruns_contracts::llm_retry::LlmRetryConfig>,
+    provider_retry_config: Option<agentskit_contracts::llm_retry::LlmRetryConfig>,
     provider_stall_timeout: Option<std::time::Duration>,
     reasoning_effort_handle: Option<crate::tool_context::ReasoningEffortHandle>,
     session_reasoning_effort: Option<crate::tool_context::ReasoningEffortHandle>,
@@ -934,7 +934,7 @@ impl InProcessRuntime {
     pub async fn activate_capability(
         &self,
         session_id: SessionId,
-        capability: impl Into<everruns_contracts::CapabilityRef>,
+        capability: impl Into<agentskit_contracts::CapabilityRef>,
     ) -> Result<CapabilityDelta> {
         let mut capability = capability.into();
         let registry = self.host_composition.capability_registry();
@@ -1284,9 +1284,9 @@ impl InProcessRuntime {
     async fn inspect_context_with_ids(
         &self,
         session_id: SessionId,
-        harness_id: everruns_contracts::typed_id::HarnessId,
+        harness_id: agentskit_contracts::typed_id::HarnessId,
         agent_id: Option<AgentId>,
-        mcp_tool_definitions: &[everruns_contracts::tool_types::ToolDefinition],
+        mcp_tool_definitions: &[agentskit_contracts::tool_types::ToolDefinition],
     ) -> Result<AssembledTurnContext> {
         crate::host::inspect_turn_context(
             self.harness_store.as_ref(),

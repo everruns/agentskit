@@ -4,7 +4,7 @@
 //! The [`crate::model_profiles`] adapters accept typed [`crate::DriverId`] values.
 //!
 //! ```
-//! use everruns_contracts::model_profile_data::get_model_profile;
+//! use agentskit_contracts::model_profile_data::get_model_profile;
 //! let profile = get_model_profile("anthropic", "claude-sonnet-5").expect("known model");
 //! assert_eq!(profile.family, "claude-sonnet-5");
 //! ```

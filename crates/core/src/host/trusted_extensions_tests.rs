@@ -1,12 +1,12 @@
 use std::sync::{Arc, Mutex};
 
+use agentskit_contracts::CapabilityRef;
+use agentskit_contracts::error::Result;
+use agentskit_contracts::knowledge::{KnowledgeQuery, KnowledgeResults};
+use agentskit_contracts::runtime::budget::BudgetToolResponse;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::{AgentId, MessageId, SessionId};
 use async_trait::async_trait;
-use everruns_contracts::CapabilityRef;
-use everruns_contracts::error::Result;
-use everruns_contracts::knowledge::{KnowledgeQuery, KnowledgeResults};
-use everruns_contracts::runtime::budget::BudgetToolResponse;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::{AgentId, MessageId, SessionId};
 
 use super::*;
 use crate::Capability;
@@ -68,7 +68,7 @@ impl crate::Capability for Unknown {
 }
 
 fn builder() -> InProcessRuntimeBuilder {
-    InProcessRuntimeBuilder::new().model_spec(everruns_contracts::model_spec::ModelSpec::on(
+    InProcessRuntimeBuilder::new().model_spec(agentskit_contracts::model_spec::ModelSpec::on(
         "test", "model",
     ))
 }
@@ -205,8 +205,8 @@ async fn automatic_knowledge_adds_evidence_only_when_configured() {
 struct PlatformTools(Arc<Mutex<Vec<MessageId>>>);
 #[async_trait]
 impl crate::McpToolInvoker for PlatformTools {
-    async fn invoke(&self, call: &ToolCall) -> Result<everruns_contracts::tool_types::ToolResult> {
-        let mut result = everruns_contracts::tool_types::ToolResult::error("served by the host");
+    async fn invoke(&self, call: &ToolCall) -> Result<agentskit_contracts::tool_types::ToolResult> {
+        let mut result = agentskit_contracts::tool_types::ToolResult::error("served by the host");
         result.tool_call_id = call.id.clone();
         Ok(result)
     }
@@ -216,7 +216,7 @@ impl HostMcp for PlatformTools {
     async fn tool_definitions(&self, input: MessageId) -> Result<Vec<ToolDefinition>> {
         self.0.lock().unwrap().push(input);
         Ok(vec![ToolDefinition::ClientSide(
-            everruns_contracts::tool_types::ClientSideTool::new(
+            agentskit_contracts::tool_types::ClientSideTool::new(
                 "mcp_docs__search",
                 "Search the docs",
                 serde_json::json!({"type": "object"}),

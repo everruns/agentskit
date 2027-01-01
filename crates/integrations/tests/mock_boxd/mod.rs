@@ -16,7 +16,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::pin::Pin;
 use std::sync::{Arc, Mutex as StdMutex};
 
-use everruns_integrations::boxd::mock_proto as pb;
+use agentskit_integrations::boxd::mock_proto as pb;
 use futures::{Stream, StreamExt};
 use tonic::{Request, Response, Status, Streaming};
 

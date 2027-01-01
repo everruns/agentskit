@@ -7,22 +7,22 @@
 //! A public IP-literal URL passes the runtime's DNS-pinned SSRF validation
 //! without resolving (and the fake egress never actually connects).
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::tool_types::{ToolCall, ToolResult};
-use everruns_core::command::{CommandDescriptor, CommandSource};
-use everruns_core::host::HostComposition;
-use everruns_core::host::{AgentBuilder, HarnessBuilder, SessionBuilder};
-use everruns_core::{
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::tool_types::{ToolCall, ToolResult};
+use agentskit_core::command::{CommandDescriptor, CommandSource};
+use agentskit_core::host::HostComposition;
+use agentskit_core::host::{AgentBuilder, HarnessBuilder, SessionBuilder};
+use agentskit_core::{
     Capability, CapabilityMcpServer, CapabilityMcpServers, CapabilityRegistry, CapabilityStatus,
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
     McpServerActsAs, ScopedMcpServer, ScopedMcpServers, Tool, ToolExecutionResult,
     tool_context::ToolContext,
 };
-use everruns_llmsim::LlmSimRuntimeExt;
-use everruns_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+use agentskit_llmsim::LlmSimRuntimeExt;
+use agentskit_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
@@ -153,26 +153,26 @@ impl Tool for LiveTool {
 struct CountingPreHook(Arc<HookCounts>);
 
 #[async_trait]
-impl everruns_core::tool_hooks::BeforeToolHook for CountingPreHook {
+impl agentskit_core::tool_hooks::BeforeToolHook for CountingPreHook {
     async fn before_exec(
         &self,
         tool_call: ToolCall,
-        _tool_def: &everruns_contracts::tool_types::ToolDefinition,
+        _tool_def: &agentskit_contracts::tool_types::ToolDefinition,
         _context: &ToolContext,
-    ) -> everruns_core::tool_hooks::BeforeToolDecision {
+    ) -> agentskit_core::tool_hooks::BeforeToolDecision {
         self.0.pre.fetch_add(1, Ordering::SeqCst);
-        everruns_core::tool_hooks::BeforeToolDecision::Continue(tool_call)
+        agentskit_core::tool_hooks::BeforeToolDecision::Continue(tool_call)
     }
 }
 
 struct CountingPostHook(Arc<HookCounts>);
 
 #[async_trait]
-impl everruns_core::tool_hooks::AfterToolHook for CountingPostHook {
+impl agentskit_core::tool_hooks::AfterToolHook for CountingPostHook {
     async fn after_exec(
         &self,
         _tool_call: &ToolCall,
-        _tool_def: &everruns_contracts::tool_types::ToolDefinition,
+        _tool_def: &agentskit_contracts::tool_types::ToolDefinition,
         _result: &mut ToolResult,
         _context: &ToolContext,
     ) {
@@ -212,14 +212,14 @@ impl Capability for LiveCapability {
     fn before_tool_hooks(
         &self,
         _config: &serde_json::Value,
-    ) -> Vec<Arc<dyn everruns_core::tool_hooks::BeforeToolHook>> {
+    ) -> Vec<Arc<dyn agentskit_core::tool_hooks::BeforeToolHook>> {
         vec![Arc::new(CountingPreHook(self.hooks.clone()))]
     }
 
     fn after_tool_hooks(
         &self,
         _config: &serde_json::Value,
-    ) -> Vec<Arc<dyn everruns_core::tool_hooks::AfterToolHook>> {
+    ) -> Vec<Arc<dyn agentskit_core::tool_hooks::AfterToolHook>> {
         vec![Arc::new(CountingPostHook(self.hooks.clone()))]
     }
 
@@ -257,9 +257,9 @@ impl Capability for LiveCapability {
 async fn runtime_discovers_and_executes_scoped_mcp_tool() {
     let traffic = Arc::new(Mutex::new(McpTraffic::default()));
     let seed = 808u128;
-    let harness_id = everruns_contracts::typed_id::HarnessId::from_seed(seed);
-    let agent_id = everruns_contracts::typed_id::AgentId::from_seed(seed);
-    let session_id = everruns_contracts::typed_id::SessionId::from_seed(seed);
+    let harness_id = agentskit_contracts::typed_id::HarnessId::from_seed(seed);
+    let agent_id = agentskit_contracts::typed_id::AgentId::from_seed(seed);
+    let session_id = agentskit_contracts::typed_id::SessionId::from_seed(seed);
 
     let mcp_tool_call = ToolCall {
         id: "call_1".to_string(),
@@ -267,7 +267,7 @@ async fn runtime_discovers_and_executes_scoped_mcp_tool() {
         arguments: json!({ "message": "hi" }),
     };
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform_with_egress(traffic.clone()))
         .llm_sim_as_default(
             LlmSimConfig::fixed("Calling the docs MCP tool.")
@@ -333,9 +333,9 @@ async fn runtime_discovers_and_executes_scoped_mcp_tool() {
 async fn host_reads_probes_and_watches_mcp_readiness() {
     let traffic = Arc::new(Mutex::new(McpTraffic::default()));
     let seed = 1342u128;
-    let harness_id = everruns_contracts::typed_id::HarnessId::from_seed(seed);
-    let session_id = everruns_contracts::typed_id::SessionId::from_seed(seed);
-    let runtime = everruns::batteries::runtime_builder()
+    let harness_id = agentskit_contracts::typed_id::HarnessId::from_seed(seed);
+    let session_id = agentskit_contracts::typed_id::SessionId::from_seed(seed);
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform_with_egress(traffic.clone()))
         .llm_sim_as_default(LlmSimConfig::fixed("unused"))
         .default_model(ModelSpec::on((DriverId::LlmSim).as_str(), "llmsim-model"))
@@ -358,7 +358,7 @@ async fn host_reads_probes_and_watches_mcp_readiness() {
     let docs = cold
         .server("docs")
         .expect("one entry per configured server");
-    assert_eq!(docs.status, everruns::McpDiscoveryStatus::Pending);
+    assert_eq!(docs.status, agentskit::McpDiscoveryStatus::Pending);
     assert_eq!((docs.last_probe, docs.tool_count), (None, 0));
     assert_eq!(
         traffic.lock().unwrap().tools_list_calls,
@@ -373,7 +373,7 @@ async fn host_reads_probes_and_watches_mcp_readiness() {
         .await
         .expect("reconnect probes every eager server");
     let docs = probed.server("docs").expect("docs");
-    assert_eq!(docs.status, everruns::McpDiscoveryStatus::Ready);
+    assert_eq!(docs.status, agentskit::McpDiscoveryStatus::Ready);
     assert_eq!(docs.tool_count, 1);
     assert!(docs.last_probe.is_some() && docs.reason.is_none());
     assert!(probed.revision > cold.revision);
@@ -384,7 +384,7 @@ async fn host_reads_probes_and_watches_mcp_readiness() {
             .mcp_discovery_statuses(session_id)
             .await
             .expect("statuses"),
-        vec![("docs".to_string(), everruns::McpDiscoveryStatus::Ready)]
+        vec![("docs".to_string(), agentskit::McpDiscoveryStatus::Ready)]
     );
 
     // The probed catalog serves the next turn without another tools/list.
@@ -421,7 +421,7 @@ async fn live_capability_activation_and_deactivation_refresh_every_surface() {
         }))
         .build();
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
         .llm_sim_as_default(LlmSimConfig::scripted(vec![
             SimTurn::Assistant("before activation".to_string()),
@@ -482,7 +482,7 @@ async fn live_capability_activation_and_deactivation_refresh_every_surface() {
     let invalid = runtime
         .activate_capability(
             session_id,
-            everruns_contracts::CapabilityRef::new("live_test"),
+            agentskit_contracts::CapabilityRef::new("live_test"),
         )
         .await
         .expect_err("invalid config must fail before mutation");
@@ -491,7 +491,10 @@ async fn live_capability_activation_and_deactivation_refresh_every_surface() {
     let delta = runtime
         .activate_capability(
             session_id,
-            everruns_contracts::CapabilityRef::with_config("live_test", json!({ "enabled": true })),
+            agentskit_contracts::CapabilityRef::with_config(
+                "live_test",
+                json!({ "enabled": true }),
+            ),
         )
         .await
         .expect("activation succeeds");
@@ -499,7 +502,10 @@ async fn live_capability_activation_and_deactivation_refresh_every_surface() {
     let duplicate = runtime
         .activate_capability(
             session_id,
-            everruns_contracts::CapabilityRef::with_config("live_test", json!({ "enabled": true })),
+            agentskit_contracts::CapabilityRef::with_config(
+                "live_test",
+                json!({ "enabled": true }),
+            ),
         )
         .await
         .expect("activation is idempotent");
@@ -655,12 +661,12 @@ async fn capability_registered_after_startup_behaves_like_one_composed_at_startu
         }))
         .build();
 
-    let harness_id = everruns_contracts::typed_id::HarnessId::from_seed(917);
-    let agent_id = everruns_contracts::typed_id::AgentId::from_seed(917);
-    let active_session_id = everruns_contracts::typed_id::SessionId::from_seed(917);
-    let bystander_session_id = everruns_contracts::typed_id::SessionId::from_seed(918);
+    let harness_id = agentskit_contracts::typed_id::HarnessId::from_seed(917);
+    let agent_id = agentskit_contracts::typed_id::AgentId::from_seed(917);
+    let active_session_id = agentskit_contracts::typed_id::SessionId::from_seed(917);
+    let bystander_session_id = agentskit_contracts::typed_id::SessionId::from_seed(918);
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform)
         .llm_sim_as_default(LlmSimConfig::scripted(vec![
             SimTurn::ToolCalls(vec![
@@ -709,7 +715,10 @@ async fn capability_registered_after_startup_behaves_like_one_composed_at_startu
     let unknown = runtime
         .activate_capability(
             active_session_id,
-            everruns_contracts::CapabilityRef::with_config("live_test", json!({ "enabled": true })),
+            agentskit_contracts::CapabilityRef::with_config(
+                "live_test",
+                json!({ "enabled": true }),
+            ),
         )
         .await
         .expect_err("an unregistered capability cannot be activated");
@@ -744,7 +753,7 @@ async fn capability_registered_after_startup_behaves_like_one_composed_at_startu
     let invalid = runtime
         .activate_capability(
             active_session_id,
-            everruns_contracts::CapabilityRef::new("live_test"),
+            agentskit_contracts::CapabilityRef::new("live_test"),
         )
         .await
         .expect_err("invalid config must fail before mutation");
@@ -753,7 +762,10 @@ async fn capability_registered_after_startup_behaves_like_one_composed_at_startu
     let delta = runtime
         .activate_capability(
             active_session_id,
-            everruns_contracts::CapabilityRef::with_config("live_test", json!({ "enabled": true })),
+            agentskit_contracts::CapabilityRef::with_config(
+                "live_test",
+                json!({ "enabled": true }),
+            ),
         )
         .await
         .expect("activation succeeds for a late-registered capability");
@@ -834,7 +846,10 @@ async fn capability_registered_after_startup_behaves_like_one_composed_at_startu
     let back_on = runtime
         .activate_capability(
             active_session_id,
-            everruns_contracts::CapabilityRef::with_config("live_test", json!({ "enabled": true })),
+            agentskit_contracts::CapabilityRef::with_config(
+                "live_test",
+                json!({ "enabled": true }),
+            ),
         )
         .await
         .expect("re-activation succeeds");
@@ -856,7 +871,7 @@ async fn capability_registered_after_startup_behaves_like_one_composed_at_startu
 #[tokio::test]
 async fn live_registration_rejects_duplicate_ids_and_alias_collisions() {
     let hooks = Arc::new(HookCounts::default());
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(
             HostComposition::builder()
                 .capability_registry(CapabilityRegistry::new())
@@ -901,7 +916,10 @@ async fn live_registration_rejects_duplicate_ids_and_alias_collisions() {
     runtime
         .activate_capability(
             session_id,
-            everruns_contracts::CapabilityRef::with_config("live_test", json!({ "enabled": true })),
+            agentskit_contracts::CapabilityRef::with_config(
+                "live_test",
+                json!({ "enabled": true }),
+            ),
         )
         .await
         .expect("the originally registered capability still activates");
@@ -951,7 +969,7 @@ async fn concurrent_registration_during_a_turn_is_safe() {
     const REGISTRATIONS: usize = 32;
 
     let runtime = Arc::new(
-        everruns::batteries::runtime_builder()
+        agentskit::batteries::runtime_builder()
             .host_composition(
                 HostComposition::builder()
                     .capability_registry(CapabilityRegistry::new())

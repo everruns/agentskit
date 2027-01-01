@@ -8,7 +8,7 @@
 
 use super::{Capability, CapabilityLocalization, CapabilityStatus};
 use crate::background_run::SpawnBackgroundTool;
-use everruns_core::tools::Tool;
+use agentskit_core::tools::Tool;
 
 /// Capability id used by the auto-activator in
 /// `collect_capabilities_with_configs`.
@@ -61,7 +61,10 @@ impl Capability for BackgroundExecutionCapability {
         vec![Box::new(SpawnBackgroundTool)]
     }
 
-    fn auto_activates_for(&self, tools: &[everruns_contracts::tool_types::ToolDefinition]) -> bool {
+    fn auto_activates_for(
+        &self,
+        tools: &[agentskit_contracts::tool_types::ToolDefinition],
+    ) -> bool {
         tools
             .iter()
             .any(|tool| tool.hints().supports_background == Some(true))
@@ -72,26 +75,26 @@ impl Capability for BackgroundExecutionCapability {
 pub struct BackgroundToolTaskExecutor;
 
 #[async_trait::async_trait]
-impl everruns_core::session_task::TaskExecutor for BackgroundToolTaskExecutor {
+impl agentskit_core::session_task::TaskExecutor for BackgroundToolTaskExecutor {
     fn kind(&self) -> &str {
-        everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL
+        agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL
     }
 
     fn ownership(
         &self,
-        task: &everruns_core::session_task::SessionTask,
-    ) -> everruns_core::session_task::TaskOwnership {
+        task: &agentskit_core::session_task::SessionTask,
+    ) -> agentskit_core::session_task::TaskOwnership {
         crate::background_run::background_task_ownership(task)
     }
 
-    fn local_owner_process(&self, task: &everruns_core::session_task::SessionTask) -> Option<u32> {
+    fn local_owner_process(&self, task: &agentskit_core::session_task::SessionTask) -> Option<u32> {
         crate::background_run::background_task_owner_process(task)
     }
 
     /// Re-attach when `spec["reattachable"]` is true (set at spawn time when
     /// the tool declared `idempotent` or `readonly` hints). Tools without this
     /// flag are still failed as orphaned so side-effecting runs are not doubled.
-    fn can_reattach_task(&self, task: &everruns_core::session_task::SessionTask) -> bool {
+    fn can_reattach_task(&self, task: &agentskit_core::session_task::SessionTask) -> bool {
         task.spec
             .get("reattachable")
             .and_then(|v| v.as_bool())
@@ -101,9 +104,9 @@ impl everruns_core::session_task::TaskExecutor for BackgroundToolTaskExecutor {
     /// Re-execute the tool from spec after worker loss.
     async fn start(
         &self,
-        task: &everruns_core::session_task::SessionTask,
-        context: &everruns_core::tool_context::ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+        task: &agentskit_core::session_task::SessionTask,
+        context: &agentskit_core::tool_context::ToolContext,
+    ) -> agentskit_contracts::error::Result<()> {
         crate::background_run::reattach_background_run(task, context).await
     }
 
@@ -113,15 +116,15 @@ impl everruns_core::session_task::TaskExecutor for BackgroundToolTaskExecutor {
     /// polling design works even when this call executes on a different worker.
     async fn cancel(
         &self,
-        _task: &everruns_core::session_task::SessionTask,
-        _context: &everruns_core::tool_context::ToolContext,
-    ) -> everruns_contracts::error::Result<()> {
+        _task: &agentskit_core::session_task::SessionTask,
+        _context: &agentskit_core::tool_context::ToolContext,
+    ) -> agentskit_contracts::error::Result<()> {
         Ok(())
     }
 }
 
 inventory::submit! {
-    everruns_core::session_task::TaskExecutorPlugin {
+    agentskit_core::session_task::TaskExecutorPlugin {
         executor: || std::sync::Arc::new(BackgroundToolTaskExecutor),
     }
 }
@@ -134,17 +137,17 @@ mod tests {
 
     #[test]
     fn can_reattach_task_true_when_spec_reattachable_true() {
-        use chrono::Utc;
-        use everruns_core::session_task::{
+        use agentskit_core::session_task::{
             SessionTask, SessionTaskState, TaskExecutor, TaskWakePolicy,
         };
+        use chrono::Utc;
 
         let exec = BackgroundToolTaskExecutor;
         let task = SessionTask {
             id: "t1".to_string(),
-            session_id: everruns_contracts::typed_id::SessionId::new(),
+            session_id: agentskit_contracts::typed_id::SessionId::new(),
             root_session_id: None,
-            kind: everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
+            kind: agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
             display_name: "test".to_string(),
             spec: serde_json::json!({ "tool": "get_current_time", "reattachable": true }),
             state: SessionTaskState::Running,
@@ -159,7 +162,7 @@ mod tests {
             attempt: 1,
             worker_id: None,
             heartbeat_at: None,
-            links: everruns_core::session_task::TaskLinks::default(),
+            links: agentskit_core::session_task::TaskLinks::default(),
             wake_policy: TaskWakePolicy::Silent,
             created_at: Utc::now(),
             started_at: None,
@@ -171,17 +174,17 @@ mod tests {
 
     #[test]
     fn can_reattach_task_false_when_spec_reattachable_false() {
-        use chrono::Utc;
-        use everruns_core::session_task::{
+        use agentskit_core::session_task::{
             SessionTask, SessionTaskState, TaskExecutor, TaskWakePolicy,
         };
+        use chrono::Utc;
 
         let exec = BackgroundToolTaskExecutor;
         let task = SessionTask {
             id: "t2".to_string(),
-            session_id: everruns_contracts::typed_id::SessionId::new(),
+            session_id: agentskit_contracts::typed_id::SessionId::new(),
             root_session_id: None,
-            kind: everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
+            kind: agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
             display_name: "test".to_string(),
             spec: serde_json::json!({ "tool": "some_side_effecting_tool", "reattachable": false }),
             state: SessionTaskState::Running,
@@ -196,7 +199,7 @@ mod tests {
             attempt: 1,
             worker_id: None,
             heartbeat_at: None,
-            links: everruns_core::session_task::TaskLinks::default(),
+            links: agentskit_core::session_task::TaskLinks::default(),
             wake_policy: TaskWakePolicy::Silent,
             created_at: Utc::now(),
             started_at: None,
@@ -208,17 +211,17 @@ mod tests {
 
     #[test]
     fn can_reattach_task_false_when_spec_has_no_reattachable_field() {
-        use chrono::Utc;
-        use everruns_core::session_task::{
+        use agentskit_core::session_task::{
             SessionTask, SessionTaskState, TaskExecutor, TaskWakePolicy,
         };
+        use chrono::Utc;
 
         let exec = BackgroundToolTaskExecutor;
         let task = SessionTask {
             id: "t3".to_string(),
-            session_id: everruns_contracts::typed_id::SessionId::new(),
+            session_id: agentskit_contracts::typed_id::SessionId::new(),
             root_session_id: None,
-            kind: everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
+            kind: agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL.to_string(),
             display_name: "test".to_string(),
             spec: serde_json::json!({ "tool": "old_task_without_reattachable_flag" }),
             state: SessionTaskState::Running,
@@ -233,7 +236,7 @@ mod tests {
             attempt: 1,
             worker_id: None,
             heartbeat_at: None,
-            links: everruns_core::session_task::TaskLinks::default(),
+            links: agentskit_core::session_task::TaskLinks::default(),
             wake_policy: TaskWakePolicy::Silent,
             created_at: Utc::now(),
             started_at: None,

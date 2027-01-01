@@ -23,16 +23,16 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use base64::Engine as _;
-use everruns_contracts::runtime::exec_tool_result::ExecToolResultPayload;
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::runtime::exec_tool_result::ExecToolResultPayload;
+use agentskit_contracts::session_sandbox::{
     OwnedSandbox, SandboxAdminError, SessionSandboxConfig, SessionSandboxContext,
     SessionSandboxExecRequest, SessionSandboxExecResponse, SessionSandboxInstance,
     SessionSandboxLease, SessionSandboxProvider, SessionSandboxReadFileResponse,
     SessionSandboxState, SessionSandboxStatus, SessionSandboxStatusResponse,
     SessionSandboxWriteFileResponse,
 };
-use everruns_contracts::tools::ToolExecutionResult;
+use agentskit_contracts::tools::ToolExecutionResult;
+use base64::Engine as _;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tracing::warn;
@@ -393,7 +393,7 @@ impl SessionSandboxProvider for ModalSessionSandboxProvider {
         &self,
         token: &str,
         external_id: &str,
-    ) -> Result<everruns_contracts::session_sandbox::ProviderSandboxView, SandboxAdminError> {
+    ) -> Result<agentskit_contracts::session_sandbox::ProviderSandboxView, SandboxAdminError> {
         super::owned::describe(&admin_client(token)?, external_id).await
     }
 
@@ -632,7 +632,7 @@ impl SessionSandboxProvider for ModalSessionSandboxProvider {
                 ToolExecutionResult::tool_error(format!("Failed to decode {full_path}: {e}"))
             })?;
         refresh_lease(context, config, instance, &state).await?;
-        let (content, encoding) = everruns_contracts::runtime::SessionFile::encode_content(&bytes);
+        let (content, encoding) = agentskit_contracts::runtime::SessionFile::encode_content(&bytes);
         Ok(SessionSandboxReadFileResponse {
             path: full_path,
             content,

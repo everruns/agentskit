@@ -11,9 +11,9 @@ pub fn observe_compaction(event: &SessionEvent) -> Option<CompactionObservation>
     ) {
         return None;
     }
-    let data = everruns_core::events::deserialize_event_data(
+    let data = agentskit_core::events::deserialize_event_data(
         event.event_type(),
         event.canonical_json().get("data")?.clone(),
     );
-    everruns_core::compaction_observation::observe_compaction(&data)
+    agentskit_core::compaction_observation::observe_compaction(&data)
 }

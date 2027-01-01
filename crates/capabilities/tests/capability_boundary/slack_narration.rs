@@ -1,7 +1,7 @@
-use everruns_capabilities::capabilities::SlackCapability;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_core::capabilities::Capability;
-use everruns_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
+use agentskit_capabilities::capabilities::SlackCapability;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_core::capabilities::Capability;
+use agentskit_core::tool_narration::{ToolNarrationContext, ToolNarrationPhase};
 use serde_json::json;
 
 #[test]

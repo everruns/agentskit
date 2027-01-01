@@ -9,20 +9,20 @@ use super::outputs::{
     normalize_workspace_path,
 };
 use super::resolve::{ResolvedImageModel, build_driver, resolve_image_model};
-use async_trait::async_trait;
-use everruns_contracts::images::{ImageInput, ImageProgress, ImageRequest, ImagesDriver};
-use everruns_contracts::runtime::background::{
+use agentskit_contracts::images::{ImageInput, ImageProgress, ImageRequest, ImagesDriver};
+use agentskit_contracts::runtime::background::{
     BackgroundEventSink, BackgroundExecutableTool, BackgroundOutcome,
 };
-use everruns_contracts::runtime::connection_services::ProviderCredentialStore;
-use everruns_contracts::runtime::session_file::SessionFile;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tool_narration::{
+use agentskit_contracts::runtime::connection_services::ProviderCredentialStore;
+use agentskit_contracts::runtime::session_file::SessionFile;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tool_narration::{
     ToolNarrationContext, ToolNarrationPhase, narrate_labeled_action,
 };
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::{ToolCall, ToolHints};
-use everruns_contracts::typed_id::ImageId;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::{ToolCall, ToolHints};
+use agentskit_contracts::typed_id::ImageId;
+use async_trait::async_trait;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::sync::Arc;

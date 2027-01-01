@@ -83,7 +83,7 @@ pub const CREDENTIAL_SERVICE: &str = "credential_service";
 /// credential store asks over its link.
 pub const PROVIDER_CREDENTIALS: &str = "provider_credentials";
 /// A roles question or change as the turn's person
-/// (`everruns_contracts::roles::RolesRequest`): the turn's authority, the
+/// (`agentskit_contracts::roles::RolesRequest`): the turn's authority, the
 /// agent's role set, an assign or a remove.
 pub const ROLES: &str = "roles";
 /// The credential lookups [`CREDENTIALS`] serves.

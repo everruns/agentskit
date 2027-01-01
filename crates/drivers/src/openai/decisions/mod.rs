@@ -3,7 +3,7 @@
 //! as an Everruns decision driver.
 //!
 //! The Decisions API answers typed questions about text, on GPT-6 Luna. This
-//! crate puts it behind `everruns_contracts::decision_driver::DecisionDriver`,
+//! crate puts it behind `agentskit_contracts::decision_driver::DecisionDriver`,
 //! so it answers the same `DecisionRequest`s TypeSafe does and callers never
 //! call OpenAI directly: guardrails, the `Decisions` facade, and capability
 //! internals reach it through the deployment's decision router.
@@ -23,18 +23,18 @@ pub mod wire;
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns_contracts::decisions::{
+use agentskit_contracts::decisions::{
     DecisionAnswer, DecisionOutcome, DecisionQuestion, DecisionRequest,
 };
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::llm_error::LlmErrorKind;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::llm_error::LlmErrorKind;
+use async_trait::async_trait;
 use serde_json::Value;
 
 use self::wire::{
     AnswerBody, ChoiceBody, DecisionBody, DecisionResponse, LevelBody, QuestionBody, parse_response,
 };
-use everruns_contracts::decision_driver::{
+use agentskit_contracts::decision_driver::{
     DecisionDriver, DecisionDriverCapabilities, NativePrimitives,
 };
 
@@ -124,7 +124,7 @@ impl OpenAIDecisionDriver {
 
     async fn decide(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         body: &DecisionBody,
     ) -> Result<DecisionResponse> {
         let url = endpoint
@@ -431,7 +431,7 @@ impl DecisionDriver for OpenAIDecisionDriver {
 
     async fn evaluate(
         &self,
-        endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
+        endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
         request: DecisionRequest,
     ) -> Result<DecisionOutcome> {
         if request.is_empty() {

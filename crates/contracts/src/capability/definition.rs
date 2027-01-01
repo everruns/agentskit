@@ -10,25 +10,25 @@
 //! capability crates can depend on `everruns-contracts` alone.
 //!
 //! Application authors normally consume these types re-exported as
-//! `everruns::capability`.
+//! `agentskit::capability`.
 //!
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::capability::definition::{
+//! use agentskit_contracts::capability::definition::{
 //!     self as capability, Context, Definition, Error, Handler,
 //! };
 //!
 //! #[derive(capability::Deserialize, capability::JsonSchema)]
-//! #[serde(crate = "everruns_contracts::capability::serde")]
-//! #[schemars(crate = "everruns_contracts::capability::schemars")]
+//! #[serde(crate = "agentskit_contracts::capability::serde")]
+//! #[schemars(crate = "agentskit_contracts::capability::schemars")]
 //! struct LookupInput {
 //!     city: String,
 //! }
 //!
 //! #[derive(capability::Serialize, capability::JsonSchema)]
-//! #[serde(crate = "everruns_contracts::capability::serde")]
-//! #[schemars(crate = "everruns_contracts::capability::schemars")]
+//! #[serde(crate = "agentskit_contracts::capability::serde")]
+//! #[schemars(crate = "agentskit_contracts::capability::schemars")]
 //! struct LookupOutput {
 //!     city: String,
 //!     forecast: String,
@@ -383,15 +383,15 @@ impl<H: Handler> ErasedHandler for HandlerAdapter<H> {
 /// # Example
 ///
 /// ```
-/// use everruns_contracts::capability::definition::{self as capability, json_schema_for};
+/// use agentskit_contracts::capability::definition::{self as capability, json_schema_for};
 ///
 /// /// The same ceiling the scan loop applies to its own input.
 /// const MAX_REPOS: u32 = 50;
 ///
 /// /// Configuration for the repository scout.
 /// #[derive(Default, capability::Deserialize, capability::JsonSchema)]
-/// #[serde(crate = "everruns_contracts::capability::serde", deny_unknown_fields, default)]
-/// #[schemars(crate = "everruns_contracts::capability::schemars")]
+/// #[serde(crate = "agentskit_contracts::capability::serde", deny_unknown_fields, default)]
+/// #[schemars(crate = "agentskit_contracts::capability::schemars")]
 /// struct ScoutConfig {
 ///     /// Maximum number of repositories to scan.
 ///     #[schemars(range(min = 1, max = MAX_REPOS))]

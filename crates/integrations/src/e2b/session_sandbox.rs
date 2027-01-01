@@ -2,16 +2,16 @@
 
 use std::time::Duration;
 
-use everruns_contracts::runtime::SessionFile;
-use everruns_contracts::runtime::exec_tool_result::ExecToolResultPayload;
-use everruns_contracts::session_sandbox::{
+use agentskit_contracts::runtime::SessionFile;
+use agentskit_contracts::runtime::exec_tool_result::ExecToolResultPayload;
+use agentskit_contracts::session_sandbox::{
     OwnedSandbox, SandboxAdminError, SessionSandboxConfig, SessionSandboxContext,
     SessionSandboxExecRequest, SessionSandboxExecResponse, SessionSandboxInstance,
     SessionSandboxLease, SessionSandboxProvider, SessionSandboxReadFileResponse,
     SessionSandboxState, SessionSandboxStatus, SessionSandboxStatusResponse,
     SessionSandboxWriteFileResponse,
 };
-use everruns_contracts::tools::ToolExecutionResult;
+use agentskit_contracts::tools::ToolExecutionResult;
 use serde_json::{Value, json};
 use tracing::warn;
 
@@ -33,9 +33,9 @@ fn is_not_found(error: &str) -> bool {
 
 fn desktop_display(
     config: &SessionSandboxConfig,
-) -> Option<everruns_contracts::runtime::computer_use::DisplaySize> {
+) -> Option<agentskit_contracts::runtime::computer_use::DisplaySize> {
     config.desktop().map(|settings| {
-        everruns_contracts::runtime::computer_use::ComputerUseConfig::from_value_or_default(
+        agentskit_contracts::runtime::computer_use::ComputerUseConfig::from_value_or_default(
             &settings,
         )
         .display()
@@ -163,7 +163,7 @@ impl SessionSandboxProvider for E2BSessionSandboxProvider {
         &self,
         token: &str,
         external_id: &str,
-    ) -> Result<everruns_contracts::session_sandbox::ProviderSandboxView, SandboxAdminError> {
+    ) -> Result<agentskit_contracts::session_sandbox::ProviderSandboxView, SandboxAdminError> {
         super::owned::describe(&E2BClient::new(token.to_string()), external_id).await
     }
 
@@ -326,9 +326,9 @@ impl SessionSandboxProvider for E2BSessionSandboxProvider {
         context: &dyn SessionSandboxContext,
         config: &SessionSandboxConfig,
         instance: &SessionSandboxInstance,
-        display: everruns_contracts::runtime::computer_use::DisplaySize,
+        display: agentskit_contracts::runtime::computer_use::DisplaySize,
     ) -> Result<
-        Box<dyn everruns_contracts::runtime::computer_use::ComputerSession>,
+        Box<dyn agentskit_contracts::runtime::computer_use::ComputerSession>,
         ToolExecutionResult,
     > {
         if config.desktop().is_none() {
@@ -532,8 +532,8 @@ mod tests {
     use super::*;
     use std::sync::Arc;
 
+    use agentskit_contracts::typed_id::SessionId;
     use async_trait::async_trait;
-    use everruns_contracts::typed_id::SessionId;
     use tokio::sync::Mutex;
 
     #[derive(Clone)]
@@ -559,7 +559,7 @@ mod tests {
         async fn sandbox_connection_token(
             &self,
             _: &str,
-            _: &everruns_contracts::session_sandbox::SessionSandboxCredential,
+            _: &agentskit_contracts::session_sandbox::SessionSandboxCredential,
         ) -> Result<Option<String>, ToolExecutionResult> {
             Ok(Some("api-key".to_string()))
         }

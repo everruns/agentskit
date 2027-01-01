@@ -15,7 +15,7 @@ use super::*;
 /// Anthropic rejects on models without fast mode.
 pub(super) fn fast_mode(
     speed: Option<&str>,
-    profile: Option<&everruns_contracts::ModelProfile>,
+    profile: Option<&agentskit_contracts::ModelProfile>,
 ) -> Option<&'static str> {
     let wants_fast = matches!(speed, Some("fast" | "priority"));
     let offered = profile
@@ -32,7 +32,7 @@ pub(super) fn served_tier(speed: Option<&str>) -> Option<String> {
 
 pub(super) struct PreparedRequest {
     pub(super) request: AnthropicRequest,
-    pub(super) tool_projection: everruns_contracts::ToolRequestProjection,
+    pub(super) tool_projection: agentskit_contracts::ToolRequestProjection,
     pub(super) needs_interleaved_thinking: bool,
     pub(super) wants_million_context: bool,
     pub(super) wants_cache_diagnostics: bool,
@@ -44,7 +44,7 @@ pub(super) struct PreparedRequest {
 impl AnthropicChatDriver {
     pub(super) fn prepare_request(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<PreparedRequest> {
@@ -55,8 +55,8 @@ impl AnthropicChatDriver {
         let prompt_cache_enabled = prompt_cache.is_some();
         let (wire_model, wants_million_context) = split_million_context(&config.model);
         crate::anthropic::prefill::reject_trailing_assistant(wire_model, &messages)?;
-        let profile = everruns_contracts::get_model_profile(
-            &everruns_contracts::DriverId::Anthropic,
+        let profile = agentskit_contracts::get_model_profile(
+            &agentskit_contracts::DriverId::Anthropic,
             wire_model,
         );
         let requested_server_compaction = config
@@ -88,7 +88,7 @@ impl AnthropicChatDriver {
         // The explicit strategy caches only the stable prefix (tools, system):
         // no breakpoints on the conversation, so it is never written to cache.
         let message_cache_enabled = prompt_cache.is_some_and(|cfg| {
-            cfg.strategy != everruns_contracts::driver_registry::PromptCacheStrategy::Explicit
+            cfg.strategy != agentskit_contracts::driver_registry::PromptCacheStrategy::Explicit
         }) && !wants_server_compaction;
         // Inline tool changes need every change on a system message; when one
         // cannot be placed, the request goes out as before (see `tool_changes`).
@@ -96,7 +96,7 @@ impl AnthropicChatDriver {
         let convert = |inline: bool| {
             // Inline mode sends the epoch's system prompt too; prompt text
             // added since rides in the changes' notes.
-            let sent = everruns_contracts::tool_changes::with_system_prompt(
+            let sent = agentskit_contracts::tool_changes::with_system_prompt(
                 &messages,
                 config.system_prompt_baseline.as_deref().filter(|_| inline),
             );
@@ -199,7 +199,7 @@ impl AnthropicChatDriver {
             // its prompt-cache breakpoint when it carried one.
             let position = entries.iter().position(|entry| {
                 matches!(entry, AnthropicToolEntry::Function(tool)
-                    if tool.name == everruns_contracts::native_computer::COMPUTER_TOOL_NAME)
+                    if tool.name == agentskit_contracts::native_computer::COMPUTER_TOOL_NAME)
             });
             if let Some(position) = position {
                 let cached = matches!(&entries[position],
@@ -214,7 +214,7 @@ impl AnthropicChatDriver {
             // its prompt-cache breakpoint when it carried one.
             let position = entries.iter().position(|entry| {
                 matches!(entry, AnthropicToolEntry::Function(tool)
-                    if tool.name == everruns_contracts::native_computer::BROWSER_TOOL_NAME)
+                    if tool.name == agentskit_contracts::native_computer::BROWSER_TOOL_NAME)
             });
             if let Some(position) = position {
                 let cached = matches!(&entries[position],
@@ -233,7 +233,7 @@ impl AnthropicChatDriver {
             // front.
             let position = entries.iter().position(|entry| {
                 matches!(entry, AnthropicToolEntry::Function(tool)
-                    if tool.name == everruns_contracts::native_web_search::WEB_SEARCH_FUNCTION_TOOL)
+                    if tool.name == agentskit_contracts::native_web_search::WEB_SEARCH_FUNCTION_TOOL)
             });
             if let Some(position) = position {
                 if matches!(&entries[position],
@@ -447,9 +447,9 @@ impl AnthropicChatDriver {
         );
         Ok(PreparedRequest {
             tool_projection: if inline_tool_changes {
-                everruns_contracts::ToolRequestProjection::BaselineWithChanges
+                agentskit_contracts::ToolRequestProjection::BaselineWithChanges
             } else {
-                everruns_contracts::ToolRequestProjection::Current
+                agentskit_contracts::ToolRequestProjection::Current
             },
             request,
             needs_interleaved_thinking,
@@ -476,7 +476,7 @@ impl ChatDriver for AnthropicChatDriver {
         &self,
         model: &str,
         tools: BTreeMap<String, Option<Value>>,
-        continuation: Option<everruns_contracts::native_async::Delivery>,
+        continuation: Option<agentskit_contracts::native_async::Delivery>,
     ) -> Option<Arc<dyn ChatDriver>> {
         if continuation.is_some() || !async_tools::supported(model) {
             return None;
@@ -488,10 +488,10 @@ impl ChatDriver for AnthropicChatDriver {
 
     fn tool_request_projection(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
+    ) -> agentskit_contracts::ToolRequestProjection {
         self.prepare_request(endpoint, messages.to_vec(), config)
             .map(|request| request.tool_projection)
             .unwrap_or_default()
@@ -503,22 +503,22 @@ impl ChatDriver for AnthropicChatDriver {
 
     async fn chat_completion_non_streaming(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
-    ) -> Result<everruns_contracts::driver_registry::LlmResponse> {
+    ) -> Result<agentskit_contracts::driver_registry::LlmResponse> {
         let mut config = config.clone();
         config.prefer_non_streaming = true;
         self.chat_completion(endpoint, messages, &config).await
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn batch_driver(&self) -> Option<&dyn everruns_contracts::batch::BatchDriver> {
+    fn batch_driver(&self) -> Option<&dyn agentskit_contracts::batch::BatchDriver> {
         Some(self)
     }
     async fn chat_completion_stream(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: Vec<Message>,
         config: &LlmCallConfig,
     ) -> Result<LlmResponseStream> {
@@ -575,7 +575,7 @@ impl ChatDriver for AnthropicChatDriver {
             let (response, retries) = send(0).await?;
             let message: Value = response.json().await.map_err(|error| {
                 AgentLoopError::llm_kind(
-                    everruns_contracts::llm_error::LlmErrorKind::MalformedResponse,
+                    agentskit_contracts::llm_error::LlmErrorKind::MalformedResponse,
                     format!("Invalid Anthropic JSON response: {error}"),
                 )
             })?;
@@ -1109,7 +1109,7 @@ impl ChatDriver for AnthropicChatDriver {
                                         + usize::from(current_tool_call.lock().unwrap_or_else(std::sync::PoisonError::into_inner).is_some());
                                     u32::try_from(started).unwrap_or(u32::MAX)
                                 };
-                                everruns_contracts::llm_telemetry::warn_tool_calls_dropped(
+                                agentskit_contracts::llm_telemetry::warn_tool_calls_dropped(
                                     "anthropic",
                                     &model,
                                     tool_calls_dropped,
@@ -1187,7 +1187,7 @@ impl ChatDriver for AnthropicChatDriver {
             }
         }));
 
-        Ok(everruns_contracts::driver_helpers::attach_request_body(
+        Ok(agentskit_contracts::driver_helpers::attach_request_body(
             converted_stream,
             captured_request,
         ))
@@ -1201,7 +1201,7 @@ impl ChatDriver for AnthropicChatDriver {
 
     fn provider_managed_reduction_option(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         model: &str,
         budget_tokens: usize,
     ) -> Option<(String, Value)> {
@@ -1212,8 +1212,8 @@ impl ChatDriver for AnthropicChatDriver {
             return None;
         }
         let (wire_model, _) = split_million_context(model);
-        let profile = everruns_contracts::get_model_profile(
-            &everruns_contracts::DriverId::Anthropic,
+        let profile = agentskit_contracts::get_model_profile(
+            &agentskit_contracts::DriverId::Anthropic,
             wire_model,
         )?;
         if !profile.supports_server_compaction {
@@ -1236,7 +1236,7 @@ impl ChatDriver for AnthropicChatDriver {
 
     fn provider_managed_reduction_fallback_reason(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         config: &LlmCallConfig,
     ) -> Option<&'static str> {
         if endpoint.base_url() != Some(DEFAULT_BASE_URL)
@@ -1245,8 +1245,8 @@ impl ChatDriver for AnthropicChatDriver {
             return None;
         }
         let (wire_model, _) = split_million_context(&config.model);
-        let profile = everruns_contracts::get_model_profile(
-            &everruns_contracts::DriverId::Anthropic,
+        let profile = agentskit_contracts::get_model_profile(
+            &agentskit_contracts::DriverId::Anthropic,
             wire_model,
         )?;
         if !profile.supports_server_compaction {
@@ -1287,7 +1287,7 @@ impl ChatDriver for AnthropicChatDriver {
 
     async fn list_models(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
     ) -> Result<Option<Vec<DiscoveredModel>>> {
         // Skip discovery for custom URLs (proxies, self-hosted)
         if endpoint.base_url() != Some(DEFAULT_BASE_URL) {
@@ -1298,7 +1298,7 @@ impl ChatDriver for AnthropicChatDriver {
             .url("models")
             .ok_or_else(|| AgentLoopError::config("Anthropic provider has no base URL"))?;
         let resolved = endpoint.resolve("GET", url, &[]).await?;
-        let mut request = everruns_contracts::http_transport::streaming_request(
+        let mut request = agentskit_contracts::http_transport::streaming_request(
             reqwest::Method::GET,
             &resolved.url,
         )
@@ -1314,7 +1314,7 @@ impl ChatDriver for AnthropicChatDriver {
 
         if !response.status().is_success() {
             let status = response.status();
-            let body = everruns_contracts::http_body::error_text(response).await;
+            let body = agentskit_contracts::http_body::error_text(response).await;
             // Classified at the boundary: a rejected key is not an outage.
             return Err(AgentLoopError::llm_http(
                 status.as_u16(),

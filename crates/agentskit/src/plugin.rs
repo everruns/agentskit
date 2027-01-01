@@ -3,8 +3,8 @@
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use everruns_contracts::plugin_capability_id;
-use everruns_core::plugins::{PluginFileSet, compile_plugin};
+use agentskit_contracts::plugin_capability_id;
+use agentskit_core::plugins::{PluginFileSet, compile_plugin};
 
 /// Failure while reading or compiling a local plugin directory.
 #[derive(Debug, Clone, PartialEq, Eq)]

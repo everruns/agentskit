@@ -10,8 +10,8 @@
 //! the same predicate directly. Patterns are escaped from the access list; they
 //! never interpolate raw policy text into a regular expression.
 
-use everruns_contracts::runtime::network_access::NetworkAccessList;
-use everruns_contracts::runtime::tools::ToolExecutionResult;
+use agentskit_contracts::runtime::network_access::NetworkAccessList;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
 use serde_json::Value;
 use url::Url;
 
@@ -23,7 +23,7 @@ pub(crate) const SESSION_NETWORK_DENIED: &str =
 /// Mitigation: Reuse shared URL validation so localhost, RFC1918, link-local,
 /// and metadata endpoints are rejected before any Browserless API call.
 pub(crate) fn validate_browserless_url(url: &str) -> Result<(), ToolExecutionResult> {
-    everruns_contracts::url_validation::validate_safe_url(url)
+    agentskit_contracts::url_validation::validate_safe_url(url)
         .map(|_| ())
         .map_err(|e| ToolExecutionResult::tool_error(format!("URL is blocked by policy: {e}")))
 }

@@ -152,6 +152,6 @@ impl<T: SessionStore + ?Sized> SessionStore for std::sync::Arc<T> {
     }
 }
 
-// EVE-897: `SessionMutator` is a neutral host service in `everruns_contracts::runtime::host`. Mutating stored
+// EVE-897: `SessionMutator` is a neutral host service in `agentskit_contracts::runtime::host`. Mutating stored
 // session metadata is a hosted control-plane service; the capability that
 // uses it resolves `SessionMutatorExt` from the typed extension bag.

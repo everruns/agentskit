@@ -1,16 +1,16 @@
 //! End-to-end local HTTP fixture: OpenAI driver -> native coordinator -> durable
 //! journal -> original call IDs across out-of-order response continuations.
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     BearerAuth, LlmCallConfig, LlmStreamEvent, Message, MessageRole, Provider, Result,
     native_async::NativeToolCall,
     tool_types::{BuiltinTool, DeferrablePolicy, ToolDefinition, ToolHints, ToolPolicy},
 };
-use everruns_core::engine::native_async::{
+use agentskit_core::engine::native_async::{
     NativeAsyncCoordinator, NativeAsyncExecutor, NativeCallPolicy,
 };
-use everruns_core::host::native_async::FileNativeAsyncJournal;
-use everruns_drivers::openai::{OpenAIChatDriver, async_tools::NativeAsyncTools};
+use agentskit_core::host::native_async::FileNativeAsyncJournal;
+use agentskit_drivers::openai::{OpenAIChatDriver, async_tools::NativeAsyncTools};
+use async_trait::async_trait;
 use serde_json::json;
 use std::sync::Arc;
 use tokio::sync::Notify;
@@ -88,7 +88,7 @@ async fn native_continuation_rejection_does_not_retry_statelessly() {
         .respond_with(ResponseTemplate::new(400).set_body_json(json!({"error":{
             "type":"invalid_request_error", "message":"No tool output found for function call original"}})))
         .expect(1).mount(&server).await;
-    let delivery = everruns_contracts::native_async::Delivery {
+    let delivery = agentskit_contracts::native_async::Delivery {
         previous_response_id: "latest".into(),
         call_ids: vec!["original".into()],
         input: vec![json!({"type":"function_call_output","call_id":"original","output":"42"})],
@@ -212,7 +212,7 @@ async fn native_async_http_delivers_out_of_order_to_latest_response() {
             .all(|tool| tool["async"] == true)
     );
     drop(coordinator);
-    use everruns_core::engine::native_async::NativeAsyncJournal;
+    use agentskit_core::engine::native_async::NativeAsyncJournal;
     let restored = FileNativeAsyncJournal::open(directory.path())
         .unwrap()
         .load()
@@ -223,85 +223,85 @@ async fn native_async_http_delivers_out_of_order_to_latest_response() {
 
 type JournalKey = (
     i64,
-    everruns_contracts::typed_id::SessionId,
-    everruns_contracts::typed_id::TurnId,
+    agentskit_contracts::typed_id::SessionId,
+    agentskit_contracts::typed_id::TurnId,
 );
 type JournalEntry = (
     Option<uuid::Uuid>,
-    everruns_contracts::native_async::NativeAsyncCheckpoint,
+    agentskit_contracts::native_async::NativeAsyncCheckpoint,
 );
 #[derive(Default)]
 struct RuntimeJournal(tokio::sync::Mutex<std::collections::HashMap<JournalKey, JournalEntry>>);
 
 #[async_trait]
-impl everruns_core::native_async_store::NativeAsyncStore for RuntimeJournal {
+impl agentskit_core::native_async_store::NativeAsyncStore for RuntimeJournal {
     async fn acquire(
         &self,
-        lease: everruns_core::native_async_store::NativeAsyncLease,
-    ) -> Result<everruns_contracts::native_async::NativeAsyncCheckpoint> {
+        lease: agentskit_core::native_async_store::NativeAsyncLease,
+    ) -> Result<agentskit_contracts::native_async::NativeAsyncCheckpoint> {
         let mut entries = self.0.lock().await;
         let entry = entries
             .entry((lease.org_id, lease.session_id, lease.turn_id))
             .or_default();
         if entry.0.is_some_and(|owner| owner != lease.owner) {
-            return Err(everruns_contracts::AgentLoopError::store("fenced"));
+            return Err(agentskit_contracts::AgentLoopError::store("fenced"));
         }
         entry.0 = Some(lease.owner);
         Ok(entry.1.clone())
     }
     async fn load(
         &self,
-        lease: everruns_core::native_async_store::NativeAsyncLease,
-    ) -> Result<everruns_contracts::native_async::NativeAsyncCheckpoint> {
+        lease: agentskit_core::native_async_store::NativeAsyncLease,
+    ) -> Result<agentskit_contracts::native_async::NativeAsyncCheckpoint> {
         let entries = self.0.lock().await;
         let entry = entries
             .get(&(lease.org_id, lease.session_id, lease.turn_id))
             .filter(|entry| entry.0 == Some(lease.owner))
-            .ok_or_else(|| everruns_contracts::AgentLoopError::store("fenced"))?;
+            .ok_or_else(|| agentskit_contracts::AgentLoopError::store("fenced"))?;
         Ok(entry.1.clone())
     }
     async fn renew(
         &self,
-        lease: everruns_core::native_async_store::NativeAsyncLease,
+        lease: agentskit_core::native_async_store::NativeAsyncLease,
     ) -> Result<()> {
         self.load(lease).await.map(|_| ())
     }
     async fn save(
         &self,
-        lease: everruns_core::native_async_store::NativeAsyncLease,
-        checkpoint: &everruns_contracts::native_async::NativeAsyncCheckpoint,
+        lease: agentskit_core::native_async_store::NativeAsyncLease,
+        checkpoint: &agentskit_contracts::native_async::NativeAsyncCheckpoint,
     ) -> Result<()> {
         let mut entries = self.0.lock().await;
         let entry = entries
             .get_mut(&(lease.org_id, lease.session_id, lease.turn_id))
             .filter(|entry| entry.0 == Some(lease.owner))
-            .ok_or_else(|| everruns_contracts::AgentLoopError::store("fenced"))?;
+            .ok_or_else(|| agentskit_contracts::AgentLoopError::store("fenced"))?;
         entry.1 = checkpoint.clone();
         Ok(())
     }
     async fn release(
         &self,
-        lease: everruns_core::native_async_store::NativeAsyncLease,
+        lease: agentskit_core::native_async_store::NativeAsyncLease,
     ) -> Result<()> {
         let mut entries = self.0.lock().await;
         let entry = entries
             .get_mut(&(lease.org_id, lease.session_id, lease.turn_id))
             .filter(|entry| entry.0 == Some(lease.owner))
-            .ok_or_else(|| everruns_contracts::AgentLoopError::store("fenced"))?;
+            .ok_or_else(|| agentskit_contracts::AgentLoopError::store("fenced"))?;
         entry.0 = None;
         Ok(())
     }
 }
 
 async fn run_native_runtime_case(custom: bool) {
-    use everruns_contracts::CapabilityRef;
-    use everruns_contracts::{
+    use agentskit_contracts::CapabilityRef;
+    use agentskit_contracts::{
         driver_registry::DriverRegistry,
         model_spec::ModelSpec,
         typed_id::{HarnessId, SessionId},
     };
-    use everruns_core::CapabilityRegistry;
-    use everruns_core::host::{HarnessBuilder, HostBackends, HostComposition, SessionBuilder};
+    use agentskit_core::CapabilityRegistry;
+    use agentskit_core::host::{HarnessBuilder, HostBackends, HostComposition, SessionBuilder};
     let server = MockServer::start().await;
     let tool_name = if custom { "raw_lookup" } else { "add" };
     let tool_type = if custom { "custom" } else { "function" };
@@ -331,13 +331,13 @@ async fn run_native_runtime_case(custom: bool) {
         .respond_with(ResponseTemplate::new(200).insert_header("content-type","text/event-stream").set_body_string(sse(vec![json!({"type":"response.output_text.delta","delta":"The answer is 42."})],"response_final")))
         .expect(1).with_priority(1).mount(&server).await;
     let mut registry = CapabilityRegistry::new();
-    registry.register(everruns_test_support::TestMathCapability);
+    registry.register(agentskit_test_support::TestMathCapability);
     registry.register(RawLookupCapability);
-    registry.register(everruns_core::builtins::NativeAsyncToolsCapability);
+    registry.register(agentskit_core::builtins::NativeAsyncToolsCapability);
     let journal = Arc::new(RuntimeJournal::default());
     let harness_id = HarnessId::new();
     let session_id = SessionId::new();
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(HostComposition::new(registry, DriverRegistry::new()))
         .backends(HostBackends::in_memory().with_native_async_store(journal.clone()))
         .provider(
@@ -423,7 +423,7 @@ async fn run_native_runtime_case(custom: bool) {
 }
 
 struct RawLookupCapability;
-impl everruns_core::Capability for RawLookupCapability {
+impl agentskit_core::Capability for RawLookupCapability {
     fn id(&self) -> &str {
         "fixture_custom"
     }
@@ -433,13 +433,13 @@ impl everruns_core::Capability for RawLookupCapability {
     fn description(&self) -> &str {
         "Echo raw lookup input"
     }
-    fn tools(&self) -> Vec<Box<dyn everruns_core::Tool>> {
+    fn tools(&self) -> Vec<Box<dyn agentskit_core::Tool>> {
         vec![Box::new(RawLookup)]
     }
 }
 struct RawLookup;
 #[async_trait]
-impl everruns_core::Tool for RawLookup {
+impl agentskit_core::Tool for RawLookup {
     fn name(&self) -> &str {
         "raw_lookup"
     }
@@ -454,8 +454,8 @@ impl everruns_core::Tool for RawLookup {
             .with_readonly(true)
             .with_idempotent(true)
     }
-    async fn execute(&self, arguments: serde_json::Value) -> everruns_core::ToolExecutionResult {
-        everruns_core::ToolExecutionResult::success(json!({"echo":arguments}))
+    async fn execute(&self, arguments: serde_json::Value) -> agentskit_core::ToolExecutionResult {
+        agentskit_core::ToolExecutionResult::success(json!({"echo":arguments}))
     }
 }
 #[tokio::test]

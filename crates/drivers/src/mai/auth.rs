@@ -16,12 +16,12 @@
 
 use std::sync::Arc;
 
+use agentskit_contracts::driver_registry::DriverConfig;
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::validate_safe_url;
+use agentskit_contracts::{ProviderAuth, ProviderAuthRequest};
 use async_trait::async_trait;
 use chrono::{DateTime, Duration, Utc};
-use everruns_contracts::driver_registry::DriverConfig;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::validate_safe_url;
-use everruns_contracts::{ProviderAuth, ProviderAuthRequest};
 use serde::Deserialize;
 use tokio::sync::Mutex;
 
@@ -72,7 +72,7 @@ impl MaiAuth {
     ///
     /// Precedence:
     /// 1. An Entra OAuth block in `metadata.extra` (the in-process / embedder
-    ///    path, where credentials arrive as [`ProviderMetadata`](everruns_contracts::ProviderMetadata)).
+    ///    path, where credentials arrive as [`ProviderMetadata`](agentskit_contracts::ProviderMetadata)).
     /// 2. The driver's typed credential fields. Entra ID OAuth is declared as
     ///    discrete fields (`tenant_id`, `client_id`, `client_secret`, optional
     ///    `scope`/`authority`); a plain Azure AI Foundry key is the `api_key`
@@ -398,7 +398,7 @@ impl EntraOAuthProvider {
             // Entra error bodies can include client_secret echoes only on
             // request, never response; the body here is the AADSTS error which
             // is safe (and useful) to surface for diagnosis.
-            let body = everruns_contracts::http_body::error_text(response).await;
+            let body = agentskit_contracts::http_body::error_text(response).await;
             return Err(AgentLoopError::llm(format!(
                 "Entra ID token request failed ({status}): {body}"
             )));
@@ -432,7 +432,7 @@ impl ProviderAuth for EntraOAuthProvider {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::driver_registry::{DriverId, ProviderMetadata};
+    use agentskit_contracts::driver_registry::{DriverId, ProviderMetadata};
 
     /// Build a config the way the server does: the stored credential document
     /// (`api_key`) is parsed into the typed credential map, mirroring
@@ -440,9 +440,9 @@ mod tests {
     fn driver_config(api_key: Option<&str>, extra: Option<serde_json::Value>) -> DriverConfig {
         DriverConfig {
             api: None,
-            provider: everruns_contracts::ProviderKey::new("mai"),
+            provider: agentskit_contracts::ProviderKey::new("mai"),
             provider_type: DriverId::Mai,
-            credentials: everruns_contracts::credential_schema::parse_credential_document(api_key),
+            credentials: agentskit_contracts::credential_schema::parse_credential_document(api_key),
             api_key: api_key.map(str::to_string),
             base_url: Some("https://example.services.ai.azure.com".to_string()),
             metadata: ProviderMetadata {

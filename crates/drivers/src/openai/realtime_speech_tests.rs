@@ -1,6 +1,6 @@
 use super::*;
-use everruns_contracts::runtime_provider::BearerAuth;
-use everruns_contracts::voice::{DEFAULT_SPEECH_MODEL, SpeechDriver, VoiceChannelConfig};
+use agentskit_contracts::runtime_provider::BearerAuth;
+use agentskit_contracts::voice::{DEFAULT_SPEECH_MODEL, SpeechDriver, VoiceChannelConfig};
 use tokio::net::TcpListener;
 
 use crate::openai::OpenAISpeechDriver;

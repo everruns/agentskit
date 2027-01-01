@@ -15,9 +15,9 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::{SessionId, TurnId};
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::{SessionId, TurnId};
 
 use crate::events::Event;
 

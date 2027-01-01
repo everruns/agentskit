@@ -4,7 +4,9 @@
 
 use std::time::Duration;
 
-use everruns_integrations::typesafe::{Error, Evaluation, Question, RetryPolicy, TypeSafeAIClient};
+use agentskit_integrations::typesafe::{
+    Error, Evaluation, Question, RetryPolicy, TypeSafeAIClient,
+};
 use serde_json::json;
 use wiremock::{
     Mock, MockServer, ResponseTemplate,

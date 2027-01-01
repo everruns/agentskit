@@ -80,7 +80,7 @@ impl TurnExecution {
 
 #[cfg(test)]
 mod tests {
-    use everruns_contracts::typed_id::{HarnessId, MessageId, SessionId};
+    use agentskit_contracts::typed_id::{HarnessId, MessageId, SessionId};
 
     use super::*;
 
@@ -106,7 +106,7 @@ mod tests {
     #[test]
     fn review_crossing_the_deadline_cannot_schedule_another_request() {
         use crate::engine::{MAX_TURN_DURATION, ReasonResult, turn::ReasonDecision};
-        use everruns_contracts::turn::TurnStopReason;
+        use agentskit_contracts::turn::TurnStopReason;
         let now = Utc::now();
         let mut execution = TurnExecution::new(TurnState {
             started_at: Some(now),

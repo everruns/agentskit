@@ -25,7 +25,7 @@
 //! # Example
 //!
 //! ```
-//! use everruns_core::host::containment::{ContainmentMode, SandboxOptions, provider};
+//! use agentskit_core::host::containment::{ContainmentMode, SandboxOptions, provider};
 //!
 //! let contained = provider(SandboxOptions::new(ContainmentMode::WorkspaceWrite));
 //! assert_eq!(contained.mode(), ContainmentMode::WorkspaceWrite);
@@ -33,7 +33,7 @@
 //!
 //! // Full access is the honest name for no containment at all.
 //! let open = provider(SandboxOptions::new(ContainmentMode::FullAccess));
-//! assert!(everruns_core::host::containment::danger_warning(open.mode()).is_some());
+//! assert!(agentskit_core::host::containment::danger_warning(open.mode()).is_some());
 //! ```
 
 pub mod policy;

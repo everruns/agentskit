@@ -4,12 +4,12 @@
 //! [`AgentBuilder::ask_user`](crate::AgentBuilder::ask_user). Hosted clients use
 //! the same request and outcome values through a client-side capability.
 
-pub use async_trait::async_trait;
-pub use everruns_core::builtins::{
+pub use agentskit_core::builtins::{
     AskContext, AskUser, AskUserAnswer, AskUserAnsweredBy, AskUserOption, AskUserQuestion,
     AskUserQuestionKind, AskUserRequest, AskUserResult, AskUserStatus, DefaultsResponder,
     session_secret_ref,
 };
+pub use async_trait::async_trait;
 
 /// One answer in an [`Outcome`].
 pub use AskUserAnswer as Answer;

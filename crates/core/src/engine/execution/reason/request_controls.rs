@@ -1,12 +1,12 @@
 use crate::engine::message::{RuntimeMessage, RuntimeMessageRole};
 use crate::engine::tool_context::ReasoningEffortHandle;
-use everruns_contracts::DriverId;
+use agentskit_contracts::DriverId;
 
 impl super::ReasonAtom {
     pub(super) fn stream_stall_timeout(
         &self,
-        driver: &dyn everruns_contracts::ChatDriver,
-        config: &everruns_contracts::LlmCallConfig,
+        driver: &dyn agentskit_contracts::ChatDriver,
+        config: &agentskit_contracts::LlmCallConfig,
     ) -> std::time::Duration {
         self.provider_stall_timeout
             .or_else(|| driver.stream_stall_timeout(config))
@@ -35,7 +35,7 @@ pub(super) fn output_streaming(
 }
 
 pub(super) struct RequestControls {
-    pub(super) reasoning_effort: Option<everruns_contracts::ReasoningEffort>,
+    pub(super) reasoning_effort: Option<agentskit_contracts::ReasoningEffort>,
     pub(super) speed: Option<String>,
     pub(super) verbosity: Option<String>,
 }
@@ -59,7 +59,7 @@ pub(super) fn resolve_request_controls(
     live_reasoning_effort: Option<&ReasoningEffortHandle>,
     provider_type: &DriverId,
     model: &str,
-    defaults: everruns_contracts::ModelRequestDefaults,
+    defaults: agentskit_contracts::ModelRequestDefaults,
 ) -> RequestControls {
     let latest_user_controls = || {
         messages
@@ -102,7 +102,7 @@ pub(super) fn resolve_request_controls(
                     .is_none_or(|profile| {
                         profile.reasoning_effort.as_ref().is_some_and(|config| {
                             config.values.iter().any(|value| value.value == *effort)
-                        }) || everruns_contracts::reasoning_updates::supports_configuration_updates(
+                        }) || agentskit_contracts::reasoning_updates::supports_configuration_updates(
                             &profile.family,
                         )
                     });
@@ -176,7 +176,7 @@ pub(super) fn resolve_request_controls(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::{ModelRequestDefaults, ReasoningEffort};
+    use agentskit_contracts::{ModelRequestDefaults, ReasoningEffort};
 
     #[test]
     fn custom_provider_defaults_are_lower_precedence_than_message_and_live_controls() {
@@ -265,7 +265,7 @@ mod tests {
         let mut message = RuntimeMessage::user("hello");
         message.controls = Some(crate::engine::message::Controls {
             reasoning: Some(crate::engine::message::ReasoningConfig {
-                effort: Some(everruns_contracts::ReasoningEffort::None),
+                effort: Some(agentskit_contracts::ReasoningEffort::None),
             }),
             ..Default::default()
         });
@@ -275,11 +275,11 @@ mod tests {
                 None,
                 &DriverId::OpenAI,
                 model,
-                everruns_contracts::ModelRequestDefaults::default(),
+                agentskit_contracts::ModelRequestDefaults::default(),
             );
             assert_eq!(
                 controls.reasoning_effort,
-                Some(everruns_contracts::ReasoningEffort::None),
+                Some(agentskit_contracts::ReasoningEffort::None),
                 "{model}",
             );
         }
@@ -290,7 +290,7 @@ mod tests {
         let mut message = RuntimeMessage::user("hello");
         message.controls = Some(crate::engine::message::Controls {
             reasoning: Some(crate::engine::message::ReasoningConfig {
-                effort: Some(everruns_contracts::ReasoningEffort::None),
+                effort: Some(agentskit_contracts::ReasoningEffort::None),
             }),
             ..Default::default()
         });
@@ -300,7 +300,7 @@ mod tests {
             None,
             &DriverId::external("unknown"),
             "unknown-model",
-            everruns_contracts::ModelRequestDefaults::default(),
+            agentskit_contracts::ModelRequestDefaults::default(),
         );
         assert_eq!(controls.reasoning_effort, Some(ReasoningEffort::None));
     }

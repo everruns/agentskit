@@ -13,8 +13,8 @@
 //! the session network access list, enforced by E2B for every process on the
 //! desktop, browser included (`network.rs`, TM-E2B-005).
 
+use agentskit_contracts::runtime::computer_use::DisplaySize;
 use async_trait::async_trait;
-use everruns_contracts::runtime::computer_use::DisplaySize;
 
 pub use crate::x11_desktop::*;
 

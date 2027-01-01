@@ -3,17 +3,17 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
-use async_trait::async_trait;
-use everruns::local::{
+use agentskit::local::{
     LocalScheduleRunner, LocalScheduleRunnerConfig, LocalScheduleStore, LocalSessionRunner,
     SqliteDb,
 };
-use everruns_capabilities::{PlatformCreateSessionRequest, PlatformMessage};
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_contracts::typed_id::{AgentId, HarnessId, PrincipalId, ScheduleId, SessionId};
-use everruns_core::session::ExecutionSession;
-use everruns_core::session_schedule::{ScheduleType, SessionSchedule};
-use everruns_core::session_services::SessionScheduleStore;
+use agentskit_capabilities::{PlatformCreateSessionRequest, PlatformMessage};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::typed_id::{AgentId, HarnessId, PrincipalId, ScheduleId, SessionId};
+use agentskit_core::session::ExecutionSession;
+use agentskit_core::session_schedule::{ScheduleType, SessionSchedule};
+use agentskit_core::session_services::SessionScheduleStore;
+use async_trait::async_trait;
 use parking_lot::Mutex;
 use tokio::sync::Notify;
 
@@ -326,8 +326,8 @@ async fn one_shot_delivers_once_and_disables_schedule() {
 /// rejection the tool reports to the model, not a store failure.
 #[tokio::test]
 async fn create_reads_unix_weekdays_and_rejects_bad_input() {
+    use agentskit_core::session_schedule::ScheduleLimitError;
     use chrono::{Datelike, Timelike};
-    use everruns_core::session_schedule::ScheduleLimitError;
 
     let store = store(SqliteDb::open_in_memory().unwrap());
     let session_id = SessionId::new();
@@ -338,7 +338,7 @@ async fn create_reads_unix_weekdays_and_rejects_bad_input() {
             Some(cron.into()),
             None,
             timezone.into(),
-            everruns_core::session_schedule::ScheduleBounds {
+            agentskit_core::session_schedule::ScheduleBounds {
                 max_runs: Some(4),
                 stop_when: Some("the weekly report is sent".into()),
                 ..Default::default()
@@ -373,7 +373,7 @@ async fn create_reads_unix_weekdays_and_rejects_bad_input() {
 
 #[tokio::test]
 async fn rejects_unknown_cron_interval_before_local_storage() {
-    use everruns_core::session_schedule::ScheduleLimitError;
+    use agentskit_core::session_schedule::ScheduleLimitError;
     let store = store(SqliteDb::open_in_memory().unwrap());
     let session_id = SessionId::from_seed(9);
     for expression in ["not a cron", "0 0 0 1 1 * 2000"] {
@@ -384,7 +384,7 @@ async fn rejects_unknown_cron_interval_before_local_storage() {
                 Some(expression.into()),
                 None,
                 "UTC".into(),
-                everruns_core::session_schedule::ScheduleBounds {
+                agentskit_core::session_schedule::ScheduleBounds {
                     max_runs: Some(4),
                     stop_when: Some("done".into()),
                     ..Default::default()
@@ -504,9 +504,9 @@ async fn active_claim_heartbeat_prevents_slow_delivery_from_being_reclaimed() {
 
 #[tokio::test(start_paused = true)]
 async fn cancel_monitor_disarms_future_runs_without_waiting_for_an_admitted_delivery() {
-    use everruns::local::LocalSessionTaskRegistry;
-    use everruns_capabilities::capabilities::SessionTasksCapability;
-    use everruns_core::{
+    use agentskit::local::LocalSessionTaskRegistry;
+    use agentskit_capabilities::capabilities::SessionTasksCapability;
+    use agentskit_core::{
         Capability, ToolContext, ToolExecutionResult,
         session_task::{
             CreateSessionTask, SessionTaskRegistry, SessionTaskState, TASK_KIND_MONITOR,
@@ -844,10 +844,10 @@ async fn existing_recurring_schedule_is_migrated_and_executed() {
 
 mod journal {
     use super::*;
-    use everruns_contracts::runtime::events::{
+    use agentskit_contracts::runtime::events::{
         EventContext, EventData, EventRequest, TimerCancelledData, TimerFiredData,
     };
-    use everruns_core::host::{
+    use agentskit_core::host::{
         EventLog, EventReadLimit, EventReadRequest, EventReader, InMemoryEventLog,
     };
 
@@ -940,7 +940,7 @@ mod journal {
 
     /// Register `session_id` in the Framework session catalog of `db`.
     fn catalog(db: &SqliteDb, session_id: SessionId) {
-        everruns::local::LocalSessionStore::new(db.clone()).unwrap();
+        agentskit::local::LocalSessionStore::new(db.clone()).unwrap();
         db.with_conn(|conn| {
             conn.execute(
                 "INSERT INTO framework_sessions (session_id) VALUES (?1)",

@@ -9,12 +9,12 @@
 
 use std::time::SystemTime;
 
+use agentskit_contracts::error::{AgentLoopError, LlmErrorKind, Result};
 use aws_credential_types::Credentials;
 use aws_sigv4::http_request::{SignableBody, SignableRequest, SigningSettings, sign};
 use aws_sigv4::sign::v4;
 use aws_smithy_eventstream::frame::read_message_from;
 use aws_smithy_types::event_stream::{HeaderValue, Message as Frame};
-use everruns_contracts::error::{AgentLoopError, LlmErrorKind, Result};
 use futures::{Stream, StreamExt};
 use serde_json::Value;
 
@@ -103,7 +103,7 @@ impl Transport {
         let headers = [("content-type", "application/json"), ("accept", accept)];
         let signed = self.sign(&url, &headers, &body, credentials)?;
 
-        let mut request = everruns_contracts::driver_helpers::shared_streaming_http_client()
+        let mut request = agentskit_contracts::driver_helpers::shared_streaming_http_client()
             .post(&url)
             .body(body);
         for (name, value) in headers.iter().copied() {

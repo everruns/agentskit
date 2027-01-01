@@ -76,7 +76,7 @@ async fn explicit_redirect_survives_consumption_while_an_older_call_waits_for_it
         fixture.waiting.notified().await;
         steering
             .try_redirect(
-                AcceptedTurnInput::new(everruns_core::InputMessage::user(
+                AcceptedTurnInput::new(agentskit_core::InputMessage::user(
                     "Redirect the queued lookup and answer a quick question.",
                 )),
                 turn,
@@ -89,7 +89,7 @@ async fn explicit_redirect_survives_consumption_while_an_older_call_waits_for_it
         tokio::join!(
             runtime.run_steerable_turn(
                 session,
-                AcceptedTurnInput::new(everruns_core::InputMessage::user("Start the lookups")),
+                AcceptedTurnInput::new(agentskit_core::InputMessage::user("Start the lookups")),
                 turn,
                 steering.clone()
             ),

@@ -12,7 +12,7 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-use everruns_contracts::runtime::session_task::SessionTaskState;
+use agentskit_contracts::runtime::session_task::SessionTaskState;
 
 /// Above this many tasks the summary stops naming them and reports counts only.
 ///

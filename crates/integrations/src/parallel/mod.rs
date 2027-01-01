@@ -11,8 +11,8 @@
 //! # Example
 //!
 //! ```
-//! use everruns_contracts::runtime::capabilities::Capability;
-//! use everruns_integrations::parallel::ParallelCapability;
+//! use agentskit_contracts::runtime::capabilities::Capability;
+//! use agentskit_integrations::parallel::ParallelCapability;
 //!
 //! let capability = ParallelCapability;
 //! assert_eq!(capability.id(), "parallel_search");
@@ -36,11 +36,11 @@
 
 pub mod connection;
 
-use everruns_contracts::connector::ConnectorPlugin;
-use everruns_contracts::runtime::capabilities::{
+use agentskit_contracts::connector::ConnectorPlugin;
+use agentskit_contracts::runtime::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, IntegrationPlugin,
 };
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::{
     CapabilityMcpServer, CapabilityMcpServers, McpServerActsAs, McpServerAuthMode, ScopedMcpServer,
 };
 use serde_json::{Value, json};
@@ -324,8 +324,8 @@ For Parallel tool calls, generate one stable `session_id` for the conversation a
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
-    use everruns_contracts::runtime::capabilities::{Capability, collect_capability_mcp_servers};
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_contracts::runtime::capabilities::{Capability, collect_capability_mcp_servers};
     use serde_json::json;
 
     #[test]
@@ -389,7 +389,7 @@ mod tests {
 
     #[test]
     fn collection_merges_contributed_mcp_servers() {
-        let mut registry = everruns_contracts::runtime::CapabilityRegistry::new();
+        let mut registry = agentskit_contracts::runtime::CapabilityRegistry::new();
         registry.register(ParallelCapability);
         let configs = vec![AgentCapabilityConfig::new(PARALLEL_CAPABILITY_ID)];
 

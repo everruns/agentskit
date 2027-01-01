@@ -1,6 +1,6 @@
 //! Main request metadata is stamped after the shared summary-policy source.
 use super::{ExecutionContext, HarnessId, SessionId};
-use everruns_contracts::driver_registry::{LlmCallConfig, LlmCallConfigBuilder};
+use agentskit_contracts::driver_registry::{LlmCallConfig, LlmCallConfigBuilder};
 use std::collections::BTreeMap;
 
 pub(super) fn builder(

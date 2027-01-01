@@ -24,12 +24,12 @@ pub enum ToolNarrationPhase {
 /// One narration request for an application-authored tool.
 ///
 /// Passed to `capability::Handler::narrate`, `FunctionTool::narrate`, and
-/// `#[everruns::tool(narrate = …)]`. Returning `None` from any of them keeps
+/// `#[agentskit::tool(narrate = …)]`. Returning `None` from any of them keeps
 /// the engine's generic, localized fallback ("Running {display name}: …").
 ///
 /// Arguments are exactly what the model sent, so treat them as untrusted:
 /// render only fields you chose, bounded (see the `truncate` and
-/// `safe_arg_str` helpers in `everruns::narration`), and never secrets.
+/// `safe_arg_str` helpers in `agentskit::narration`), and never secrets.
 #[derive(Debug, Clone, Copy)]
 pub struct ToolNarration<'a> {
     arguments: &'a Value,

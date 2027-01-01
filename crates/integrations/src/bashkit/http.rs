@@ -3,9 +3,9 @@
 //! `$NAME` placeholders and never reads).
 
 use super::egress_transport;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::{BoundSecret, SecretAuth};
 use bashkit::{BashBuilder, NetworkAllowlist, OutputCallback, StreamData};
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::{BoundSecret, SecretAuth};
 use std::sync::Arc;
 
 /// Configure shell HTTP and the bound secrets that ride on it. Returns the
@@ -22,8 +22,8 @@ pub(super) async fn configure(
             .as_ref()
             .and_then(|s| s.credential_service())
     {
-        use everruns_contracts::runtime::credential_services::CredentialInvocation;
-        use everruns_contracts::runtime::resource_access::CredentialUsage;
+        use agentskit_contracts::runtime::credential_services::CredentialInvocation;
+        use agentskit_contracts::runtime::resource_access::CredentialUsage;
         let invocation = *context
             .extension::<CredentialInvocation>()
             .ok_or("Shell HTTP credentials require a verified invocation")?;
@@ -39,7 +39,7 @@ pub(super) async fn configure(
         for info in metadata {
             let placeholder = format!(
                 "er_credential_{}",
-                everruns_contracts::typed_id::SessionId::new()
+                agentskit_contracts::typed_id::SessionId::new()
                     .uuid()
                     .simple()
             );
@@ -88,7 +88,7 @@ pub(super) async fn configure(
 /// rather than opening host-local connectivity.
 ///
 /// Web Bot Auth signing happens at the egress boundary, like web_fetch
-/// (`everruns_core::host::web_bot_auth`), not inside Bashkit.
+/// (`agentskit_core::host::web_bot_auth`), not inside Bashkit.
 fn configure_http(builder: BashBuilder, enable_http: bool, context: &ToolContext) -> BashBuilder {
     if !enable_http {
         return builder;

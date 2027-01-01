@@ -1,7 +1,7 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 //! Integration tests for Daytona plugin registration.
 
-use everruns_integrations::daytona::{CAPABILITY_PLUGINS, FEATURE_FLAGS};
+use agentskit_integrations::daytona::{CAPABILITY_PLUGINS, FEATURE_FLAGS};
 
 /// The desktop is a Sandbox Template option (`sandbox_desktop`), so no
 /// Daytona capability hides behind a feature flag any more.

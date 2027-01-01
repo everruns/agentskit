@@ -107,7 +107,7 @@ impl DecisionMedia {
     /// Media from raw bytes, sent inline.
     ///
     /// ```
-    /// use everruns_contracts::decisions::{DecisionMedia, DecisionRequest, DecisionQuestion};
+    /// use agentskit_contracts::decisions::{DecisionMedia, DecisionRequest, DecisionQuestion};
     ///
     /// let photo = DecisionMedia::bytes("image/png", [0x89, b'P', b'N', b'G']);
     /// let request = DecisionRequest::new("A parcel left at a front door.")

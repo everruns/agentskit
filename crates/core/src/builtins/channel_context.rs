@@ -85,8 +85,8 @@ mod tests {
     use crate::ExternalActor;
     use crate::channel::{ChannelViewContext, ThreadContext, encode_thread_context};
     use crate::session_services::{KeyInfo, SecretInfo, SessionStorageStore};
-    use everruns_contracts::error::Result;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::error::Result;
+    use agentskit_contracts::typed_id::SessionId;
     use std::sync::Arc;
 
     /// Serves one record, so the capability is tested against the real codec

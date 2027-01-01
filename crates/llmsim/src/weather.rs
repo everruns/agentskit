@@ -23,7 +23,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use everruns_contracts::error::{AgentLoopError, LlmErrorKind};
+use agentskit_contracts::error::{AgentLoopError, LlmErrorKind};
 use llmsim::latency::LatencyProfile;
 use tokio::time::Instant;
 

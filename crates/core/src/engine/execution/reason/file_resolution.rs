@@ -167,15 +167,15 @@ mod tests {
         async fn resolve_files(
             &self,
             ids: &[Uuid],
-        ) -> everruns_contracts::error::Result<HashMap<Uuid, crate::file_services::ResolvedFile>>
+        ) -> agentskit_contracts::error::Result<HashMap<Uuid, crate::file_services::ResolvedFile>>
         {
             if ids.len() > 1 {
-                return Err(everruns_contracts::error::AgentLoopError::store(
+                return Err(agentskit_contracts::error::AgentLoopError::store(
                     "batch too large",
                 ));
             }
             if ids.contains(&self.broken) {
-                return Err(everruns_contracts::error::AgentLoopError::store(
+                return Err(agentskit_contracts::error::AgentLoopError::store(
                     "file too large",
                 ));
             }

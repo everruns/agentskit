@@ -13,19 +13,19 @@
 //! # Example
 //!
 //! ```
-//! use everruns_core::builtins::{CurrentTimeCapability, register_portable_capabilities};
-//! use everruns_core::{Capability, CapabilityRegistry};
+//! use agentskit_core::builtins::{CurrentTimeCapability, register_portable_capabilities};
+//! use agentskit_core::{Capability, CapabilityRegistry};
 //!
 //! let mut registry = CapabilityRegistry::new();
 //! register_portable_capabilities(&mut registry)?;
 //! assert_eq!(CurrentTimeCapability.id(), "current_time");
 //! assert!(registry.get("current_time").is_some());
-//! # Ok::<(), everruns_contracts::CapabilityError>(())
+//! # Ok::<(), agentskit_contracts::CapabilityError>(())
 //! ```
 
 use std::sync::Arc;
 
-use everruns_contracts::CapabilityError;
+use agentskit_contracts::CapabilityError;
 
 // Public modules support focused imports; the root re-exports below are the
 // curated common surface.
@@ -107,6 +107,20 @@ pub(crate) use crate::{
     session, session_file, session_files, session_resource, session_schedule, skill, tool_context,
     tool_fingerprint, tool_narration, tool_output_sanitizer, tools, turn_agent, utility_llm,
 };
+#[allow(unused_imports)]
+pub(crate) use agentskit_contracts::driver_registry::{
+    LlmCompletionMetadata, LlmResponse, LlmResponseStream, Message, MessageRole,
+};
+#[allow(unused_imports)]
+pub(crate) use agentskit_contracts::error::{AgentLoopError, Result};
+#[allow(unused_imports)]
+pub(crate) use agentskit_contracts::typed_id::{PrincipalId, WorkspaceId};
+#[allow(unused_imports)]
+pub(crate) use agentskit_contracts::user_facing_error::codes as user_facing_error_codes;
+#[allow(unused_imports)]
+pub(crate) use agentskit_contracts::{
+    driver_registry, error, model_profiles, provider, tool_types, typed_id, user_facing_error,
+};
 pub use ask_user::{
     ASK_USER_CAPABILITY_ID, ASK_USER_TOOL_NAME, AskContext, AskUser, AskUserAnswer,
     AskUserAnsweredBy, AskUserCapability, AskUserOption, AskUserQuestion, AskUserQuestionKind,
@@ -114,20 +128,6 @@ pub use ask_user::{
     DefaultsResponder, MAX_ASK_USER_HEADER_CHARS, MAX_ASK_USER_OPTIONS, MAX_ASK_USER_QUESTIONS,
     MAX_ASK_USER_SECRET_NAME_CHARS, SESSION_SECRET_REF_PREFIX, normalize_ask_user_arguments,
     session_secret_ref, validate_ask_user_request,
-};
-#[allow(unused_imports)]
-pub(crate) use everruns_contracts::driver_registry::{
-    LlmCompletionMetadata, LlmResponse, LlmResponseStream, Message, MessageRole,
-};
-#[allow(unused_imports)]
-pub(crate) use everruns_contracts::error::{AgentLoopError, Result};
-#[allow(unused_imports)]
-pub(crate) use everruns_contracts::typed_id::{PrincipalId, WorkspaceId};
-#[allow(unused_imports)]
-pub(crate) use everruns_contracts::user_facing_error::codes as user_facing_error_codes;
-#[allow(unused_imports)]
-pub(crate) use everruns_contracts::{
-    driver_registry, error, model_profiles, provider, tool_types, typed_id, user_facing_error,
 };
 
 #[cfg(test)]

@@ -1,11 +1,11 @@
-use everruns_contracts::ToolResultImage;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::events::{EventContext, EventRequest, InputMessageData};
-use everruns_core::{
+use agentskit_contracts::ToolResultImage;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::events::{EventContext, EventRequest, InputMessageData};
+use agentskit_core::{
     MessageRetriever, RuntimeMessage, RuntimeMessageRole, event_emitter::EventEmitter,
 };
-use everruns_test_support::{InMemoryEventEmitter, InMemoryMessageRetriever};
+use agentskit_test_support::{InMemoryEventEmitter, InMemoryMessageRetriever};
 use serde_json::json;
 
 #[tokio::test]

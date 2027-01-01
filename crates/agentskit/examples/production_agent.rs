@@ -3,13 +3,13 @@
 //! `OPENAI_API_KEY` before running it.
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example production_agent
+//! cargo run -p agentskit --features openai --example production_agent
 //! ```
 
-use everruns::{Agent, Engine, OpenAI};
+use agentskit::{Agent, Engine, OpenAI};
 
 /// Look up an order in the read-only public order namespace.
-#[everruns::tool]
+#[agentskit::tool]
 async fn lookup_order(order_id: String) -> Result<String, String> {
     let Some(number) = order_id.strip_prefix("A-") else {
         return Err("order_id must use the public A-NNN format".into());

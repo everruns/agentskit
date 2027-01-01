@@ -140,7 +140,7 @@ where
     let mut tool_context =
         ToolContext::from_shared_services(context.session_id, Arc::clone(&atom.context_services));
     tool_context.extensions.insert(Arc::new(
-        everruns_contracts::runtime::credential_services::CredentialInvocation {
+        agentskit_contracts::runtime::credential_services::CredentialInvocation {
             session_id: context.session_id,
             input_message_id: context.input_message_id.uuid(),
         },
@@ -222,12 +222,12 @@ where
     tool_context.nested_tool_policy = Some(nested_policy::for_atom(atom));
     let code_store = atom.durable_tool_result_store.clone().or_else(|| {
         tool_context
-            .extension::<everruns_contracts::runtime::durability::CodeExecutionStore>()
+            .extension::<agentskit_contracts::runtime::durability::CodeExecutionStore>()
             .map(|store| store.0.clone())
     });
     if let Some(store) = code_store {
         tool_context.extensions.insert(Arc::new(
-            everruns_contracts::runtime::durability::CodeExecutionJournal {
+            agentskit_contracts::runtime::durability::CodeExecutionJournal {
                 store,
                 namespace: format!("code:{}:{}", context.session_id, context.input_message_id),
             },
@@ -244,7 +244,7 @@ fn cli_route_eligible(definition: &ToolDefinition) -> bool {
     // native behavior. Client-side functions and tools explicitly marked by
     // their owner stay native through the typed definition fields.
     matches!(definition, ToolDefinition::Builtin(_))
-        && !everruns_contracts::runtime::tool_surface::NATIVE_ONLY_TOOL_NAMES
+        && !agentskit_contracts::runtime::tool_surface::NATIVE_ONLY_TOOL_NAMES
             .contains(&definition.name())
         && *definition.policy() != crate::engine::tool_types::ToolPolicy::ClientSide
         && definition.hints().stays_direct != Some(true)

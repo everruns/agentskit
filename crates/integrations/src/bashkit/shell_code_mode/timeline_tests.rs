@@ -2,20 +2,20 @@
 //! `bash` call it ran in.
 
 use super::*;
-use everruns_contracts::runtime::events::{EventContext, EventRequest};
-use everruns_contracts::runtime::{Event, EventEmitter};
+use agentskit_contracts::runtime::events::{EventContext, EventRequest};
+use agentskit_contracts::runtime::{Event, EventEmitter};
 
 #[derive(Default)]
 struct Events(Mutex<Vec<Value>>);
 
 #[async_trait]
 impl EventEmitter for Events {
-    async fn emit(&self, request: EventRequest) -> everruns_contracts::error::Result<Event> {
+    async fn emit(&self, request: EventRequest) -> agentskit_contracts::error::Result<Event> {
         self.0
             .lock()
             .unwrap()
             .push(serde_json::to_value(&request).unwrap());
-        Ok(request.into_event(everruns_contracts::typed_id::EventId::new(), 1))
+        Ok(request.into_event(agentskit_contracts::typed_id::EventId::new(), 1))
     }
 }
 

@@ -46,7 +46,7 @@ struct TurnClock {
 impl TurnClock {
     fn from_history(
         messages: &[RuntimeMessage],
-        input_message_id: &everruns_contracts::typed_id::MessageId,
+        input_message_id: &agentskit_contracts::typed_id::MessageId,
     ) -> Self {
         let started = messages
             .iter()
@@ -128,7 +128,7 @@ pub(in crate::engine::execution::reason) fn render(
         bool,
     ),
     (iteration, max): (u32, usize),
-    input_message_id: &everruns_contracts::typed_id::MessageId,
+    input_message_id: &agentskit_contracts::typed_id::MessageId,
 ) -> (Vec<RuntimeMessage>, usize) {
     let (mut messages, volatile) = super::interleave_facts(messages, facts, turn_scoped);
     let clock = TurnClock::from_history(&messages, input_message_id);

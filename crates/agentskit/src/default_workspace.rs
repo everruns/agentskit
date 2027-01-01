@@ -4,17 +4,17 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use async_trait::async_trait;
-use everruns_contracts::typed_id::{SessionId, WorkspaceId};
-use everruns_core::host::{
+use agentskit_contracts::typed_id::{SessionId, WorkspaceId};
+use agentskit_core::host::{
     Environment, InMemorySessionFileStore, Workspace, WorkspaceBackend, WorkspaceBackendId,
     WorkspaceBinding, WorkspaceCheckpoint, WorkspaceDescriptor, WorkspaceDiff, WorkspaceError,
     WorkspaceHeadDescriptor, WorkspaceHeadId, WorkspaceHeadRequest, WorkspaceHeadResource,
     WorkspaceHeadStatus,
 };
 #[cfg(not(target_arch = "wasm32"))]
-use everruns_core::host::{RealDiskFileStore, WorkspaceHeadAccess};
-use everruns_core::session_files::SessionFileSystem;
+use agentskit_core::host::{RealDiskFileStore, WorkspaceHeadAccess};
+use agentskit_core::session_files::SessionFileSystem;
+use async_trait::async_trait;
 use uuid::Uuid;
 
 /// Whether `binding` names a head of the Agent's volatile in-memory default

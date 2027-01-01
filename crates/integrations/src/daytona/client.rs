@@ -965,7 +965,7 @@ impl DaytonaClient {
             .map_err(|e| format!("Failed to connect to sandbox: {e}"))?;
         let status = resp.status();
         if !status.is_success() {
-            let body_text = everruns_contracts::http_body::error_text(resp).await;
+            let body_text = agentskit_contracts::http_body::error_text(resp).await;
             return Err(format!("Sandbox API error ({status}): {body_text}"));
         }
         Ok(resp
@@ -1047,7 +1047,7 @@ async fn api_error(prefix: &str, error: progenitor_client::Error) -> String {
     match error {
         progenitor_client::Error::UnexpectedResponse(response) => {
             let status = response.status();
-            let body = everruns_contracts::http_body::error_text(response).await;
+            let body = agentskit_contracts::http_body::error_text(response).await;
             format!("{prefix} ({status}): {body}")
         }
         progenitor_client::Error::CommunicationError(e) => {

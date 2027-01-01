@@ -12,11 +12,11 @@
 // pooled keep-alive connection driven by another test's runtime could otherwise
 // serve this test and fail mid-stream (see anthropic_computer_toolset_wire.rs).
 
-use everruns_contracts::driver_registry::{LlmCallConfig, Message, MessageRole};
-use everruns_contracts::model::ReasoningEffort;
-use everruns_contracts::{BearerAuth, ChatDriver, Provider, ProviderEndpoint};
-use everruns_drivers::openrouter::OpenRouterChatDriver;
-use everruns_drivers::openrouter::options::{
+use agentskit_contracts::driver_registry::{LlmCallConfig, Message, MessageRole};
+use agentskit_contracts::model::ReasoningEffort;
+use agentskit_contracts::{BearerAuth, ChatDriver, Provider, ProviderEndpoint};
+use agentskit_drivers::openrouter::OpenRouterChatDriver;
+use agentskit_drivers::openrouter::options::{
     OpenRouterDataCollection, OpenRouterMaxPrice, OpenRouterPluginConfig,
     OpenRouterProviderRouting, OpenRouterProviderSort, OpenRouterProviderSortBy,
     OpenRouterProviderSortOptions, OpenRouterRoute, OpenRouterRoutingConfig, OpenRouterServerTool,
@@ -110,7 +110,7 @@ fn malformed_summary_policy_fails_before_dispatch_instead_of_dropping_the_policy
 #[tokio::test]
 async fn terra_uses_responses_function_tools_with_its_exact_wire_id() {
     let mut config = base_config("openai/gpt-6.1-terra");
-    config.tools = vec![everruns_contracts::ToolDefinition::function(
+    config.tools = vec![agentskit_contracts::ToolDefinition::function(
         "lookup_status",
         "Read the fixture status",
         json!({"type":"object","properties":{},"additionalProperties":false}),
@@ -466,10 +466,10 @@ async fn retries_after_openrouter_rate_limit_reset() {
     let mut text = String::new();
     while let Some(event) = stream.next().await {
         match event.expect("stream item") {
-            everruns_contracts::driver_registry::LlmStreamEvent::TextDelta(delta) => {
+            agentskit_contracts::driver_registry::LlmStreamEvent::TextDelta(delta) => {
                 text.push_str(&delta)
             }
-            everruns_contracts::driver_registry::LlmStreamEvent::Error(error) => {
+            agentskit_contracts::driver_registry::LlmStreamEvent::Error(error) => {
                 panic!("retry success stream should not emit an error: {error}")
             }
             _ => {}
@@ -641,7 +641,7 @@ async fn server_tools_are_appended_to_tools_array() {
 
 #[tokio::test]
 async fn max_price_preset_reaches_provider_in_usd_per_million() {
-    use everruns_drivers::openrouter::options::OpenRouterRoutingPreset;
+    use agentskit_drivers::openrouter::options::OpenRouterRoutingPreset;
     let mut config = base_config("openai/gpt-5-mini");
     insert_routing_option(
         &mut config.driver_options,
@@ -705,16 +705,16 @@ async fn captured_request_body_is_the_decorated_body_on_the_wire() {
 
 fn native_search_config(
     model: &str,
-    native: everruns_contracts::native_web_search::NativeWebSearch,
+    native: agentskit_contracts::native_web_search::NativeWebSearch,
 ) -> LlmCallConfig {
     let mut config = base_config(model);
     config.tools = vec![
-        everruns_contracts::ToolDefinition::function(
+        agentskit_contracts::ToolDefinition::function(
             "web_search",
             "Search the web",
             json!({ "type": "object", "properties": { "query": { "type": "string" } } }),
         ),
-        everruns_contracts::ToolDefinition::function(
+        agentskit_contracts::ToolDefinition::function(
             "lookup",
             "look something up",
             json!({ "type": "object", "properties": {} }),
@@ -739,7 +739,7 @@ fn tool_types(body: &serde_json::Value) -> Vec<String> {
 
 #[tokio::test]
 async fn native_search_sends_the_native_engine_instead_of_the_function_tool() {
-    use everruns_contracts::native_web_search::NativeWebSearch;
+    use agentskit_contracts::native_web_search::NativeWebSearch;
     let native = NativeWebSearch {
         provider: "auto".into(),
         blocked_domains: vec!["pinterest.com".into()],
@@ -762,7 +762,7 @@ async fn native_search_sends_the_native_engine_instead_of_the_function_tool() {
 
 #[tokio::test]
 async fn native_search_keeps_the_function_tool_when_openrouter_would_fall_back() {
-    use everruns_contracts::native_web_search::NativeWebSearch;
+    use agentskit_contracts::native_web_search::NativeWebSearch;
     let cases = [
         // No native search: OpenRouter would answer with Exa.
         ("mistralai/mistral-large", NativeWebSearch::default()),
@@ -821,7 +821,7 @@ async fn no_native_request_leaves_the_function_tool_alone() {
     let mut config = native_search_config("openai/gpt-5.2", Default::default());
     config
         .driver_options
-        .remove(everruns_contracts::native_web_search::NATIVE_WEB_SEARCH_OPTION);
+        .remove(agentskit_contracts::native_web_search::NATIVE_WEB_SEARCH_OPTION);
     let body = capture_request_body(&config).await;
     assert_eq!(
         tool_types(&body),
@@ -864,6 +864,6 @@ async fn daily_quota_fails_without_short_retries() {
     );
     assert_eq!(
         error.llm_error_kind(),
-        Some(everruns_contracts::LlmErrorKind::QuotaExhausted)
+        Some(agentskit_contracts::LlmErrorKind::QuotaExhausted)
     );
 }

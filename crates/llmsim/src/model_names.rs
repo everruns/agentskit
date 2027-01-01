@@ -8,8 +8,8 @@
 //! seconds, call tools, and hold work open while they do. Load tests that
 //! should resemble production use a model id containing [`MARKER`].
 
-use everruns_contracts::driver_registry::{LlmCallConfig, Message, MessageRole};
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition};
+use agentskit_contracts::driver_registry::{LlmCallConfig, Message, MessageRole};
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition};
 use llmsim::generator::{LoremGenerator, ResponseGenerator};
 use llmsim::latency::LatencyProfile;
 

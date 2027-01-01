@@ -57,12 +57,12 @@ pub mod vercel;
     feature = "cloudflare"
 ))]
 fn resolve_env(
-    descriptor: &everruns_contracts::DriverDescriptor,
+    descriptor: &agentskit_contracts::DriverDescriptor,
 ) -> Result<
-    everruns_contracts::credential_provider::ProviderCredentials,
-    everruns_contracts::credential_provider::EnvCredentialError,
+    agentskit_contracts::credential_provider::ProviderCredentials,
+    agentskit_contracts::credential_provider::EnvCredentialError,
 > {
-    use everruns_contracts::credential_provider::{EnvCredentialError, EnvCredentialProvider};
+    use agentskit_contracts::credential_provider::{EnvCredentialError, EnvCredentialProvider};
     EnvCredentialProvider::resolve_with(descriptor, |name| std::env::var(name).ok())
         .filter(|credentials| {
             descriptor
@@ -132,9 +132,9 @@ impl std::error::Error for FromEnvError {}
 ///
 /// ```no_run
 /// # fn main() -> Result<(), Box<dyn std::error::Error>> {
-/// use everruns::Model;
+/// use agentskit::Model;
 ///
-/// let provider = everruns::providers::from_env()?;
+/// let provider = agentskit::providers::from_env()?;
 /// let answer = Model::new("gpt-5-mini", provider);
 /// # let _ = answer;
 /// # Ok(())
@@ -193,31 +193,31 @@ pub fn from_env() -> Result<crate::Provider, FromEnvError> {
     #[cfg(feature = "fireworks")]
     match fireworks::Fireworks::from_env() {
         Ok(config) => return Ok(config.into()),
-        Err(_) => vars.extend(everruns_drivers::fireworks::descriptor().declared_env_vars()),
+        Err(_) => vars.extend(agentskit_drivers::fireworks::descriptor().declared_env_vars()),
     }
 
     #[cfg(feature = "meta")]
     match meta::Meta::from_env() {
         Ok(config) => return Ok(config.into()),
-        Err(_) => vars.extend(everruns_drivers::meta::descriptor().declared_env_vars()),
+        Err(_) => vars.extend(agentskit_drivers::meta::descriptor().declared_env_vars()),
     }
 
     #[cfg(feature = "vercel")]
     match vercel::Vercel::from_env() {
         Ok(config) => return Ok(config.into()),
-        Err(_) => vars.extend(everruns_drivers::vercel::descriptor().declared_env_vars()),
+        Err(_) => vars.extend(agentskit_drivers::vercel::descriptor().declared_env_vars()),
     }
 
     #[cfg(feature = "cloudflare")]
     match cloudflare::Cloudflare::from_env() {
         Ok(config) => return Ok(config.into()),
-        Err(_) => vars.extend(everruns_drivers::cloudflare::descriptor().declared_env_vars()),
+        Err(_) => vars.extend(agentskit_drivers::cloudflare::descriptor().declared_env_vars()),
     }
 
     #[cfg(feature = "mai")]
     match mai::Mai::from_env() {
         Ok(config) => return Ok(config.into()),
-        Err(_) => vars.extend(everruns_drivers::mai::descriptor().declared_env_vars()),
+        Err(_) => vars.extend(agentskit_drivers::mai::descriptor().declared_env_vars()),
     }
 
     if vars.is_empty() {

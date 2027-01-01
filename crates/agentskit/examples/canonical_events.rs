@@ -3,10 +3,10 @@
 //! Run with:
 //!
 //! ```text
-//! cargo run -p everruns --features openai --example canonical_events
+//! cargo run -p agentskit --features openai --example canonical_events
 //! ```
 
-use everruns::prelude::*;
+use agentskit::prelude::*;
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

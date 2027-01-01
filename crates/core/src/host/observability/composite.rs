@@ -149,7 +149,7 @@ mod tests {
     use crate::NoopEventListener;
     use crate::events::{EventContext, EventData, InputMessageData};
     use crate::message::RuntimeMessage;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
     use std::sync::atomic::{AtomicU32, Ordering};
 
     fn create_test_event() -> Event {

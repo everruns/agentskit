@@ -4,29 +4,29 @@
 use std::sync::Arc;
 
 use async_trait::async_trait;
-use everruns_contracts::error::Result as CoreResult;
-use everruns_contracts::typed_id::{AgentId, HarnessId, ModelId, SessionId};
-use everruns_contracts::{model_spec::ModelSpec, provider::DriverId};
-use everruns_core::events::{Event, EventContext, EventRequest, InputMessageData};
-use everruns_core::harness_definition::HarnessDefinition;
-use everruns_core::host::SessionMutator;
-use everruns_core::host::{
+use agentskit_contracts::error::Result as CoreResult;
+use agentskit_contracts::typed_id::{AgentId, HarnessId, ModelId, SessionId};
+use agentskit_contracts::{model_spec::ModelSpec, provider::DriverId};
+use agentskit_core::events::{Event, EventContext, EventRequest, InputMessageData};
+use agentskit_core::harness_definition::HarnessDefinition;
+use agentskit_core::host::SessionMutator;
+use agentskit_core::host::{
     EventCursor, EventDurability, EventHistory, EventLog, EventLogError, EventPage, EventReadLimit,
     EventReadRequest, EventReader, EventSink, EventSinkError, HostBackends,
     InProcessRuntimeBuilder, RuntimeAgentStore, RuntimeHarnessStore, RuntimeProviderStore,
     RuntimeSessionStore,
 };
-use everruns_core::message::RuntimeMessage;
-use everruns_core::{
+use agentskit_core::message::RuntimeMessage;
+use agentskit_core::{
     AgentDefinition, CompactionCheckpoint, CompactionCheckpointStore, ExecutionSession,
     ProactiveCompactionAttempt,
 };
-use everruns_core::{
+use agentskit_core::{
     execution_loading::AgentStore, execution_loading::HarnessStore,
     execution_loading::SessionStore, provider_resolution::ProviderStore, session_services::KeyInfo,
     session_services::SecretInfo, session_services::SessionStorageStore,
 };
-use everruns_llmsim::{LlmSimConfig, LlmSimRuntimeExt};
+use agentskit_llmsim::{LlmSimConfig, LlmSimRuntimeExt};
 use external_event_log::ExternalEventLog;
 
 struct ExternalAgentStore(Arc<dyn RuntimeAgentStore>);
@@ -87,7 +87,7 @@ impl SessionMutator for ExternalSessionStore {
     async fn upsert_session_capability(
         &self,
         session_id: SessionId,
-        capability: everruns_contracts::CapabilityRef,
+        capability: agentskit_contracts::CapabilityRef,
     ) -> CoreResult<ExecutionSession> {
         self.0
             .upsert_session_capability(session_id, capability)
@@ -126,8 +126,8 @@ impl ProviderStore for ExternalProviderStore {
 
     async fn get_provider_config(
         &self,
-        provider: &everruns_contracts::runtime_provider::ProviderKey,
-    ) -> CoreResult<Option<everruns_contracts::driver_registry::ProviderConfig>> {
+        provider: &agentskit_contracts::runtime_provider::ProviderKey,
+    ) -> CoreResult<Option<agentskit_contracts::driver_registry::ProviderConfig>> {
         self.0.get_provider_config(provider).await
     }
 }
@@ -456,7 +456,7 @@ fn cursor_and_page_construction_reject_inconsistent_positions() {
 
     // A page may not return events beyond the snapshot it claims.
     let event: Event =
-        input(session, "one").into_event(everruns_contracts::typed_id::EventId::new(), 5);
+        input(session, "one").into_event(agentskit_contracts::typed_id::EventId::new(), 5);
     assert!(matches!(
         EventPage::new(vec![event], None, 4).expect_err("sequence beyond snapshot"),
         EventLogError::InvalidRead { .. }
@@ -502,9 +502,9 @@ async fn the_external_log_serves_host_composition_and_message_projection() {
 
     // ... and the host's read-only projection rebuilds from it.
     let messages = EventHistory::new(log.clone())
-        .read_page(everruns_core::host::EventHistoryReadRequest::new(
+        .read_page(agentskit_core::host::EventHistoryReadRequest::new(
             session_id,
-            everruns_core::host::EventHistoryReadLimit::new(16).expect("valid history limit"),
+            agentskit_core::host::EventHistoryReadLimit::new(16).expect("valid history limit"),
         ))
         .await
         .expect("project history");

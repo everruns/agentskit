@@ -3,8 +3,8 @@
 //! Set OPENAI_API_KEY, then run:
 //! cargo run -p everruns-drivers --features openai --example registry-chat -- <model-id> [prompt]
 
-use everruns_contracts::{DriverId, LlmCallConfig, Message, MessageRole, ProviderConfig};
-use everruns_drivers::{DriverRegistry, register_drivers};
+use agentskit_contracts::{DriverId, LlmCallConfig, Message, MessageRole, ProviderConfig};
+use agentskit_drivers::{DriverRegistry, register_drivers};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

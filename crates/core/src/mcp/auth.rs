@@ -84,7 +84,7 @@ pub trait McpAuthProvider: Send + Sync {
     fn sign_in_required(
         &self,
         _request: &McpAuthRequest<'_>,
-    ) -> Option<everruns_contracts::ConnectionRequired> {
+    ) -> Option<agentskit_contracts::ConnectionRequired> {
         None
     }
 }

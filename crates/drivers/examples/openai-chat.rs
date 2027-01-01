@@ -4,8 +4,8 @@
 //! cargo run -p everruns-drivers --features openai --example openai-chat -- <model-id> [prompt]
 //! OPENAI_BASE_URL optionally selects a proxy or compatible endpoint.
 
-use everruns_contracts::{LlmCallConfig, LlmStreamEvent, Message, MessageRole};
-use everruns_drivers::openai;
+use agentskit_contracts::{LlmCallConfig, LlmStreamEvent, Message, MessageRole};
+use agentskit_drivers::openai;
 use futures::StreamExt;
 use std::io::{self, Write};
 

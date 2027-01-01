@@ -1,15 +1,15 @@
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     AgentLoopError, BearerAuth, ChatDriver, DiscoveredModel, DriverId, DriverRegistry,
     LlmCallConfig, LlmResponseStream, Message, OpenResponsesProtocolChatDriver, Provider,
     ProviderEndpoint,
 };
-use everruns_contracts::{
+use agentskit_contracts::{
     credential_schema::CredentialFormSchema,
     driver_registry::{DriverDescriptor, DriverOAuthConfig, DriverOAuthFlow},
     error::Result,
     openresponses_protocol::OpenResponsesRequestExtension,
 };
+use async_trait::async_trait;
 use serde_json::Value;
 use std::sync::Arc;
 pub const REJECTED_FIELDS: &[&str] = &[
@@ -86,25 +86,25 @@ impl OpenResponsesRequestExtension for PlanRequest {
         _status: u16,
         _headers: &reqwest::header::HeaderMap,
         body: &str,
-    ) -> Option<everruns_contracts::LlmErrorKind> {
+    ) -> Option<agentskit_contracts::LlmErrorKind> {
         let error: Value = serde_json::from_str(body).ok()?;
         match error.pointer("/error/code").and_then(Value::as_str) {
             Some("subscription_sharing_usage_limit_exceeded") => {
-                Some(everruns_contracts::LlmErrorKind::QuotaExhausted)
+                Some(agentskit_contracts::LlmErrorKind::QuotaExhausted)
             }
             Some(
                 "subscription_sharing_user_not_eligible"
                 | "subscription_sharing_invalid_user"
                 | "chatpass_v2_scope_not_authorized"
                 | "chatpass_v2_invalid_authorization_context",
-            ) => Some(everruns_contracts::LlmErrorKind::Authentication),
+            ) => Some(agentskit_contracts::LlmErrorKind::Authentication),
             Some(
                 "subscription_sharing_unsupported_capability"
                 | "subscription_sharing_route_not_supported",
-            ) => Some(everruns_contracts::LlmErrorKind::InvalidRequest),
+            ) => Some(agentskit_contracts::LlmErrorKind::InvalidRequest),
             Some(
                 "subscription_sharing_usage_unavailable" | "subscription_sharing_user_unavailable",
-            ) => Some(everruns_contracts::LlmErrorKind::Unavailable),
+            ) => Some(agentskit_contracts::LlmErrorKind::Unavailable),
             _ => None,
         }
     }
@@ -135,10 +135,10 @@ impl ChatGptChatDriver {
 impl ChatDriver for ChatGptChatDriver {
     fn tool_request_projection(
         &self,
-        endpoint: &everruns_contracts::ProviderEndpoint,
+        endpoint: &agentskit_contracts::ProviderEndpoint,
         messages: &[Message],
         config: &LlmCallConfig,
-    ) -> everruns_contracts::ToolRequestProjection {
+    ) -> agentskit_contracts::ToolRequestProjection {
         self.inner
             .tool_request_projection(endpoint, messages, config)
     }
@@ -150,12 +150,12 @@ impl ChatDriver for ChatGptChatDriver {
         config: &LlmCallConfig,
     ) -> Result<LlmResponseStream> {
         let hosted =
-            everruns_contracts::openai_hosted_tools::OpenAiHostedTools::from_driver_options(
+            agentskit_contracts::openai_hosted_tools::OpenAiHostedTools::from_driver_options(
                 &config.driver_options,
             )
             .map_err(|_| {
                 AgentLoopError::llm_kind(
-                    everruns_contracts::LlmErrorKind::InvalidRequest,
+                    agentskit_contracts::LlmErrorKind::InvalidRequest,
                     "Invalid ChatGPT hosted tool configuration",
                 )
             })?;
@@ -166,7 +166,7 @@ impl ChatDriver for ChatGptChatDriver {
                 || !tools.mcp_servers.is_empty()
         }) {
             return Err(AgentLoopError::llm_kind(
-                everruns_contracts::LlmErrorKind::InvalidRequest,
+                agentskit_contracts::LlmErrorKind::InvalidRequest,
                 "This hosted tool is unavailable with the ChatGPT Plan. Use a local tool or choose an API provider.",
             ));
         }
@@ -174,7 +174,7 @@ impl ChatDriver for ChatGptChatDriver {
         // Native computer use is a preference; preserve its local-tool fallback.
         config
             .driver_options
-            .remove(everruns_contracts::native_computer::NATIVE_COMPUTER_USE_OPTION);
+            .remove(agentskit_contracts::native_computer::NATIVE_COMPUTER_USE_OPTION);
         self.inner
             .chat_completion_stream(endpoint, messages, &config)
             .await
@@ -242,8 +242,8 @@ pub(crate) async fn list_catalog(
         .collect())
 }
 pub fn provider(
-    id: impl Into<everruns_contracts::ProviderKey>,
-    auth: impl everruns_contracts::ProviderAuth + 'static,
+    id: impl Into<agentskit_contracts::ProviderKey>,
+    auth: impl agentskit_contracts::ProviderAuth + 'static,
 ) -> Provider {
     Provider::new(id, ChatGptChatDriver::new())
         .base_url(super::oauth::RESOURCE)

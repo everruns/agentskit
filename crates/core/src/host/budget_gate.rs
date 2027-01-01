@@ -21,8 +21,8 @@ use crate::engine::{ReasonInput, ReasonResult};
 use crate::events::{BUDGET_EXHAUSTED, BUDGET_PAUSED, BUDGET_WARNING, BudgetEventData, EventData};
 use crate::events::{EventContext, EventRequest, OutputMessageCompletedData};
 use crate::message::RuntimeMessage;
-use everruns_contracts::typed_id::SessionId;
-use everruns_contracts::user_facing_error::{UserFacingError, codes};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_contracts::user_facing_error::{UserFacingError, codes};
 
 /// What the gate decided for one budget reading.
 #[derive(Debug, Clone)]
@@ -181,7 +181,7 @@ pub(crate) async fn before_reason<A: crate::host::RuntimeHostAdapter>(
     adapter: &A,
     policies: &crate::host::TurnPolicies,
     input: &ReasonInput,
-) -> everruns_contracts::error::Result<BeforeReason> {
+) -> agentskit_contracts::error::Result<BeforeReason> {
     let Some(response) = read_budgets(policies, input.context.session_id).await else {
         return Ok(BeforeReason::Go { steer: None });
     };
@@ -348,9 +348,9 @@ mod tests {
             let BudgetGate::Stop(stop) = evaluate(&response) else {
                 panic!("must stop");
             };
-            let classified = everruns_contracts::classify_runtime_error_message(
+            let classified = agentskit_contracts::classify_runtime_error_message(
                 &stop.message(),
-                &everruns_contracts::UserFacingErrorContext::default(),
+                &agentskit_contracts::UserFacingErrorContext::default(),
             );
             assert_eq!(classified.code, stop.code());
         }

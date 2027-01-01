@@ -37,11 +37,11 @@ pub(super) async fn run<T: ToolExecutor + 'static>(
         tool_name: tail.tool_call.name.clone(),
     };
     let tool_call = tail.tool_call.clone();
-    let mut task = AbortOnDropJoinHandle::new(everruns_contracts::rt::spawn(
+    let mut task = AbortOnDropJoinHandle::new(agentskit_contracts::rt::spawn(
         tail.run(executor, clock)
             .instrument(tracing::Span::current()),
     ));
-    let threshold = everruns_contracts::rt::sleep(detacher.detach_after());
+    let threshold = agentskit_contracts::rt::sleep(detacher.detach_after());
     futures::pin_mut!(threshold);
     if let Either::Left((joined, _)) = select(&mut task, threshold).await {
         return joined_result(joined, &tool_call);
@@ -66,7 +66,7 @@ pub(super) async fn run<T: ToolExecutor + 'static>(
 }
 
 fn joined_result(
-    joined: std::result::Result<ToolCallResult, everruns_contracts::rt::JoinError>,
+    joined: std::result::Result<ToolCallResult, agentskit_contracts::rt::JoinError>,
     tool_call: &ToolCall,
 ) -> ToolCallResult {
     joined.unwrap_or_else(|join_err| {

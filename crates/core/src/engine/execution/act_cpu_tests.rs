@@ -76,7 +76,7 @@ async fn completed(cpu_bound: bool, outcome: u8, observe: bool, block: bool) -> 
             name: "fixture".into(),
             arguments: json!({}),
         }],
-        tool_definitions: vec![ToolDefinition::Builtin(everruns_contracts::BuiltinTool {
+        tool_definitions: vec![ToolDefinition::Builtin(agentskit_contracts::BuiltinTool {
             name: "fixture".into(),
             display_name: None,
             description: "finite fixture".into(),

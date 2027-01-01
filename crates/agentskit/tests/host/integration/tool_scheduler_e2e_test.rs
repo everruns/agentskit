@@ -11,18 +11,18 @@
 //! The recording tools observe concurrency directly (peak in-flight counts),
 //! so assertions are deterministic and do not depend on wall-clock timing.
 
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::model_spec::ModelSpec;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::tool_types::{ToolCall, ToolHints};
+use agentskit_core::capabilities::{Capability, CapabilityStatus};
+use agentskit_core::host::HostComposition;
+use agentskit_core::host::{AgentBuilder, HarnessBuilder, SessionBuilder};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{AgentDefinition, CapabilityRegistry, ExecutionSession};
+use agentskit_llmsim::LlmSimConfig;
+use agentskit_llmsim::LlmSimRuntimeExt;
 use async_trait::async_trait;
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::model_spec::ModelSpec;
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::tool_types::{ToolCall, ToolHints};
-use everruns_core::capabilities::{Capability, CapabilityStatus};
-use everruns_core::host::HostComposition;
-use everruns_core::host::{AgentBuilder, HarnessBuilder, SessionBuilder};
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{AgentDefinition, CapabilityRegistry, ExecutionSession};
-use everruns_llmsim::LlmSimConfig;
-use everruns_llmsim::LlmSimRuntimeExt;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -152,15 +152,15 @@ fn platform_with_recording(log: Arc<Mutex<SchedLog>>) -> HostComposition {
 }
 
 fn harness(
-    harness_id: everruns_contracts::typed_id::HarnessId,
-) -> everruns_core::host::SeededHarness {
+    harness_id: agentskit_contracts::typed_id::HarnessId,
+) -> agentskit_core::host::SeededHarness {
     HarnessBuilder::new("sched", "You are a scheduler test assistant.")
         .id(harness_id)
         .capability(TEST_CAPABILITY_ID)
         .build()
 }
 
-fn agent(agent_id: everruns_contracts::typed_id::AgentId) -> AgentDefinition {
+fn agent(agent_id: agentskit_contracts::typed_id::AgentId) -> AgentDefinition {
     AgentBuilder::new("sched-agent", "Use the tools provided.")
         .id(agent_id)
         .display_name("Scheduler Agent")
@@ -169,9 +169,9 @@ fn agent(agent_id: everruns_contracts::typed_id::AgentId) -> AgentDefinition {
 }
 
 fn session(
-    session_id: everruns_contracts::typed_id::SessionId,
-    harness_id: everruns_contracts::typed_id::HarnessId,
-    agent_id: everruns_contracts::typed_id::AgentId,
+    session_id: agentskit_contracts::typed_id::SessionId,
+    harness_id: agentskit_contracts::typed_id::HarnessId,
+    agent_id: agentskit_contracts::typed_id::AgentId,
 ) -> ExecutionSession {
     SessionBuilder::new(harness_id)
         .id(session_id)
@@ -193,13 +193,13 @@ fn call(id: &str, name: &str) -> ToolCall {
 async fn runtime_emitting_batch(
     seed: u128,
     batch: Vec<ToolCall>,
-) -> (everruns_core::host::InProcessRuntime, Arc<Mutex<SchedLog>>) {
+) -> (agentskit_core::host::InProcessRuntime, Arc<Mutex<SchedLog>>) {
     let log = Arc::new(Mutex::new(SchedLog::default()));
-    let harness_id = everruns_contracts::typed_id::HarnessId::from_seed(seed);
-    let agent_id = everruns_contracts::typed_id::AgentId::from_seed(seed);
-    let session_id = everruns_contracts::typed_id::SessionId::from_seed(seed);
+    let harness_id = agentskit_contracts::typed_id::HarnessId::from_seed(seed);
+    let agent_id = agentskit_contracts::typed_id::AgentId::from_seed(seed);
+    let session_id = agentskit_contracts::typed_id::SessionId::from_seed(seed);
 
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(platform_with_recording(log.clone()))
         .llm_sim_as_default(
             LlmSimConfig::fixed("Running the requested tools.")
@@ -221,7 +221,7 @@ async fn same_class_tool_calls_serialize_through_runtime() {
     // Two tools sharing concurrency_class "workspace", emitted in one batch.
     let batch = vec![call("c1", "ws_write_a"), call("c2", "ws_write_b")];
     let (runtime, log) = runtime_emitting_batch(61, batch).await;
-    let session_id = everruns_contracts::typed_id::SessionId::from_seed(61);
+    let session_id = agentskit_contracts::typed_id::SessionId::from_seed(61);
 
     let result = runtime
         .run_text_turn(session_id, "Write to the workspace twice.")
@@ -251,7 +251,7 @@ async fn classless_tool_calls_run_in_parallel_through_runtime() {
         call("c3", "free_read_c"),
     ];
     let (runtime, log) = runtime_emitting_batch(62, batch).await;
-    let session_id = everruns_contracts::typed_id::SessionId::from_seed(62);
+    let session_id = agentskit_contracts::typed_id::SessionId::from_seed(62);
 
     let result = runtime
         .run_text_turn(session_id, "Read three things at once.")
@@ -277,7 +277,7 @@ async fn mixed_batch_serializes_class_and_parallelizes_rest_through_runtime() {
         call("c5", "free_read_c"),
     ];
     let (runtime, log) = runtime_emitting_batch(63, batch).await;
-    let session_id = everruns_contracts::typed_id::SessionId::from_seed(63);
+    let session_id = agentskit_contracts::typed_id::SessionId::from_seed(63);
 
     let result = runtime
         .run_text_turn(session_id, "Do a mix of writes and reads.")
@@ -368,9 +368,9 @@ impl Capability for RedirectFixture {
 
 #[tokio::test]
 async fn explicit_redirect_reaches_next_reason_after_tool_batch_settles() {
-    use everruns_contracts::typed_id::{AgentId, HarnessId, SessionId, TurnId};
-    use everruns_core::events::EventData;
-    use everruns_core::host::{AcceptedTurnInput, TurnSteering};
+    use agentskit_contracts::typed_id::{AgentId, HarnessId, SessionId, TurnId};
+    use agentskit_core::events::EventData;
+    use agentskit_core::host::{AcceptedTurnInput, TurnSteering};
     let fixture = RedirectFixture {
         started: Arc::new(tokio::sync::Notify::new()),
         release: Arc::new(tokio::sync::Notify::new()),
@@ -379,7 +379,7 @@ async fn explicit_redirect_reaches_next_reason_after_tool_batch_settles() {
     let mut capabilities = CapabilityRegistry::new();
     capabilities.register(fixture.clone());
     let (sid, hid, aid) = (SessionId::new(), HarnessId::new(), AgentId::new());
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(HostComposition::new(capabilities, DriverRegistry::new()))
         .llm_sim_as_default(
             LlmSimConfig::fixed("Followed the redirect.").with_tool_call_sequence(vec![
@@ -397,7 +397,7 @@ async fn explicit_redirect_reaches_next_reason_after_tool_batch_settles() {
     let turn = TurnId::new();
     let steering = TurnSteering::new();
     let redirect =
-        AcceptedTurnInput::new(everruns_core::InputMessage::user("Change direction now."));
+        AcceptedTurnInput::new(agentskit_core::InputMessage::user("Change direction now."));
     let redirect_id = redirect.message_id();
     let send_redirect = async {
         fixture.started.notified().await;
@@ -408,7 +408,7 @@ async fn explicit_redirect_reaches_next_reason_after_tool_batch_settles() {
         tokio::join!(
             runtime.run_steerable_turn(
                 sid,
-                AcceptedTurnInput::new(everruns_core::InputMessage::user("Run A and B.")),
+                AcceptedTurnInput::new(agentskit_core::InputMessage::user("Run A and B.")),
                 turn,
                 steering.clone()
             ),

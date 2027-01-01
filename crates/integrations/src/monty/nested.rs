@@ -1,6 +1,6 @@
 //! Every host effect crosses the turn's existing policy and private effect journal.
 use super::{journal, value::MAX_VALUE_BYTES};
-use everruns_contracts::{
+use agentskit_contracts::{
     runtime::{
         durability::{CodeExecutionJournal, ToolCallClaimResult},
         tool_context::ToolContext,
@@ -109,14 +109,14 @@ pub(super) async fn invoke(
     // Some integrations have a standalone direct transport. Code mode must
     // never select it merely because its host omitted an egress service.
     child.egress_service.get_or_insert_with(|| {
-        std::sync::Arc::new(everruns_contracts::runtime::egress::DisabledEgressService)
+        std::sync::Arc::new(agentskit_contracts::runtime::egress::DisabledEgressService)
     });
     let started = std::time::Instant::now();
     let authorized = match policy.authorize(call, &definition, &child).await {
         Ok(call) => call,
         Err(result) => {
             let status =
-                if everruns_contracts::tool_types::ToolApprovalRequired::from_tool_result(&result)
+                if agentskit_contracts::tool_types::ToolApprovalRequired::from_tool_result(&result)
                     .is_some()
                 {
                     "needs_approval"

@@ -9,10 +9,10 @@ use std::time::Duration;
 #[cfg(feature = "local")]
 use std::sync::OnceLock;
 
-use async_trait::async_trait;
-use everruns_core::host::{
+use agentskit_core::host::{
     Environment, EnvironmentBindingStore, HostBackends, InMemoryEnvironmentBindingStore,
 };
+use async_trait::async_trait;
 use tokio::sync::OnceCell;
 
 use crate::agent::BackendInitError;
@@ -91,28 +91,28 @@ pub(crate) trait SessionExecution: Send + Sync + fmt::Debug {
     fn frontend_environment(&self) -> bool {
         false
     }
-    async fn inspect_context(&self) -> everruns_contracts::error::Result<crate::SessionContext> {
-        Err(everruns_contracts::error::AgentLoopError::config(
+    async fn inspect_context(&self) -> agentskit_contracts::error::Result<crate::SessionContext> {
+        Err(agentskit_contracts::error::AgentLoopError::config(
             "query port unavailable",
         ))
     }
     async fn interrupted_turn(
         &self,
-    ) -> everruns_contracts::error::Result<
+    ) -> agentskit_contracts::error::Result<
         Option<(
             crate::InterruptedTurn,
-            everruns_contracts::typed_id::MessageId,
+            agentskit_contracts::typed_id::MessageId,
         )>,
     > {
-        Err(everruns_contracts::error::AgentLoopError::config(
+        Err(agentskit_contracts::error::AgentLoopError::config(
             "query port unavailable",
         ))
     }
     fn turn_backend(
         &self,
-        runtime: everruns_core::host::InProcessRuntime,
-        leases: Arc<dyn everruns_core::host::SessionLeases>,
-    ) -> everruns_contracts::error::Result<Arc<dyn everruns_core::host::TurnBackend>>;
+        runtime: agentskit_core::host::InProcessRuntime,
+        leases: Arc<dyn agentskit_core::host::SessionLeases>,
+    ) -> agentskit_contracts::error::Result<Arc<dyn agentskit_core::host::TurnBackend>>;
     fn session_id(&self) -> SessionId;
     fn agent_snapshot(&self) -> Agent;
     fn harness_snapshot(&self) -> Option<Harness>;
@@ -130,12 +130,12 @@ pub(crate) trait SessionExecution: Send + Sync + fmt::Debug {
     /// handles and runtime rebuilds within the owning Engine.
     fn live_controls(&self) -> Arc<crate::session::LiveControls>;
     /// Trusted capabilities registered on the owning Engine.
-    fn registered_capabilities(&self) -> Vec<Arc<dyn everruns_core::capabilities::Capability>>;
+    fn registered_capabilities(&self) -> Vec<Arc<dyn agentskit_core::capabilities::Capability>>;
     /// A read-only query runtime for a coherently hosted session.
     async fn query_runtime(
         &self,
-    ) -> everruns_contracts::error::Result<crate::session::HostedQuery> {
-        Err(everruns_contracts::error::AgentLoopError::config(
+    ) -> agentskit_contracts::error::Result<crate::session::HostedQuery> {
+        Err(agentskit_contracts::error::AgentLoopError::config(
             "query port unavailable",
         ))
     }
@@ -167,7 +167,7 @@ struct EngineInner {
     #[cfg(feature = "local")]
     local_backends: Mutex<HashMap<std::path::PathBuf, Arc<OnceCell<Arc<EngineBackends>>>>>,
     /// See [`Engine::register_capability`].
-    capabilities: Mutex<Vec<Arc<dyn everruns_core::capabilities::Capability>>>,
+    capabilities: Mutex<Vec<Arc<dyn agentskit_core::capabilities::Capability>>>,
     /// See [`SessionExecution::live_controls`].
     live_controls: Mutex<HashMap<SessionId, Arc<crate::session::LiveControls>>>,
     /// See [`EngineBuilder::session_cache_capacity`].
@@ -381,7 +381,7 @@ impl Engine {
             self.ensure_hosted_created(session_id)
                 .await
                 .map_err(|error| match error {
-                    everruns_contracts::error::AgentLoopError::SessionNotFound(_) => {
+                    agentskit_contracts::error::AgentLoopError::SessionNotFound(_) => {
                         ResumeError::SessionNotFound { session_id }
                     }
                     _ => ResumeError::Unavailable,
@@ -390,7 +390,7 @@ impl Engine {
                 .resume_hosted(session_id)
                 .await
                 .map_err(|error| match error {
-                    everruns_contracts::error::AgentLoopError::SessionNotFound(_) => {
+                    agentskit_contracts::error::AgentLoopError::SessionNotFound(_) => {
                         ResumeError::SessionNotFound { session_id }
                     }
                     _ => ResumeError::Unavailable,
@@ -438,7 +438,7 @@ impl Engine {
     /// Stability: experimental.
     pub fn register_capability(
         &self,
-        capability: impl everruns_core::capabilities::Capability + 'static,
+        capability: impl agentskit_core::capabilities::Capability + 'static,
     ) -> Result<(), crate::session::CapabilityRegistrationError> {
         self.register_shared_capability(Arc::new(capability))
     }
@@ -447,7 +447,7 @@ impl Engine {
     /// value the host shares with other Engines or Agents.
     pub fn register_shared_capability(
         &self,
-        capability: Arc<dyn everruns_core::capabilities::Capability>,
+        capability: Arc<dyn agentskit_core::capabilities::Capability>,
     ) -> Result<(), crate::session::CapabilityRegistrationError> {
         use crate::session::CapabilityRegistrationError;
         // THREAT[TM-TOOL-065]: only in-process trusted code registers, and a
@@ -497,7 +497,7 @@ impl Engine {
 
     pub(crate) fn registered_capabilities(
         &self,
-    ) -> Vec<Arc<dyn everruns_core::capabilities::Capability>> {
+    ) -> Vec<Arc<dyn agentskit_core::capabilities::Capability>> {
         self.inner
             .capabilities
             .lock()
@@ -754,7 +754,7 @@ impl Engine {
             {
                 if existing.workspace_root != workspace_root {
                     return Err(BackendInitError::Host(
-                        everruns_contracts::error::AgentLoopError::config(format!(
+                        agentskit_contracts::error::AgentLoopError::config(format!(
                             "local profile {} is already open with workspace {}; requested {}",
                             key.display(),
                             existing.workspace_root.display(),
@@ -840,8 +840,8 @@ impl Engine {
 
 /// Whether two capability handles share one implementation value.
 pub(crate) fn same_capability(
-    left: &Arc<dyn everruns_core::capabilities::Capability>,
-    right: &Arc<dyn everruns_core::capabilities::Capability>,
+    left: &Arc<dyn agentskit_core::capabilities::Capability>,
+    right: &Arc<dyn agentskit_core::capabilities::Capability>,
 ) -> bool {
     std::ptr::eq(
         Arc::as_ptr(left).cast::<()>(),
@@ -919,12 +919,12 @@ async fn initialize_backends(agent: &Agent) -> Result<Arc<EngineBackends>, Backe
     if let Some(config) = agent.local_config() {
         let profile = config.profile();
         profile.ensure_dirs().map_err(|error| {
-            BackendInitError::Host(everruns_contracts::error::AgentLoopError::config(
+            BackendInitError::Host(agentskit_contracts::error::AgentLoopError::config(
                 error.to_string(),
             ))
         })?;
         let event_log = Arc::new(
-            everruns_core::host::JsonlEventLog::open(config.data_dir().join("events.jsonl"))
+            agentskit_core::host::JsonlEventLog::open(config.data_dir().join("events.jsonl"))
                 .await
                 .map_err(BackendInitError::Event)?,
         );
@@ -949,14 +949,14 @@ async fn initialize_backends(agent: &Agent) -> Result<Arc<EngineBackends>, Backe
             .map_err(BackendInitError::Host)?,
         );
         hub.bind_runner(&runner);
-        use everruns_capabilities::PlatformHostBackendsExt;
+        use agentskit_capabilities::PlatformHostBackendsExt;
         let host = local
             .runtime_backends
             .with_session_store(session_store.clone())
             .with_session_task_registry(registry)
             .with_platform_store_factory(Arc::new(move |_org_id, _session_id| {
                 Arc::new(crate::local::LocalPlatformStore::new(runner.clone()))
-                    as Arc<dyn everruns_capabilities::PlatformStore>
+                    as Arc<dyn agentskit_capabilities::PlatformStore>
             }));
         return Ok(Arc::new(EngineBackends {
             host,
@@ -997,15 +997,15 @@ impl fmt::Debug for EngineSessionExecution {
 
 #[async_trait]
 impl SessionExecution for EngineSessionExecution {
-    async fn inspect_context(&self) -> everruns_contracts::error::Result<crate::SessionContext> {
+    async fn inspect_context(&self) -> agentskit_contracts::error::Result<crate::SessionContext> {
         self.engine.inspect_hosted(self.session_id).await
     }
     async fn interrupted_turn(
         &self,
-    ) -> everruns_contracts::error::Result<
+    ) -> agentskit_contracts::error::Result<
         Option<(
             crate::InterruptedTurn,
-            everruns_contracts::typed_id::MessageId,
+            agentskit_contracts::typed_id::MessageId,
         )>,
     > {
         self.engine.interrupted_hosted(self.session_id).await
@@ -1046,7 +1046,7 @@ impl SessionExecution for EngineSessionExecution {
         {
             let engine = self.engine.clone();
             let session = self.session_id;
-            everruns_contracts::rt::spawn(async move {
+            agentskit_contracts::rt::spawn(async move {
                 if let Err(error) = engine.activate(session).await {
                     tracing::warn!(%session, %error, "Engine activation failed");
                 }
@@ -1055,10 +1055,10 @@ impl SessionExecution for EngineSessionExecution {
     }
     fn turn_backend(
         &self,
-        runtime: everruns_core::host::InProcessRuntime,
-        leases: Arc<dyn everruns_core::host::SessionLeases>,
-    ) -> everruns_contracts::error::Result<Arc<dyn everruns_core::host::TurnBackend>> {
-        Ok(Arc::new(everruns_core::host::ActorRunner::new(
+        runtime: agentskit_core::host::InProcessRuntime,
+        leases: Arc<dyn agentskit_core::host::SessionLeases>,
+    ) -> agentskit_contracts::error::Result<Arc<dyn agentskit_core::host::TurnBackend>> {
+        Ok(Arc::new(agentskit_core::host::ActorRunner::new(
             runtime, leases,
         )))
     }
@@ -1071,13 +1071,13 @@ impl SessionExecution for EngineSessionExecution {
         self.engine.live_controls(self.session_id)
     }
 
-    fn registered_capabilities(&self) -> Vec<Arc<dyn everruns_core::capabilities::Capability>> {
+    fn registered_capabilities(&self) -> Vec<Arc<dyn agentskit_core::capabilities::Capability>> {
         self.engine.registered_capabilities()
     }
 
     async fn query_runtime(
         &self,
-    ) -> everruns_contracts::error::Result<crate::session::HostedQuery> {
+    ) -> agentskit_contracts::error::Result<crate::session::HostedQuery> {
         self.engine.query_runtime_hosted(self.session_id).await
     }
 

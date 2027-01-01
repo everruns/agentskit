@@ -30,7 +30,7 @@
 //! # Example
 //!
 //! ```
-//! use everruns_integrations::kubernetes_sandbox::{SandboxSize, validate_options};
+//! use agentskit_integrations::kubernetes_sandbox::{SandboxSize, validate_options};
 //!
 //! assert_eq!(SandboxSize::Small.resources(), ("1", "2Gi"));
 //! assert!(validate_options(&serde_json::json!({"size": "medium"})).is_ok());
@@ -184,7 +184,7 @@ pub fn validate_options(options: &Value) -> Result<(), String> {
 }
 
 inventory::submit! {
-    everruns_contracts::session_sandbox::SessionSandboxProviderPlugin {
+    agentskit_contracts::session_sandbox::SessionSandboxProviderPlugin {
         factory: || Box::new(KubernetesSandboxProvider::from_environment()),
     }
 }

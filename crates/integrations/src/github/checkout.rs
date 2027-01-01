@@ -9,11 +9,11 @@
 //! access to this one repository and at most one hour remaining. A scope
 //! request alone never authorizes sandbox delivery. THREAT[TM-GITHUB-007].
 
+use agentskit_contracts::runtime::sandbox_workspace::{SandboxWorkspace, SandboxWorkspaceExt};
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::tool_types::ToolHints;
 use async_trait::async_trait;
-use everruns_contracts::runtime::sandbox_workspace::{SandboxWorkspace, SandboxWorkspaceExt};
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::tool_types::ToolHints;
 use serde_json::{Value, json};
 
 use super::checkout_files::{self, FileCheckout};
@@ -22,7 +22,7 @@ use crate::github::client::GitHubClient;
 use crate::github::fix_pull_requests::is_valid_branch;
 use crate::github::pull_requests::{github_token, target, target_schema};
 use crate::github::tools::enforce_github_network_access;
-use everruns_contracts::runtime::GitHubAccess;
+use agentskit_contracts::runtime::GitHubAccess;
 
 const WORKSPACE: &str = "/workspace";
 const DEFAULT_DEPTH: u64 = 100;
@@ -351,13 +351,13 @@ impl CheckoutGitHubPullRequestTool {
 impl Tool for CheckoutGitHubPullRequestTool {
     fn narrate(
         &self,
-        call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_contracts::runtime::tool_narration::ToolNarrationPhase,
+        call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_contracts::runtime::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_contracts::runtime::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
         Some(
-            everruns_contracts::runtime::tool_narration::narrate_labeled_action(
+            agentskit_contracts::runtime::tool_narration::narrate_labeled_action(
                 &call.arguments,
                 phase,
                 locale,

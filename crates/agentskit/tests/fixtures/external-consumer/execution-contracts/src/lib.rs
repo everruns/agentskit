@@ -1,12 +1,12 @@
 //! External implementations of narrow core and host execution contracts.
 
 use async_trait::async_trait;
-use everruns_contracts::error::{AgentLoopError, Result};
-use everruns_core::event_emitter::EventEmitter;
-use everruns_core::events::{Event, EventRequest};
-use everruns_core::host::{SessionFileSystemFactory, SessionFileSystemFactoryContext};
-use everruns_core::session_files::SessionFileSystem;
-use everruns_core::{AssembledTurnContext, TurnContextRequest, TurnContextResolver};
+use agentskit_contracts::error::{AgentLoopError, Result};
+use agentskit_core::event_emitter::EventEmitter;
+use agentskit_core::events::{Event, EventRequest};
+use agentskit_core::host::{SessionFileSystemFactory, SessionFileSystemFactoryContext};
+use agentskit_core::session_files::SessionFileSystem;
+use agentskit_core::{AssembledTurnContext, TurnContextRequest, TurnContextResolver};
 use std::sync::Arc;
 
 /// Minimal external observer proving event emission is independently implementable.
@@ -15,7 +15,7 @@ pub struct ExternalEventEmitter;
 #[async_trait]
 impl EventEmitter for ExternalEventEmitter {
     async fn emit(&self, request: EventRequest) -> Result<Event> {
-        Ok(request.into_event(everruns_contracts::typed_id::EventId::new(), 1))
+        Ok(request.into_event(agentskit_contracts::typed_id::EventId::new(), 1))
     }
 }
 
@@ -57,7 +57,7 @@ impl TurnContextResolver for ExternalTurnContextResolver {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_core::engine::ExecutionContext;
+    use agentskit_core::engine::ExecutionContext;
 
     fn assert_event_contract<T: EventEmitter>() {}
     fn assert_factory_contract<T: SessionFileSystemFactory>() {}
@@ -69,15 +69,15 @@ mod tests {
         assert_factory_contract::<ExternalSessionFileSystemFactory>();
         assert_turn_context_contract::<ExternalTurnContextResolver>();
         let context = ExecutionContext::new(
-            everruns_contracts::typed_id::SessionId::new(),
-            everruns_contracts::typed_id::TurnId::new(),
-            everruns_contracts::typed_id::MessageId::new(),
+            agentskit_contracts::typed_id::SessionId::new(),
+            agentskit_contracts::typed_id::TurnId::new(),
+            agentskit_contracts::typed_id::MessageId::new(),
         );
         assert!(!context.exec_id.uuid().is_nil());
         assert_eq!(ExternalSessionFileSystemFactory.name(), "external");
         assert!(
-            std::any::type_name::<everruns_core::host::StoreCommandHost>()
-                .contains("everruns_core::host::command_host::StoreCommandHost")
+            std::any::type_name::<agentskit_core::host::StoreCommandHost>()
+                .contains("agentskit_core::host::command_host::StoreCommandHost")
         );
     }
 }

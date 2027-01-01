@@ -1,6 +1,6 @@
 //! Curated Framework configuration values for portable capabilities.
 
-use everruns_contracts::{CapabilityRef, CapabilitySpec, IntoCapability};
+use agentskit_contracts::{CapabilityRef, CapabilitySpec, IntoCapability};
 
 /// Strategy used when a conversation outgrows the model context.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -33,7 +33,7 @@ impl CompactionStrategy {
 /// The default proactively compacts at 85% of the model's context budget and
 /// lets the runtime select the best available strategy. Durable checkpoint
 /// storage remains a host concern. This is the canonical `CompactionConfig`
-/// exported from `everruns_core::builtins` and `everruns`; the expanded runtime
+/// exported from `agentskit_core::builtins` and `everruns`; the expanded runtime
 /// representation is named `RuntimeCompactionConfig`.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CompactionConfig {

@@ -1,6 +1,6 @@
 use super::*;
 use crate::sqlite::OptionalExtension;
-use everruns_core::dreaming::{DreamStateRow, DreamingStore};
+use agentskit_core::dreaming::{DreamStateRow, DreamingStore};
 impl SqliteHosting {
     fn with_dream_db<T>(
         &self,

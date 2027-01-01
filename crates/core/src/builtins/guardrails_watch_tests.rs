@@ -3,10 +3,10 @@ use crate::builtins::tool_types::{BuiltinTool, ToolApprovalRequired};
 use crate::builtins::utility_llm::UtilityLlmService;
 use crate::builtins::{AgentLoopError, LlmCompletionMetadata, LlmResponse, LlmResponseStream};
 use crate::host::InMemorySessionStorageStore;
+use agentskit_contracts::runtime::session_services::SessionStorageStore;
+use agentskit_contracts::tool_approval_types::{StoredToolApproval, one_off_decision_storage_key};
 use async_trait::async_trait;
 use chrono::Utc;
-use everruns_contracts::runtime::session_services::SessionStorageStore;
-use everruns_contracts::tool_approval_types::{StoredToolApproval, one_off_decision_storage_key};
 use serde_json::json;
 use std::sync::Arc;
 
@@ -301,7 +301,7 @@ async fn without_session_storage_a_hold_point_cannot_pass() {
 #[test]
 fn the_flags_key_is_reserved_from_the_model() {
     assert!(
-        FLAGS_KEY.starts_with(everruns_contracts::tool_approval_types::GUARDRAIL_WATCH_KV_PREFIX)
+        FLAGS_KEY.starts_with(agentskit_contracts::tool_approval_types::GUARDRAIL_WATCH_KV_PREFIX)
     );
     assert!(crate::host::is_internal_session_kv_key(FLAGS_KEY));
 }

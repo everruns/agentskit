@@ -32,7 +32,7 @@ async fn test_edit_file_failure_diagnostics_leave_batch_unchanged() {
 #[tokio::test]
 async fn test_edit_file_diagnostics_real_disk_recovery_flow() {
     let directory = tempfile::tempdir().unwrap();
-    let store = Arc::new(everruns_core::host::RealDiskFileStore::new(directory.path()).unwrap());
+    let store = Arc::new(agentskit_core::host::RealDiskFileStore::new(directory.path()).unwrap());
     let context =
         ToolContext::with_file_store(SessionId::new(), self::mount_fs::MountFs::wrap(store));
     let written = expect_success(
@@ -91,13 +91,13 @@ async fn test_edit_file_diagnostics_real_disk_recovery_flow() {
 async fn test_edit_file_diagnostics_do_not_bypass_read_policy() {
     let store = Arc::new(MockFileStore::default());
     store.add_text_file("/private.txt", "private content sentinel");
-    let policy = everruns_core::WorkspacePolicy::builder()
+    let policy = agentskit_core::WorkspacePolicy::builder()
         .allow_read("/")
         .allow_write("/")
         .deny_read("private.txt")
         .build()
         .unwrap();
-    let guarded = Arc::new(everruns_core::host::PolicyFileStore::new(
+    let guarded = Arc::new(agentskit_core::host::PolicyFileStore::new(
         store.clone(),
         policy,
     ));

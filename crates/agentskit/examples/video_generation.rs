@@ -9,7 +9,7 @@
 //! also pays for the first as input).
 //!
 //! ```text
-//! META_API_KEY=... cargo run -p everruns --features openai,videos,local \
+//! META_API_KEY=... cargo run -p agentskit --features openai,videos,local \
 //!   --example video_generation -- [OUT_DIR]
 //! ```
 // `LocalConfig` gives the session a real-disk workspace. It rides the legacy
@@ -18,7 +18,7 @@
 
 use std::path::PathBuf;
 
-use everruns::{Agent, CapabilityRef, Engine, LocalConfig, OpenAI, WorkspacePolicy};
+use agentskit::{Agent, CapabilityRef, Engine, LocalConfig, OpenAI, WorkspacePolicy};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

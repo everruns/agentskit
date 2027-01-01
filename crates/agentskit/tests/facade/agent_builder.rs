@@ -1,9 +1,9 @@
 //! Compile/build test for the value-first agent API (EVE-832): a clean program
-//! describes an agent importing only `everruns::{Agent, Model}` — no `Harness`,
+//! describes an agent importing only `agentskit::{Agent, Model}` — no `Harness`,
 //! hosted `Agent` record, ids, timestamps, registries, or `HostComposition`.
 #![allow(deprecated)] // Exercises the legacy facade lane until its retirement (EVE-1298).
 
-use everruns::{Agent, Model};
+use agentskit::{Agent, Model};
 
 #[test]
 fn describes_an_agent_with_only_the_facade() {
@@ -20,7 +20,7 @@ fn describes_an_agent_with_only_the_facade() {
 
 #[test]
 fn missing_model_is_a_typed_error() {
-    use everruns::BuildError;
+    use agentskit::BuildError;
     let err = Agent::builder()
         .instructions("You are concise.")
         .build()
@@ -31,7 +31,7 @@ fn missing_model_is_a_typed_error() {
 #[cfg(feature = "builtins")]
 #[test]
 fn invalid_compaction_budget_is_a_typed_error() {
-    use everruns::{BuildError, CompactionConfig};
+    use agentskit::{BuildError, CompactionConfig};
 
     for invalid in [0.05, 1.5, f32::NAN] {
         let err = Agent::builder()
@@ -46,7 +46,7 @@ fn invalid_compaction_budget_is_a_typed_error() {
 
 #[test]
 fn duplicate_mcp_names_are_a_typed_error() {
-    use everruns::{BuildError, McpServer};
+    use agentskit::{BuildError, McpServer};
 
     let err = Agent::builder()
         .instructions("You are concise.")
@@ -60,7 +60,7 @@ fn duplicate_mcp_names_are_a_typed_error() {
 
 #[test]
 fn colliding_sanitized_mcp_names_are_a_typed_error() {
-    use everruns::{BuildError, McpServer};
+    use agentskit::{BuildError, McpServer};
 
     let err = Agent::builder()
         .instructions("You are concise.")
@@ -74,7 +74,7 @@ fn colliding_sanitized_mcp_names_are_a_typed_error() {
 
 #[test]
 fn reserved_mcp_name_delimiter_is_a_typed_error() {
-    use everruns::{BuildError, McpServer};
+    use agentskit::{BuildError, McpServer};
 
     let err = Agent::builder()
         .instructions("You are concise.")
@@ -87,8 +87,8 @@ fn reserved_mcp_name_delimiter_is_a_typed_error() {
 
 // --- backends(): caller-provided host backends replace the in-memory defaults ---------------------
 mod custom_backends {
-    use everruns::{Agent, Engine, HostBackends, Model};
-    use everruns_core::host::{
+    use agentskit::{Agent, Engine, HostBackends, Model};
+    use agentskit_core::host::{
         EventLog, EventReadLimit, EventReadRequest, EventReader, InMemoryEventLog,
     };
     use std::sync::Arc;
@@ -125,7 +125,7 @@ mod custom_backends {
         );
         assert_eq!(
             log.durability(),
-            everruns_core::host::EventDurability::Volatile
+            agentskit_core::host::EventDurability::Volatile
         );
     }
 
@@ -162,7 +162,7 @@ mod custom_backends {
         let other = Engine::new();
         assert!(matches!(
             other.attach(id, agent(HostBackends::in_memory())).await,
-            Err(everruns::ResumeError::SessionNotFound { .. })
+            Err(agentskit::ResumeError::SessionNotFound { .. })
         ));
     }
 
@@ -174,9 +174,9 @@ mod custom_backends {
             .instructions("t")
             .model(Model::simulated("ok"))
             .backends(HostBackends::in_memory())
-            .local(everruns::LocalConfig::new(dir))
+            .local(agentskit::LocalConfig::new(dir))
             .build()
             .expect_err("conflict");
-        assert_eq!(err, everruns::BuildError::ConflictingBackends);
+        assert_eq!(err, agentskit::BuildError::ConflictingBackends);
     }
 }

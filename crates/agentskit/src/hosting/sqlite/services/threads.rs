@@ -55,19 +55,20 @@ impl SqliteHosting {
                 )
                 .await?;
             } else {
-                let causes = everruns_core::causal::task_causal_context(&task);
+                let causes = agentskit_core::causal::task_causal_context(&task);
                 for relay in owner
                     .services
                     .registry
                     .list_messages(parent, &task.id, None, None)
                     .await?
                 {
-                    if relay.direction != everruns_core::session_task::TaskMessageDirection::Inbound
+                    if relay.direction
+                        != agentskit_core::session_task::TaskMessageDirection::Inbound
                     {
                         continue;
                     }
-                    let content = everruns_capabilities::capabilities::threads::frame_relay(
-                        &everruns_core::session_task::task_message_text(&relay.content),
+                    let content = agentskit_capabilities::capabilities::threads::frame_relay(
+                        &agentskit_core::session_task::task_message_text(&relay.content),
                     );
                     owner
                         .services
@@ -81,7 +82,7 @@ impl SqliteHosting {
                             causes: causes.clone(),
                             interrupted: false,
                         })?;
-                    let mut message = everruns_core::RuntimeMessage::user(content);
+                    let mut message = agentskit_core::RuntimeMessage::user(content);
                     message.id = MessageId::from_uuid(uuid::Uuid::new_v5(
                         &uuid::Uuid::NAMESPACE_OID,
                         relay.id.as_bytes(),
@@ -158,14 +159,14 @@ impl SqliteHosting {
                 .await?
                 .0
             {
-                let mut note = everruns_core::RuntimeMessage::user(crate::threads::RECOVERY_NOTE);
+                let mut note = agentskit_core::RuntimeMessage::user(crate::threads::RECOVERY_NOTE);
                 note.id = note_id;
                 backends
                     .event_log
                     .append(EventRequest::new(
                         session,
                         EventContext::empty(),
-                        everruns_core::events::InputMessageData::new(note),
+                        agentskit_core::events::InputMessageData::new(note),
                     ))
                     .await
                     .map_err(error)?;
@@ -224,7 +225,7 @@ impl SqliteHosting {
                     .await?
                 {
                     if message.direction
-                        == everruns_core::session_task::TaskMessageDirection::Inbound
+                        == agentskit_core::session_task::TaskMessageDirection::Inbound
                         && !self.services.thread_work.has_input(&message.id)?
                     {
                         undelivered = true;
@@ -235,8 +236,8 @@ impl SqliteHosting {
                     continue;
                 }
             }
-            let causes = everruns_core::causal::task_causal_context(&task);
-            let content = everruns_capabilities::capabilities::threads::frame_brief(
+            let causes = agentskit_core::causal::task_causal_context(&task);
+            let content = agentskit_capabilities::capabilities::threads::frame_brief(
                 &task.display_name,
                 task.spec
                     .get("brief")
@@ -256,11 +257,12 @@ impl SqliteHosting {
                 .list_messages(task.session_id, &task.id, None, None)
                 .await?
             {
-                if message.direction != everruns_core::session_task::TaskMessageDirection::Inbound {
+                if message.direction != agentskit_core::session_task::TaskMessageDirection::Inbound
+                {
                     continue;
                 }
-                let content = everruns_capabilities::capabilities::threads::frame_relay(
-                    &everruns_core::session_task::task_message_text(&message.content),
+                let content = agentskit_capabilities::capabilities::threads::frame_relay(
+                    &agentskit_core::session_task::task_message_text(&message.content),
                 );
                 runner
                     .queue_input(thread, &task.id, &message.id, &content, &causes)
@@ -323,7 +325,7 @@ impl HostedSessionRunner {
         }
         #[cfg(feature = "host-shell")]
         if closed {
-            everruns_core::host::capabilities::shell::close_session_commands(thread)
+            agentskit_core::host::capabilities::shell::close_session_commands(thread)
                 .map_err(error)?;
         }
         #[cfg(not(feature = "host-shell"))]
@@ -394,7 +396,7 @@ impl HostedSessionRunner {
         // until after the worker could finish its assignment.
         if !task.state.is_terminal() && task.state_detail.as_deref() != Some(THREAD_RESOLVED_DETAIL)
         {
-            let mut message = everruns_core::RuntimeMessage::user(content);
+            let mut message = agentskit_core::RuntimeMessage::user(content);
             message.id = MessageId::from_uuid(uuid::Uuid::new_v5(
                 &uuid::Uuid::NAMESPACE_OID,
                 id.as_bytes(),
@@ -490,10 +492,10 @@ impl HostedSessionRunner {
 
     async fn stop_thread_commands(&self, thread: SessionId) -> Result<()> {
         #[cfg(feature = "host-shell")]
-        everruns_core::host::capabilities::shell::stop_session_commands(thread).map_err(error)?;
+        agentskit_core::host::capabilities::shell::stop_session_commands(thread).map_err(error)?;
         let registry = self.hosting.for_session(thread)?.services.registry.clone();
         for task in registry.list(thread, None).await? {
-            if task.kind == everruns_core::session_task::TASK_KIND_BACKGROUND_TOOL
+            if task.kind == agentskit_core::session_task::TASK_KIND_BACKGROUND_TOOL
                 && !task.state.is_terminal()
             {
                 registry.request_cancel(thread, &task.id).await?;

@@ -7,16 +7,16 @@
 //! — not by withholding the capability. Attaching it grants no authority its
 //! owner lacks.
 
-use async_trait::async_trait;
-use everruns_contracts::tool_types::{DeferrablePolicy, ToolHints};
-use everruns_core::capabilities::{
+use agentskit_contracts::tool_types::{DeferrablePolicy, ToolHints};
+use agentskit_core::capabilities::{
     Capability, CapabilityLocalization, CapabilityStatus, MountPoint, RiskLevel, SkillContribution,
     SystemPromptContext,
 };
 #[cfg(all(feature = "embedded-platform-docs", everruns_has_workspace_docs))]
-use everruns_core::capability_types::{MountAccess, MountSource};
-use everruns_core::tools::{Tool, ToolExecutionResult};
-use everruns_core::{tool_context::ToolContext, tool_context::ToolContextService};
+use agentskit_core::capability_types::{MountAccess, MountSource};
+use agentskit_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::{tool_context::ToolContext, tool_context::ToolContextService};
+use async_trait::async_trait;
 use serde_json::{Value, json};
 
 pub const PLATFORM_CAPABILITY_ID: &str = "platform";
@@ -186,7 +186,7 @@ impl Capability for PlatformCapability {
     fn tool_definitions_with_config(
         &self,
         config: &Value,
-    ) -> Vec<everruns_contracts::tool_types::ToolDefinition> {
+    ) -> Vec<agentskit_contracts::tool_types::ToolDefinition> {
         self.tools_with_config(config)
             .iter()
             .map(|tool| tool.to_definition())
@@ -289,12 +289,12 @@ impl PlatformCommandTool {
 impl Tool for PlatformCommandTool {
     fn narrate(
         &self,
-        _tool_call: &everruns_contracts::tool_types::ToolCall,
-        phase: everruns_core::tool_narration::ToolNarrationPhase,
+        _tool_call: &agentskit_contracts::tool_types::ToolCall,
+        phase: agentskit_core::tool_narration::ToolNarrationPhase,
         locale: Option<&str>,
-        _ctx: everruns_core::tool_narration::ToolNarrationContext<'_>,
+        _ctx: agentskit_core::tool_narration::ToolNarrationContext<'_>,
     ) -> Option<String> {
-        use everruns_core::tool_narration::ToolNarrationPhase;
+        use agentskit_core::tool_narration::ToolNarrationPhase;
 
         let ukrainian = locale.is_some_and(|value| value.to_ascii_lowercase().starts_with("uk"));
         let text = match (self.operation, phase, ukrainian) {
@@ -426,9 +426,9 @@ impl Tool for PlatformCommandTool {
     /// per-command property the catalog already enforces, not a second
     /// spelling. A session without this capability has no `execute` in its tool
     /// registry, so no shell of its gets the builtin.
-    fn cli_spelling(&self) -> Option<everruns_core::tools::CliSpelling> {
+    fn cli_spelling(&self) -> Option<agentskit_core::tools::CliSpelling> {
         match self.operation {
-            PlatformCommandOperation::Execute => Some(everruns_core::tools::CliSpelling::new(
+            PlatformCommandOperation::Execute => Some(agentskit_core::tools::CliSpelling::new(
                 "everruns", "commands",
             )),
             PlatformCommandOperation::Discover | PlatformCommandOperation::Query => None,
@@ -521,7 +521,7 @@ fn script_input_schema(commands_description: &str) -> Value {
 mod tests {
     use super::*;
     use crate::platform_store::tests::MockPlatformStore;
-    use everruns_contracts::typed_id::SessionId;
+    use agentskit_contracts::typed_id::SessionId;
     use std::sync::Arc;
 
     #[test]
@@ -611,8 +611,9 @@ mod shell_surface_tests {
     /// which is true of the scripted tool and false of the shell.
     #[tokio::test]
     async fn the_shell_surface_drops_the_scripted_tool_prose() {
-        let ctx =
-            SystemPromptContext::without_file_store(everruns_contracts::typed_id::SessionId::new());
+        let ctx = SystemPromptContext::without_file_store(
+            agentskit_contracts::typed_id::SessionId::new(),
+        );
         let shell = PlatformCapability
             .system_prompt_contribution(&ctx, &json!({ "surface": "shell" }))
             .await

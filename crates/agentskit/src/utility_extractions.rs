@@ -1,7 +1,7 @@
 //! Explicit deployment-owned extraction utility. Tenant APIs must use their
 //! organization provider bindings, never fall back to these credentials.
 use crate::Extractions;
-use everruns_contracts::error::{AgentLoopError, Result};
+use agentskit_contracts::error::{AgentLoopError, Result};
 
 /// Select the deployment-owned OpenRouter extraction service. No default model
 /// or key is silently borrowed from tenant chat configuration.
@@ -19,7 +19,7 @@ fn from_config(model: Option<String>, key: Option<String>) -> Result<Option<Extr
         (None, _) => Ok(None),
         (Some(model), Some(key)) => Ok(Some(Extractions::new(
             model,
-            everruns_drivers::openrouter::provider("utility-extractions", key),
+            agentskit_drivers::openrouter::provider("utility-extractions", key),
         ))),
         _ => Err(AgentLoopError::Configuration(
             "Utility extractions require both UTILITY_OPENROUTER_API_KEY and UTILITY_EXTRACTION_MODEL"

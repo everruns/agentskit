@@ -10,8 +10,8 @@
 // survive. These came from host-integration feedback where each behavior had
 // to be discovered by reading driver source.
 
-use everruns_contracts::driver_registry::{LlmCallConfig, LlmStreamEvent};
-use everruns_contracts::{BearerAuth, LlmRetryConfig, OpenAIProtocolChatDriver, Provider, Result};
+use agentskit_contracts::driver_registry::{LlmCallConfig, LlmStreamEvent};
+use agentskit_contracts::{BearerAuth, LlmRetryConfig, OpenAIProtocolChatDriver, Provider, Result};
 use futures::StreamExt;
 use serde_json::{Value, json};
 use wiremock::matchers::{method, path};

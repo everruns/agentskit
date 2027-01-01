@@ -9,11 +9,11 @@
 
 use std::collections::HashMap;
 
-use everruns_contracts::connector::Connector;
-use everruns_contracts::runtime::web_search::{
+use agentskit_contracts::connector::Connector;
+use agentskit_contracts::runtime::web_search::{
     SearchContext, SearchDriver, SearchFailureKind, SearchRequest,
 };
-use everruns_integrations::web_search::{
+use agentskit_integrations::web_search::{
     CloudflareSearchDriver, CloudflareSearchIndex, CloudflareSearchOptions,
     CloudflareWebSearchConnector,
 };
@@ -42,7 +42,7 @@ async fn ceramic_answers_through_cloudflare() {
     request.limit = 3;
     let context = SearchContext {
         egress: std::sync::Arc::new(
-            everruns_core::host::DirectEgressService::for_runtime_traffic_from_env(),
+            agentskit_core::host::DirectEgressService::for_runtime_traffic_from_env(),
         ),
         network_access: None,
     };

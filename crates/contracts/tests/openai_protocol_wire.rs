@@ -12,11 +12,11 @@
 // `finish_reason: "tool_calls"` chunk. Refactors under these tests must keep the
 // golden output byte-identical.
 
-use everruns_contracts::OpenAIProtocolChatDriver;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::OpenAIProtocolChatDriver;
+use agentskit_contracts::driver_registry::{
     LlmCallConfig, LlmCompletionMetadata, LlmResponseStream, LlmStreamEvent, Message, MessageRole,
 };
-use everruns_contracts::{BearerAuth, LlmRetryConfig, Provider};
+use agentskit_contracts::{BearerAuth, LlmRetryConfig, Provider};
 use futures::StreamExt;
 use std::time::Duration;
 use wiremock::matchers::{method, path};
@@ -432,7 +432,7 @@ async fn foundry_per_minute_quota_429_is_retried() {
 
 #[tokio::test]
 async fn complex_tool_schemas_fall_back_without_rewriting_arguments() {
-    use everruns_contracts::{OpenResponsesProtocolChatDriver, ToolDefinition};
+    use agentskit_contracts::{OpenResponsesProtocolChatDriver, ToolDefinition};
     use serde_json::{Value, json};
 
     let mut deep = json!({"type": "string"});

@@ -3,36 +3,36 @@
 
 #![cfg(feature = "filesystem")]
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::DriverRegistry;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_contracts::typed_id::{HarnessId, MessageId, SessionId, TurnId};
-use everruns_core::ExecutionContext;
-use everruns_core::MessageRetriever;
-use everruns_core::capabilities::{
+use agentskit_contracts::driver_registry::DriverRegistry;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_contracts::typed_id::{HarnessId, MessageId, SessionId, TurnId};
+use agentskit_core::ExecutionContext;
+use agentskit_core::MessageRetriever;
+use agentskit_core::capabilities::{
     CapabilityRegistry, SystemPromptContext, collect_capabilities_with_configs,
 };
-use everruns_core::engine::ActInput;
-use everruns_core::host::SessionMutator;
-use everruns_core::host::{
+use agentskit_core::engine::ActInput;
+use agentskit_core::host::SessionMutator;
+use agentskit_core::host::{
     InMemoryAgentStore, InMemoryHarnessStore, InMemoryProviderStore, InMemorySessionFileStore,
     RealDiskFileStore, ResolvedTurnInputs, RuntimeHostAdapter, execute_act_activity,
     multi_root_file_system,
 };
-use everruns_core::tool_narration::{
+use agentskit_core::tool_narration::{
     ToolNarrationContext, ToolNarrationPhase, narrate_list_directory,
 };
-use everruns_core::{
+use agentskit_core::{
     EventData, ExecutionSession, HarnessDefinition, MountFs, SessionExecutionState,
     WorkspaceRootSet,
 };
-use everruns_core::{
+use agentskit_core::{
     event_emitter::EventEmitter, execution_loading::AgentStore, execution_loading::HarnessStore,
     execution_loading::SessionStore, provider_resolution::ProviderStore,
     session_files::SessionFileSystem,
 };
-use everruns_integrations::filesystem::FileSystemCapability;
-use everruns_test_support::{InMemoryEventEmitter, InMemoryMessageRetriever};
+use agentskit_integrations::filesystem::FileSystemCapability;
+use agentskit_test_support::{InMemoryEventEmitter, InMemoryMessageRetriever};
+use async_trait::async_trait;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -67,7 +67,7 @@ impl SessionStore for TestSessionStore {
     async fn get_session(
         &self,
         session_id: SessionId,
-    ) -> everruns_contracts::error::Result<Option<ExecutionSession>> {
+    ) -> agentskit_contracts::error::Result<Option<ExecutionSession>> {
         Ok(self.sessions.read().await.get(&session_id).cloned())
     }
 }
@@ -78,7 +78,7 @@ impl SessionMutator for TestSessionStore {
         &self,
         session_id: SessionId,
         title: String,
-    ) -> everruns_contracts::error::Result<ExecutionSession> {
+    ) -> agentskit_contracts::error::Result<ExecutionSession> {
         let mut sessions = self.sessions.write().await;
         let session = sessions.get_mut(&session_id).expect("session exists");
         session.title = Some(title);
@@ -104,7 +104,7 @@ impl RuntimeHostAdapter for NarrationTestHost {
         _org_id: i64,
         session_id: SessionId,
         status: SessionExecutionState,
-    ) -> everruns_contracts::error::Result<()> {
+    ) -> agentskit_contracts::error::Result<()> {
         self.session_store.set_status(session_id, status).await;
         Ok(())
     }
@@ -113,7 +113,7 @@ impl RuntimeHostAdapter for NarrationTestHost {
         &self,
         _org_id: i64,
         session_id: SessionId,
-    ) -> everruns_contracts::error::Result<ResolvedTurnInputs> {
+    ) -> agentskit_contracts::error::Result<ResolvedTurnInputs> {
         let session = self
             .session_store
             .get_session(session_id)
@@ -124,7 +124,8 @@ impl RuntimeHostAdapter for NarrationTestHost {
             .get_harness(session.harness_id)
             .await?
             .expect("harness exists");
-        let snapshot = everruns_core::ResolvedExecutionSnapshot::project(&harness, None, &session)?;
+        let snapshot =
+            agentskit_core::ResolvedExecutionSnapshot::project(&harness, None, &session)?;
         Ok(ResolvedTurnInputs {
             snapshot,
             messages: self.message_store.load(session_id).await?,
@@ -175,7 +176,7 @@ impl RuntimeHostAdapter for NarrationTestHost {
 
 fn harness() -> HarnessDefinition {
     HarnessDefinition {
-        capabilities: vec![everruns_contracts::CapabilityRef::new(
+        capabilities: vec![agentskit_contracts::CapabilityRef::new(
             "session_file_system",
         )],
         ..HarnessDefinition::new("files", "")
@@ -186,8 +187,8 @@ fn session(session_id: SessionId, harness_id: HarnessId) -> ExecutionSession {
     ExecutionSession {
         unattended: Default::default(),
         id: session_id,
-        workspace_id: everruns_contracts::typed_id::WorkspaceId::from_uuid(session_id.uuid()),
-        organization_id: everruns_core::DEFAULT_ORG_PUBLIC_ID.to_string(),
+        workspace_id: agentskit_contracts::typed_id::WorkspaceId::from_uuid(session_id.uuid()),
+        organization_id: agentskit_core::DEFAULT_ORG_PUBLIC_ID.to_string(),
         harness_id,
         agent_id: None,
         title: None,
@@ -216,10 +217,10 @@ fn session(session_id: SessionId, harness_id: HarnessId) -> ExecutionSession {
 async fn build_tool_definitions(
     host: &NarrationTestHost,
     session_id: SessionId,
-) -> Vec<everruns_contracts::tool_types::ToolDefinition> {
+) -> Vec<agentskit_contracts::tool_types::ToolDefinition> {
     let ctx = SystemPromptContext::without_file_store(session_id);
     let collected = collect_capabilities_with_configs(
-        &[everruns_contracts::CapabilityRef::new(
+        &[agentskit_contracts::CapabilityRef::new(
             "session_file_system",
         )],
         &host.capability_registry,

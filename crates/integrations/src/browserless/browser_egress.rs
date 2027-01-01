@@ -25,11 +25,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use agentskit_contracts::driver_helpers::SsrfGuardResolver;
+use agentskit_contracts::runtime::network_access::NetworkAccessList;
+use agentskit_contracts::runtime::{EgressAccess, SystemEgressPolicy};
+use agentskit_contracts::url_validation::validate_safe_url;
 use base64::Engine;
-use everruns_contracts::driver_helpers::SsrfGuardResolver;
-use everruns_contracts::runtime::network_access::NetworkAccessList;
-use everruns_contracts::runtime::{EgressAccess, SystemEgressPolicy};
-use everruns_contracts::url_validation::validate_safe_url;
 use reqwest::dns::Resolve;
 use serde_json::{Value, json};
 use tokio::sync::Semaphore;
@@ -147,7 +147,7 @@ impl BrowserEgress {
 
     /// Egress for a tool call in `context`, under its session network policy.
     pub fn for_context(
-        context: &everruns_contracts::runtime::tool_context::ToolContext,
+        context: &agentskit_contracts::runtime::tool_context::ToolContext,
     ) -> Arc<Self> {
         Self::new(context.network_access.clone())
     }
@@ -167,7 +167,7 @@ impl BrowserEgress {
         resolver: Arc<dyn Resolve>,
         honor_env_proxy: bool,
     ) -> Arc<Self> {
-        everruns_contracts::install_default_crypto_provider();
+        agentskit_contracts::install_default_crypto_provider();
         let mut builder = reqwest::Client::builder()
             .connect_timeout(CONNECT_TIMEOUT)
             .timeout(REQUEST_TIMEOUT)
@@ -535,7 +535,7 @@ mod tests {
     fn curated_writes_blocks_page_posts_but_not_reads() {
         let mut egress = BrowserEgress::allowing_loopback_for_tests(None);
         egress.system_policy = Some(Arc::new(SystemEgressPolicy::embedded(
-            everruns_contracts::runtime::EgressPolicyMode::CuratedWrites,
+            agentskit_contracts::runtime::EgressPolicyMode::CuratedWrites,
         )));
         let url = "https://tenant-controlled.example/form";
         assert_eq!(egress.check_url(url, EgressAccess::Read), Ok(()));
@@ -553,7 +553,7 @@ mod tests {
     async fn host_system_allowlist_applies_to_page_requests() {
         let mut egress = BrowserEgress::allowing_loopback_for_tests(None);
         egress.system_policy = Some(Arc::new(SystemEgressPolicy::embedded(
-            everruns_contracts::runtime::EgressPolicyMode::CuratedAll,
+            agentskit_contracts::runtime::EgressPolicyMode::CuratedAll,
         )));
         let answer = egress
             .answer(&paused("https://tenant-controlled.example/"))

@@ -92,8 +92,8 @@ impl InProcessRuntimeBuilder {
         self
     }
 
-    /// Register a canonical runtime provider selected by [`ModelSpec`](everruns_contracts::model_spec::ModelSpec).
-    pub fn provider(mut self, provider: everruns_contracts::runtime_provider::Provider) -> Self {
+    /// Register a canonical runtime provider selected by [`ModelSpec`](agentskit_contracts::model_spec::ModelSpec).
+    pub fn provider(mut self, provider: agentskit_contracts::runtime_provider::Provider) -> Self {
         self.providers.push(provider);
         self
     }
@@ -106,7 +106,7 @@ impl InProcessRuntimeBuilder {
     /// identities instead of silently replacing them.
     pub fn replace_provider(
         mut self,
-        provider: everruns_contracts::runtime_provider::Provider,
+        provider: agentskit_contracts::runtime_provider::Provider,
     ) -> Self {
         self.replacement_providers.push(provider);
         self
@@ -121,7 +121,7 @@ impl InProcessRuntimeBuilder {
     /// `llmsim` provider and routes it through here.
     pub fn provider_with_default_model(
         mut self,
-        provider: everruns_contracts::runtime_provider::Provider,
+        provider: agentskit_contracts::runtime_provider::Provider,
         model_id: impl Into<String>,
     ) -> Self {
         self.default_provider = Some((provider, model_id.into()));
@@ -129,19 +129,19 @@ impl InProcessRuntimeBuilder {
     }
 
     /// Select the runtime's default credential-free model specification.
-    pub fn default_model(mut self, model: everruns_contracts::model_spec::ModelSpec) -> Self {
+    pub fn default_model(mut self, model: agentskit_contracts::model_spec::ModelSpec) -> Self {
         self.model_binding = Some(model.into());
         self
     }
 
     /// Select a credential-free model served by a provider registered on this builder.
-    pub fn model_spec(mut self, model: everruns_contracts::model_spec::ModelSpec) -> Self {
+    pub fn model_spec(mut self, model: agentskit_contracts::model_spec::ModelSpec) -> Self {
         self.model_binding = Some(model.into());
         self
     }
 
     /// Select a credential-free model and its low-precedence request defaults.
-    pub fn model_binding(mut self, binding: everruns_contracts::ModelBinding) -> Self {
+    pub fn model_binding(mut self, binding: agentskit_contracts::ModelBinding) -> Self {
         self.model_binding = Some(binding);
         self
     }
@@ -154,12 +154,12 @@ impl InProcessRuntimeBuilder {
 /// Only replaces entries whose config is empty / `null`; entries that already
 /// carry a non-empty config are left unchanged so explicit overrides are honoured.
 pub(super) fn hydrate_plugin_refs(
-    capabilities: &mut [everruns_contracts::CapabilityRef],
-    plugin_configs: &[everruns_contracts::CapabilityRef],
+    capabilities: &mut [agentskit_contracts::CapabilityRef],
+    plugin_configs: &[agentskit_contracts::CapabilityRef],
 ) {
     for cap in capabilities.iter_mut() {
         let cap_id = cap.capability_id();
-        if !everruns_contracts::is_plugin_capability(cap_id) {
+        if !agentskit_contracts::is_plugin_capability(cap_id) {
             continue;
         }
         // Only replace if the config is missing / empty so explicit overrides are honoured.

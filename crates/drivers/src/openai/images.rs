@@ -14,13 +14,13 @@
 
 use std::sync::Arc;
 
-use async_trait::async_trait;
-use eventsource_stream::Eventsource;
-use everruns_contracts::images::{
+use agentskit_contracts::images::{
     GeneratedImage, ImageInput, ImageProgress, ImageProgressSender, ImageRequest, ImageResponse,
     ImageUsage, ImagesDriver, ImagesDriverError, ImagesHttpBody, ImagesHttpRequest,
     ImagesTransport,
 };
+use async_trait::async_trait;
+use eventsource_stream::Eventsource;
 use futures::StreamExt;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -121,7 +121,7 @@ impl OpenAIImagesDriver {
         let mut headers = vec![("content-type".to_string(), content_type)];
         // Azure OpenAI authenticates with `api-key`, recognized by URL as the
         // chat driver does; everything else takes a Bearer token.
-        if everruns_contracts::openai_protocol::is_azure_openai_api_url(&url) {
+        if agentskit_contracts::openai_protocol::is_azure_openai_api_url(&url) {
             headers.push(("api-key".to_string(), self.api_key.clone()));
         } else {
             headers.push((

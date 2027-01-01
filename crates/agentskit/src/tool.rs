@@ -13,8 +13,8 @@
 //! an [`Agent`](crate::Agent) is produced.
 //!
 //! Under the hood a `FunctionTool` is adapted to the core tool-execution
-//! contract ([`everruns_core::tools::Tool`]) and registered as a single-tool,
-//! closure-backed [`Capability`](everruns_core::capabilities::Capability) on the
+//! contract ([`agentskit_core::tools::Tool`]) and registered as a single-tool,
+//! closure-backed [`Capability`](agentskit_core::capabilities::Capability) on the
 //! in-process runtime, so the model can call it and the result flows back like
 //! any built-in tool. Handler errors are treated as internal errors and redacted
 //! before reaching the model; a handler never panics the turn.
@@ -22,7 +22,7 @@
 //! # Example
 //!
 //! ```
-//! use everruns::{Agent, FunctionTool, Model};
+//! use agentskit::{Agent, FunctionTool, Model};
 //! use serde_json::json;
 //!
 //! let weather = FunctionTool::new(
@@ -45,7 +45,7 @@
 //!     .tool(weather)
 //!     .build()?;
 //! # let _ = agent;
-//! # Ok::<(), everruns::BuildError>(())
+//! # Ok::<(), agentskit::BuildError>(())
 //! ```
 
 use std::fmt;
@@ -53,12 +53,12 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
+use agentskit_contracts::narration::{ToolNarration, ToolNarrationPhase};
+use agentskit_contracts::runtime::tool_narration::ToolNarrationContext;
+use agentskit_contracts::tool_types::ToolCall;
+use agentskit_core::capabilities::Capability;
+use agentskit_core::tools::{Tool as CoreTool, ToolExecutionResult};
 use async_trait::async_trait;
-use everruns_contracts::narration::{ToolNarration, ToolNarrationPhase};
-use everruns_contracts::runtime::tool_narration::ToolNarrationContext;
-use everruns_contracts::tool_types::ToolCall;
-use everruns_core::capabilities::Capability;
-use everruns_core::tools::{Tool as CoreTool, ToolExecutionResult};
 use serde_json::Value;
 
 /// A ready-to-return structured tool result.
@@ -85,16 +85,16 @@ pub struct ToolAnswer {
 }
 
 impl ToolAnswer {
-    pub(crate) fn into_event_data(self) -> everruns_core::events::ToolCompletedData {
+    pub(crate) fn into_event_data(self) -> agentskit_core::events::ToolCompletedData {
         match self.error {
-            Some(error) => everruns_core::events::ToolCompletedData::failure(
+            Some(error) => agentskit_core::events::ToolCompletedData::failure(
                 self.tool_call_id,
                 self.tool_name,
                 "error".into(),
                 error,
                 None,
             ),
-            None => everruns_core::events::ToolCompletedData::success(
+            None => agentskit_core::events::ToolCompletedData::success(
                 self.tool_call_id,
                 self.tool_name,
                 vec![crate::ContentPart::tool_result_text(&self.result)],
@@ -171,7 +171,7 @@ type NarrateFn = Arc<dyn Fn(&ToolNarration<'_>) -> Option<String> + Send + Sync>
 /// What a [`FunctionTool`] handler knows about the call it is serving.
 ///
 /// Handlers built with [`FunctionTool::with_context`] (or a
-/// `#[everruns::tool]` function whose first parameter is a `ToolCallContext`)
+/// `#[agentskit::tool]` function whose first parameter is a `ToolCallContext`)
 /// receive one per call. It identifies the session, turn, and tool call so a
 /// host serving many sessions can correlate work, and it reports progress
 /// that observers see as [`SessionEventKind::ToolProgress`](crate::SessionEventKind::ToolProgress)
@@ -190,7 +190,7 @@ struct ToolCallContextInner {
     tool_name: String,
     tool_call_id: String,
     turn_id: Option<String>,
-    context: everruns_core::tool_context::ToolContext,
+    context: agentskit_core::tool_context::ToolContext,
     causal_context: crate::CausalContext,
 }
 
@@ -203,7 +203,7 @@ impl ToolCallContext {
 
     /// Read a session-owned value from the selected Engine authority.
     pub async fn get_value(&self, key: &str) -> Result<Option<String>, String> {
-        if everruns_core::host::is_internal_session_kv_key(key) {
+        if agentskit_core::host::is_internal_session_kv_key(key) {
             return Err("session key is reserved for host control".into());
         }
         self.inner
@@ -220,7 +220,7 @@ impl ToolCallContext {
     /// A read followed by a write is not a transaction; tools sharing a
     /// read/modify/write key must declare the same concurrency class.
     pub async fn set_value(&self, key: &str, value: &str) -> Result<(), String> {
-        if everruns_core::host::is_internal_session_kv_key(key) {
+        if agentskit_core::host::is_internal_session_kv_key(key) {
             return Err("session key is reserved for host control".into());
         }
         self.inner
@@ -232,7 +232,7 @@ impl ToolCallContext {
             .await
             .map_err(|_| "session value write failed".to_string())
     }
-    fn from_core(tool_name: &str, context: &everruns_core::tool_context::ToolContext) -> Self {
+    fn from_core(tool_name: &str, context: &agentskit_core::tool_context::ToolContext) -> Self {
         Self {
             inner: Arc::new(ToolCallContextInner {
                 tool_name: tool_name.to_string(),
@@ -361,7 +361,7 @@ impl fmt::Debug for ToolCallContext {
 /// against the host — a path, a query, a connection string — and the model is
 /// an untrusted reader of anything it is shown. The full error is still logged
 /// with the tool name and call id, so nothing is lost for the developer.
-/// `#[everruns::tool]` is unaffected: it maps a function's own `Err` to a
+/// `#[agentskit::tool]` is unaffected: it maps a function's own `Err` to a
 /// model-visible tool error before it reaches this channel, and reserves this
 /// channel for failures the model did not cause.
 ///
@@ -431,7 +431,7 @@ impl FunctionTool {
     /// # Example
     ///
     /// ```
-    /// use everruns::{FunctionTool, ToolCallContext};
+    /// use agentskit::{FunctionTool, ToolCallContext};
     /// use serde_json::{Value, json};
     ///
     /// let export = FunctionTool::with_context(
@@ -535,7 +535,7 @@ impl FunctionTool {
     /// # Example
     ///
     /// ```
-    /// use everruns::{FunctionTool, ToolNarrationPhase};
+    /// use agentskit::{FunctionTool, ToolNarrationPhase};
     /// use serde_json::json;
     ///
     /// let convert = FunctionTool::new(
@@ -618,14 +618,15 @@ impl CoreTool for FunctionTool {
         self.schema.clone()
     }
 
-    fn hints(&self) -> everruns_contracts::tool_types::ToolHints {
-        let mut hints = everruns_contracts::tool_types::ToolHints::default();
+    fn hints(&self) -> agentskit_contracts::tool_types::ToolHints {
+        let mut hints = agentskit_contracts::tool_types::ToolHints::default();
         if let Some(class) = &self.concurrency_class {
             hints = hints.with_concurrency_class(class);
         }
         if self.idempotent {
-            hints
-                .with_side_effect_class(everruns_contracts::tool_types::SideEffectClass::Idempotent)
+            hints.with_side_effect_class(
+                agentskit_contracts::tool_types::SideEffectClass::Idempotent,
+            )
         } else {
             hints
         }
@@ -645,14 +646,14 @@ impl CoreTool for FunctionTool {
     async fn execute(&self, arguments: Value) -> ToolExecutionResult {
         // Outside an engine turn there is no session: give context-aware
         // handlers a detached context whose progress reports go nowhere.
-        let context = everruns_core::tool_context::ToolContext::new(crate::SessionId::new());
+        let context = agentskit_core::tool_context::ToolContext::new(crate::SessionId::new());
         self.execute_with_context(arguments, &context).await
     }
 
     async fn execute_with_context(
         &self,
         arguments: Value,
-        context: &everruns_core::tool_context::ToolContext,
+        context: &agentskit_core::tool_context::ToolContext,
     ) -> ToolExecutionResult {
         (self.handler)(ToolCallContext::from_core(&self.name, context), arguments).await
     }
@@ -761,7 +762,7 @@ impl IntoTool for FunctionTool {
 /// common intersection of provider tool-name rules. Returns a human-readable
 /// reason on rejection.
 pub(crate) fn validate_tool_name(name: &str) -> Result<(), String> {
-    if name == everruns_contracts::tool_types::APPROVE_TOOL_CALL_TOOL {
+    if name == agentskit_contracts::tool_types::APPROVE_TOOL_CALL_TOOL {
         return Err("tool name is reserved for Framework control".into());
     }
     if name.is_empty() {
@@ -941,7 +942,7 @@ mod tests {
             },
         );
         let session_id = crate::SessionId::new();
-        let mut context = everruns_core::tool_context::ToolContext::new(session_id);
+        let mut context = agentskit_core::tool_context::ToolContext::new(session_id);
         context.tool_call_id = Some("call_7".to_string());
         context.idempotency_key = Some("message-a:call_7".into());
         match tool.execute_with_context(json!({}), &context).await {
@@ -969,7 +970,7 @@ mod tests {
         let tool = FunctionTool::new("plain", "Plain.", obj_schema(), |args: Value| async move {
             Ok::<_, String>(args)
         });
-        let context = everruns_core::tool_context::ToolContext::new(crate::SessionId::new());
+        let context = agentskit_core::tool_context::ToolContext::new(crate::SessionId::new());
         match tool.execute_with_context(json!({ "a": 1 }), &context).await {
             ToolExecutionResult::Success(value) => assert_eq!(value, json!({ "a": 1 })),
             other => panic!("expected success, got {other:?}"),
@@ -1004,7 +1005,7 @@ mod tests {
         assert!(validate_tool_name("dot.name").is_err());
         assert!(validate_tool_name(&"x".repeat(65)).is_err());
         assert!(
-            validate_tool_name(everruns_contracts::tool_types::APPROVE_TOOL_CALL_TOOL).is_err()
+            validate_tool_name(agentskit_contracts::tool_types::APPROVE_TOOL_CALL_TOOL).is_err()
         );
     }
 

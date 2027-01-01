@@ -2,7 +2,7 @@
 //!
 //! Selecting which capabilities, drivers and host services a deployment runs
 //! with is composition, not kernel execution configuration. The bundle that
-//! makes that selection is `everruns_core::host::HostComposition`; `everruns-core`
+//! makes that selection is `agentskit_core::host::HostComposition`; `everruns-core`
 //! exposes it only through its explicitly gated host module; the default kernel
 //! owns the registries and service contracts it carries.
 //!
@@ -45,7 +45,7 @@ fn core_declares_no_composition_root() {
     assert!(
         offenders.is_empty(),
         "the default core kernel must not declare a composition root — that bundle belongs to \
-         the layer that executes a turn (everruns_core::host::HostComposition, EVE-887):\n{}",
+         the layer that executes a turn (agentskit_core::host::HostComposition, EVE-887):\n{}",
         offenders.join("\n")
     );
 }

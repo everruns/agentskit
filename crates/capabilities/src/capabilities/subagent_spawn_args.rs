@@ -1,8 +1,8 @@
 //! Argument parsing for `spawn_agent`: lifetime, seed and sandbox mode.
 
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::session::SessionSeedMode;
-use everruns_core::{tool_context::ToolContext, tools::ToolExecutionResult};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::session::SessionSeedMode;
+use agentskit_core::{tool_context::ToolContext, tools::ToolExecutionResult};
 use serde_json::Value;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

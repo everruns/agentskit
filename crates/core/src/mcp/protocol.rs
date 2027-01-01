@@ -75,7 +75,7 @@ pub struct ClientCapabilities {
     /// hosted runtimes, whose console and channels show the views.
     pub ui_apps: bool,
     /// The host speaks the Everruns MCP extensions
-    /// ([`everruns_contracts::runtime::mcp_extensions`]). Declared only to
+    /// ([`agentskit_contracts::runtime::mcp_extensions`]). Declared only to
     /// injected capabilities' servers, the ones a controller runs.
     pub everruns: bool,
 }
@@ -119,12 +119,12 @@ pub fn client_capabilities(capabilities: ClientCapabilities) -> Value {
     }
     if capabilities_ui_apps {
         extensions.insert(
-            everruns_contracts::runtime::mcp_apps::MCP_UI_EXTENSION_KEY.to_string(),
+            agentskit_contracts::runtime::mcp_apps::MCP_UI_EXTENSION_KEY.to_string(),
             ui_apps_extension(),
         );
     }
     if everruns {
-        for key in everruns_contracts::runtime::mcp_extensions::EVERRUNS_EXTENSIONS {
+        for key in agentskit_contracts::runtime::mcp_extensions::EVERRUNS_EXTENSIONS {
             extensions.insert(key.to_string(), json!({}));
         }
     }
@@ -136,7 +136,7 @@ pub fn client_capabilities(capabilities: ClientCapabilities) -> Value {
 
 /// The MCP Apps extension entry: the MIME types this host renders.
 fn ui_apps_extension() -> Value {
-    json!({ "mimeTypes": [everruns_contracts::runtime::mcp_apps::MCP_APP_MIME_TYPE] })
+    json!({ "mimeTypes": [agentskit_contracts::runtime::mcp_apps::MCP_APP_MIME_TYPE] })
 }
 
 /// The `_meta` object carried on every request body in the stateless era.
@@ -311,7 +311,7 @@ pub fn initialize_body_with(id: i64, version: &str, capabilities: ClientCapabili
     // declaration and stateful servers read it only here.
     let declared = if capabilities.ui_apps {
         json!({ "extensions": {
-            everruns_contracts::runtime::mcp_apps::MCP_UI_EXTENSION_KEY: ui_apps_extension()
+            agentskit_contracts::runtime::mcp_apps::MCP_UI_EXTENSION_KEY: ui_apps_extension()
         }})
     } else {
         json!({})

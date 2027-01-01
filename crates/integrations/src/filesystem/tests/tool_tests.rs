@@ -846,7 +846,7 @@ fn vfs_tool_schemas_advertise_workspace_identity() {
 #[tokio::test]
 async fn assembled_prompt_uses_host_root_without_workspace_guidance() {
     use self::capabilities::{CapabilityRegistry, collect_capabilities_with_configs};
-    use everruns_contracts::CapabilityRef as AgentCapabilityConfig;
+    use agentskit_contracts::CapabilityRef as AgentCapabilityConfig;
 
     let store = Arc::new(MockFileStore::with_display_root("/repo"));
     let ctx = SystemPromptContext {

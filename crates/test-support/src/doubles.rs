@@ -4,13 +4,13 @@
 // tests: a scriptable tool executor, echo/failing executors, and a mock
 // chat driver that replays queued responses.
 
-use async_trait::async_trait;
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::driver_registry::{
     ChatDriver, LlmCallConfig, LlmResponseStream, LlmStreamEvent, Message,
 };
-use everruns_contracts::error::Result;
-use everruns_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
-use everruns_core::tool_execution::ToolExecutor;
+use agentskit_contracts::error::Result;
+use agentskit_contracts::tool_types::{ToolCall, ToolDefinition, ToolResult};
+use agentskit_core::tool_execution::ToolExecutor;
+use async_trait::async_trait;
 use futures::stream;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -245,7 +245,7 @@ impl MockProvider {
 impl ChatDriver for MockProvider {
     async fn chat_completion_stream(
         &self,
-        _endpoint: &everruns_contracts::runtime_provider::ProviderEndpoint,
+        _endpoint: &agentskit_contracts::runtime_provider::ProviderEndpoint,
         messages: Vec<Message>,
         _config: &LlmCallConfig,
     ) -> Result<LlmResponseStream> {

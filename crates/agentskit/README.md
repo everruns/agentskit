@@ -1,12 +1,8 @@
-# everruns
+# agentskit
 
 > Build durable, tool-using AI agents in Rust.
 
-[![Crates.io](https://img.shields.io/crates/v/everruns.svg)](https://crates.io/crates/everruns)
-[![Documentation](https://docs.rs/everruns/badge.svg)](https://docs.rs/everruns)
-[![License](https://img.shields.io/crates/l/everruns.svg)](https://github.com/everruns/everruns/blob/main/LICENSE)
-
-The [Everruns Framework](https://everruns.com) gives you the building blocks
+Agentskit gives you the building blocks
 for agents that do real work: model providers, typed tools, multi-turn
 sessions, live events, cancellation, background work, files, workspaces,
 lifecycle hooks, MCP, and durable local state. It runs inside your Rust
@@ -17,12 +13,16 @@ replacing the core programming model.
 Agent + Provider + Tools  ->  Engine  ->  Session  ->  Turns and Events
 ```
 
+This source release is experimental. Run Cargo commands for the examples from
+the repository root. Linked Everruns guides describe the original framework and may
+differ from this revision.
+
 ## Quick start
 
-Create a project and add Everruns with the OpenAI provider:
+Create a project and add the local framework with the OpenAI provider:
 
 ```bash
-cargo add everruns --features openai
+cargo add --path ../agentskit/crates/agentskit --features openai
 cargo add tokio --features macros,rt-multi-thread
 export OPENAI_API_KEY=sk-...
 ```
@@ -33,10 +33,10 @@ turn:
 ```rust
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use everruns::{Agent, Engine, OpenAI};
+use agentskit::{Agent, Engine, OpenAI};
 
 /// Return the current Unix time in seconds.
-#[everruns::tool]
+#[agentskit::tool]
 async fn unix_time() -> Result<u64, String> {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -62,13 +62,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-`#[everruns::tool]` derives the tool's JSON schema and adapter from the Rust
+`#[agentskit::tool]` derives the tool's JSON schema and adapter from the Rust
 function. The model can call it during the turn, and the result is returned to
 the model before the final response is produced.
 
 ## The programming model
 
-Everruns keeps the core pieces explicit:
+A session has four main types.
 
 - **`Agent`** describes behavior: instructions, model, provider, tools,
   capabilities, files, and lifecycle hooks.
@@ -87,7 +87,7 @@ Not every call needs all of that. When the work is one prompt and one answer,
 call the model directly — same provider, same credentials, no agent loop:
 
 ```rust
-use everruns::{Model, OpenAI};
+use agentskit::{Model, OpenAI};
 
 let model = Model::new("gpt-6.2-sol", OpenAI::from_env()?);
 let answer = model.complete("Name the three primary colors.").await?;
@@ -98,7 +98,7 @@ See [Direct model calls](https://everruns.com/docs/framework/direct-model-calls/
 Picking that model id is the same provider, asked a different question:
 
 ```rust
-use everruns::{OpenAI, models};
+use agentskit::{OpenAI, models};
 
 for model in models::list(OpenAI::from_env()?).await? {
     println!("{} — {}", model.id(), model.display_name().unwrap_or("?"));
@@ -111,7 +111,7 @@ And when the answer is a number rather than prose — *does this hold, how sever
 is it, which of these* — ask for a judgment instead of parsing one out of text:
 
 ```rust
-use everruns::{Decisions, TypeSafeAI};
+use agentskit::{Decisions, TypeSafeAI};
 
 let judge = Decisions::new("jev-latest", TypeSafeAI::from_env()?);
 let spam = judge.probability("Is this message spam?", text).await?;
@@ -126,7 +126,7 @@ Every driver declares the environment variables its vendor's SDK reads, so a
 shell that already works with that vendor already configures the driver:
 
 ```rust
-use everruns::{Anthropic, Bedrock, OpenAI};
+use agentskit::{Anthropic, Bedrock, OpenAI};
 
 // OPENAI_API_KEY, and OPENAI_BASE_URL when set.
 let openai = OpenAI::from_env()?;
@@ -149,7 +149,7 @@ only declare names, they never read them. See
 ## Give agents tools and capabilities
 
 For a single operation, annotate an async Rust function with
-`#[everruns::tool]` and add it with `.tool(...)`. Inputs are deserialized into
+`#[agentskit::tool]` and add it with `.tool(...)`. Inputs are deserialized into
 typed parameters, results are serialized for the model, and errors stay
 explicit.
 
@@ -158,11 +158,11 @@ state, metadata, progress events, or call-scoped cancellation. Built-in and
 custom capabilities share one builder API:
 
 ```rust
-use everruns::{Agent, CompactionConfig, ToolSearch};
+use agentskit::{Agent, CompactionConfig, ToolSearch};
 
 let agent = Agent::builder()
     .instructions("Find the right tool and keep long sessions focused.")
-    .provider(everruns::OpenAI::from_env()?)
+    .provider(agentskit::OpenAI::from_env()?)
     .model("gpt-6.2-sol")
     .capability(ToolSearch::automatic())
     .capability(CompactionConfig::new().budget_percent(0.85))
@@ -199,7 +199,7 @@ Use `send_and_wait` for a simple turn. Use `send` when you want to subscribe to
 events, steer a running agent, cancel work, or wait separately:
 
 ```rust
-use everruns::{CancellationToken, RunOptions};
+use agentskit::{CancellationToken, RunOptions};
 
 let mut events = session.events();
 let pending = session.send("Research three options.").await?;
@@ -238,8 +238,8 @@ opt-in.
 | `groq`, `fireworks` | `Groq` and `Fireworks` provider configuration |
 | `meta`, `vercel`, `cloudflare`, `mai` | `Meta`, `Vercel`, `Cloudflare` and `Mai` provider configuration |
 | `anthropic`, `gemini`, `openrouter` | `Anthropic`, `Gemini` and `OpenRouter` provider configuration |
-| `chatgpt` | `ChatGpt` with host-owned authentication; OAuth helpers through `everruns::drivers::chatgpt` |
-| `codex` | `Codex` with host-owned authentication; legacy driver through `everruns::drivers::codex` |
+| `chatgpt` | `ChatGpt` with host-owned authentication; OAuth helpers through `agentskit::drivers::chatgpt` |
+| `codex` | `Codex` with host-owned authentication; legacy driver through `agentskit::drivers::codex` |
 | `bedrock` | AWS Bedrock provider configuration: static keys, or the AWS default credential chain for IAM roles |
 | `github` | [GitHub tools](https://everruns.com/docs/framework/github/), application-owned credentials and opt-in writes |
 | `typesafe` | TypeSafe decisions provider and the `jev` capability |
@@ -252,84 +252,57 @@ opt-in.
 | `a2a` | Outbound Agent2Agent delegation; includes `local` |
 | `ag-ui` | Serve a session to AG-UI 1.0 clients (CopilotKit, `@ag-ui/client`) with `Session::ag_ui` |
 | `ag-ui-axum` | `ag-ui` plus `AgUiHandler`, a ready-made axum route with an authorizer, thread resolution and SSE framing |
-| `control` | `everruns::control` (Unix): a private local socket so a second process of the same user can list, attach to, send to and cancel a host's sessions |
+| `control` | `agentskit::control` (Unix): a private local socket so a second process of the same user can list, attach to, send to and cancel a host's sessions |
 | `channel-auth` | `channel_auth`: the everruns server's credential verifier for agent endpoints (OIDC/JWKS, OAuth 2.0 introspection, claim requirements) |
 
 Combine features as needed:
 
 ```bash
-cargo add everruns --features openai,bashkit,web-fetch,mcp
+cargo add --path ../agentskit/crates/agentskit --features openai,bashkit,web-fetch,mcp
 ```
 
 ## Examples
 
-Every example imports only `everruns`. The [example catalog](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/README.md)
+The [example catalog](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/README.md)
 includes the exact command for each one.
 
 ### Start here
 
-- [`hello`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/hello.rs) — a small GPT-6.2 Sol agent with a typed tool
+- [`hello`](https://github.com/everruns/agentskit/blob/main/examples/tools/src/main.rs) — a small GPT-6.2 Sol agent with a typed tool
   and live events.
-- [`production_agent`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/production_agent.rs) — defensive tool
+- [`production_agent`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/production_agent.rs) — defensive tool
   boundaries and a multi-turn support agent.
-- [`engine_sessions`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/engine_sessions.rs) — engine ownership,
+- [`engine_sessions`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/engine_sessions.rs) — engine ownership,
   isolated sessions, and resume.
-- [`live_session`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/live_session.rs) — non-blocking sends, steering,
+- [`live_session`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/live_session.rs) — non-blocking sends, steering,
   and waiting.
-- [`direct_llm`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/direct_llm.rs) — one-shot, builder, and streamed
+- [`direct_llm`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/direct_llm.rs) — one-shot, builder, and streamed
   model calls with no agent.
 
 ### Tools, capabilities, and orchestration
 
-- [`capability_configuration`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/capability_configuration.rs) — typed,
+- [`capability_configuration`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/capability_configuration.rs) — typed,
   code-defined, and dynamic capabilities through one API.
-- [`advanced_capability`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/advanced_capability.rs) — reusable tools,
+- [`advanced_capability`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/advanced_capability.rs) — reusable tools,
   metadata, progress, typed results, and structured errors.
-- [`subagents`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/subagents.rs) — concurrent child agents coordinated by
+- [`subagents`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/subagents.rs) — concurrent child agents coordinated by
   a parent agent.
-- [`github_monitor`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/github_monitor.rs) — background work that wakes
+- [`github_monitor`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/github_monitor.rs) — background work that wakes
   an agent when a pull request check completes.
-- [`session_work`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/session_work.rs) — session-owned tasks, delivery,
+- [`session_work`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/session_work.rs) — session-owned tasks, delivery,
   and completion wakes.
 
 ### Control, state, and observability
 
-- [`observe_and_cancel`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/observe_and_cancel.rs) — event streaming and
+- [`observe_and_cancel`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/observe_and_cancel.rs) — event streaming and
   cooperative cancellation.
-- [`canonical_events`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/canonical_events.rs) — bounded canonical event recording
+- [`canonical_events`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/canonical_events.rs) — bounded canonical event recording
   and typed rendering.
-- [`lifecycle_hooks`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/lifecycle_hooks.rs) — awaited agent, turn, tool,
+- [`lifecycle_hooks`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/lifecycle_hooks.rs) — awaited agent, turn, tool,
   and completion handlers.
-- [`session_history`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/session_history.rs) — durable resume and bounded
+- [`session_history`](https://github.com/everruns/agentskit/blob/main/examples/sessions/src/main.rs) — durable resume and bounded
   history pages.
-- [`workspace_policy`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/workspace_policy.rs) — portable read/write
+- [`workspace_policy`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/workspace_policy.rs) — portable read/write
   scopes and trusted starter files.
-- [`workspace_heads`](https://github.com/everruns/everruns/blob/main/crates/everruns/examples/workspace_heads.rs) — isolated Git heads,
+- [`workspace_heads`](https://github.com/everruns/agentskit/blob/main/crates/agentskit/examples/workspace_heads.rs) — isolated Git heads,
   environments, and durable workspace binding.
-
-## Documentation
-
-- [Framework guide](https://everruns.com/docs/framework/)
-- [Agents](https://everruns.com/docs/framework/agents/)
-- [Models and providers](https://everruns.com/docs/framework/models-and-providers/)
-- [Direct model calls](https://everruns.com/docs/framework/direct-model-calls/)
-- [Model catalogs](https://everruns.com/docs/framework/models-and-providers/)
-- [Direct decision](https://everruns.com/docs/framework/direct-model-calls/)
-- [Credentials](https://everruns.com/docs/framework/models-and-providers/)
-- [Sessions](https://everruns.com/docs/framework/sessions/)
-- [Events and cancellation](https://everruns.com/docs/framework/events-and-cancellation/)
-- [Persistence](https://everruns.com/docs/framework/sessions/)
-- [Workspaces and environments](https://everruns.com/docs/framework/workspaces-and-environments/)
-- [Custom providers](https://everruns.com/docs/framework/models-and-providers/)
-- [Custom backends](https://everruns.com/docs/framework/custom-backends/)
-- [API reference](https://docs.rs/everruns)
-
-## License
-
-Licensed under the [MIT License](https://github.com/everruns/everruns/blob/main/LICENSE).
-
-### Provider-native batch requests (alpha)
-
-`everruns::batch::Batch` submits independent completions through Anthropic Message Batches, returns a serializable credential-free ticket, and lets another process poll, collect or cancel. Enable `anthropic`; application code owns persistence and scheduling. See [Batch Model Requests](https://everruns.com/docs/framework/batch-model-requests/) and the runnable `batch_classification` and `batch_eval` examples.
-
-Application-owned GitHub/MCP credentials, Slack actions and advanced channels, Cursor/Browserless/E2B, persistent SQL, knowledge retrieval, triggers, traces and evaluations are described in [Application services](https://everruns.com/docs/framework/service-integrations/). Each integration is an explicit Cargo opt-in.

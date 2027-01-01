@@ -8,7 +8,7 @@
 // Retry metadata is included in the response for observability.
 //
 // This is the base protocol implementation used in examples.
-// For production use with OpenAI-specific features, use OpenAIChatDriver from everruns_drivers::openai.
+// For production use with OpenAI-specific features, use OpenAIChatDriver from agentskit_drivers::openai.
 //
 // Note: OTel instrumentation is handled via the event-listener pattern.
 // llm.generation events are emitted by ReasonAtom, and OtelEventListener
@@ -63,7 +63,7 @@ pub fn is_openai_api_url(api_url: &str) -> bool {
 // Model-discovery helpers (shared by OpenAI-compatible provider crates)
 // ============================================================================
 //
-// These are used by both `everruns_drivers::openai` and `everruns_drivers::openrouter` to derive
+// These are used by both `agentskit_drivers::openai` and `agentskit_drivers::openrouter` to derive
 // a `/models` URL, normalize a base URL, authenticate the discovery request, and
 // map a non-success status into an error. They live in core so the provider
 // crates can reuse them without duplicating logic.
@@ -166,12 +166,12 @@ pub fn models_api_status_error(status: http::StatusCode) -> AgentLoopError {
 /// backoff, respecting `x-ratelimit-reset-*` and `retry-after` headers.
 ///
 /// This is the base protocol driver used in examples and for OpenAI-compatible endpoints.
-/// For production use with OpenAI, consider using `OpenAIChatDriver` from the `everruns_drivers::openai` crate.
+/// For production use with OpenAI, consider using `OpenAIChatDriver` from the `agentskit_drivers::openai` crate.
 ///
 /// # Example
 ///
 /// ```ignore
-/// use everruns_contracts::OpenAIProtocolChatDriver;
+/// use agentskit_contracts::OpenAIProtocolChatDriver;
 ///
 /// let driver = OpenAIProtocolChatDriver::new();
 /// // Endpoint and authentication are configured on a runtime Provider.

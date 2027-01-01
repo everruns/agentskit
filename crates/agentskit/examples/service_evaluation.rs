@@ -1,6 +1,6 @@
 //! Real-agent evaluations and portable traces.
-//! cargo run -p everruns --features openai,evaluation --example service_evaluation
-use everruns::{
+//! cargo run -p agentskit --features openai,evaluation --example service_evaluation
+use agentskit::{
     Agent, Engine, Model, OpenAI,
     evaluation::{Case, Evaluator, Scorer},
     trace::Trace,

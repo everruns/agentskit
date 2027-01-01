@@ -6,11 +6,11 @@
 //!
 //! OpenAI's Decisions API on `gpt-6-luna` (requires OPENAI_API_KEY):
 //! ```text
-//! cargo run -p everruns --features openai --example direct_decisions
+//! cargo run -p agentskit --features openai --example direct_decisions
 //! ```
 //! An optional positional argument replaces the content being classified.
 
-use everruns::{Decisions, OpenAI, Provider};
+use agentskit::{Decisions, OpenAI, Provider};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -25,7 +25,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // An OpenAI provider carries the Decisions API next to chat, so the same
     // credential reaches both. TypeSafe System One plugs in the same way:
-    // `Decisions::new("jev-latest", everruns::TypeSafe::from_env()?.into())` with `typesafe`.
+    // `Decisions::new("jev-latest", agentskit::TypeSafe::from_env()?.into())` with `typesafe`.
     println!("OpenAI Decisions API over HTTP.\n");
     let decisions = Decisions::new("gpt-6-luna", Provider::from(OpenAI::from_env()?));
 

@@ -2,11 +2,11 @@
 #![allow(deprecated)]
 use super::*;
 use crate::{Agent, LocalConfig, Model};
-use everruns_contracts::typed_id::{MessageId, TurnId};
-use everruns_core::events::{
+use agentskit_contracts::typed_id::{MessageId, TurnId};
+use agentskit_core::events::{
     EventContext, EventData, EventRequest, InputMessageData, TurnStartedData,
 };
-use everruns_core::session_task::{
+use agentskit_core::session_task::{
     CreateSessionTask, NewTaskMessage, SessionTaskUpdate, TaskLinks, TaskMessageDirection,
     TaskMessagePart, TaskWakePolicy,
 };
@@ -95,7 +95,7 @@ async fn events(
     engine: &Engine,
     agent: &Agent,
     session: SessionId,
-) -> Vec<everruns_core::events::Event> {
+) -> Vec<agentskit_core::events::Event> {
     let log = engine
         .backends_for(agent)
         .await
@@ -117,12 +117,12 @@ pub(crate) async fn start_command(
     path: &Path,
     name: &str,
 ) -> tokio::task::JoinHandle<()> {
-    use everruns_core::host::capabilities::shell::{ApprovalPolicy, BashTool, HostShellConfig};
-    use everruns_core::host::containment::ContainmentMode;
-    use everruns_core::tools::Tool;
-    let context = everruns_core::ToolContext::with_file_store(
+    use agentskit_core::host::capabilities::shell::{ApprovalPolicy, BashTool, HostShellConfig};
+    use agentskit_core::host::containment::ContainmentMode;
+    use agentskit_core::tools::Tool;
+    let context = agentskit_core::ToolContext::with_file_store(
         thread,
-        Arc::new(everruns_core::host::RealDiskFileStore::new(path).unwrap()),
+        Arc::new(agentskit_core::host::RealDiskFileStore::new(path).unwrap()),
     );
     let tool = BashTool::new(HostShellConfig {
         containment: ContainmentMode::FullAccess,
@@ -172,7 +172,7 @@ async fn restart_seed_worker() {
     let thread = child(&runner, parent.session_id()).await;
     let mut task = assignment(&runner, parent.session_id(), thread).await;
     if std::env::var("EVERRUNS_THREAD_RESTART_BEFORE_QUEUE").as_deref() == Ok("awaiting_relay") {
-        let content = everruns_capabilities::capabilities::threads::frame_brief(
+        let content = agentskit_capabilities::capabilities::threads::frame_brief(
             "Restart work",
             "ORIGINAL_BRIEF",
         );
@@ -203,7 +203,7 @@ async fn restart_seed_worker() {
             .unwrap();
     }
     if std::env::var("EVERRUNS_THREAD_RESTART_BEFORE_QUEUE").as_deref() == Ok("after_finished") {
-        let content = everruns_capabilities::capabilities::threads::frame_brief(
+        let content = agentskit_capabilities::capabilities::threads::frame_brief(
             "Restart work",
             "ORIGINAL_BRIEF",
         );
@@ -244,8 +244,10 @@ async fn restart_seed_worker() {
         std::process::exit(0);
     }
     let id = format!("brief:{}", task.id);
-    let brief =
-        everruns_capabilities::capabilities::threads::frame_brief("Restart work", "ORIGINAL_BRIEF");
+    let brief = agentskit_capabilities::capabilities::threads::frame_brief(
+        "Restart work",
+        "ORIGINAL_BRIEF",
+    );
     runner
         .enqueue(thread, &task.id, &id, &brief, &Default::default())
         .await
@@ -257,7 +259,7 @@ async fn restart_seed_worker() {
     ));
     let turn = TurnId::new();
     let mut input =
-        everruns_core::host::AcceptedTurnInput::new(InputMessage::user(brief)).into_message();
+        agentskit_core::host::AcceptedTurnInput::new(InputMessage::user(brief)).into_message();
     input.id = message;
     let log = engine
         .backends_for(&agent)
@@ -387,7 +389,7 @@ async fn reopen_recovers_same_thread_and_assignment_and_deduplicates_retries() {
             let history = events(&engine, &agent, thread).await;
             if history
                 .iter()
-                .filter(|e| e.event_type == everruns_core::TURN_COMPLETED)
+                .filter(|e| e.event_type == agentskit_core::TURN_COMPLETED)
                 .count()
                 == 1
                 && runner
@@ -437,7 +439,7 @@ async fn reopen_recovers_same_thread_and_assignment_and_deduplicates_retries() {
     assert_eq!(
         history
             .iter()
-            .filter(|e| e.event_type == everruns_core::TURN_STARTED)
+            .filter(|e| e.event_type == agentskit_core::TURN_STARTED)
             .count(),
         1,
         "queued corrections were delivered before the original turn resumed"
@@ -445,7 +447,7 @@ async fn reopen_recovers_same_thread_and_assignment_and_deduplicates_retries() {
     assert!(
         history
             .iter()
-            .any(|e| e.event_type == everruns_core::TURN_COMPLETED
+            .any(|e| e.event_type == agentskit_core::TURN_COMPLETED
                 && e.context.turn_id.map(|id| id.to_string()).as_deref()
                     == manifest["turn"].as_str())
     );
@@ -566,7 +568,7 @@ async fn completed_closed_unowned_and_live_claims_are_not_replayed() {
             live,
             &task.id,
             &format!("brief:{}", task.id),
-            &everruns_capabilities::capabilities::threads::frame_brief(
+            &agentskit_capabilities::capabilities::threads::frame_brief(
                 "Restart work",
                 "ORIGINAL_BRIEF",
             ),
@@ -644,7 +646,7 @@ async fn closing_a_thread_stops_its_commands_and_explicit_reopen_allows_new_work
 
 #[tokio::test]
 async fn framework_start_thread_durably_accepts_the_brief_and_runs_its_member() {
-    use everruns_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
+    use agentskit_llmsim::{LlmSimConfig, SimToolCall, SimTurn};
     let directory = tempfile::tempdir().unwrap();
     let worker = Agent::builder()
         .name("worker")
@@ -705,8 +707,10 @@ async fn local_finished_input_retries_settlement_without_another_turn() {
     let thread = child(&runner, parent.session_id()).await;
     let task = assignment(&runner, parent.session_id(), thread).await;
     let id = format!("brief:{}", task.id);
-    let content =
-        everruns_capabilities::capabilities::threads::frame_brief("Restart work", "ORIGINAL_BRIEF");
+    let content = agentskit_capabilities::capabilities::threads::frame_brief(
+        "Restart work",
+        "ORIGINAL_BRIEF",
+    );
     runner
         .enqueue(thread, &task.id, &id, &content, &Default::default())
         .await
@@ -767,7 +771,7 @@ async fn restart_delivers_a_brief_recorded_before_queue_acceptance_once() {
             if events(&engine, &agent, thread)
                 .await
                 .iter()
-                .any(|e| e.event_type == everruns_core::TURN_COMPLETED)
+                .any(|e| e.event_type == agentskit_core::TURN_COMPLETED)
             {
                 break;
             }
@@ -826,7 +830,7 @@ async fn a_new_assignment_brief_does_not_settle_from_the_previous_assignments_ou
             if events(&engine, &agent, thread)
                 .await
                 .iter()
-                .filter(|e| e.event_type == everruns_core::TURN_COMPLETED)
+                .filter(|e| e.event_type == agentskit_core::TURN_COMPLETED)
                 .count()
                 == 2
             {
@@ -931,7 +935,7 @@ async fn a_relay_recorded_while_awaiting_input_survives_the_queue_acceptance_gap
             if events(&engine, &agent, thread)
                 .await
                 .iter()
-                .filter(|event| event.event_type == everruns_core::TURN_COMPLETED)
+                .filter(|event| event.event_type == agentskit_core::TURN_COMPLETED)
                 .count()
                 == 2
             {
@@ -1103,7 +1107,7 @@ async fn terminal_interruption_is_cleaned_once_without_replaying_or_stopping_fre
         !events(&engine, &configured, thread)
             .await
             .iter()
-            .any(|e| e.event_type == everruns_core::TURN_COMPLETED)
+            .any(|e| e.event_type == agentskit_core::TURN_COMPLETED)
     );
     command.abort();
     let _ = command.await;

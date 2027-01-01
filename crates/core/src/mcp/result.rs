@@ -4,7 +4,7 @@
 
 use crate::mcp_resources::{base64_decoded_len, resource_part};
 use crate::{McpContent, McpToolCallResult};
-use everruns_contracts::ToolResultImage;
+use agentskit_contracts::ToolResultImage;
 use serde_json::{Value, json};
 
 /// Convert an MCP `tools/call` result into a `(json_result, images)` pair.

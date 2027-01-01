@@ -5,16 +5,16 @@
 //! what matters is that resolution is driven by the declaration, whatever a
 //! driver declares.
 
-use everruns_contracts::credential_provider::{
+use agentskit_contracts::credential_provider::{
     EnvCredentialError, EnvCredentialProvider, provider_from_env_with,
 };
-use everruns_contracts::credential_schema::{CredentialFormSchema, FormField};
-use everruns_contracts::driver_registry::{
+use agentskit_contracts::credential_schema::{CredentialFormSchema, FormField};
+use agentskit_contracts::driver_registry::{
     BoxedChatDriver, ChatDriver, DriverConfig, DriverDescriptor, LlmCallConfig, LlmResponseStream,
     Message,
 };
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::runtime_provider::ProviderEndpoint;
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::runtime_provider::ProviderEndpoint;
 
 struct Unused;
 
@@ -25,7 +25,7 @@ impl ChatDriver for Unused {
         _endpoint: &ProviderEndpoint,
         _messages: Vec<Message>,
         _config: &LlmCallConfig,
-    ) -> everruns_contracts::Result<LlmResponseStream> {
+    ) -> agentskit_contracts::Result<LlmResponseStream> {
         unreachable!("the contract never sends a request")
     }
 }
@@ -65,7 +65,7 @@ fn multi_field_driver() -> DriverDescriptor {
                 config.credentials.get("region").map(String::as_str),
                 Some("eu-west-1")
             );
-            everruns_contracts::runtime_provider::Provider::new(config.provider.clone(), Unused)
+            agentskit_contracts::runtime_provider::Provider::new(config.provider.clone(), Unused)
                 .into_boxed_driver()
         })
     }

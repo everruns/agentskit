@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use everruns_core::EventListener as CoreEventListener;
+use agentskit_core::EventListener as CoreEventListener;
 
 /// A built-in integration accepted by [`crate::EngineBuilder::observe`].
 ///
@@ -21,7 +21,7 @@ pub(crate) fn into_listener(observation: impl Observation) -> Arc<dyn CoreEventL
 mod private {
     use std::sync::Arc;
 
-    use everruns_core::EventListener as CoreEventListener;
+    use agentskit_core::EventListener as CoreEventListener;
 
     pub trait Sealed {
         fn into_listener(self) -> Arc<dyn CoreEventListener>;
@@ -31,11 +31,11 @@ mod private {
 /// OpenTelemetry SDK tracer provider accepted by
 /// [`OpenTelemetry::with_tracer_provider`].
 #[cfg(feature = "otel")]
-pub use everruns_core::host::observability::SdkTracerProvider;
+pub use agentskit_core::host::observability::SdkTracerProvider;
 /// Guard that flushes and shuts down the provider installed by
 /// [`install_otlp_from_env`].
 #[cfg(feature = "otel")]
-pub use everruns_core::host::observability::TelemetryGuard;
+pub use agentskit_core::host::observability::TelemetryGuard;
 
 #[cfg(feature = "otel")]
 enum OpenTelemetrySource {
@@ -52,7 +52,7 @@ enum OpenTelemetrySource {
 pub struct OpenTelemetry {
     source: OpenTelemetrySource,
     record_content: bool,
-    conventions: everruns_core::host::observability::TraceConventions,
+    conventions: agentskit_core::host::observability::TraceConventions,
 }
 
 #[cfg(feature = "otel")]
@@ -64,7 +64,7 @@ impl OpenTelemetry {
         Self {
             source: OpenTelemetrySource::Global,
             record_content: false,
-            conventions: everruns_core::host::observability::TraceConventions::ALL,
+            conventions: agentskit_core::host::observability::TraceConventions::ALL,
         }
     }
 
@@ -76,14 +76,14 @@ impl OpenTelemetry {
         Self {
             source: OpenTelemetrySource::Provider(provider),
             record_content: false,
-            conventions: everruns_core::host::observability::TraceConventions::ALL,
+            conventions: agentskit_core::host::observability::TraceConventions::ALL,
         }
     }
 
     /// Use the global tracer and read content capture and convention settings
     /// from the OpenTelemetry environment variables.
     pub fn from_env() -> Self {
-        let listener = everruns_core::host::observability::OtelEventListener::new();
+        let listener = agentskit_core::host::observability::OtelEventListener::new();
         Self {
             source: OpenTelemetrySource::Global,
             record_content: listener.record_content(),
@@ -110,13 +110,13 @@ impl private::Sealed for OpenTelemetry {
     fn into_listener(self) -> Arc<dyn CoreEventListener> {
         let listener = match self.source {
             OpenTelemetrySource::Global => {
-                everruns_core::host::observability::OtelEventListener::with_global(
+                agentskit_core::host::observability::OtelEventListener::with_global(
                     self.record_content,
                     self.conventions,
                 )
             }
             OpenTelemetrySource::Provider(provider) => {
-                everruns_core::host::observability::OtelEventListener::with_tracer_provider(
+                agentskit_core::host::observability::OtelEventListener::with_tracer_provider(
                     provider,
                     self.record_content,
                     self.conventions,
@@ -134,15 +134,15 @@ impl private::Sealed for OpenTelemetry {
 /// [`crate::Engine::shutdown`].
 #[cfg(feature = "otel")]
 pub fn install_otlp_from_env() -> TelemetryGuard {
-    everruns_core::host::observability::init_telemetry(
-        everruns_core::host::observability::TelemetryConfig::from_env(),
+    agentskit_core::host::observability::init_telemetry(
+        agentskit_core::host::observability::TelemetryConfig::from_env(),
     )
 }
 
 /// Braintrust event integration for an [`crate::Engine`].
 #[cfg(feature = "braintrust")]
 pub struct Braintrust {
-    listener: everruns_core::host::observability::BraintrustListener,
+    listener: agentskit_core::host::observability::BraintrustListener,
 }
 
 #[cfg(feature = "braintrust")]
@@ -152,7 +152,7 @@ impl Braintrust {
     /// Returns `None` when Braintrust is disabled, credentials are absent, or
     /// the HTTP client cannot be initialized.
     pub fn from_env() -> Option<Self> {
-        everruns_core::host::observability::BraintrustListener::from_env()
+        agentskit_core::host::observability::BraintrustListener::from_env()
             .map(|listener| Self { listener })
     }
 }
@@ -169,7 +169,7 @@ mod tests {
     use std::time::Duration;
 
     use super::*;
-    use everruns_contracts::tool_types::ToolCall;
+    use agentskit_contracts::tool_types::ToolCall;
     use serde_json::json;
 
     use crate::{Agent, Engine, FunctionTool, Model};
@@ -208,7 +208,7 @@ mod tests {
     #[cfg(feature = "otel")]
     #[tokio::test]
     async fn framework_run_exports_agent_chat_and_tool_spans() {
-        use everruns_core::host::observability::InMemorySpanExporter;
+        use agentskit_core::host::observability::InMemorySpanExporter;
 
         let exporter = InMemorySpanExporter::default();
         let provider = SdkTracerProvider::builder()
@@ -243,7 +243,7 @@ mod tests {
     #[cfg(feature = "otel")]
     #[tokio::test]
     async fn pre_stream_provider_failure_exports_a_model_span() {
-        use everruns_core::host::observability::InMemorySpanExporter;
+        use agentskit_core::host::observability::InMemorySpanExporter;
         let exporter = InMemorySpanExporter::default();
         let provider = SdkTracerProvider::builder()
             .with_simple_exporter(exporter.clone())
@@ -285,8 +285,8 @@ mod tests {
     #[cfg(feature = "braintrust")]
     #[test]
     fn framework_observer_constructed_before_runtime_flushes_final_braintrust_batch() {
-        use everruns_core::DeploymentGrade;
-        use everruns_core::host::observability::braintrust::{
+        use agentskit_core::DeploymentGrade;
+        use agentskit_core::host::observability::braintrust::{
             BraintrustConfig, BraintrustContentConfig, BraintrustDeliveryConfig, BraintrustListener,
         };
         use wiremock::matchers::{method, path};

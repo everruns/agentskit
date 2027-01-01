@@ -119,7 +119,7 @@ impl KubernetesSandboxSettings {
             billing_note: None,
             egress: EgressRoute::None,
             guest_route: GuestRoute::PodIp,
-            guest_port: everruns_contracts::sandbox_guest::GUEST_PORT,
+            guest_port: agentskit_contracts::sandbox_guest::GUEST_PORT,
             control_pod_labels: BTreeMap::new(),
             control_namespace: None,
             ready_timeout: Duration::from_secs(300),

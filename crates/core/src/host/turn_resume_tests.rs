@@ -133,7 +133,7 @@ fn async_response_accounting_survives_loss_of_reason_completed() {
         session,
         context.clone(),
         crate::events::ReasonStartedData {
-            harness_id: everruns_contracts::typed_id::HarnessId::new(),
+            harness_id: agentskit_contracts::typed_id::HarnessId::new(),
             agent_id: None,
             metadata: None,
         },
@@ -224,7 +224,7 @@ fn reason_started(session_id: SessionId, context: &EventContext) -> Event {
         session_id,
         context.clone(),
         crate::events::ReasonStartedData {
-            harness_id: everruns_contracts::typed_id::HarnessId::new(),
+            harness_id: agentskit_contracts::typed_id::HarnessId::new(),
             agent_id: None,
             metadata: None,
         },
@@ -314,11 +314,11 @@ fn failed_calls_count_as_issues_the_resumed_turn_carries() {
 }
 
 fn tool(policy: ToolPolicy, class: Option<SideEffectClass>) -> ToolDefinition {
-    let mut hints = everruns_contracts::tool_types::ToolHints::default();
+    let mut hints = agentskit_contracts::tool_types::ToolHints::default();
     if let Some(class) = class {
         hints = hints.with_side_effect_class(class);
     }
-    ToolDefinition::Builtin(everruns_contracts::tool_types::BuiltinTool {
+    ToolDefinition::Builtin(agentskit_contracts::tool_types::BuiltinTool {
         name: "share".into(),
         display_name: None,
         description: String::new(),

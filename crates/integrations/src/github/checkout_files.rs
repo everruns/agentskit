@@ -24,9 +24,9 @@
 use std::io::Read;
 use std::sync::Arc;
 
-use everruns_contracts::runtime::session_files::SessionFileSystem;
-use everruns_contracts::runtime::tool_context::ToolContext;
-use everruns_contracts::runtime::tools::ToolExecutionResult;
+use agentskit_contracts::runtime::session_files::SessionFileSystem;
+use agentskit_contracts::runtime::tool_context::ToolContext;
+use agentskit_contracts::runtime::tools::ToolExecutionResult;
 use serde_json::{Value, json};
 use tokio::sync::mpsc;
 

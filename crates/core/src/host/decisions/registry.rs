@@ -1,8 +1,8 @@
 //! Decision selection uses the same provider registry and explicit model pair as chat.
 use crate::error::{AgentLoopError, Result};
 use crate::{DecisionOutcome, DecisionRequest, DecisionsService};
+use agentskit_contracts::{ModelSpec, ProviderRegistry};
 use async_trait::async_trait;
-use everruns_contracts::{ModelSpec, ProviderRegistry};
 
 #[derive(Clone, Debug)]
 pub struct DecisionRouter {
@@ -15,7 +15,7 @@ impl DecisionRouter {
         let provider = default
             .resolve_provider(&registry)
             .map_err(|e| AgentLoopError::Configuration(e.to_string()))?;
-        if !provider.supports_service(everruns_contracts::ServiceKind::Decisions) {
+        if !provider.supports_service(agentskit_contracts::ServiceKind::Decisions) {
             return Err(AgentLoopError::Configuration(
                 "Selected provider does not support decisions".into(),
             ));
@@ -64,7 +64,7 @@ impl DecisionsService for DecisionRouter {
 mod tests {
     use super::*;
     use crate::{DecisionDriver, DecisionDriverCapabilities, DecisionQuestion, NativePrimitives};
-    use everruns_contracts::{Provider, ProviderEndpoint};
+    use agentskit_contracts::{Provider, ProviderEndpoint};
     struct Echo;
     #[async_trait]
     impl DecisionDriver for Echo {

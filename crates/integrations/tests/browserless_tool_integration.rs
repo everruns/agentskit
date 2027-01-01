@@ -4,13 +4,13 @@
 //! These tests exercise the full tool execution flow:
 //! MockConnectionResolver → tool.execute_with_context() → BrowserlessClient → wiremock
 
-use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::runtime::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::{
     connection_services::UserConnectionResolver, tool_context::ToolContext,
 };
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
+use async_trait::async_trait;
 use serde_json::json;
 use std::sync::Arc;
 use wiremock::matchers::{method, path};
@@ -18,11 +18,11 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 // Force linker to include the integration crate.
 #[allow(unused_imports)]
-use everruns_integrations::browserless as _;
+use agentskit_integrations::browserless as _;
 
-use everruns_contracts::connector::Connector;
-use everruns_integrations::browserless::client::BrowserlessClient;
-use everruns_integrations::browserless::connection::BrowserlessConnector;
+use agentskit_contracts::connector::Connector;
+use agentskit_integrations::browserless::client::BrowserlessClient;
+use agentskit_integrations::browserless::connection::BrowserlessConnector;
 
 // ============================================================================
 // Mock ConnectionResolver
@@ -58,8 +58,8 @@ fn no_token_resolver() -> Arc<dyn UserConnectionResolver> {
 // ============================================================================
 
 fn get_tool(name: &str) -> Box<dyn Tool> {
-    let cap = everruns_integrations::browserless::BrowserlessCapability;
-    use everruns_contracts::runtime::capabilities::Capability;
+    let cap = agentskit_integrations::browserless::BrowserlessCapability;
+    use agentskit_contracts::runtime::capabilities::Capability;
     cap.tools()
         .into_iter()
         .find(|t| t.name() == name)

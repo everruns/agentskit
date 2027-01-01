@@ -2,13 +2,13 @@
 //!
 //! Requires OPENAI_API_KEY:
 //! ```text
-//! cargo run -p everruns --features openai --example live_session
+//! cargo run -p agentskit --features openai --example live_session
 //! ```
 //! Optional positional arguments replace the initial request and correction.
 //! Framework steering queues input for the next iteration boundary; it does not
 //! send OpenAI's WebSocket response.steer event.
 
-use everruns::{Agent, Engine, MessageRole, OpenAI, SendDisposition};
+use agentskit::{Agent, Engine, MessageRole, OpenAI, SendDisposition};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {

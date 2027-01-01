@@ -1,6 +1,6 @@
 //! Cloudflare AI Gateway connection configuration (`cloudflare` feature).
 use crate::Provider;
-use everruns_contracts::credential_provider::EnvCredentialError;
+use agentskit_contracts::credential_provider::EnvCredentialError;
 
 /// Cloudflare account, gateway and credential configuration.
 #[derive(Clone)]
@@ -22,7 +22,7 @@ impl Cloudflare {
     }
     /// Resolve the account, token and optional gateway from driver-declared variables.
     pub fn from_env() -> Result<Self, EnvCredentialError> {
-        let credentials = super::resolve_env(&everruns_drivers::cloudflare::descriptor())?;
+        let credentials = super::resolve_env(&agentskit_drivers::cloudflare::descriptor())?;
         Ok(Self {
             account_id: credentials.field("account_id").unwrap_or_default().into(),
             api_token: credentials.api_key().unwrap_or_default().into(),
@@ -50,7 +50,7 @@ impl std::fmt::Debug for Cloudflare {
 }
 impl From<Cloudflare> for Provider {
     fn from(config: Cloudflare) -> Self {
-        let provider = everruns_drivers::cloudflare::provider(
+        let provider = agentskit_drivers::cloudflare::provider(
             "cloudflare",
             &config.account_id,
             config.api_token,

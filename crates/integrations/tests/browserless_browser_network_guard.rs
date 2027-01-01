@@ -7,13 +7,13 @@
 //! the metadata service and records how the client answered it. The tool must
 //! fail that hop and return an error, never page content or a screenshot.
 
-use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::runtime::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::{
     connection_services::UserConnectionResolver, tool_context::ToolContext,
 };
-use everruns_contracts::typed_id::SessionId;
+use agentskit_contracts::typed_id::SessionId;
+use async_trait::async_trait;
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{Value, json};
 use std::sync::Arc;
@@ -41,8 +41,8 @@ impl UserConnectionResolver for TokenResolver {
 }
 
 fn tool(name: &str) -> Box<dyn Tool> {
-    use everruns_contracts::runtime::capabilities::Capability;
-    everruns_integrations::browserless::BrowserlessCapability
+    use agentskit_contracts::runtime::capabilities::Capability;
+    agentskit_integrations::browserless::BrowserlessCapability
         .tools()
         .into_iter()
         .find(|t| t.name() == name)

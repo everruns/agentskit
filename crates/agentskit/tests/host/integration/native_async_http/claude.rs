@@ -1,13 +1,13 @@
 //! Real driver, Act execution and turn input against a deterministic HTTP peer.
 use super::*;
-use everruns_contracts::{
+use agentskit_contracts::{
     CapabilityRef,
     driver_registry::DriverRegistry,
     model_spec::ModelSpec,
     typed_id::{HarnessId, SessionId, TurnId},
 };
-use everruns_core::host::{AcceptedTurnInput, TurnSteering};
-use everruns_core::{Capability, Tool, ToolExecutionResult};
+use agentskit_core::host::{AcceptedTurnInput, TurnSteering};
+use agentskit_core::{Capability, Tool, ToolExecutionResult};
 use serde_json::Value;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
@@ -70,7 +70,7 @@ impl Tool for Lookup {
     async fn execute_with_context(
         &self,
         arguments: Value,
-        context: &everruns_core::ToolContext,
+        context: &agentskit_core::ToolContext,
     ) -> ToolExecutionResult {
         if self.1 && self.0.emit_progress.load(Ordering::SeqCst) {
             self.0.slow_calls.fetch_add(1, Ordering::SeqCst);
@@ -197,7 +197,7 @@ impl wiremock::Respond for Peer {
 
 #[tokio::test]
 async fn slow_call_allows_independent_tool_and_user_question_before_final_delivery() {
-    use everruns_core::host::{HarnessBuilder, HostBackends, HostComposition, SessionBuilder};
+    use agentskit_core::host::{HarnessBuilder, HostBackends, HostComposition, SessionBuilder};
     let server = MockServer::start().await;
     let fixture = Arc::new(Fixture::default());
     fixture.emit_progress.store(true, Ordering::SeqCst);
@@ -210,19 +210,19 @@ async fn slow_call_allows_independent_tool_and_user_question_before_final_delive
         .expect(7)
         .mount(&server)
         .await;
-    let mut capabilities = everruns_core::CapabilityRegistry::new();
+    let mut capabilities = agentskit_core::CapabilityRegistry::new();
     capabilities.register(Tools(fixture.clone()));
-    capabilities.register(everruns_core::builtins::NativeAsyncToolsCapability);
+    capabilities.register(agentskit_core::builtins::NativeAsyncToolsCapability);
     let journal = Arc::new(RuntimeJournal::default());
     let harness = HarnessId::new();
     let session = SessionId::new();
-    let runtime = everruns::batteries::runtime_builder()
+    let runtime = agentskit::batteries::runtime_builder()
         .host_composition(HostComposition::new(capabilities, DriverRegistry::new()))
         .backends(HostBackends::in_memory().with_native_async_store(journal.clone()))
         .provider(
             Provider::new(
                 "claude",
-                everruns_drivers::anthropic::AnthropicChatDriver::new(),
+                agentskit_drivers::anthropic::AnthropicChatDriver::new(),
             )
             .base_url(format!("{}/v1", server.uri()))
             .auth(BearerAuth::new("fixture")),
@@ -252,7 +252,7 @@ async fn slow_call_allows_independent_tool_and_user_question_before_final_delive
         fixture.progress.notify_one();
         fixture.progress_received.notified().await;
         steering
-            .try_push(AcceptedTurnInput::new(everruns_core::InputMessage::user(
+            .try_push(AcceptedTurnInput::new(agentskit_core::InputMessage::user(
                 "A quick question: what is seven?",
             )))
             .unwrap();
@@ -263,7 +263,9 @@ async fn slow_call_allows_independent_tool_and_user_question_before_final_delive
         tokio::join!(
             runtime.run_steerable_turn(
                 session,
-                AcceptedTurnInput::new(everruns_core::InputMessage::user("Start the slow lookup.")),
+                AcceptedTurnInput::new(agentskit_core::InputMessage::user(
+                    "Start the slow lookup."
+                )),
                 TurnId::new(),
                 steering.clone()
             ),
@@ -371,7 +373,7 @@ async fn replacement_resumes_the_original_call_without_a_phantom_finished_turn()
         owned
             .run_steerable_turn(
                 session,
-                AcceptedTurnInput::new(everruns_core::InputMessage::user("Start the lookup.")),
+                AcceptedTurnInput::new(agentskit_core::InputMessage::user("Start the lookup.")),
                 TurnId::new(),
                 TurnSteering::new(),
             )
@@ -430,32 +432,32 @@ async fn replacement_resumes_the_original_call_without_a_phantom_finished_turn()
 
 async fn recovery_runtime(
     fixture: Arc<Fixture>,
-    journal: Arc<dyn everruns_core::native_async_store::NativeAsyncStore>,
+    journal: Arc<dyn agentskit_core::native_async_store::NativeAsyncStore>,
     server: &MockServer,
     session: SessionId,
-) -> everruns_core::host::InProcessRuntime {
+) -> agentskit_core::host::InProcessRuntime {
     recovery_runtime_with_limit(fixture, journal, server, session, 20).await
 }
 
 async fn recovery_runtime_with_limit(
     fixture: Arc<Fixture>,
-    journal: Arc<dyn everruns_core::native_async_store::NativeAsyncStore>,
+    journal: Arc<dyn agentskit_core::native_async_store::NativeAsyncStore>,
     server: &MockServer,
     session: SessionId,
     max_iterations: usize,
-) -> everruns_core::host::InProcessRuntime {
-    use everruns_core::host::{HarnessBuilder, HostBackends, HostComposition, SessionBuilder};
-    let mut capabilities = everruns_core::CapabilityRegistry::new();
+) -> agentskit_core::host::InProcessRuntime {
+    use agentskit_core::host::{HarnessBuilder, HostBackends, HostComposition, SessionBuilder};
+    let mut capabilities = agentskit_core::CapabilityRegistry::new();
     capabilities.register(Tools(fixture.clone()));
-    capabilities.register(everruns_core::builtins::NativeAsyncToolsCapability);
+    capabilities.register(agentskit_core::builtins::NativeAsyncToolsCapability);
     let harness = HarnessId::new();
-    everruns::batteries::runtime_builder()
+    agentskit::batteries::runtime_builder()
         .host_composition(HostComposition::new(capabilities, DriverRegistry::new()))
         .backends(HostBackends::in_memory().with_native_async_store(journal.clone()))
         .provider(
             Provider::new(
                 "claude",
-                everruns_drivers::anthropic::AnthropicChatDriver::new(),
+                agentskit_drivers::anthropic::AnthropicChatDriver::new(),
             )
             .base_url(format!("{}/v1", server.uri()))
             .auth(BearerAuth::new("fixture")),

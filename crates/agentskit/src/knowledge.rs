@@ -1,6 +1,6 @@
 //! Application-owned Knowledge collections and citable retrieval. Stability: alpha.
 use crate::capability::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     error::{AgentLoopError, Result as RuntimeResult},
     knowledge::*,
     runtime::session_services::SessionStorageStore,
@@ -245,7 +245,7 @@ impl Knowledge {
             limit: self.limit,
         })
     }
-    pub(crate) fn mount(&self) -> Arc<dyn everruns_core::session_files::SessionFileSystem> {
+    pub(crate) fn mount(&self) -> Arc<dyn agentskit_core::session_files::SessionFileSystem> {
         Arc::new(files::CollectionFiles {
             source: self.source.clone(),
         })
@@ -439,7 +439,7 @@ impl KnowledgeRuntime for Bound {
     ) -> RuntimeResult<Option<String>> {
         let key = format!(
             "{}knowledge:{}:{input}",
-            everruns_contracts::runtime::FRAMEWORK_SESSION_KV_PREFIX,
+            agentskit_contracts::runtime::FRAMEWORK_SESSION_KV_PREFIX,
             self.source.id
         );
         if let Some(cached) = self.store.get_value(session, &key).await? {

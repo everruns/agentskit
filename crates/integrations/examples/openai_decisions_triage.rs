@@ -8,10 +8,10 @@
 //! The same questions as `typesafe_triage`, asked through the vendor-neutral
 //! `DecisionsService`, so swapping the vendor changes one line.
 
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::{
     DecisionAnswer, DecisionQuestion, DecisionRequest, DecisionsService,
 };
-use everruns_integrations::openai_decisions::OpenAIDecisions;
+use agentskit_integrations::openai_decisions::OpenAIDecisions;
 
 /// Below this, the distribution is too flat to auto-route.
 const AUTO_ROUTE_CONFIDENCE: f64 = 0.7;

@@ -1,8 +1,8 @@
 use super::*;
 use crate::capabilities::platform::PlatformCapability;
 use crate::platform_store::tests::MockPlatformStore;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::capabilities::{Capability, SystemPromptContext};
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::capabilities::{Capability, SystemPromptContext};
 use serde_json::json;
 use std::{collections::BTreeSet, sync::Arc};
 
@@ -60,7 +60,7 @@ fn malformed_envelopes_and_reserved_payload_fields_are_rejected() {
 
 #[test]
 fn natural_queries_find_prefixed_operations_despite_large_write_schemas() {
-    use everruns_contracts::runtime::tool_catalog::ToolSearchIndex;
+    use agentskit_contracts::runtime::tool_catalog::ToolSearchIndex;
     let definitions: Vec<_> = tools().iter().map(|tool| tool.to_definition()).collect();
     let index = ToolSearchIndex::new(&definitions);
     for (query, expected) in [
@@ -89,9 +89,9 @@ fn natural_queries_find_prefixed_operations_despite_large_write_schemas() {
 
 #[tokio::test]
 async fn registry_rejects_invalid_canonical_arguments_before_dispatch() {
-    use everruns_contracts::runtime::tool_execution::ToolExecutor;
-    use everruns_contracts::tool_types::ToolCall;
-    use everruns_core::tools::ToolRegistry;
+    use agentskit_contracts::runtime::tool_execution::ToolExecutor;
+    use agentskit_contracts::tool_types::ToolCall;
+    use agentskit_core::tools::ToolRegistry;
     let tool = tools()
         .into_iter()
         .find(|tool| tool.name() == "platform_list_agents")
@@ -163,11 +163,11 @@ async fn native_prompt_describes_the_selected_interface() {
 
 #[tokio::test]
 async fn native_catalog_uses_bounded_disclosure_and_preserves_the_baseline_prompt() {
-    use everruns_contracts::CapabilityRef;
-    use everruns_core::TurnAgentBuilder;
-    use everruns_core::builtins::ToolSearchCapability;
-    use everruns_core::capabilities::CapabilityRegistry;
-    use everruns_core::tools::ToolRegistry;
+    use agentskit_contracts::CapabilityRef;
+    use agentskit_core::TurnAgentBuilder;
+    use agentskit_core::builtins::ToolSearchCapability;
+    use agentskit_core::capabilities::CapabilityRegistry;
+    use agentskit_core::tools::ToolRegistry;
 
     let configs = [
         CapabilityRef::with_config("platform", json!({"surface":"native"})),

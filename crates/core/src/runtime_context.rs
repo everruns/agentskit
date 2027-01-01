@@ -1,7 +1,7 @@
 //! Pure turn-context transformations over host-resolved execution inputs.
 //!
 //! Store access, lifecycle validation, model lookup, provider configuration,
-//! and driver creation belong to `everruns_core::host`. The kernel receives the
+//! and driver creation belong to `agentskit_core::host`. The kernel receives the
 //! neutral snapshot, already-filtered messages, a credential-free model spec,
 //! and an opaque ready driver.
 
@@ -62,7 +62,7 @@ pub struct TurnContextRequest {
 #[derive(Clone)]
 pub struct ResolvedModelExecution {
     /// Low-precedence values resolved for this exact provider/model selection.
-    pub request_defaults: everruns_contracts::ModelRequestDefaults,
+    pub request_defaults: agentskit_contracts::ModelRequestDefaults,
     /// Provider model name.
     pub model: String,
     /// Open provider account identity.
@@ -82,7 +82,7 @@ impl ResolvedModelExecution {
         self.driver
             .effective_context_window(&self.model)
             .or_else(|| {
-                everruns_contracts::model_profiles::get_model_profile(
+                agentskit_contracts::model_profiles::get_model_profile(
                     &self.provider_type,
                     &self.model,
                 )
@@ -150,7 +150,7 @@ pub struct AssembledTurnContext {
     pub message_floor: Option<i64>,
     /// Persisted sequence of each history message, when the store reports
     /// them ([`MessageHistory::sequences`](crate::MessageHistory)).
-    pub message_sequences: std::collections::HashMap<everruns_contracts::typed_id::MessageId, i64>,
+    pub message_sequences: std::collections::HashMap<agentskit_contracts::typed_id::MessageId, i64>,
     /// Fully assembled runtime agent for this turn.
     pub turn_agent: TurnAgent,
     /// Credential-safe model identity and opaque ready driver.
@@ -499,7 +499,7 @@ mod tests {
     impl ChatDriver for CredentialCapturingDriver {
         async fn chat_completion_stream(
             &self,
-            _endpoint: &everruns_contracts::ProviderEndpoint,
+            _endpoint: &agentskit_contracts::ProviderEndpoint,
             _messages: Vec<crate::driver_registry::Message>,
             _config: &crate::LlmCallConfig,
         ) -> crate::Result<crate::LlmResponseStream> {
@@ -517,7 +517,7 @@ mod tests {
             driver: Arc::new(CredentialCapturingDriver {
                 _secret: secret.into(),
             }),
-            request_defaults: everruns_contracts::ModelRequestDefaults::default(),
+            request_defaults: agentskit_contracts::ModelRequestDefaults::default(),
             provider_managed_reduction_option: None,
         };
 
@@ -569,7 +569,7 @@ mod tests {
                         driver: Arc::new(CredentialCapturingDriver {
                             _secret: String::new(),
                         }),
-                        request_defaults: everruns_contracts::ModelRequestDefaults::default(),
+                        request_defaults: agentskit_contracts::ModelRequestDefaults::default(),
                         provider_managed_reduction_option: None,
                     },
                     resolved_model_id: None,

@@ -2,14 +2,14 @@
 
 use std::{collections::BTreeMap, fmt, marker::PhantomData, sync::Arc};
 
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     capability::{
         CapabilitySpec, IntoCapability,
         definition::{self, Handler, JsonSchema},
     },
     runtime::tools::{Tool, ToolExecutionResult},
 };
+use async_trait::async_trait;
 use serde_json::Value;
 
 use super::{client::GitHubClient, operation::GitHubApi};
@@ -365,7 +365,7 @@ impl<I: Operation> Handler for Adapter<I> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use everruns_contracts::runtime::Capability;
+    use agentskit_contracts::runtime::Capability;
     use serde_json::json;
 
     #[test]

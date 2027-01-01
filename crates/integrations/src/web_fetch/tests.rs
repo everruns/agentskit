@@ -24,7 +24,7 @@ fn tool_for_wiremock() -> WebFetchTool {
 
 #[tokio::test]
 async fn system_allowlist_blocks_with_clear_system_policy_error() {
-    use everruns_contracts::runtime::{SystemAllowlist, SystemEgressPolicy};
+    use agentskit_contracts::runtime::{SystemAllowlist, SystemEgressPolicy};
 
     let mut tool = tool_for_wiremock();
     tool.system_policy = Some(Arc::new(SystemEgressPolicy::allowlist_only(
@@ -53,7 +53,7 @@ async fn system_allowlist_blocks_with_clear_system_policy_error() {
 
 #[tokio::test]
 async fn legacy_path_system_policy_error_wins_when_both_policies_deny() {
-    use everruns_contracts::runtime::{SystemAllowlist, SystemEgressPolicy};
+    use agentskit_contracts::runtime::{SystemAllowlist, SystemEgressPolicy};
 
     let mut tool = tool_for_wiremock();
     tool.system_policy = Some(Arc::new(SystemEgressPolicy::allowlist_only(
@@ -505,7 +505,7 @@ async fn test_execute_with_context_routes_through_egress() {
 
 #[tokio::test]
 async fn test_egress_path_system_allowlist_blocks_cross_host_redirect_before_second_hop() {
-    use everruns_contracts::runtime::{SystemAllowlist, SystemEgressPolicy};
+    use agentskit_contracts::runtime::{SystemAllowlist, SystemEgressPolicy};
 
     let tool = WebFetchTool {
         system_policy: Some(Arc::new(SystemEgressPolicy::allowlist_only(

@@ -8,18 +8,18 @@
 //! and parameter validation), these tests verify actual HTTP interactions with the
 //! Daytona API through the tool layer.
 
-use async_trait::async_trait;
-use everruns_contracts::error::Result;
-use everruns_contracts::runtime::leased_resource::{
+use agentskit_contracts::error::Result;
+use agentskit_contracts::runtime::leased_resource::{
     LeasedResource, LeasedResourceStatus, UpsertLeasedResource,
 };
-use everruns_contracts::runtime::tools::{Tool, ToolExecutionResult};
-use everruns_contracts::runtime::{
+use agentskit_contracts::runtime::tools::{Tool, ToolExecutionResult};
+use agentskit_contracts::runtime::{
     connection_services::UserConnectionResolver, session_services::KeyInfo,
     session_services::LeasedResourceStore, session_services::SecretInfo,
     session_services::SessionStorageStore, tool_context::ToolContext,
 };
-use everruns_contracts::typed_id::{LeasedResourceId, SessionId};
+use agentskit_contracts::typed_id::{LeasedResourceId, SessionId};
+use async_trait::async_trait;
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -29,10 +29,10 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 
 // Force linker to include the integration crate.
 #[allow(unused_imports)]
-use everruns_integrations::daytona as _;
+use agentskit_integrations::daytona as _;
 
-use everruns_integrations::daytona::client::DaytonaClient;
-use everruns_integrations::daytona::state::SandboxState;
+use agentskit_integrations::daytona::client::DaytonaClient;
+use agentskit_integrations::daytona::state::SandboxState;
 
 // ============================================================================
 // Mock SessionStorageStore
@@ -255,8 +255,8 @@ async fn setup_context_with_sandbox(
 }
 
 fn get_tool(name: &str) -> Box<dyn Tool> {
-    let cap = everruns_integrations::daytona::DaytonaCapability;
-    use everruns_contracts::runtime::capabilities::Capability;
+    let cap = agentskit_integrations::daytona::DaytonaCapability;
+    use agentskit_contracts::runtime::capabilities::Capability;
     // Use tools_with_config to include opt-in tools like daytona_api_call
     cap.tools_with_config(&json!({"enable_api_calling": true}))
         .into_iter()
@@ -916,7 +916,7 @@ async fn test_exec_session_streaming_emits_chunks() {
     let client =
         DaytonaClient::with_base_urls("test_key".to_string(), mock_server.uri(), mock_server.uri());
 
-    let chunks: Arc<Mutex<Vec<everruns_integrations::daytona::state::ExecOutputChunk>>> =
+    let chunks: Arc<Mutex<Vec<agentskit_integrations::daytona::state::ExecOutputChunk>>> =
         Arc::new(Mutex::new(Vec::new()));
     let chunks_clone = chunks.clone();
 

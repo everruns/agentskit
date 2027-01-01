@@ -2,7 +2,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 use super::*;
 #[cfg(not(target_arch = "wasm32"))]
-use everruns_contracts::error::AgentLoopError;
+use agentskit_contracts::error::AgentLoopError;
 
 /// Independent native workspace directories, reopened by stable session identity.
 #[cfg(not(target_arch = "wasm32"))]

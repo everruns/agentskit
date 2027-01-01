@@ -12,7 +12,7 @@
 //! [`list`](crate::models::list) asks a provider for its catalog:
 //!
 //! ```no_run
-//! use everruns::{Provider, models};
+//! use agentskit::{Provider, models};
 //!
 //! # async fn run(provider: Provider) -> Result<(), Box<dyn std::error::Error>> {
 //! for model in models::list(provider).await? {
@@ -31,10 +31,10 @@
 //! chat calls expect them, merged with the profile registry for display names,
 //! descriptions, limits, and prices the API does not report.
 
-use everruns_contracts::model::{ModelProfile, ModelVendor};
-use everruns_contracts::model_profiles::{get_model_profile, get_model_vendor};
-use everruns_contracts::provider::DriverId;
-use everruns_contracts::runtime_provider::Provider;
+use agentskit_contracts::model::{ModelProfile, ModelVendor};
+use agentskit_contracts::model_profiles::{get_model_profile, get_model_vendor};
+use agentskit_contracts::provider::DriverId;
+use agentskit_contracts::runtime_provider::Provider;
 
 use crate::Model;
 use std::fmt;
@@ -52,7 +52,7 @@ pub enum CatalogError {
     /// The provider offers no model catalog.
     NoCatalog,
     /// The catalog request itself failed.
-    Call(everruns_contracts::error::AgentLoopError),
+    Call(agentskit_contracts::error::AgentLoopError),
 }
 
 impl fmt::Display for CatalogError {
@@ -75,8 +75,8 @@ impl std::error::Error for CatalogError {
     }
 }
 
-impl From<everruns_contracts::error::AgentLoopError> for CatalogError {
-    fn from(error: everruns_contracts::error::AgentLoopError) -> Self {
+impl From<agentskit_contracts::error::AgentLoopError> for CatalogError {
+    fn from(error: agentskit_contracts::error::AgentLoopError) -> Self {
         CatalogError::Call(error)
     }
 }
@@ -224,7 +224,7 @@ mod tests {
             "gpt-5.6-terra",
             Provider::new(
                 "openai",
-                everruns_llmsim::LlmSimDriver::new(LlmSimConfig::fixed("unused")),
+                agentskit_llmsim::LlmSimDriver::new(LlmSimConfig::fixed("unused")),
             )
             .with_driver_id(DriverId::OpenAI),
         )
@@ -245,9 +245,9 @@ mod tests {
             profile: None,
             provider: Provider::new(
                 "openai",
-                everruns_llmsim::LlmSimDriver::new(LlmSimConfig::fixed("unused")),
+                agentskit_llmsim::LlmSimDriver::new(LlmSimConfig::fixed("unused")),
             )
-            .auth(everruns_contracts::runtime_provider::BearerAuth::new(
+            .auth(agentskit_contracts::runtime_provider::BearerAuth::new(
                 "sk-super-secret",
             )),
         };
@@ -259,7 +259,7 @@ mod tests {
     async fn a_provider_without_a_catalog_is_typed_not_an_error() {
         let provider = Provider::new(
             "llmsim",
-            everruns_llmsim::LlmSimDriver::new(LlmSimConfig::fixed("unused")),
+            agentskit_llmsim::LlmSimDriver::new(LlmSimConfig::fixed("unused")),
         );
         let error = list(provider).await.expect_err("simulator lists nothing");
         assert!(matches!(error, CatalogError::NoCatalog), "got {error:?}");

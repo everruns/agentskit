@@ -16,13 +16,13 @@ fn host_manifest_has_no_edge_to_facades_or_adapters() {
         .join("\n");
 
     for forbidden in [
-        "everruns =",
+        "agentskit =",
         "everruns-server",
         "everruns-durable",
         "everruns-platform",
-        "everruns-capabilities",
-        "everruns-drivers",
-        "everruns-integrations-",
+        "agentskit-capabilities",
+        "agentskit-drivers",
+        "agentskit-integrations",
     ] {
         assert!(
             !declarations.contains(forbidden),
@@ -81,11 +81,7 @@ fn direct_egress_is_host_owned_without_a_standalone_http_crate() {
         !crates_dir.join("http/Cargo.toml").exists(),
         "direct egress belongs to core::host, not a generic everruns-http package"
     );
-    for manifest in [
-        repo.join("Cargo.toml"),
-        crates_dir.join("core/Cargo.toml"),
-        crates_dir.join("ard/Cargo.toml"),
-    ] {
+    for manifest in [repo.join("Cargo.toml"), crates_dir.join("core/Cargo.toml")] {
         let contents = std::fs::read_to_string(&manifest)
             .unwrap_or_else(|error| panic!("read {}: {error}", manifest.display()));
         assert!(

@@ -1,10 +1,10 @@
 //! Host-boundary fakes: assertions observe dispatch, atomic commit, and redaction.
-use async_trait::async_trait;
-use everruns_contracts::{
+use agentskit_contracts::{
     error::{AgentLoopError, Result},
     runtime::{credential_services::*, resource_access::*, *},
     typed_id::SessionId,
 };
+use async_trait::async_trait;
 use serde_json::Value;
 use std::{
     collections::BTreeMap,

@@ -125,8 +125,8 @@ fn require_agreement(
 /// `RUN_FINISHED` or `RUN_ERROR` begins a new one.
 ///
 /// ```
-/// use everruns_core::ag_ui::consumer::Verifier;
-/// use everruns_core::ag_ui::{Event, RunStartedEvent, TextMessageChunkEvent};
+/// use agentskit_core::ag_ui::consumer::Verifier;
+/// use agentskit_core::ag_ui::{Event, RunStartedEvent, TextMessageChunkEvent};
 ///
 /// let mut verifier = Verifier::new();
 /// verifier.push(Event::RunStarted(RunStartedEvent::new("t", "r"))).unwrap();
@@ -142,7 +142,7 @@ fn require_agreement(
 /// assert_eq!(expanded.len(), 2);
 ///
 /// // Content for a message nobody opened is a violation.
-/// let orphan = Event::TextMessageContent(everruns_core::ag_ui::TextMessageContentEvent::new("m9", "?"));
+/// let orphan = Event::TextMessageContent(agentskit_core::ag_ui::TextMessageContentEvent::new("m9", "?"));
 /// assert!(verifier.push(orphan).is_err());
 /// ```
 #[derive(Debug, Default)]

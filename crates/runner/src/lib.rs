@@ -55,6 +55,7 @@ pub fn run_with_budget<T, E>(
 }
 
 #[cfg(test)]
+#[allow(clippy::unwrap_used)]
 mod tests {
     use super::*;
     use std::convert::Infallible;

@@ -2,15 +2,15 @@
 
 use std::sync::Arc;
 
-use everruns::local::{LocalSessionTaskRegistry, SqliteDb};
-use everruns_capabilities::capabilities::session_tasks::ListTasksTool;
-use everruns_contracts::typed_id::SessionId;
-use everruns_core::session_task::{
+use agentskit::local::{LocalSessionTaskRegistry, SqliteDb};
+use agentskit_capabilities::capabilities::session_tasks::ListTasksTool;
+use agentskit_contracts::typed_id::SessionId;
+use agentskit_core::session_task::{
     CreateSessionTask, SessionTaskRegistry, SessionTaskState, SessionTaskUpdate,
     TASK_KIND_BACKGROUND_TOOL, TaskInputRequest, TaskLinks, TaskWakePolicy,
 };
-use everruns_core::tool_context::ToolContext;
-use everruns_core::tools::{Tool, ToolExecutionResult};
+use agentskit_core::tool_context::ToolContext;
+use agentskit_core::tools::{Tool, ToolExecutionResult};
 use serde_json::{Value, json};
 
 async fn poll(context: &ToolContext, arguments: Value) -> Value {

@@ -13,7 +13,7 @@
 
 #![cfg(all(feature = "embedded-platform-docs", everruns_has_workspace_docs))]
 
-use everruns_core::capability_types::VirtualFileTree;
+use agentskit_core::capability_types::VirtualFileTree;
 use std::sync::Arc;
 
 /// `.mdx` pages of the workspace `docs/`; `.md` pages come from

@@ -1,6 +1,6 @@
 //! Public-API smoke tests use real provider encoders and deterministic HTTP peers.
 #![cfg(all(feature = "openai", feature = "gemini"))]
-use everruns::{
+use agentskit::{
     LlmCallConfig, Provider,
     batch::{Batch, BatchError, BatchItemError, BatchRequest, BatchStatus, BatchTicket},
     llm::{Message, MessageRole},
@@ -37,12 +37,12 @@ impl Api {
         match self {
             Self::Responses => OpenAI::new(key).base_url(base).into(),
             #[cfg(feature = "groq")]
-            Self::Groq => everruns::providers::groq::Groq::new(key)
+            Self::Groq => agentskit::providers::groq::Groq::new(key)
                 .base_url(base)
                 .into(),
             Self::Completions => Provider::new("openai", OpenAICompletionsChatDriver::new())
                 .base_url(base)
-                .auth(everruns::BearerAuth::new(key)),
+                .auth(agentskit::BearerAuth::new(key)),
             Self::Gemini => Gemini::new(key).base_url(base).into(),
         }
     }
@@ -654,22 +654,22 @@ async fn gemini_preserves_reasoning_tools_usage_and_inline_error_categories() {
 
 #[tokio::test]
 async fn dynamically_boxed_drivers_keep_the_batch_capability_and_bound_adapters_fail_closed() {
-    use everruns::providers::openai::OpenAIChatDriver;
+    use agentskit::providers::openai::OpenAIChatDriver;
     let server = MockServer::builder().start().await;
-    let driver: Box<dyn everruns_contracts::ChatDriver> = Box::new(OpenAIChatDriver::new());
+    let driver: Box<dyn agentskit_contracts::ChatDriver> = Box::new(OpenAIChatDriver::new());
     let provider = Provider::new("openai", driver)
         .base_url(format!("{}/v1", server.uri()))
-        .auth(everruns::BearerAuth::new("synthetic-key"));
+        .auth(agentskit::BearerAuth::new("synthetic-key"));
     assert!(provider.supports_batch());
     let legacy = provider.clone().into_boxed_driver();
     assert!(
         legacy.batch_driver().is_none(),
         "endpoint-bound adapters must not hide ticket routing"
     );
-    let mut registry = everruns_contracts::DriverRegistry::new();
-    everruns::providers::openai::register_driver(&mut registry);
-    let mut config = everruns_contracts::driver_registry::ProviderConfig::new(
-        everruns_contracts::DriverId::OpenAI,
+    let mut registry = agentskit_contracts::DriverRegistry::new();
+    agentskit::providers::openai::register_driver(&mut registry);
+    let mut config = agentskit_contracts::driver_registry::ProviderConfig::new(
+        agentskit_contracts::DriverId::OpenAI,
     );
     config.api_key = Some("synthetic-key".into());
     assert!(

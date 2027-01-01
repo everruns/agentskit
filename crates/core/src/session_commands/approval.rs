@@ -1,17 +1,17 @@
 //! Shared semantic approval preparation. Authorities validate the retained
 //! request and commit the decision, answer and wakeup in one transaction.
 use super::*;
-use everruns_contracts::execution_api::ToolApprovalDecision;
-use everruns_contracts::execution_api::{
+use agentskit_contracts::execution_api::ToolApprovalDecision;
+use agentskit_contracts::execution_api::{
     SubmitToolApprovalsResponse, ToolApprovalAnswer, ToolApprovalResolution,
 };
-use everruns_contracts::{error::AgentLoopError, tool_approval_types::ToolApprovalRequired};
+use agentskit_contracts::{error::AgentLoopError, tool_approval_types::ToolApprovalRequired};
 
 /// Expand an Execution API batch, rejecting omitted requests, before one commit.
 pub(super) fn prepare_approval_submission(
     decisions: &[ToolApprovalAnswer],
     pending: &[ToolCall],
-    turn: everruns_contracts::typed_id::TurnId,
+    turn: agentskit_contracts::typed_id::TurnId,
     now: UtcTimestamp,
     authorizer: Option<uuid::Uuid>,
 ) -> Result<(Vec<PreparedApproval>, SubmitToolApprovalsResponse)> {
@@ -78,7 +78,7 @@ pub(super) fn prepare_approval_submission(
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ApprovalCommit {
     /// Exact logical turn that issued this request. Call ids can repeat across turns.
-    pub turn_id: everruns_contracts::typed_id::TurnId,
+    pub turn_id: agentskit_contracts::typed_id::TurnId,
     /// Synthetic canonical request identity.
     pub request_id: String,
     /// The person's explicit decision.
@@ -114,7 +114,7 @@ fn prepare_approval(
     // on the call, so a standing rule for the tool cannot stand in.
     if request
         .risk
-        .starts_with(everruns_contracts::roles::ROLE_HOLD_RISK_PREFIX)
+        .starts_with(agentskit_contracts::roles::ROLE_HOLD_RISK_PREFIX)
         && matches!(
             outcome,
             ApprovalOutcome::Decided(
@@ -159,8 +159,8 @@ fn prepare_approval(
 pub(super) fn prepare_approvals(
     approvals: &[ApprovalCommit],
     pending: &[ToolCall],
-    turn: everruns_contracts::typed_id::TurnId,
-    now: everruns_contracts::rt::UtcTimestamp,
+    turn: agentskit_contracts::typed_id::TurnId,
+    now: agentskit_contracts::rt::UtcTimestamp,
 ) -> Result<Vec<PreparedApproval>> {
     if approvals.is_empty() || approvals.len() > 256 {
         return Err(AgentLoopError::config(

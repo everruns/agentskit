@@ -8,16 +8,16 @@
 //! assert the SSRF block (wiremock binds loopback, which is correctly
 //! rejected, so a real server can't be used for the happy path).
 
-use async_trait::async_trait;
-use everruns_contracts::tool_types::{ConnectionRequired, ConnectionRequiredSubject, ToolCall};
-use everruns_core::mcp::{
+use agentskit_contracts::tool_types::{ConnectionRequired, ConnectionRequiredSubject, ToolCall};
+use agentskit_core::mcp::{
     McpClient, McpConnection, McpExecutor, McpSecretBinding, NoAuthProvider, StaticAuthProvider,
     StaticConnectionResolver,
 };
-use everruns_core::{
+use agentskit_core::{
     EgressRequest, EgressResponse, EgressResult, EgressService, EgressStreamResponse,
     McpConnectInChat, McpServerAuthMode,
 };
+use async_trait::async_trait;
 use serde_json::json;
 use std::sync::{Arc, Mutex};
 
@@ -165,7 +165,7 @@ impl EgressService for FakeEgress {
 fn executor_with_bound_secret(egress: Arc<dyn EgressService>, secret: &str) -> McpExecutor {
     let client = Arc::new(McpClient::new(
         egress,
-        Arc::new(everruns_core::mcp::NoAuthProvider),
+        Arc::new(agentskit_core::mcp::NoAuthProvider),
     ));
     let mut connection = McpConnection::http("visti", FAKE_URL);
     connection.secret_bindings.insert(
@@ -205,7 +205,7 @@ async fn executor_injects_bound_credential_only_at_egress_boundary() {
     let captured_body = egress.last_body.clone();
     let client = Arc::new(McpClient::new(
         egress,
-        Arc::new(everruns_core::mcp::NoAuthProvider),
+        Arc::new(agentskit_core::mcp::NoAuthProvider),
     ));
     let mut connection = McpConnection::http("visti", FAKE_URL);
     connection.secret_bindings.insert(
@@ -421,7 +421,7 @@ async fn discovers_tools_over_http_plain_json() {
         .unwrap(),
     );
 
-    let client = McpClient::new(egress, Arc::new(everruns_core::mcp::NoAuthProvider));
+    let client = McpClient::new(egress, Arc::new(agentskit_core::mcp::NoAuthProvider));
     let tools = client
         .discover(&McpConnection::http("docs", FAKE_URL))
         .await
@@ -527,13 +527,13 @@ struct OversizedStreamEgress {
 #[async_trait]
 impl EgressService for OversizedStreamEgress {
     async fn send(&self, _request: EgressRequest) -> EgressResult<EgressResponse> {
-        Err(everruns_core::EgressError::Transport(
+        Err(agentskit_core::EgressError::Transport(
             "discovery should use bounded streaming".into(),
         ))
     }
 
     async fn send_stream(&self, _request: EgressRequest) -> EgressResult<EgressStreamResponse> {
-        let body = vec![b'x'; everruns_core::mcp::MCP_DISCOVERY_MAX_BYTES + 1];
+        let body = vec![b'x'; agentskit_core::mcp::MCP_DISCOVERY_MAX_BYTES + 1];
         Ok(EgressStreamResponse {
             status: self.status,
             headers: Default::default(),
@@ -553,10 +553,10 @@ async fn oversized_http_discovery_stream_fails_before_json_parsing() {
         .await
         .unwrap_err();
     assert!(matches!(
-        error.downcast_ref::<everruns_core::mcp::McpDiscoveryError>(),
-        Some(everruns_core::mcp::McpDiscoveryError::LimitExceeded {
+        error.downcast_ref::<agentskit_core::mcp::McpDiscoveryError>(),
+        Some(agentskit_core::mcp::McpDiscoveryError::LimitExceeded {
             resource: "page bytes",
-            limit: everruns_core::mcp::MCP_DISCOVERY_MAX_BYTES,
+            limit: agentskit_core::mcp::MCP_DISCOVERY_MAX_BYTES,
         })
     ));
 }
@@ -572,7 +572,7 @@ async fn oversized_auth_rejection_keeps_typed_status_for_cache_invalidation() {
         .await
         .unwrap_err();
     assert!(matches!(
-        error.downcast_ref::<everruns_core::mcp::McpHttpStatusError>(),
+        error.downcast_ref::<agentskit_core::mcp::McpHttpStatusError>(),
         Some(error) if error.status == 401
     ));
 }
@@ -613,15 +613,15 @@ async fn parsed_auth_modes_reach_provider_and_sse_transport() {
         expected: McpServerAuthMode,
     }
     #[async_trait]
-    impl everruns_core::mcp::McpAuthProvider for CheckingAuth {
+    impl agentskit_core::mcp::McpAuthProvider for CheckingAuth {
         async fn authorization(
             &self,
-            request: &everruns_core::mcp::McpAuthRequest<'_>,
-        ) -> anyhow::Result<Option<everruns_core::mcp::McpCredential>> {
+            request: &agentskit_core::mcp::McpAuthRequest<'_>,
+        ) -> anyhow::Result<Option<agentskit_core::mcp::McpCredential>> {
             assert_eq!(request.server_name, "docs");
             assert_eq!(request.auth_mode, self.expected);
             assert_eq!(request.oauth_provider_id, Some("docs-provider"));
-            Ok(Some(everruns_core::mcp::McpCredential::bearer("t0ken")))
+            Ok(Some(agentskit_core::mcp::McpCredential::bearer("t0ken")))
         }
     }
     for (wire, expected) in [
@@ -629,7 +629,7 @@ async fn parsed_auth_modes_reach_provider_and_sse_transport() {
         ("oauth", McpServerAuthMode::OAuth),
         ("o_auth", McpServerAuthMode::OAuth),
     ] {
-        let config: everruns_core::ScopedMcpServer = serde_json::from_value(
+        let config: agentskit_core::ScopedMcpServer = serde_json::from_value(
             json!({"url":FAKE_URL,"auth_mode":wire,"oauth_provider_id":"docs-provider"}),
         )
         .unwrap();
@@ -671,7 +671,7 @@ async fn executor_routes_and_maps_mcp_tool_call() {
 
     let client = Arc::new(McpClient::new(
         egress,
-        Arc::new(everruns_core::mcp::NoAuthProvider),
+        Arc::new(agentskit_core::mcp::NoAuthProvider),
     ));
     let resolver =
         Arc::new(StaticConnectionResolver::new().with(McpConnection::http("docs", FAKE_URL)));
@@ -717,13 +717,13 @@ async fn unresolved_server_prefix_errors() {
 
 #[tokio::test]
 async fn resolver_excludes_ambiguous_names_and_routes_exact_valid_server_and_tool() {
-    use everruns_core::mcp::McpConnectionResolver;
+    use agentskit_core::mcp::McpConnectionResolver;
     for name in ["docs_", "docs__private", "docs-", "_"] {
         let resolver = StaticConnectionResolver::new().with(McpConnection::http(name, FAKE_URL));
         assert!(resolver.is_empty());
         assert!(
             resolver
-                .resolve(&everruns_core::sanitize_mcp_server_name(name))
+                .resolve(&agentskit_core::sanitize_mcp_server_name(name))
                 .await
                 .unwrap()
                 .is_none()

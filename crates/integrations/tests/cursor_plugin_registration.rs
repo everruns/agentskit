@@ -1,14 +1,14 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
 //! Integration test: verify Cursor plugin and connection provider registration.
 
-use everruns_contracts::runtime::tool_narration::ToolNarrationPhase;
-use everruns_contracts::tool_types::ToolCall;
+use agentskit_contracts::runtime::tool_narration::ToolNarrationPhase;
+use agentskit_contracts::tool_types::ToolCall;
 use serde_json::json;
 
 #[test]
 fn cursor_narration_names_agent_work() {
-    use everruns_contracts::runtime::capabilities::Capability;
-    let cap = everruns_integrations::cursor::CursorCapability;
+    use agentskit_contracts::runtime::capabilities::Capability;
+    let cap = agentskit_integrations::cursor::CursorCapability;
     let call = ToolCall {
         id: "call_1".into(),
         name: "cursor_launch_agent".into(),
@@ -25,7 +25,7 @@ fn cursor_narration_names_agent_work() {
             &call,
             ToolNarrationPhase::Started,
             None,
-            everruns_contracts::runtime::tool_narration::ToolNarrationContext::default(),
+            agentskit_contracts::runtime::tool_narration::ToolNarrationContext::default(),
         )
         .expect("narration");
     assert_eq!(narration, "Starting Cursor agent: Fix checkout bug");

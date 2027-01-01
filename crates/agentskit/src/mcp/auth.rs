@@ -1,19 +1,19 @@
 //! Application-owned MCP authentication and OAuth login. Stability: alpha.
 
+use agentskit_core::mcp::oauth::{self, OAuthAuthProvider};
+use agentskit_core::mcp::{McpAuthProvider, McpAuthRequest, McpCredential};
 use async_trait::async_trait;
-use everruns_core::mcp::oauth::{self, OAuthAuthProvider};
-use everruns_core::mcp::{McpAuthProvider, McpAuthRequest, McpCredential};
 use std::{collections::BTreeMap, fmt, sync::Arc};
 
 /// The application contract for loading and atomically saving rotating grants.
-pub use everruns_core::mcp::oauth::McpTokenStore as TokenStore;
+pub use agentskit_core::mcp::oauth::McpTokenStore as TokenStore;
 /// Registration for OAuth servers that do not support dynamic client registration.
-pub use everruns_core::mcp::oauth::RegisteredClient as ClientRegistration;
+pub use agentskit_core::mcp::oauth::RegisteredClient as ClientRegistration;
 /// An OAuth grant. Serialize only into an application-owned secret store.
-pub use everruns_core::mcp::oauth::TokenSet as OAuthTokens;
+pub use agentskit_core::mcp::oauth::TokenSet as OAuthTokens;
 /// A Client ID Metadata Document: publish one to sign in as a URL-identified
 /// client, or check one an authorization server fetched.
-pub use everruns_core::mcp::oauth::{ClientMetadataAuthMethod, ClientMetadataDocument};
+pub use agentskit_core::mcp::oauth::{ClientMetadataAuthMethod, ClientMetadataDocument};
 
 /// MCP authentication failed without exposing credentials or upstream bodies.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -140,14 +140,17 @@ impl McpAuth {
         );
         self
     }
-    pub(crate) fn validate(&self, servers: &everruns_core::ScopedMcpServers) -> Result<(), String> {
+    pub(crate) fn validate(
+        &self,
+        servers: &agentskit_core::ScopedMcpServers,
+    ) -> Result<(), String> {
         for (name, entry) in &self.entries {
             let Some(server) = servers.get(name) else {
                 return Err(format!(
                     "MCP authentication names an unconfigured server: {name}"
                 ));
             };
-            if server.transport_type != everruns_core::McpServerTransportType::Http
+            if server.transport_type != agentskit_core::McpServerTransportType::Http
                 || server.url != entry.url
             {
                 return Err(format!(
@@ -337,7 +340,7 @@ mod tests {
         McpAuthRequest {
             server_name: "docs",
             server_url: Some(url),
-            auth_mode: everruns_core::McpServerAuthMode::ApiKey,
+            auth_mode: agentskit_core::McpServerAuthMode::ApiKey,
             oauth_provider_id: None,
             session_id: None,
         }

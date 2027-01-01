@@ -47,7 +47,7 @@ catalog:
 
 adapters:
     cargo test --locked -p agentskit-llm-tests
-    cargo test --locked -p agentskit-drivers --features meta,anthropic,openai,openrouter --lib --test anthropic_chat_wire --test openrouter_request_wire --test web_citations_wire
+    cargo test --locked -p agentskit-drivers --features meta,anthropic,openai,openrouter,gemini --lib --test gemini_chat_wire --test anthropic_chat_wire --test openrouter_request_wire --test web_citations_wire
     cargo test --locked -p agentskit --test service_parity --test hosted_sessions
     cargo test --locked -p example-events
     cargo run --locked -p example-events

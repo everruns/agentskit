@@ -43,7 +43,6 @@ use streaming::{ContinuationRequest, convert_gemini_stream};
 use async_trait::async_trait;
 use eventsource_stream::Eventsource;
 use futures::StreamExt;
-use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::HashMap;
@@ -139,14 +138,6 @@ impl GeminiChatDriver {
     pub fn with_retry_config(mut self, config: LlmRetryConfig) -> Self {
         self.retry_config = config;
         self
-    }
-
-    /// The process-wide streaming HTTP client, resolved per request rather than
-    /// held as a field. Building it loads the platform trust store (~1.3 ms),
-    /// which would otherwise land on the agent startup path; after the first
-    /// request this is a `OnceLock` read and an `Arc` clone.
-    fn client(&self) -> Client {
-        agentskit_contracts::driver_helpers::shared_streaming_http_client()
     }
 
     fn convert_role(role: &MessageRole) -> &'static str {
@@ -497,12 +488,22 @@ impl GeminiChatDriver {
                     .resolve("POST", url, &body)
                     .await
                     .map_err(SendOutcome::Fatal)?;
-                let client = if is_gemini_4(model) {
-                    driver_helpers::shared_long_decode_http_client()
+                // Keep the dedicated long-decode timeout for Gemini 4. For ordinary
+                // calls, validate the destination before selecting a forward proxy.
+                let mut builder = if is_gemini_4(model) {
+                    driver_helpers::shared_long_decode_http_client().post(&resolved.url)
                 } else {
-                    self.client()
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        agentskit_contracts::http_transport::streaming_request(
+                            reqwest::Method::POST,
+                            &resolved.url,
+                        )
+                        .map_err(|e| SendOutcome::Fatal(AgentLoopError::config(e.to_string())))?
+                    }
+                    #[cfg(target_arch = "wasm32")]
+                    driver_helpers::shared_streaming_http_client().post(&resolved.url)
                 };
-                let mut builder = client.post(&resolved.url);
                 let mut headers = resolved.headers;
                 headers.push(("Content-Type".to_string(), "application/json".to_string()));
                 for (name, value) in agentskit_contracts::driver_helpers::merge_request_headers(
@@ -722,7 +723,14 @@ impl ChatDriver for GeminiChatDriver {
             .url("models")
             .ok_or_else(|| AgentLoopError::config("Gemini provider has no base URL"))?;
         let resolved = endpoint.resolve("GET", url, &[]).await?;
-        let mut request = self.client().get(&resolved.url);
+        #[cfg(target_arch = "wasm32")]
+        let mut request = driver_helpers::shared_streaming_http_client().get(&resolved.url);
+        #[cfg(not(target_arch = "wasm32"))]
+        let mut request = agentskit_contracts::http_transport::streaming_request(
+            reqwest::Method::GET,
+            &resolved.url,
+        )
+        .map_err(|e| AgentLoopError::config(e.to_string()))?;
         for (name, value) in resolved.headers {
             request = request.header(name, value);
         }

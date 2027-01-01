@@ -11,6 +11,7 @@ members = [
     "crates/drivers",
     "crates/integrations",
     "crates/llmsim",
+    "crates/llm-tests",
     "crates/macros",
     "crates/runner",
     "crates/test-support",

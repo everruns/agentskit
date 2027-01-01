@@ -44,7 +44,7 @@ def cargo(*args):
 def check():
     metadata = json.loads(cargo("metadata", "--locked", "--format-version=1", "--no-deps"))
     packages = {p["name"]: p for p in metadata["packages"]}
-    expected = RUNTIME | {"agentskit-test-support", "framework-consumer"}
+    expected = RUNTIME | {"agentskit-test-support", "agentskit-llm-tests", "framework-consumer"}
     expected.update("example-" + d.name for d in (ROOT / "examples").iterdir()
                     if (d / "Cargo.toml").is_file())
     require(not packages["agentskit-runner"]["dependencies"], "Runner must stay dependency-free")
@@ -64,7 +64,7 @@ def check():
             if dep["kind"] == "dev":
                 continue
             if name in RUNTIME:
-                require(target != "agentskit-test-support", f"Test dependency in {name}")
+                require(target not in {"agentskit-test-support", "agentskit-llm-tests"}, f"Test dependency in {name}")
             if target in RUNTIME and name in {"agentskit-core", "agentskit-contracts"}:
                 require(name == "agentskit-core" and target == "agentskit-contracts",
                         f"Reverse dependency: {name} -> {target}")

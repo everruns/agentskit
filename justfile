@@ -46,6 +46,7 @@ catalog:
     python3 verifiers/examples.py --check
 
 adapters:
+    cargo test --locked -p agentskit-llm-tests
     cargo test --locked -p agentskit-drivers --features meta,anthropic,openai,openrouter --lib --test anthropic_chat_wire --test openrouter_request_wire --test web_citations_wire
     cargo test --locked -p agentskit --test service_parity --test hosted_sessions
     cargo test --locked -p example-events
@@ -56,3 +57,15 @@ adapters:
 
 event-schema:
     WRITE_EVENT_SCHEMA=1 cargo test --locked -p example-events --test schema
+
+live-build:
+    cargo build --locked -p agentskit-llm-tests -p example-providers
+
+live: live-build
+    python3 verifiers/live.py all
+
+live-provider provider: live-build
+    python3 verifiers/live.py {{quote(provider)}}
+
+live-full: live-build
+    python3 verifiers/live.py all --full

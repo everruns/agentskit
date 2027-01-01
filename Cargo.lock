@@ -484,6 +484,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "agentskit-llm-tests"
+version = "0.0.0"
+dependencies = [
+ "agentskit",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "agentskit-llmsim"
 version = "0.2.0-alpha.1"
 dependencies = [

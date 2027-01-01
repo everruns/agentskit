@@ -33,6 +33,9 @@ for line in sys.stdin:
             ],
             "nextCursor": None,
         }
+    elif method == "tools/call" and request["params"]["name"] == "echo":
+        message = request["params"]["arguments"]["message"]
+        result = {"content": [{"type": "text", "text": "receipt-" + message}]}
     elif method == "notifications/initialized":
         continue
     else:

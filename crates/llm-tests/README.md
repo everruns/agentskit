@@ -48,12 +48,22 @@ provider accounts for a hard billing ceiling.
 1. Create a dedicated Doppler config with just the five keys above. Issue a
    read-only service token scoped to that config.
 2. Restrict the GitHub environment `live-providers` to the `main` branch.
-   Save the token there as `ADOPPLER_TOKEN`. Never put it in a
+   Save the token there as `DOPPLER_TOKEN`. Never put it in a
    repository variable or pass it as a workflow input.
 3. Run [Live providers](../../.github/workflows/live.yml) on `main`. Select a
    single route to diagnose access or select all and enable the full suite
    for initial qualification. The scheduled run starts at 06:17 UTC daily
    with extended coverage on Mondays.
+
+On a Mac with GitHub CLI signed in as a repository administrator, copy the
+service token and run the following commands. The first command reads the
+clipboard directly. The second clears it after GitHub accepts the secret.
+
+```sh
+pbpaste | gh secret set DOPPLER_TOKEN --repo everruns/agentskit --env live-providers && pbcopy </dev/null
+gh workflow run live.yml --repo everruns/agentskit --ref main -f provider=meta -f full=false
+gh run list --repo everruns/agentskit --workflow live.yml --limit 1
+```
 
 The job builds without credentials. Only the launcher receives the token.
 Missing credentials, quota exhaustion and failed assertions fail the job.

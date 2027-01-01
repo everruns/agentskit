@@ -61,10 +61,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@9522411a9bce8484da960823fc2f46e52f981f71 # 1.100.0
       - name: Check environment configuration
         env:
-          HAS_TOKEN: ${{ secrets.ADOPPLER_TOKEN != '' }}
+          HAS_TOKEN: ${{ secrets.DOPPLER_TOKEN != '' }}
         run: |
           if [[ "$HAS_TOKEN" != true ]]; then
-            echo "::error::Configure ADOPPLER_TOKEN in live-providers"
+            echo "::error::Configure DOPPLER_TOKEN in live-providers"
             echo "Missing Doppler credential. No requests were made." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
@@ -72,7 +72,7 @@ jobs:
         run: cargo build --locked -p agentskit-llm-tests -p example-providers
       - name: Qualify selected route
         env:
-          DOPPLER_TOKEN: ${{ secrets.ADOPPLER_TOKEN }}
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
           PROVIDER: ${{ matrix.provider }}
           SUITE: ${{ needs.plan.outputs.suite }}
         run: python3 verifiers/live.py "$PROVIDER" $SUITE --doppler

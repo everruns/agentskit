@@ -20,10 +20,22 @@ tags: [testing, release]
 | Dependency boundary | [Manifest, lockfile and feature checks](../verifiers/boundary.py) including foreign paths and reverse dependencies |
 | Standalone daemon | [Consumer verifier](../verifiers/agentd.py) checks third-party identities, type-checks all daemon features and runs local and remote hosting conformance |
 
-For runtime changes run the daemon verifier against the pinned Git object.
+## Standalone daemon
+
+Every main and verification push tests a pinned [agentd](https://github.com/everruns/agentd)
+commit. CI fetches the exact Git object into a temporary bare repository.
+Run `just agentd ../agentd` against a clone containing that commit or
+`python3 verifiers/agentd.py --fetch` to reproduce CI from scratch.
 The temporary source substitution keeps all daemon features and the original
 lockfile as the control. The local and remote scenarios cover authority,
 lease expiry, waiting and retained builds against a single-node shard.
+
+To advance the consumer, first land a green daemon commit that pins a
+released or committed Agentskit revision. Update `DAEMON` in the
+[verifier](../verifiers/agentd.py) to its full object ID. Run the full
+check. All eleven framework packages must resolve locally exactly once.
+Review changes to external versions, sources or checksums in the daemon
+before updating the pin. Never regenerate its lockfile to hide drift.
 
 Run replicated failover, mixed-version upgrades and protocol fixtures separately
 before changing durable formats or adopting the candidate in production.

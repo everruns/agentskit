@@ -98,3 +98,15 @@ jobs:
       - run: cargo run --locked -p example-providers
       - run: cargo run --locked -p example-extensions
       - run: cargo run --locked -p agentskit --example mount_fs_workspace
+
+  agentd:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@9522411a9bce8484da960823fc2f46e52f981f71 # 1.100.0
+      - run: python3 verifiers/agentd.py --fetch

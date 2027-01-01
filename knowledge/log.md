@@ -2,6 +2,8 @@
 
 ## 2027-01-01
 
+- Added [standalone agentd](verification.md#standalone-daemon) to CI using the daemon’s native Agentskit imports and locked third-party dependencies.
+
 - Generate [payload schemas](../docs/events.md) from the decoder mapping and include the four session task events in the public vocabulary.
 - Separated [scheduled live checks](verification.md) from offline verification so pushes never trigger paid requests.
 

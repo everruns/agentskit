@@ -38,8 +38,10 @@ availability, command compatibility and tool schemas before changing defaults.
 The application package is `agentskit`. The consumer test imports it as `kit`.
 The tool attribute resolves the actual dependency name for Rust, Serde and
 Schemars. Retain a single package identity for each shared trait, command and
-typed ID across the graph. Cargo aliases preserve existing source imports in
-host compatibility checks. Package aliases must never affect persisted names.
+typed ID across the graph. Standalone agentd imports Agentskit directly.
+The [consumer check](verification.md#standalone-daemon) changes dependency
+sources in a temporary export only. Preserve persisted event names, command
+tags, provider IDs and protocol headers across package renames.
 
 ## Dependency direction
 

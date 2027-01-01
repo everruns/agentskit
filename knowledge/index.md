@@ -7,5 +7,5 @@ okf_version: "0.2"
 - [Knowledge contract](knowledge-contract.md) — Maintenance rules.
 - [Project boundary](boundary.md) — Workspace layout, library ownership, source history and compatibility.
 - [Session authority](execution.md) — Admission, leases and recovery.
-- [Verification](verification.md) — Library tests, live provider qualification, generated schemas and Rustdoc.
+- [Verification](verification.md) — Standalone agentd compatibility, library tests, live provider qualification, generated schemas and Rustdoc.
 - [Update log](log.md) — Significant decisions.

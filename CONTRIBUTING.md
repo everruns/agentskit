@@ -29,8 +29,10 @@ For daemon-facing changes, run `just agentd /path/to/agentd`. The checkout
 must contain the [pinned revision](verifiers/agentd.py). The verifier exports
 the committed tree to a temporary directory, replaces dependency sources there,
 checks the graph and runs the host qualification suite. It may download registry
-dependencies. No Everruns checkout is required. The check uses the daemon's
-existing package aliases so a separate daemon migration can rename imports.
+dependencies. No Everruns checkout is required. To run the same check as CI
+without a local clone, use `python3 verifiers/agentd.py --fetch`. Add
+`--graph-only` for a quick dependency comparison. See the
+[consumer update procedure](knowledge/verification.md) when changing pins.
 
 ## Documentation and examples
 

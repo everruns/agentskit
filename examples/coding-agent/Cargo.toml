@@ -1,0 +1,12 @@
+[package]
+name = "example-coding-agent"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+agentskit-coding = { path = "../../crates/coding" }
+agentskit-contracts = { path = "../../crates/contracts", default-features = false }
+
+[lints]
+workspace = true

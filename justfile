@@ -11,7 +11,7 @@ runner:
     cargo test --locked -p agentskit-runner
     cargo package --locked -p agentskit-runner
 
-check: check-okf runner boundary framework core guides
+check: check-okf runner boundary framework core guides macros
 
 boundary:
     python3 verifiers/boundary.py
@@ -34,3 +34,6 @@ guides:
     cargo run --locked -p example-hello
     cargo run --locked -p example-custom-host
     cargo run --locked -p example-coding-agent
+
+macros:
+    cargo test --locked -p agentskit --test trybuild

@@ -1,5 +1,5 @@
 error: unknown `agentskit::tool` option `title`; expected `name`, `description`, `needs_approval`, or `narrate`
- --> tests/ui/fail_unknown_option.rs:2:18
+ --> tests/ui/fail_unknown_option.rs:2:19
   |
 2 | #[agentskit::tool(title = "nope")]
-  |                  ^^^^^
+  |                   ^^^^^

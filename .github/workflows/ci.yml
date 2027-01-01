@@ -42,3 +42,15 @@ jobs:
       - run: cargo run --locked -p example-hello
       - run: cargo run --locked -p example-custom-host
       - run: cargo run --locked -p example-coding-agent
+
+  macros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@9522411a9bce8484da960823fc2f46e52f981f71 # 1.100.0
+      - run: cargo test --locked -p agentskit --test trybuild

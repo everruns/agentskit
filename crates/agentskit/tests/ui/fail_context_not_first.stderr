@@ -2,4 +2,4 @@ error: `ToolCallContext` must be the first parameter of an `#[agentskit::tool]` 
  --> tests/ui/fail_context_not_first.rs:3:28
   |
 3 | async fn late(x: i64, ctx: agentskit::ToolCallContext) -> i64 {
-  |                            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^

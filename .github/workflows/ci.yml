@@ -54,3 +54,46 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@9522411a9bce8484da960823fc2f46e52f981f71 # 1.100.0
       - run: cargo test --locked -p agentskit --test trybuild
+
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@9522411a9bce8484da960823fc2f46e52f981f71 # 1.100.0
+      - run: RUSTDOCFLAGS="-D rustdoc::broken_intra_doc_links -D rustdoc::private_intra_doc_links -D rustdoc::bare_urls" cargo doc --locked --workspace --lib --no-deps
+      - run: cargo test --locked -p agentskit --doc
+
+  catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@9522411a9bce8484da960823fc2f46e52f981f71 # 1.100.0
+      - run: python3 verifiers/examples.py --check
+
+  adapters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@9522411a9bce8484da960823fc2f46e52f981f71 # 1.100.0
+      - run: cargo test --locked -p agentskit-drivers --features meta,anthropic,openai,openrouter --lib --test anthropic_chat_wire --test openrouter_request_wire --test web_citations_wire
+      - run: cargo test --locked -p agentskit --test service_parity --test hosted_sessions
+      - run: cargo test --locked -p example-events
+      - run: cargo run --locked -p example-events
+      - run: cargo run --locked -p example-providers
+      - run: cargo run --locked -p example-extensions
+      - run: cargo run --locked -p agentskit --example mount_fs_workspace

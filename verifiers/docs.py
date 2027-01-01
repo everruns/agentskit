@@ -6,11 +6,18 @@ import subprocess
 
 root = Path(__file__).resolve().parents[1]
 readme = (root / "README.md").read_text()
-for page in [root / "README.md", *root.glob("docs/*.md"), *root.glob("examples/**/README.md"),
-             root / "skills/agentskit/SKILL.md", root / "tests/conformance/README.md",
-             root / "crates/agentskit/examples/README.md"]:
+pages = subprocess.check_output(
+    ["git", "ls-files", "-z", "*README.md", "docs/*.md", "*SPEC.md", "skills/*/SKILL.md",
+     "CONTRIBUTING.md", "knowledge/*.md", "AGENTS.md"], cwd=root, text=True
+)
+for relative in filter(None, pages.split("\0")):
+    page = root / relative
     for link in re.findall(r'\]\(([^)]+)\)|(?:href|src)="([^"]+)"', page.read_text()):
         path = "".join(link).split("#")[0]
+        for prefix in ("blob", "tree"):
+            base = f"https://github.com/everruns/agentskit/{prefix}/main/"
+            if path.startswith(base):
+                path = str(root / path.removeprefix(base))
         if path and "://" not in path and not (page.parent / path).exists():
             raise SystemExit(f"{page}: broken link {path}")
 

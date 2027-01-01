@@ -11,7 +11,7 @@ runner:
     cargo test --locked -p agentskit-runner
     cargo package --locked -p agentskit-runner
 
-check: check-okf runner boundary framework core guides macros
+check: check-okf runner boundary framework core guides macros reference adapters catalog
 
 boundary:
     python3 verifiers/boundary.py
@@ -37,3 +37,19 @@ guides:
 
 macros:
     cargo test --locked -p agentskit --test trybuild
+
+reference:
+    RUSTDOCFLAGS="-D rustdoc::broken_intra_doc_links -D rustdoc::private_intra_doc_links -D rustdoc::bare_urls" cargo doc --locked --workspace --lib --no-deps
+    cargo test --locked -p agentskit --doc
+
+catalog:
+    python3 verifiers/examples.py --check
+
+adapters:
+    cargo test --locked -p agentskit-drivers --features meta,anthropic,openai,openrouter --lib --test anthropic_chat_wire --test openrouter_request_wire --test web_citations_wire
+    cargo test --locked -p agentskit --test service_parity --test hosted_sessions
+    cargo test --locked -p example-events
+    cargo run --locked -p example-events
+    cargo run --locked -p example-providers
+    cargo run --locked -p example-extensions
+    cargo run --locked -p agentskit --example mount_fs_workspace

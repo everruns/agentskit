@@ -13,6 +13,7 @@ tags: [testing, release]
 | Public API docs | Rustdoc link checks across the workspace and facade doctests |
 | Examples | [Cargo inventory](../docs/examples.md), application builds and offline runs. Live providers require separate credentials |
 | Events | [Stored turn](../examples/events/src/main.rs), payloads and names checked against the [schema](../docs/event.schema.json) and trace projection |
+| Live routes | [Scheduled qualification](../crates/llm-tests/README.md) uses dedicated credentials on main. A missing required route fails the run. Offline CI exercises the launcher without keys |
 | Default framework | [Consumer](../tests/consumer/src/lib.rs) using a dependency alias, typed tool, simulated model, resume and keyed retry |
 | Core | Native library tests exercise the actor, command state machine and replay. Agent package tests cover templates, archive safety and disk round trips |
 | Application API | Library, native host and facade tests, including sessions, provider extension and tool authoring |

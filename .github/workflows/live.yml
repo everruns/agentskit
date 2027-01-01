@@ -1,0 +1,78 @@
+name: Live providers
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: Route to qualify
+        type: choice
+        options: [all, meta, openrouter, openai, anthropic, gemini]
+        default: all
+      full:
+        description: Include weekly scenarios
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-providers
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'everruns/agentskit' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      providers: ${{ steps.select.outputs.providers }}
+      suite: ${{ steps.select.outputs.suite }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: select
+        env:
+          PROVIDER: ${{ inputs.provider || 'all' }}
+          FULL: ${{ inputs.full }}
+        run: |
+          suite=""
+          if [[ "$FULL" == true || ("$GITHUB_EVENT_NAME" == schedule && "$(date -u +%u)" == 1) ]]; then
+            suite=--full
+          fi
+          providers=$(python3 verifiers/live.py "$PROVIDER" $suite --matrix)
+          echo "providers=$providers" >> "$GITHUB_OUTPUT"
+          echo "suite=$suite" >> "$GITHUB_OUTPUT"
+
+  qualify:
+    needs: plan
+    environment: live-providers
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        provider: ${{ fromJSON(needs.plan.outputs.providers) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@9522411a9bce8484da960823fc2f46e52f981f71 # 1.100.0
+      - name: Check environment configuration
+        env:
+          HAS_TOKEN: ${{ secrets.AGENTSKIT_LIVE_DOPPLER_TOKEN != '' }}
+        run: |
+          if [[ "$HAS_TOKEN" != true ]]; then
+            echo "::error::Configure AGENTSKIT_LIVE_DOPPLER_TOKEN in live-providers"
+            echo "Missing Doppler credential. No requests were made." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+      - name: Build without credentials
+        run: cargo build --locked -p agentskit-llm-tests -p example-providers
+      - name: Qualify selected route
+        env:
+          DOPPLER_TOKEN: ${{ secrets.AGENTSKIT_LIVE_DOPPLER_TOKEN }}
+          PROVIDER: ${{ matrix.provider }}
+          SUITE: ${{ needs.plan.outputs.suite }}
+        run: python3 verifiers/live.py "$PROVIDER" $SUITE --doppler

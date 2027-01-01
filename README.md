@@ -73,6 +73,7 @@ let turn = session.send_and_wait("Do you have two 700x32 tires?").await?;
 | Expose a function safely | [Tools and permissions](docs/tools.md) |
 | Resume after a restart | [Session storage and recovery](docs/sessions.md) |
 | Implement a durable host like [agentd](https://github.com/everruns/agentd) | [Execution contract](knowledge/execution.md) · [Hosting interface](crates/agentskit/src/hosting/mod.rs) |
+| Qualify live providers | [Models, credentials and scheduled checks](crates/llm-tests/) |
 | Explore more patterns | [Example paths](examples/README.md) · [Full catalog](crates/agentskit/examples/README.md) |
 
 ## Repository layout

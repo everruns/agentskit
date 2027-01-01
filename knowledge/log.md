@@ -3,6 +3,7 @@
 ## 2027-01-01
 
 - Generate [payload schemas](../docs/events.md) from the decoder mapping and include the four session task events in the public vocabulary.
+- Separated [scheduled live checks](verification.md) from offline verification so pushes never trigger paid requests.
 
 ## 2026-12-31
 

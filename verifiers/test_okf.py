@@ -1,4 +1,4 @@
-"""Regression tests for agentd's OKF maintenance rules."""
+"""Regression tests for Agentskit's OKF maintenance rules."""
 import tempfile
 import unittest
 from pathlib import Path

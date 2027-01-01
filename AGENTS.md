@@ -2,7 +2,8 @@
 
 Start at [knowledge/index.md](knowledge/index.md). Read the relevant decision and
 the closest instructions before editing. Keep the bounded runner independent of
-the framework. Use the pinned toolchain for development.
+the framework. Put libraries directly under `crates/` and application examples
+under `examples/`. Run Cargo at the repository root. Use the pinned toolchain for development.
 
 - Use conventional commits. Separate mechanical imports, semantic changes and
   consumer changes. Preserve authorship, upstream provenance and MIT notices.

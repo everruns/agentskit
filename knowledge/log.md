@@ -3,3 +3,8 @@
 ## 2026-12-31
 
 - Established the [distribution boundary](boundary.md) and direct verification workflow.
+- Imported the independent framework and documented [session authority](execution.md)
+  and [host qualification](verification.md).
+- Connected the [Everruns file history](boundary.md#follow-the-source-history) to the extraction and retained upstream commit references.
+
+- Unified the [workspace](boundary.md) around the agentskit facade, a dependency-free runner and standalone example applications.

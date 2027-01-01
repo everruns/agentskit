@@ -1,0 +1,14 @@
+[package]
+name = "example-extensions"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+agentskit-contracts = { path = "../../crates/contracts", default-features = false, features = ["runtime"] }
+agentskit-integrations = { path = "../../crates/integrations", default-features = false, features = ["e2b"] }
+agentskit = { path = "../../crates/agentskit", features = ["web-search", "mcp-stdio"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

@@ -2777,7 +2777,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "example-events"
+version = "0.0.0"
+dependencies = [
+ "agentskit",
+ "agentskit-contracts",
+ "jsonschema 0.67.0",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "example-extensions"
+version = "0.0.0"
+dependencies = [
+ "agentskit",
+ "agentskit-contracts",
+ "agentskit-integrations",
+ "tokio",
+]
+
+[[package]]
 name = "example-hello"
+version = "0.0.0"
+dependencies = [
+ "agentskit",
+ "tokio",
+]
+
+[[package]]
+name = "example-providers"
 version = "0.0.0"
 dependencies = [
  "agentskit",

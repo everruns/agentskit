@@ -1,0 +1,15 @@
+[package]
+name = "example-events"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+agentskit-contracts = { path = "../../crates/contracts", default-features = false, features = ["runtime"] }
+serde_json = "1"
+jsonschema = { version = "0.67.0", default-features = false }
+agentskit = { path = "../../crates/agentskit" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

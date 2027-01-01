@@ -48,7 +48,7 @@ provider accounts for a hard billing ceiling.
 1. Create a dedicated Doppler config with just the five keys above. Issue a
    read-only service token scoped to that config.
 2. Restrict the GitHub environment `live-providers` to the `main` branch.
-   Save the token there as `AGENTSKIT_LIVE_DOPPLER_TOKEN`. Never put it in a
+   Save the token there as `ADOPPLER_TOKEN`. Never put it in a
    repository variable or pass it as a workflow input.
 3. Run [Live providers](../../.github/workflows/live.yml) on `main`. Select a
    single route to diagnose access or select all and enable the full suite

@@ -90,6 +90,13 @@ jobs:
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@9522411a9bce8484da960823fc2f46e52f981f71 # 1.100.0
+      - name: Test Daytona recovery, network policy and search adapters offline
+        run: >-
+          cargo test --locked -p agentskit-integrations
+          --features daytona-test-util,brave-search,duckduckgo --lib
+          --test daytona_api_call_labels_and_tracking --test daytona_plugin_registration
+          --test daytona_session_sandbox_provider --test daytona_tool_integration
+          --test daytona_tool_narration
       - run: cargo test --locked -p agentskit-llm-tests
       - run: cargo test --locked -p agentskit-drivers --features meta,anthropic,openai,openrouter,gemini --lib --test gemini_chat_wire --test anthropic_chat_wire --test openrouter_request_wire --test web_citations_wire
       - run: cargo test --locked -p agentskit --test service_parity --test hosted_sessions

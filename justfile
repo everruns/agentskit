@@ -45,7 +45,11 @@ reference:
 catalog:
     python3 verifiers/examples.py --check
 
-adapters:
+# Mock Daytona v0/v2 and the search adapters without provider credentials.
+sandbox:
+    cargo test --locked -p agentskit-integrations --features daytona-test-util,brave-search,duckduckgo --lib --test daytona_api_call_labels_and_tracking --test daytona_plugin_registration --test daytona_session_sandbox_provider --test daytona_tool_integration --test daytona_tool_narration
+
+adapters: sandbox
     cargo test --locked -p agentskit-llm-tests
     cargo test --locked -p agentskit-drivers --features meta,anthropic,openai,openrouter,gemini --lib --test gemini_chat_wire --test anthropic_chat_wire --test openrouter_request_wire --test web_citations_wire
     cargo test --locked -p agentskit --test service_parity --test hosted_sessions

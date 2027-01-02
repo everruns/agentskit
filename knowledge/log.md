@@ -1,5 +1,9 @@
 # Updates
 
+## 2027-01-02
+
+- Ported [Daytona v2 and legacy recovery](../crates/integrations/src/daytona/SPEC.md) from Everruns #6292, #6304 and #6308 with bounded requests from #6235. Added [offline checks](verification.md) for policy application and shared query encoding (#6297).
+
 ## 2027-01-01
 
 - Added [standalone agentd](verification.md#standalone-daemon) to CI using the daemon’s native Agentskit imports and locked third-party dependencies.

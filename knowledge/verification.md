@@ -18,6 +18,7 @@ tags: [testing, release]
 | Core | Native library tests exercise the actor, command state machine and replay. Agent package tests cover templates, archive safety and disk round trips |
 | Application API | Library, native host and facade tests, including sessions, provider extension and tool authoring |
 | Dependency boundary | [Manifest, lockfile and feature checks](../verifiers/boundary.py) including foreign paths and reverse dependencies |
+| Sandboxes and search | `just sandbox` runs offline [Daytona](../crates/integrations/src/daytona/README.md) lifecycle and migration fixtures, network policy checks, and Brave and DuckDuckGo tests |
 | Standalone daemon | [Consumer verifier](../verifiers/agentd.py) checks third-party identities, type-checks all daemon features and runs local and remote hosting conformance |
 
 ## Standalone daemon

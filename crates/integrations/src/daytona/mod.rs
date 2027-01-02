@@ -1,12 +1,9 @@
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used))]
-//! Daytona cloud sandboxes for Everruns agents.
+//! Daytona v2 cloud sandboxes for Agentskit agents with legacy v0 recovery.
 //!
-//! `everruns-integrations` is part of the
-//! [Everruns](https://everruns.com) ecosystem. It adds cloud-based sandboxed
-//! code execution backed by the [Daytona](https://www.daytona.io) REST API,
-//! letting agents create sandboxes, run commands with streamed output, and read
-//! or write files inside an isolated environment. Sandboxes are managed per
-//! session and authenticated with a user-supplied Daytona API key.
+//! [Daytona](https://www.daytona.io) provides isolated environments for
+//! command execution and file operations. The host supplies a user connection
+//! and session storage. See the adapter README for recovery requirements.
 //!
 //! # Example
 //!
@@ -18,15 +15,6 @@
 //! assert_eq!(capability.id(), "daytona");
 //! ```
 //!
-//! # Design notes
-//!
-//! - External integration crate, auto-registered via the inventory plugin system.
-//! - State (API key + per-sandbox connection info) lives in the secrets store.
-//! - Two-tier Daytona API: Management API for lifecycle, Toolbox API for
-//!   in-sandbox operations.
-//! - All execution goes through the Session API (`/process/session`) using a
-//!   shared session, async execution, and log polling for real-time streaming
-//!   output.
 
 pub mod api;
 pub mod client;
@@ -42,6 +30,7 @@ pub mod recording;
 mod session_sandbox_provider;
 pub mod state;
 pub mod tools;
+mod v2;
 
 use agentskit_contracts::connector::ConnectorPlugin;
 use agentskit_contracts::runtime::LEASED_RESOURCES_FEATURE;
@@ -130,7 +119,7 @@ const LEASE_HEARTBEAT_INTERVAL: Duration = Duration::from_secs(3 * 60);
 
 static SYSTEM_PROMPT: LazyLock<String> = LazyLock::new(|| {
     let mut prompt = String::from(
-        r#"Daytona sandboxes are isolated networked Linux environments. Create or select a sandbox before sandbox-scoped operations; inspect snapshots before creating custom environments. Sandboxes auto-stop/archive/delete, but delete them when done because stop leaves them visible in Daytona.
+        r#"Daytona sandboxes are isolated networked Linux environments. Create or select a sandbox before sandbox-scoped operations; inspect snapshots before creating custom environments. New sandboxes use Daytona v2 and auto-stop. Delete them when done because stop retains disk and the sandbox remains visible in Daytona.
 
 Workspace is `/home/daytona`. Clone repos under `/home/daytona/owner/repo`; connected GitHub accounts authenticate private clones. Configure sandbox git credentials before push/pull/fetch and refresh them if they expire."#,
     );
@@ -666,6 +655,7 @@ impl Capability for DaytonaCapability {
         // The tool itself is only added when config has enable_api_calling: true.
         let daytona_dir = MountDirectoryBuilder::new()
             .file("openapi.yaml", openapi_spec::DAYTONA_OPENAPI_SPEC)
+            .file("v2-api.md", include_str!("v2-api.md"))
             .build();
         vec![MountPoint::readonly("/daytona", daytona_dir, self.id())]
     }
@@ -678,7 +668,7 @@ impl Capability for DaytonaCapability {
         let base = self.system_prompt_addition()?;
         if is_api_calling_enabled(config) {
             let api_calling_addition = format!(
-                "\n\nDirect Daytona API access is enabled. Read `{DAYTONA_OPENAPI_MOUNT_PATH}` before calling endpoints not covered by dedicated tools; resources created this way are tracked for cleanup."
+                "\n\nDirect Daytona API access is enabled. Read `/daytona/v2-api.md` for v2 routes and `{DAYTONA_OPENAPI_MOUNT_PATH}` for legacy v0 endpoints. Use dedicated tools for resource creation and migration."
             );
             Some(format!(
                 "<capability id=\"{}\">\n{}{}\n</capability>",

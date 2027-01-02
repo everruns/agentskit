@@ -8,7 +8,7 @@ in this table belong to `agentskit` unless a different package is named.
 | --- | --- | --- |
 | Base capabilities | `builtins` and `capabilities` enable portable policies, tools and extensions. The optional `agentskit-capabilities` package includes host-dependent services. | [Built-ins](../crates/core/src/builtins/) · [Configuration](../crates/agentskit/examples/capability_configuration.rs) |
 | Models | Select vendor features independently. `Model::simulated` works without a key. | [Driver inventory](../crates/drivers/README.md) · [Four configurations](../examples/providers/) |
-| Sandboxes | `agentskit-integrations` includes `e2b`, `daytona`, `boxd`, `modal` and `kubernetes-sandbox`. Provisioning needs a host, credentials and cleanup policy. | [E2B discovery](../examples/extensions/) · [Sandbox tests](../crates/integrations/tests/) |
+| Sandboxes | `agentskit-integrations` includes `e2b`, `daytona`, `boxd`, `modal` and `kubernetes-sandbox`. Provisioning needs a host, credentials and cleanup policy. | [Daytona v2 and recovery](../crates/integrations/src/daytona/README.md) · [E2B discovery](../examples/extensions/) · [Sandbox tests](../crates/integrations/tests/) |
 | Decisions | `Decisions::simulated`, `Decisions::probability`, OpenAI Decisions and TypeSafe System One | [Offline decision](../examples/extensions/) · [Direct call](../crates/agentskit/examples/direct_decisions.rs) |
 | Web search | `web-search` provides `WebSearch`. Set `WebSearch::brave().no_fallback()` to limit routing. | [Search adapters](../crates/integrations/src/web_search/) |
 | Find a tool | `ToolSearch` selects deferred tools from an agent's inventory. | [Tool search](../crates/core/src/builtins/tool_search/) |

@@ -10,7 +10,7 @@ run commands with streamed output, and read or write files inside an isolated
 environment, managed per session and authenticated with a user-supplied Daytona
 API key.
 
-## Quick Example
+## Register the capability
 
 ```rust
 use agentskit_contracts::runtime::capabilities::Capability;
@@ -27,7 +27,7 @@ assert_eq!(capability.id(), "daytona");
 - In-sandbox command execution with streamed output
 - File read/write tools inside the sandbox
 - Bring-your-own Daytona API key via the user connection provider
-- Inventory-based Everruns integration registration
+- Inventory-based integration registration
 
 ## Configuration
 
@@ -35,16 +35,29 @@ The Daytona API key is resolved from the user's `daytona` connection; there is
 no platform-owned or environment-variable fallback. Configure the connection
 before invoking sandbox tools.
 
-## Related guides
+## Sandbox lifecycle
 
-- [Daytona integration](https://everruns.com/docs/capabilities/daytona/)
-- [Daytona sandboxes capability](https://everruns.com/docs/capabilities/daytona/)
-- [Everruns documentation](https://everruns.com/docs)
+New sandboxes use Daytona v2. Stopping a sandbox keeps its disk. Delete it
+when finished. If you restrict network access, the client waits for Daytona
+to confirm the requested policy revision before running commands. A pending
+runner can report a reason while starting. A failed policy stops the operation.
 
-## Check the adapter
+For legacy sessions, retain the original connection and recovery binding.
+On eligible resume, the adapter reads the imported backup without modifying it,
+verifies the committed revision and restores into separate v2 storage. Persist
+the replacement sandbox ID and recovery binding together. Missing or ambiguous
+backups require operator intervention. See [recovery](SPEC.md#daytona-v2-migration)
+and [v2 API routes](v2-api.md).
 
-Run this from the Agentskit repository root. It builds the adapter without making a service request.
+## Verify the adapter
+
+Run offline tests from the workspace root. The second command checks public
+OpenAPI documents over HTTPS without credentials or sandbox provisioning.
 
 ```sh
-cargo check --locked -p agentskit-integrations --no-default-features --features daytona
+cargo test --locked -p agentskit-integrations --features daytona-test-util --lib daytona::
+cargo test --locked -p agentskit-integrations --features daytona-live-tests --test daytona_live_openapi_test
 ```
+
+The separate `daytona_live_api_test` target requires a Daytona API key and
+provisions billable resources.
